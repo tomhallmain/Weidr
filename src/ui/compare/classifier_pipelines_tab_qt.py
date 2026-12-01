@@ -836,6 +836,11 @@ class ClassifierPipelinesTab(QWidget):
                     )
                 elif context is not None and context.skip_reason is not None:
                     summary += "\n" + context.skip_reason
+                elif context is not None and context.preferred_to_generate is not None:
+                    summary += "\n" + _("Preferred source file {0} missing; requested from "
+                                         "the seed.").format(
+                        os.path.basename(context.preferred_to_generate)
+                    )
                 if all_generates:
                     summary += "\n" + _("{n} generation request(s) queued").format(
                         n=len(all_generates)

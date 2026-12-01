@@ -375,27 +375,18 @@ def is_classifier_dynamic_media_path(path: str) -> bool:
 # ---------------------------------------------------------------------------
 # ClassifierActionType.ROTATE resolution
 #
-# Non-destructive for every media type: always writes a new "_rot"-suffixed
-# sibling, never overwrites the source.
-#   - Images: lossless OpenCV/NumPy rot90 (image_ops.py).
-#   - GIF/video: reach run_action with their real source path (both count as
-#     dynamic media). GIF rotated frame-by-frame via PIL (duration/loop kept);
-#     video via ffmpeg transpose filter, re-encoded to H.264.
-#   - PDF/ePub/SVG/HTML: can't rotate in their own format, so a rendered raster
-#     stand-in is rotated instead; the source document is never touched. PDF
-#     and ePub are dynamic media and render their first page (an ePub's
-#     cover) on demand. SVG/HTML are not dynamic media, so by the time they
-#     reach run_action the path has already been substituted with a
-#     FrameCache temp render by an unrelated classification fallback --
-#     resolve_rendered_frame_source() below reverses that lookup to recover
-#     the true source. That same
-#     substitution also affects MOVE/DELETE for these two types (a known,
-#     separate issue, not fixed here).
-#   - Audio/unmatched: no renderable frame or format, skipped with a notification.
-#
-# Precedes all branches, for every type alike: a resolved angle of 0 is a
-# no-op notify, and an angle that can't be parsed from the classifier label
-# or a manual action_modifier is skipped.
+# Always writes a new "_rot"-suffixed sibling; the source is never overwritten.
+#   - Images: lossless rot90 (image_ops.py).
+#   - GIF/video (dynamic media, real source path): GIF frame-by-frame via PIL
+#     (duration/loop kept); video via ffmpeg transpose, re-encoded to H.264.
+#   - PDF/ePub/SVG/HTML: a rendered raster stand-in is rotated. PDF/ePub render
+#     their first page (ePub: cover) on demand. SVG/HTML arrive already
+#     substituted by a FrameCache temp render; resolve_rendered_frame_source()
+#     recovers the true source. That substitution also affects MOVE/DELETE for
+#     these two types (a separate, unfixed issue).
+#   - Audio/unmatched: skipped with a notification.
+# For every type, an angle of 0 is a no-op notify and an unparseable angle
+# (classifier label or action_modifier) is skipped.
 # ---------------------------------------------------------------------------
 
 

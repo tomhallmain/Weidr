@@ -448,7 +448,7 @@ class SearchController:
         if self._runner.is_running():
             self._runner.report_progress(context, percent_complete)
         else:
-            # Fallback: called outside a worker (shouldn't happen normally)
+            # Fallback: called outside a worker (not expected)
             self._app.notification_ctrl.set_label_state(context)
 
     # ==================================================================

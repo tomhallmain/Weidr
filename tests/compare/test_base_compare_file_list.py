@@ -60,7 +60,7 @@ class TestGetFilesWithExplicitFileList:
         assert len(called) == 1
 
     def test_search_media_path_still_placed_first(self, tmp_path, compare_cls):
-        """Edge case from the design doc: the active media is itself one of
+        """Edge case: the active media is itself one of
         the file_list entries -- get_files() already handles this via its
         existing search_media_path placement, unchanged by the file_list path."""
         args = CompareArgs(base_dir=str(tmp_path), search_media_path="/m.jpg")

@@ -58,8 +58,8 @@ class TestInferInputShapeFromDims:
         assert shape == (320, 256)
 
     def test_dynamic_batch_dim_is_still_resolvable(self):
-        # Dynamic axes are often represented as a string (symbolic dim name)
-        # by onnxruntime -- only the batch dim should ever be dynamic here.
+        # onnxruntime can represent a dynamic axis as a string (symbolic dim
+        # name); only the batch dim should ever be dynamic here.
         shape = ONNXImageClassifier._infer_input_shape_from_dims(
             ["batch", 3, 224, 224], channels_first=True
         )

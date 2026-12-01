@@ -12,6 +12,7 @@ No existing modules are modified.
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import re
 from typing import Optional
@@ -21,6 +22,7 @@ from compare.debounced_generate_queue import DebouncedGenerateQueue
 from compare.dynamic_media_sampling import FrameSampling, match_media
 from compare.pipeline_context import PipelineContext, PipelineFileResult, build_pipeline_context
 from compare.pipeline_decision_record import build_decision_record
+from compare.pipeline_post_mortem import ConditionTrace, condition_label as _condition_label
 from compare.pipeline_run_report import PipelineRunReport
 from compare.classifier_pipeline import (
     AlwaysCondition,
@@ -105,11 +107,15 @@ def _resolve_stem_group(
     base_stem: str,
     is_seed: bool,
     require_filed_seed: bool = True,
+    case_out: Optional[list] = None,
 ) -> tuple:
     """
     Classify this image's role in its stem group and decide whether to evaluate.
 
-    Returns (should_evaluate: bool, should_mark_done: bool).
+    Returns (should_evaluate: bool, should_mark_done: bool). *case_out*, when
+    given, receives the case's label ("type1_seed", "type1_derivative",
+    "type2", "malformed_a", "malformed_b", "malformed_c", or "not_checked"
+    for the fallback below) for the run's post-mortem report.
 
     The six cases:
 
@@ -154,27 +160,33 @@ def _resolve_stem_group(
     cases exist to stop variants being generated from a seed that is not filed;
     a pipeline that cannot generate must still evaluate such files.
     """
+    def case(label: str, result: tuple) -> tuple:
+        if case_out is not None:
+            case_out.append(label)
+        return result
+
     target_dirs = config.directories_to_search_for_related_images
 
     if not target_dirs or not require_filed_seed:
         # No target dirs configured: skip validity checks, use seeds-only marking.
-        return True, is_seed
+        return case("not_checked", (True, is_seed))
 
     if is_seed:
         # Type 1 valid or Malformed C.
         if _seed_exists_in_dirs(base_stem, target_dirs):
-            return True, True   # Type 1 valid
+            return case("type1_seed", (True, True))   # Type 1 valid
         if config.debug:
             logger.debug(
                 "stem-group %r: Malformed C — seed in working dir but not in any target dir (%s)",
                 base_stem, image_path,
             )
-        return False, True  # Malformed C
+        return case("malformed_c", (False, True))  # Malformed C
 
     # Derivative: check if seed is present in the working directory.
     working_dir = os.path.dirname(os.path.abspath(image_path))
     if _seed_exists_in_dirs(base_stem, [working_dir]):
-        return True, False  # Type 1 derivative; type-3 guard handles; seed marks done
+        # Type 1 derivative; type-3 guard handles; seed marks done
+        return case("type1_derivative", (True, False))
 
     # Seed not in working dir: inspect related-image metadata.
     related_path, found_on_disk = get_related_image_path(image_path)
@@ -184,7 +196,7 @@ def _resolve_stem_group(
                 "stem-group %r: Malformed A — no related-image metadata (%s)",
                 base_stem, image_path,
             )
-        return False, True  # Malformed A
+        return case("malformed_a", (False, True))  # Malformed A
 
     if not found_on_disk:
         if config.debug:
@@ -192,9 +204,10 @@ def _resolve_stem_group(
                 "stem-group %r: Malformed B — metadata names %r but file not found in target dirs (%s)",
                 base_stem, os.path.basename(related_path), image_path,
             )
-        return False, True  # Malformed B
+        return case("malformed_b", (False, True))  # Malformed B
 
-    return True, True  # Type 2 valid; this derivative is the generation source
+    # Type 2 valid; this derivative is the generation source
+    return case("type2", (True, True))
 
 
 def _can_generate(pipeline) -> bool:
@@ -291,16 +304,21 @@ def run_pipeline_with_context(
 
     preferred_target_category
         When set on the pipeline, the working-directory file named base stem +
-        that category's suffix is evaluated in place of *image_path*, on every
-        node and action, and the stem group is done afterwards whichever member
-        was reached. Without such a file (or with several, or one of a media
-        type the pipeline does not apply to) the group is skipped and marked
-        done. The seed-category guard then covers the whole group, and GENERATE
-        for the preferred suffix is skipped as well.
+        that category's suffix (any separator run before the suffix; the first
+        of several with an allowed media type) is evaluated in place of
+        *image_path*, on every node and action, and the stem group is done
+        afterwards whichever member was reached. When every such file has a
+        media type the pipeline does not apply to, the group is skipped and
+        marked done. With none, see _generate_missing_preferred. The seed-category guard then
+        covers the whole group, and GENERATE for the preferred suffix is
+        skipped as well.
     """
+    ledger = _ledger_of(report)
     if not pipeline.is_active or not pipeline.nodes:
         if config.debug:
             logger.debug("Pipeline %r: skipped (inactive or no nodes) for %s", pipeline.name, image_path)
+        if ledger is not None:
+            ledger.file_early_exit(image_path, "pipeline_inactive")
         return PipelineFileResult()
     substitution = bool(pipeline.preferred_target_suffix())
     # With substitution the gate applies to the preferred file, checked once it
@@ -308,6 +326,8 @@ def run_pipeline_with_context(
     if not substitution and not pipeline.media_type_allowed(image_path):
         if config.debug:
             logger.debug("Pipeline %r: media type not allowed for %s", pipeline.name, image_path)
+        if ledger is not None:
+            ledger.file_early_exit(image_path, "media_type")
         return PipelineFileResult()
 
     base_stem: Optional[str] = extract_filename_base_stem(image_path)
@@ -315,6 +335,8 @@ def run_pipeline_with_context(
     if processed_stems is not None and base_stem and base_stem in processed_stems:
         if config.debug:
             logger.debug("Pipeline %r: stem %r already processed, skipping %s", pipeline.name, base_stem, image_path)
+        if ledger is not None:
+            ledger.file_early_exit(image_path, "already_processed", base_stem=base_stem)
         return PipelineFileResult()
 
     context = build_pipeline_context(pipeline, image_path, base_stem, assume_seed=assume_seed)
@@ -325,19 +347,22 @@ def run_pipeline_with_context(
             pipeline.name, image_path, base_stem, context.reached_is_seed_by_name,
             assume_seed, evaluated_path,
         )
+    if ledger is not None:
+        ledger.begin_decision(image_path, base_stem, context)
 
     if context.skip_reason is not None:
-        if config.debug:
-            logger.debug("Pipeline %r: %s", pipeline.name, context.skip_reason)
-        if report:
-            report.add("INFO", _("Preferred source"), image_path, context.skip_reason,
-                       data={"preferred_source_skip": True})
-        if processed_stems is not None and base_stem:
-            processed_stems.add(base_stem)
-        return PipelineFileResult(context=context)
+        return _skip_stem_group(pipeline, context, report, processed_stems)
+
+    if context.preferred_to_generate is not None:
+        return _generate_missing_preferred(
+            pipeline, context, callbacks,
+            base_directory=base_directory, report=report, generate_queue=generate_queue,
+            processed_stems=processed_stems, dry_run=dry_run,
+        )
 
     # Stem-group skip and validity gate.
     should_mark_done = False
+    stem_case: list = []
     if processed_stems is not None and base_stem:
         if substitution:
             # The preferred file's presence is already established; whether
@@ -347,12 +372,20 @@ def run_pipeline_with_context(
             should_evaluate, should_mark_done = _resolve_stem_group(
                 image_path, base_stem, context.reached_is_seed_by_name or assume_seed,
                 require_filed_seed=_can_generate(pipeline),
+                case_out=stem_case,
             )
             if not should_evaluate:
                 if config.debug:
                     logger.debug("Pipeline %r: stem group resolve says skip %s", pipeline.name, image_path)
+                if ledger is not None:
+                    ledger.decision_stem_resolved(stem_case[0] if stem_case else None, evaluate=False)
                 processed_stems.add(base_stem)
                 return PipelineFileResult(context=context)
+    if ledger is not None:
+        ledger.decision_evaluating(
+            _evaluated_kind(context, base_stem, processed_stems, should_mark_done, stem_case),
+            stem_case[0] if stem_case else None,
+        )
 
     node_results: dict[str, bool] = {}
     node_scores: dict[str, object] = {}
@@ -382,6 +415,21 @@ def run_pipeline_with_context(
                 )
         return PipelineFileResult(action=action, context=context, evaluated=True)
 
+    def _dispatch(via: str, node_name: Optional[str], action_type, action_modifier) -> None:
+        _dispatch_recorded(
+            ledger, via, node_name,
+            action_type,
+            action_modifier,
+            pipeline.name,
+            evaluated_path,
+            callbacks,
+            base_directory,
+            generate_queue=generate_queue,
+            move_to_working_dir=pipeline.move_to_working_dir,
+            dry_run=dry_run,
+            output_root=pipeline.output_root,
+        )
+
     current_name: Optional[str] = node_order[0]
     last_etc_action: Optional[ClassifierActionType] = None  # last EXECUTE_AND_CONTINUE action
 
@@ -398,6 +446,8 @@ def run_pipeline_with_context(
                     evaluated_path,
                     _("Node {0} is disabled — skipped").format(node.name),
                 )
+            if ledger is not None:
+                ledger.node_step(node.name, "disabled")
             idx = node_order.index(current_name)
             current_name = node_order[idx + 1] if idx + 1 < len(node_order) else None
             continue
@@ -408,6 +458,8 @@ def run_pipeline_with_context(
             context.skips_generate(node.on_match.action_modifier)
             if node.on_match.action_type == ClassifierActionType.GENERATE else None
         )
+        trace = ConditionTrace() if ledger is not None and guard is None else None
+        error_text: Optional[str] = None
         if guard is not None:
             result, score = False, None
             category = (
@@ -436,13 +488,15 @@ def run_pipeline_with_context(
                     output_root=pipeline.output_root,
                     sampling=pipeline.frame_sampling(),
                     context=context,
+                    trace=trace,
                 )
-            except Exception:
+            except Exception as e:
                 logger.exception(
                     "Pipeline %r: error in node %r on %s — treating as no-match",
                     pipeline.name, node.name, evaluated_path,
                 )
                 result, score = False, None
+                error_text = f"{type(e).__name__}: {e}"
 
         node_results[node.name] = result
         node_scores[node.name] = score
@@ -458,37 +512,28 @@ def run_pipeline_with_context(
                 "Pipeline %r: node %r outcome → %s",
                 pipeline.name, node.name, outcome.outcome_type.value,
             )
+        if ledger is not None:
+            if guard is not None:
+                step = "guard_seed" if guard == "seed" else "guard_preferred"
+            elif error_text is not None:
+                step = "error"
+            else:
+                step = "matched" if result else "no_match"
+            ledger.node_step(
+                node.name, step, score=score, outcome=outcome, error=error_text,
+                condition=trace.root() if trace is not None else None,
+            )
 
         if outcome.outcome_type == OutcomeType.EXECUTE:
-            _dispatch_action(
-                outcome.action_type,
-                outcome.action_modifier or None,
-                pipeline.name,
-                evaluated_path,
-                callbacks,
-                base_directory,
-                generate_queue=generate_queue,
-                move_to_working_dir=pipeline.move_to_working_dir,
-                dry_run=dry_run,
-                output_root=pipeline.output_root,
-            )
+            _dispatch("node", node.name, outcome.action_type, outcome.action_modifier or None)
             if should_mark_done and base_stem:
                 processed_stems.add(base_stem)
+            if ledger is not None:
+                ledger.decision_terminal(node.name, outcome.outcome_type.value)
             return _finish(outcome.action_type)
 
         if outcome.outcome_type == OutcomeType.EXECUTE_AND_CONTINUE:
-            _dispatch_action(
-                outcome.action_type,
-                outcome.action_modifier or None,
-                pipeline.name,
-                evaluated_path,
-                callbacks,
-                base_directory,
-                generate_queue=generate_queue,
-                move_to_working_dir=pipeline.move_to_working_dir,
-                dry_run=dry_run,
-                output_root=pipeline.output_root,
-            )
+            _dispatch("node", node.name, outcome.action_type, outcome.action_modifier or None)
             last_etc_action = outcome.action_type
             # Fall through to CONTINUE — advance to the next node.
             idx = node_order.index(current_name)
@@ -498,23 +543,16 @@ def run_pipeline_with_context(
         if outcome.outcome_type == OutcomeType.ACCEPT:
             if should_mark_done and base_stem:
                 processed_stems.add(base_stem)
+            if ledger is not None:
+                ledger.decision_terminal(node.name, outcome.outcome_type.value)
             return _finish(None)
 
         if outcome.outcome_type == OutcomeType.REJECT:
-            _dispatch_action(
-                pipeline.default_reject_action,
-                None,
-                pipeline.name,
-                evaluated_path,
-                callbacks,
-                base_directory,
-                generate_queue=generate_queue,
-                move_to_working_dir=pipeline.move_to_working_dir,
-                dry_run=dry_run,
-                output_root=pipeline.output_root,
-            )
+            _dispatch("default_reject", node.name, pipeline.default_reject_action, None)
             if should_mark_done and base_stem:
                 processed_stems.add(base_stem)
+            if ledger is not None:
+                ledger.decision_terminal(node.name, outcome.outcome_type.value)
             return _finish(pipeline.default_reject_action)
 
         if outcome.outcome_type == OutcomeType.GOTO:
@@ -529,25 +567,298 @@ def run_pipeline_with_context(
             "Pipeline %r: all nodes exhausted for %s — default_action=%s",
             pipeline.name, evaluated_path, pipeline.default_action,
         )
-    _dispatch_action(
-        pipeline.default_action,
-        None,
-        pipeline.name,
-        evaluated_path,
-        callbacks,
-        base_directory,
-        generate_queue=generate_queue,
-        move_to_working_dir=pipeline.move_to_working_dir,
-        dry_run=dry_run,
-        output_root=pipeline.output_root,
-    )
+    _dispatch("default", None, pipeline.default_action, None)
     if should_mark_done and base_stem:
         processed_stems.add(base_stem)
+    if ledger is not None:
+        if pipeline.default_action is not None:
+            exhausted = "default_action"
+        elif last_etc_action is not None:
+            exhausted = "last_execute_and_continue"
+        else:
+            exhausted = "none"
+        ledger.decision_terminal(None, "exhausted", exhausted=exhausted)
     # If no explicit default action was set but EXECUTE_AND_CONTINUE actions fired,
     # return the last such action so callers can account for the work done.
     return _finish(
         pipeline.default_action if pipeline.default_action is not None else last_etc_action
     )
+
+
+def _ledger_of(report: Optional[PipelineRunReport]):
+    """The post-mortem ledger a batch run attached to *report*, or None."""
+    return getattr(report, "ledger", None) if report is not None else None
+
+
+def _evaluated_kind(
+    context: PipelineContext,
+    base_stem: Optional[str],
+    processed_stems: Optional[set],
+    should_mark_done: bool,
+    stem_case: list,
+) -> str:
+    """Which file of its stem group an evaluation runs on, for the post-mortem."""
+    if context.substituted:
+        return "preferred"
+    if not base_stem:
+        return "no_base_stem"
+    if processed_stems is None:
+        return "each_member"
+    if not should_mark_done:
+        return "derivative_not_marked"
+    if stem_case and stem_case[0] == "type2":
+        return "type2_source"
+    return "seed"
+
+
+def _dispatch_recorded(
+    ledger,
+    via: str,
+    node_name: Optional[str],
+    action_type: Optional[ClassifierActionType],
+    action_modifier: Optional[str],
+    pipeline_name: str,
+    image_path: str,
+    callbacks: ActionCallbacks,
+    base_directory: Optional[str],
+    **kwargs,
+) -> str:
+    """_dispatch_action, with the dispatch and its result recorded in *ledger*
+    when there is one. *via* says what decided the action ("node",
+    "default", "default_reject", "preferred_missing")."""
+    # An exhausted walk with no default_action does nothing, which the
+    # decision's terminal already records; a REJECT without
+    # default_reject_action is kept so the REJECT shows as doing nothing.
+    record = (
+        ledger.action_started(via, node_name, action_type, action_modifier, image_path)
+        if ledger is not None and not (via == "default" and action_type is None) else None
+    )
+    result = _dispatch_action(
+        action_type, action_modifier, pipeline_name, image_path, callbacks, base_directory,
+        **kwargs,
+    )
+    if record is not None:
+        ledger.action_finished(record, result)
+    return result
+
+
+def _skip_stem_group(
+    pipeline: ClassifierPipeline,
+    context: PipelineContext,
+    report: Optional[PipelineRunReport],
+    processed_stems: Optional[set],
+) -> PipelineFileResult:
+    """Report *context*'s skip_reason and mark its stem group done."""
+    if config.debug:
+        logger.debug("Pipeline %r: %s", pipeline.name, context.skip_reason)
+    ledger = _ledger_of(report)
+    if ledger is not None:
+        ledger.decision_skipped(context.skip_code)
+    if report:
+        report.add("INFO", _("Preferred source"), context.reached_path, context.skip_reason,
+                   data={"preferred_source_skip": True})
+    if processed_stems is not None and context.base_stem:
+        processed_stems.add(context.base_stem)
+    return PipelineFileResult(context=context)
+
+
+def _presence_checks(condition) -> list:
+    """The conditions in *condition* that test which files of the stem group
+    already exist: RelatedImageCondition, and BaseStemMatchCondition outside
+    its overflow mode. Taken from the condition itself, nested ANDs, or a NOT
+    of one of them; not from under OR/XOR, which cannot be checked apart from
+    their other operands."""
+    if isinstance(condition, RelatedImageCondition):
+        return [condition]
+    if isinstance(condition, BaseStemMatchCondition):
+        overflow_mode = condition.max_stem_group_size != 0 or not (
+            condition.search_directory or condition.use_working_directory
+        )
+        return [] if overflow_mode else [condition]
+    if isinstance(condition, CompositeCondition):
+        if condition.operator == "AND":
+            return [c for sub in condition.sub_conditions for c in _presence_checks(sub)]
+        if condition.operator == "NOT" and len(condition.sub_conditions) == 1:
+            return [condition] if _presence_checks(condition.sub_conditions[0]) else []
+    return []
+
+
+def _generate_nodes(pipeline: ClassifierPipeline, suffix: str) -> list:
+    """Enabled nodes whose on_match dispatches GENERATE for *suffix*."""
+    return [
+        node for node in pipeline.nodes
+        if node.enabled
+        and node.on_match.outcome_type in (OutcomeType.EXECUTE, OutcomeType.EXECUTE_AND_CONTINUE)
+        and node.on_match.action_type == ClassifierActionType.GENERATE
+        and node.on_match.action_modifier == suffix
+    ]
+
+
+def _category_unfilled(
+    pipeline: ClassifierPipeline,
+    nodes: list,
+    source_path: str,
+    context: PipelineContext,
+    base_directory: Optional[str],
+    report: Optional[PipelineRunReport],
+    checks_out: Optional[list] = None,
+) -> bool:
+    """Whether one of *nodes* passes all its presence checks for *source_path*.
+
+    Every other condition counts as passed: it judges the content of the file
+    evaluated, and with the preferred file missing there is none to judge.
+    *source_path* need not exist; the presence checks go by its name.
+
+    *checks_out*, when given, receives one dict per node checked (node name,
+    each check's summary and result, or the error), for the post-mortem.
+    """
+    is_seed = context.base_stem is not None and (
+        os.path.splitext(os.path.basename(source_path))[0].lower() == context.base_stem.lower()
+    )
+    for node in nodes:
+        checked: list = []
+        if checks_out is not None:
+            checks_out.append({"node": node.name, "checks": checked})
+        try:
+            passed = True
+            for check in _presence_checks(node.condition):
+                matched = _evaluate_condition(
+                    check, source_path, {}, {}, base_directory,
+                    node_name=node.name, report=report,
+                    pipeline_categories=list(pipeline.category_map.values()),
+                    is_seed=is_seed,
+                    output_root=pipeline.output_root,
+                    context=context,
+                )[0]
+                checked.append({"check": _condition_label(check), "matched": bool(matched)})
+                if not matched:
+                    passed = False
+                    break
+            if passed:
+                return True
+        except Exception as e:
+            logger.exception(
+                "Pipeline %r: error in presence check of node %r on %s — treating as filled",
+                pipeline.name, node.name, source_path,
+            )
+            if checks_out is not None:
+                checks_out[-1]["error"] = f"{type(e).__name__}: {e}"
+    return False
+
+
+def _generate_missing_preferred(
+    pipeline: ClassifierPipeline,
+    context: PipelineContext,
+    callbacks: ActionCallbacks,
+    *,
+    base_directory: Optional[str],
+    report: Optional[PipelineRunReport],
+    generate_queue: Optional[DebouncedGenerateQueue],
+    processed_stems: Optional[set],
+    dry_run: bool,
+) -> PipelineFileResult:
+    """Request the missing preferred file from the seed, then every other
+    category from the path the preferred file is expected at.
+
+    A category is requested when one of its GENERATE nodes passes its presence
+    checks (_category_unfilled): the preferred category on the seed, the
+    others on the expected path. The seed's category is never requested, and
+    no other node condition is evaluated. Nothing is requested, and the group
+    is skipped, when the preferred category has no such node or is already
+    filled, or in a batch run when the seed is not filed. The requests made
+    from the expected path depend on Teikr running them after the preferred
+    one, and on it writing the preferred file under that name into the working
+    directory (move_to_working_dir); none of this can be checked here. The
+    stem group is marked done either way.
+    """
+    seed = context.seed_path
+    expected = context.preferred_to_generate
+    wanted = os.path.basename(expected)
+    ledger = _ledger_of(report)
+
+    def skip(reason: str, code: str) -> PipelineFileResult:
+        return _skip_stem_group(
+            pipeline, dataclasses.replace(context, skip_reason=reason, skip_code=code),
+            report, processed_stems,
+        )
+
+    def unfilled(nodes: list, source_path: str, suffix: str) -> bool:
+        checks: Optional[list] = [] if ledger is not None else None
+        result = _category_unfilled(
+            pipeline, nodes, source_path, context, base_directory, report, checks_out=checks,
+        )
+        if ledger is not None:
+            ledger.presence_checked(suffix, source_path, result, checks)
+        return result
+
+    if processed_stems is not None:
+        stem_case: list = []
+        should_evaluate, _should_mark_done = _resolve_stem_group(
+            seed, context.base_stem, True, require_filed_seed=True, case_out=stem_case,
+        )
+        if ledger is not None:
+            ledger.decision_stem_resolved(stem_case[0] if stem_case else None, evaluate=None)
+        if not should_evaluate:
+            return skip(_("Seed {0} is not filed in any related-image directory; preferred "
+                          "source file {1} not generated, stem group skipped.").format(
+                os.path.basename(seed), wanted), "seed_not_filed")
+
+    preferred_nodes = _generate_nodes(pipeline, context.preferred_suffix)
+    if not preferred_nodes:
+        return skip(_("No preferred source file {0}, and no enabled GENERATE node for category "
+                      "'{1}' to generate it; stem group skipped.").format(
+            wanted, context.preferred_target_category), "no_generate_node_for_preferred")
+    if not unfilled(preferred_nodes, seed, context.preferred_suffix):
+        return skip(_("No preferred source file {0}, and category '{1}' is already filled for "
+                      "this stem group; stem group skipped.").format(
+            wanted, context.preferred_target_category), "preferred_already_filled")
+
+    requests = [(seed, context.preferred_suffix)]
+    excluded = {context.preferred_suffix, context.seed_suffix}
+    for suffix in dict.fromkeys(node.on_match.action_modifier for node in pipeline.nodes):
+        if not suffix or suffix in excluded:
+            continue
+        nodes = _generate_nodes(pipeline, suffix)
+        if nodes and unfilled(nodes, expected, suffix):
+            requests.append((expected, suffix))
+    if ledger is not None:
+        ledger.decision_preferred_requested(expected)
+
+    if config.debug:
+        logger.debug(
+            "Pipeline %r: preferred file %s missing, requesting %s",
+            pipeline.name, expected, [(os.path.basename(p), s) for p, s in requests],
+        )
+    if report:
+        report.add(
+            "INFO", _("Preferred source"), context.reached_path,
+            _("Preferred source file {0} missing; requested from seed {1}, then {2} "
+              "from it.").format(
+                wanted, os.path.basename(seed),
+                ", ".join(s for _p, s in requests[1:]) or _("no other category"),
+            ),
+            data={"preferred_source_generate": True},
+        )
+    # The working directory, not base_directory (the scanned root, which a
+    # recursive scan can leave above it): with move_to_working_dir that is
+    # where the preferred file is written, so where the expected path points.
+    for path, suffix in requests:
+        _dispatch_recorded(
+            ledger, "preferred_missing", None,
+            ClassifierActionType.GENERATE,
+            suffix,
+            pipeline.name,
+            path,
+            callbacks,
+            context.working_dir,
+            generate_queue=generate_queue,
+            move_to_working_dir=pipeline.move_to_working_dir,
+            dry_run=dry_run,
+            output_root=pipeline.output_root,
+        )
+    if processed_stems is not None and context.base_stem:
+        processed_stems.add(context.base_stem)
+    return PipelineFileResult(action=ClassifierActionType.GENERATE, context=context)
 
 
 def run_single_node(
@@ -646,6 +957,47 @@ def _evaluate_condition(
     output_root: str = "",
     sampling: Optional[FrameSampling] = None,
     context: Optional[PipelineContext] = None,
+    trace: Optional[ConditionTrace] = None,
+) -> tuple[bool, object]:
+    """Return (matched, score); see _evaluate_untraced.
+
+    *trace*, when given, records this condition's result, and through
+    composites and groups every sub-condition's, for the post-mortem.
+    """
+    kwargs = dict(
+        node_name=node_name, report=report, pipeline_categories=pipeline_categories,
+        is_seed=is_seed, output_root=output_root, sampling=sampling, context=context,
+    )
+    if trace is None:
+        return _evaluate_untraced(
+            condition, image_path, node_results, node_scores, base_directory, **kwargs)
+    trace.enter()
+    try:
+        result = _evaluate_untraced(
+            condition, image_path, node_results, node_scores, base_directory,
+            trace=trace, **kwargs)
+    except Exception as e:
+        trace.leave(condition, None, None, error=f"{type(e).__name__}: {e}")
+        raise
+    trace.leave(condition, result[0], result[1])
+    return result
+
+
+def _evaluate_untraced(
+    condition,
+    image_path: str,
+    node_results: dict[str, bool],
+    node_scores: dict[str, object],
+    base_directory: Optional[str] = None,
+    *,
+    node_name: str = "",
+    report: Optional[PipelineRunReport] = None,
+    pipeline_categories: list = [],
+    is_seed: bool = False,
+    output_root: str = "",
+    sampling: Optional[FrameSampling] = None,
+    context: Optional[PipelineContext] = None,
+    trace: Optional[ConditionTrace] = None,
 ) -> tuple[bool, object]:
     """Return (matched, score). Score is a raw float where available, else None.
 
@@ -742,13 +1094,13 @@ def _evaluate_condition(
         return _eval_composite(condition, image_path, node_results, node_scores, base_directory,
                                report=report, pipeline_categories=pipeline_categories,
                                is_seed=is_seed, node_name=node_name, output_root=output_root,
-                               sampling=sampling, context=context)
+                               sampling=sampling, context=context, trace=trace)
 
     if isinstance(condition, GroupCondition):
         return _eval_group(condition, node_name, image_path, node_results, node_scores,
                            base_directory, report=report, pipeline_categories=pipeline_categories,
                            is_seed=is_seed, output_root=output_root, sampling=sampling,
-                           context=context)
+                           context=context, trace=trace)
 
     if isinstance(condition, GroupChildResultCondition):
         key = f"{condition.group_node_name}/{condition.child_node_name}"
@@ -1400,6 +1752,7 @@ def _eval_group(
     output_root: str = "",
     sampling: Optional[FrameSampling] = None,
     context: Optional[PipelineContext] = None,
+    trace: Optional[ConditionTrace] = None,
 ) -> tuple[bool, object]:
     """Evaluate every child node and store results under '<outer>/<child>' keys."""
     for child in condition.nodes:
@@ -1409,7 +1762,7 @@ def _eval_group(
                 child.condition, image_path, node_results, node_scores, base_directory,
                 node_name=key, report=report, pipeline_categories=pipeline_categories,
                 is_seed=is_seed, output_root=output_root, sampling=sampling,
-                context=context,
+                context=context, trace=trace,
             )
         except Exception:
             logger.exception(
@@ -1446,12 +1799,14 @@ def _eval_composite(
     output_root: str = "",
     sampling: Optional[FrameSampling] = None,
     context: Optional[PipelineContext] = None,
+    trace: Optional[ConditionTrace] = None,
 ) -> tuple[bool, object]:
     sub_results = [
         _evaluate_condition(sub, image_path, node_results, node_scores, base_directory,
                             node_name=node_name, report=report,
                             pipeline_categories=pipeline_categories, is_seed=is_seed,
-                            output_root=output_root, sampling=sampling, context=context)[0]
+                            output_root=output_root, sampling=sampling, context=context,
+                            trace=trace)[0]
         for sub in condition.sub_conditions
     ]
     op = condition.operator
@@ -1483,13 +1838,19 @@ def _dispatch_action(
     move_to_working_dir: bool = True,
     dry_run: bool = False,
     output_root: str = "",
-) -> None:
+) -> str:
+    """Carry out *action_type* and return a code for what happened: "none",
+    "dry_run", "dispatched", "queued", "no_callback", "already_at_target",
+    "target_unresolved", "target_create_failed", "file_action_failed",
+    "delete_failed" or "not_implemented"."""
     # dry_run: the caller only wants the would-be action type (advisory
     # prevalidation for external-context display); execute nothing.
     # output_root: the pipeline's; a relative MOVE/COPY target resolves
     # against it.
-    if action_type is None or dry_run:
-        return
+    if action_type is None:
+        return "none"
+    if dry_run:
+        return "dry_run"
 
     hide_callback = callbacks.hide_callback
     notify_callback = callbacks.notify_callback
@@ -1500,6 +1861,7 @@ def _dispatch_action(
     _notify = notify_callback or (lambda *a, **kw: None)
     base_message = pipeline_name + _(" detected")
 
+    result = "dispatched"
     if action_type == ClassifierActionType.SKIP:
         _notify(
             "\n" + base_message + _(" - skipped"),
@@ -1509,6 +1871,8 @@ def _dispatch_action(
     elif action_type == ClassifierActionType.HIDE:
         if hide_callback:
             hide_callback(image_path)
+        else:
+            result = "no_callback"
         _notify(
             "\n" + base_message + _(" - hidden"),
             base_message=base_message, action_type=ActionType.SYSTEM, is_manual=False,
@@ -1523,6 +1887,8 @@ def _dispatch_action(
     elif action_type == ClassifierActionType.ADD_MARK:
         if add_mark_callback:
             add_mark_callback(image_path)
+        else:
+            result = "no_callback"
         _notify(
             "\n" + base_message + _(" - marked"),
             base_message=base_message, action_type=ActionType.SYSTEM, is_manual=False,
@@ -1537,14 +1903,14 @@ def _dispatch_action(
                     "output root; %s skipped",
                     pipeline_name, action_type.value, action_modifier, image_path,
                 )
-                return
+                return "target_unresolved"
         else:
             target_directory = base_directory
         if not target_directory:
             logger.error(
                 "Pipeline %r: MOVE/COPY has no target directory", pipeline_name
             )
-            return
+            return "target_unresolved"
         if not os.path.exists(target_directory):
             try:
                 os.makedirs(target_directory, exist_ok=True)
@@ -1552,12 +1918,14 @@ def _dispatch_action(
                 logger.error(
                     "Pipeline %r: could not create %s: %s", pipeline_name, target_directory, e
                 )
-                return
+                return "target_create_failed"
         already_at_target = (
             os.path.normpath(os.path.dirname(image_path))
             == os.path.normpath(target_directory)
         )
-        if not already_at_target:
+        if already_at_target:
+            result = "already_at_target"
+        else:
             from files.file_action import FileAction
             from utils.utils import Utils
             move_fn = (
@@ -1581,6 +1949,7 @@ def _dispatch_action(
                     "Pipeline %r: file action failed for %s -> %s: %s",
                     pipeline_name, image_path, target_directory, e,
                 )
+                result = "file_action_failed"
 
     elif action_type == ClassifierActionType.DELETE:
         _notify(
@@ -1595,6 +1964,7 @@ def _dispatch_action(
             logger.error(
                 "Pipeline %r: delete failed for %s: %s", pipeline_name, image_path, e
             )
+            result = "delete_failed"
 
     elif action_type == ClassifierActionType.BLUR:
         _notify(
@@ -1603,6 +1973,8 @@ def _dispatch_action(
         )
         if blur_callback:
             blur_callback(image_path)
+        else:
+            result = "no_callback"
 
     elif action_type == ClassifierActionType.GENERATE:
         _notify(
@@ -1613,8 +1985,11 @@ def _dispatch_action(
             target_dir = (base_directory or os.path.dirname(image_path)) if move_to_working_dir else None
             if generate_queue is not None:
                 generate_queue.submit(generate_callback, image_path, action_modifier or None, target_dir=target_dir)
+                result = "queued"
             else:
                 generate_callback(image_path, action_modifier or None, target_dir=target_dir)
+        else:
+            result = "no_callback"
 
     elif action_type == ClassifierActionType.SCRAMBLE:
         _notify(
@@ -1623,6 +1998,8 @@ def _dispatch_action(
         )
         if scramble_callback:
             scramble_callback(image_path, action_modifier or None)
+        else:
+            result = "no_callback"
 
     else:
         # TODO: ROTATE is implemented for ClassifierAction/Prevalidation
@@ -1636,3 +2013,5 @@ def _dispatch_action(
             "Pipeline %r: action type %s is not implemented in the pipeline engine, skipping",
             pipeline_name, action_type,
         )
+        result = "not_implemented"
+    return result

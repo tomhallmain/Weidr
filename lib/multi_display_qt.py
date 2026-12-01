@@ -718,7 +718,7 @@ class SmartMainWindow(QMainWindow):
         Initialize a SmartMainWindow.
         
         Args:
-            parent: Parent widget (usually None for main window)
+            parent: Parent widget (None for a main window)
             restore_geometry: If True, save/restore window geometry across sessions using app_info_cache
             **kwargs: Additional arguments passed to QMainWindow constructor
         """

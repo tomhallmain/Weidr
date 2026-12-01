@@ -10317,10 +10317,6 @@ msgstr ""
 msgid "No base stem could be determined for {0}; preferred source file lookup skipped."
 msgstr ""
 
-#: src/compare/pipeline_context.py:166
-msgid "No preferred source file {0} for {1}; stem group skipped."
-msgstr ""
-
 #: src/compare/pipeline_context.py:173
 msgid "Several preferred source files {0} ({1}); stem group skipped."
 msgstr ""
@@ -10366,9 +10362,41 @@ msgid "Preferred source file evaluated in place of {0}"
 msgstr ""
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:2112
-msgid "Evaluate and generate from each stem group's file of this category instead of the seed. Stem groups without that file are skipped. Requires stem group deduplication."
+msgid "Evaluate and generate from each stem group's file of this category instead of the seed. When that file is missing, it is generated from the seed, and the other unfilled categories from it. Requires stem group deduplication."
 msgstr ""
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:2117
 msgid "Preferred source category:"
+msgstr ""
+
+#: src/compare/pipeline_context.py:185
+msgid "No preferred source file {0} for {1}, and no seed in the working directory to generate it from; stem group skipped."
+msgstr ""
+
+#: src/compare/pipeline_context.py:194
+msgid "No preferred source file {0} for {1}, and seed {2} has a media type this pipeline does not apply to; stem group skipped."
+msgstr ""
+
+#: src/compare/classifier_pipeline_runner.py:681
+msgid "Seed {0} is not filed in any related-image directory; preferred source file {1} not generated, stem group skipped."
+msgstr ""
+
+#: src/compare/classifier_pipeline_runner.py:687
+msgid "No preferred source file {0}, and no enabled GENERATE node for category '{1}' to generate it; stem group skipped."
+msgstr ""
+
+#: src/compare/classifier_pipeline_runner.py:691
+msgid "No preferred source file {0}, and category '{1}' is already filled for this stem group; stem group skipped."
+msgstr ""
+
+#: src/compare/classifier_pipeline_runner.py:712
+msgid "Preferred source file {0} missing; requested from seed {1}, then {2} from it."
+msgstr ""
+
+#: src/compare/classifier_pipeline_runner.py:715
+msgid "no other category"
+msgstr ""
+
+#: src/ui/compare/classifier_pipelines_tab_qt.py:840
+msgid "Preferred source file {0} missing; requested from the seed."
 msgstr ""

@@ -8,7 +8,7 @@ inside compare_wrapper._sync_result_after_deletion -> `if v[0] in active_group_i
 Root cause: in GROUP mode, CompareResult.files_grouped maps
 {file_index: (group_index, score)}, so `v[0]` is the group index. But in
 SEARCH mode, files_grouped maps {filepath: score} -- a flat dict keyed by
-path with a plain (often numpy) scalar score as the value -- so `v[0]`
+path with a plain (possibly numpy) scalar score as the value -- so `v[0]`
 indexes into the scalar itself and raises.
 """
 from __future__ import annotations

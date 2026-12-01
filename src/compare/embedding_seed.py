@@ -33,10 +33,8 @@ class EmbeddingSeed:
     """
     A detached prototype embedding vector plus metadata.
 
-    The design doc's illustrative schema nests the vectors under a
-    ``vectors: {positive, negative}`` dict; here they're flattened to
-    ``positive``/``negative`` attributes directly, matching this codebase's
-    flat-field convention for persisted records (Lookahead, DirectoryProfile).
+    The vectors are flat ``positive``/``negative`` attributes, the
+    convention for persisted records here (Lookahead, DirectoryProfile).
     """
 
     seeds: List['EmbeddingSeed'] = []

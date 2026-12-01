@@ -62,6 +62,9 @@ class PipelineRunReport:
         # count; the full records go to the run dump.
         self._decisions: list[dict] = []
         self._lock = Lock()
+        # A batch run's post-mortem ledger (compare.pipeline_post_mortem),
+        # which the runner reports to through this report; None elsewhere.
+        self.ledger = None
 
     @staticmethod
     def _is_seed_category_skip(msg: PipelineMessage) -> bool:
@@ -86,11 +89,16 @@ class PipelineRunReport:
         image_path: str,
         detail: str,
         data: Optional[Any] = None,
-    ) -> None:
+    ) -> int:
+        """Add a message and return its index in messages()."""
         if severity not in self.SEVERITIES:
             logger.warning("PipelineRunReport.add: unknown severity %r", severity)
         with self._lock:
+            index = len(self._messages)
             self._messages.append(PipelineMessage(severity, node, image_path, detail, data))
+        if self.ledger is not None:
+            self.ledger.message_added(index, image_path)
+        return index
 
     def add_decision(self, record: dict) -> None:
         """Record one file's pipeline decision (see compare.pipeline_decision_record)."""

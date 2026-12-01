@@ -6,8 +6,7 @@ Remuxing with stream copy plus ``-map_metadata -1`` strips global/container tags
 without re-encoding; use :func:`ffprobe_json` (or ``ffprobe`` in a shell) later
 for a details UI and to verify strips.
 
-Reading rich tags in Python often goes through **ffprobe** (same install as ffmpeg)
-or ExifTool; see project notes on format coverage.
+Rich tags can be read through **ffprobe** (same install as ffmpeg) or ExifTool.
 
 Use :meth:`VideoOps.merge_ffprobe_tag_dicts`, :meth:`VideoOps.ffprobe_video_mode_and_dims`,
 and :meth:`VideoOps.ffprobe_prompt_fields_from_tags` to interpret :meth:`VideoOps.ffprobe_json` output.
@@ -1129,8 +1128,8 @@ def probe_has_video_stream(path: str) -> bool:
     A stream with ``disposition.attached_pic == 1`` (e.g. an embedded MP3/FLAC
     cover) is a still image, not a video, and is excluded. Checks via ffprobe
     first; falls back to PyAV then OpenCV (existing logic) when ffprobe is
-    unavailable or fails. Falls back to True when nothing is available so
-    callers are never worse off than before this guard existed.
+    unavailable or fails. Falls back to True when nothing is available, so
+    the stream is treated as video when it can't be checked.
     """
     try:
         mtime = os.path.getmtime(path)

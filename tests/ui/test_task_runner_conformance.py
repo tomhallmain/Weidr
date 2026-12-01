@@ -75,9 +75,8 @@ class TestControllerUsesTheStrategy:
         assert "_runner.is_running()" in source
 
     def test_run_with_progress_names_cancellation_explicitly(self):
-        # The historical behaviour is that a cancelled compare is not an error.
-        # Passing the type explicitly is what keeps that true once the worker
-        # no longer hardcodes it.
+        # A cancelled compare is not an error. The worker doesn't hardcode the
+        # exception type, so the caller has to pass it.
         source = _method_source(SearchController, "_run_with_progress")
         assert "cancelled_exceptions=" in source
         assert "CompareCancelled" in source

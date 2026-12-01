@@ -1830,6 +1830,8 @@ class _OutcomeEditorWidget(QGroupBox):
         self._modifier_row.addWidget(mod_browse)
         self._exec_row.addLayout(self._modifier_row)
         layout.addLayout(self._exec_row)
+        # The action the modifier field's text belongs to.
+        self._modifier_action = self._action_combo.currentData()
 
         self._update_dependent_visibility(self._type_combo.currentText())
 
@@ -1846,6 +1848,17 @@ class _OutcomeEditorWidget(QGroupBox):
     def _on_action_changed(self, _: int) -> None:
         action = self._action_combo.currentData()
         needs_dir = isinstance(action, ClassifierActionType) and action.requires_target_directory()
+        previous = self._modifier_action
+        if action != previous:
+            # A modifier means something different per action (a MOVE/COPY
+            # target directory, a GENERATE edit suffix, a SCRAMBLE mode), and
+            # it stays hidden for every action but MOVE/COPY; carried over it
+            # would be saved under the new action unseen.
+            previous_needs_dir = (isinstance(previous, ClassifierActionType)
+                                  and previous.requires_target_directory())
+            if not (needs_dir and previous_needs_dir):
+                self._modifier_edit.clear()
+            self._modifier_action = action
         for i in range(self._modifier_row.count()):
             item = self._modifier_row.itemAt(i)
             if item and item.widget():
@@ -1901,6 +1914,10 @@ class _OutcomeEditorWidget(QGroupBox):
             if outcome.action_type:
                 _combo_set_data(self._action_combo, outcome.action_type)
             self._modifier_edit.setText(outcome.action_modifier or "")
+        else:
+            # The widget is reused across nodes: drop the last node's modifier.
+            self._modifier_edit.clear()
+        self._modifier_action = self._action_combo.currentData()
         self._update_dependent_visibility(self._type_combo.currentText())
 
     def get_outcome(self) -> NodeOutcome:
@@ -2110,7 +2127,8 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         self._preferred_target_category_combo = QComboBox()
         self._preferred_target_category_combo.setToolTip(
             _("Evaluate and generate from each stem group's file of this category "
-              "instead of the seed. Stem groups without that file are skipped. "
+              "instead of the seed. When that file is missing, it is generated from "
+              "the seed, and the other unfilled categories from it. "
               "Requires stem group deduplication.")
         )
         self._preferred_target_category_combo.currentTextChanged.connect(self._on_field_changed)

@@ -52,6 +52,10 @@ class PipelineRunOutcome:
     scrambles: list
     cancelled: bool = False
     dump_path: Optional[str] = None
+    # The stem-group post-mortem's bucket index (compare.pipeline_post_mortem.
+    # status_summary) when it is presented, else None; the full post-mortem
+    # is the dump's "post_mortem" block.
+    post_mortem: Optional[dict] = None
 
 
 def run_one_scramble(
@@ -64,6 +68,7 @@ def run_one_scramble(
 def make_scramble_batch_state(
     scramble_batch_size: int | None,
     on_flush: Optional[Callable[[], None]] = None,
+    on_result: Optional[Callable[[dict], None]] = None,
 ) -> tuple[list, object, object]:
     """Build the scramble-execution state for a pipeline run.
 
@@ -75,7 +80,8 @@ def make_scramble_batch_state(
 
     scramble_batch_size=None means no intermediate flushes; one flush at end-of-run.
     Setting pipeline_scramble_batch_size=0 in config produces None (inline-like behaviour).
-    on_flush, if given, is called after each non-empty flush.
+    on_flush, if given, is called after each non-empty flush. on_result, if
+    given, is called before it with {path: error text} for the items that failed.
     """
     all_scrambles: list[tuple[str, str | None]] = []
     flush_scrambles: list[tuple[str, str | None]] = []
@@ -89,14 +95,18 @@ def make_scramble_batch_state(
         # 4 workers: modest parallelism without saturating I/O alongside the scan loop.
         with ThreadPoolExecutor(max_workers=4) as pool:
             futures = [
-                pool.submit(run_one_scramble, path, modifier)
+                (path, pool.submit(run_one_scramble, path, modifier))
                 for path, modifier in batch
             ]
-            for f in futures:
+            failures: dict = {}
+            for path, f in futures:
                 try:
                     f.result()
-                except Exception:
+                except Exception as e:
                     logger.exception("Scramble batch item failed")
+                    failures[path] = f"{type(e).__name__}: {e}"
+        if on_result is not None:
+            on_result(failures)
         if on_flush is not None:
             on_flush()
 
@@ -113,6 +123,7 @@ def make_generate_batch_state(
     generation_type,
     generate_batch_size: int | None,
     on_flush: Optional[Callable[[], None]] = None,
+    on_result: Optional[Callable[[bool, Optional[str]], None]] = None,
 ) -> tuple[list, object, object]:
     """Build the generate-dispatch state for a pipeline run.
 
@@ -125,6 +136,7 @@ def make_generate_batch_state(
     generate_batch_size=None disables intermediate flushes; one dispatch happens
     at end-of-run.  Setting pipeline_generate_batch_size=0 in config produces None.
     on_flush, if given, is called after each non-empty dispatch, failed or not.
+    on_result, if given, is called before it with (succeeded, error text).
     """
     all_generates: list[tuple[str, str | None]] = []
     flush_generates: list[tuple[str, str | None, str | None]] = []
@@ -143,13 +155,17 @@ def make_generate_batch_state(
             }
             for path, suffix, tdir in batch
         ]
+        error = None
         try:
             from extensions.teikr_client import TeikrClient
             TeikrClient().run_batch(generation_type, batch_args)
-        except Exception:
+        except Exception as e:
             logger.exception(
                 "Intermediate generate batch failed; items in all_generates for rerun"
             )
+            error = f"{type(e).__name__}: {e}"
+        if on_result is not None:
+            on_result(error is None, error)
         if on_flush is not None:
             on_flush()
 
@@ -178,10 +194,12 @@ def write_pipeline_run_dump(
     pipeline, stats, report,
     all_generates=(), all_scrambles=(),
     run_info: Optional[dict] = None,
+    post_mortem: Optional[dict] = None,
 ) -> Optional[Path]:
     """Write the run's JSON dump to the log directory and return its path,
     or None if writing failed. *run_info* (run id, status, start time, ...)
-    is written as the dump's "run" block when given."""
+    is written as the dump's "run" block when given, *post_mortem*
+    (compare.pipeline_post_mortem) as its "post_mortem" block."""
     try:
         import json
         from datetime import datetime
@@ -231,6 +249,8 @@ def write_pipeline_run_dump(
         }
         if run_info is not None:
             dump["run"] = dict(run_info)
+        if post_mortem is not None:
+            dump["post_mortem"] = post_mortem
         ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in pipeline.name)
         dump_path = get_log_dir() / f"pipeline_run_{ts}_{safe_name}.json"
@@ -249,10 +269,10 @@ def _seed_summary(
 
     With a preferred source file configured (*substitution_enabled*), a group
     is handled by whichever member the run reaches first: summarize when its
-    nodes ran on the preferred file (naming the seed too) or when it was
-    skipped for lack of one. Members skipped by the group's done mark carry no
-    context and get none, even the seed. Without it, the seed's own run stands
-    for the group.
+    nodes ran on the preferred file (naming the seed too), when it was skipped,
+    or when the missing preferred file was requested. Members skipped by the
+    group's done mark carry no context and get none, even the seed. Without
+    it, the seed's own run stands for the group.
     """
     context = outcome.context
     if substitution_enabled:
@@ -263,7 +283,7 @@ def _seed_summary(
                 context.evaluated_path, outcome.action, messages_since,
                 seed_path=context.seed_path,
             )
-        if context.skip_reason is not None:
+        if context.skip_reason is not None or context.preferred_to_generate is not None:
             return report.format_seed_summary(image_path, outcome.action, messages_since)
         return None
     from files.related_image import extract_filename_base_stem
@@ -318,6 +338,7 @@ def run_pipeline_over_directories(
     from compare.action_callbacks import ActionCallbacks
     from compare.base_compare import gather_files
     from compare.classifier_pipeline_runner import run_pipeline_with_context
+    from compare.pipeline_post_mortem import StemGroupLedger
     from compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
     from files.related_image import (
         clear_base_stem_dir_cache,
@@ -326,6 +347,12 @@ def run_pipeline_over_directories(
     from utils.constants import ClassifierActionType
 
     directories = list(directories)
+    ledger = StemGroupLedger(
+        pipeline,
+        run_id=run_control.run_id if run_control is not None else None,
+        resumed_from=run_control.resumed_from if run_control is not None else None,
+        seeded_stems=run_control.seed_processed_stems() if run_control is not None else None,
+    )
 
     # 0 means "no intermediate flush" (single batch at end-of-run).
     _gen_cfg = config.pipeline_generate_batch_size
@@ -335,10 +362,12 @@ def run_pipeline_over_directories(
     all_generates, on_generate, dispatch_generate_batch = make_generate_batch_state(
         generation_type, _gen_cfg if _gen_cfg > 0 else None,
         on_flush=run_control.generates_flushed if run_control is not None else None,
+        on_result=ledger.generates_flushed,
     )
     all_scrambles, on_scramble, execute_scramble_batch = make_scramble_batch_state(
         _scr_cfg if _scr_cfg > 0 else None,
         on_flush=run_control.scrambles_flushed if run_control is not None else None,
+        on_result=ledger.scrambles_flushed,
     )
     if run_control is not None:
         base_on_generate, base_on_scramble = on_generate, on_scramble
@@ -352,6 +381,17 @@ def run_pipeline_over_directories(
             run_control.note_scramble(path, modifier)
             base_on_scramble(path, modifier)
 
+    # The ledger hears of each request before the callback, which may flush it.
+    unrecorded_on_generate, unrecorded_on_scramble = on_generate, on_scramble
+
+    def on_generate(path, edit_suffix=None, target_dir=None):
+        ledger.generate_queued(path, edit_suffix)
+        unrecorded_on_generate(path, edit_suffix, target_dir)
+
+    def on_scramble(path, modifier=None):
+        ledger.scramble_queued(path, modifier)
+        unrecorded_on_scramble(path, modifier)
+
     callbacks = ActionCallbacks(
         hide_callback=hide_callback,
         notify_callback=notify_callback,
@@ -364,6 +404,7 @@ def run_pipeline_over_directories(
     clear_base_stem_dir_cache()
     clear_generate_gate_cache()
     report = PipelineRunReport()
+    report.ledger = ledger
     total = 0
     errors = 0
     actions: dict[str, int] = {}
@@ -383,14 +424,17 @@ def run_pipeline_over_directories(
         for path, modifier in run_control.carried_scrambles():
             on_scramble(path, modifier)
 
-    for directory in directories:
+    for directory_index, directory in enumerate(directories):
         if run_control is not None:
             if run_control.is_cancelled():
                 cancelled = True
+                ledger.directories_not_scanned(directories[directory_index:])
                 break
             if run_control.is_directory_completed(directory):
+                ledger.directory_completed_earlier(directory)
                 continue
         files = pipeline.sort_files_for_run(list(gather_files(directory)))
+        ledger.directory_gathered(directory, files)
         files_by_directory[directory] = len(files)
         logger.info(
             "Pipeline %r: scanning %s — %d file(s)", pipeline.name, directory, len(files)
@@ -403,7 +447,9 @@ def run_pipeline_over_directories(
                     cancelled = True
                     break
                 if run_control.is_file_processed(image_path):
+                    ledger.file_skipped_resumed(image_path)
                     continue
+            ledger.file_started(image_path)
             try:
                 msg_snapshot = report.message_count()
                 outcome = run_pipeline_with_context(
@@ -422,9 +468,11 @@ def run_pipeline_over_directories(
                     )
                     if summary:
                         logger.info("Pipeline %r: %s", pipeline.name, summary)
-            except Exception:
+            except Exception as e:
                 errors += 1
                 logger.exception("Pipeline run error on %s", image_path)
+                ledger.file_error(image_path, e)
+            ledger.file_finished(image_path)
             if run_control is not None:
                 # A file that raised counts as processed too, so resuming
                 # doesn't retry it forever.
@@ -434,6 +482,7 @@ def run_pipeline_over_directories(
                     action_counts=actions, files_by_directory=files_by_directory,
                 )
         if cancelled:
+            ledger.directories_not_scanned(directories[directory_index + 1:])
             break
         if run_control is not None:
             run_control.directory_finished(directory)
@@ -463,6 +512,15 @@ def run_pipeline_over_directories(
     logger.info("\n%s", summary)
     dispatch_generate_batch()   # flush generate remainder
     execute_scramble_batch()    # flush scramble remainder
+    from compare.pipeline_run_control import CANCEL_SHUTDOWN
+    if not cancelled:
+        post_mortem_status = "completed"
+    elif run_control is not None and run_control.cancel_reason == CANCEL_SHUTDOWN:
+        post_mortem_status = "interrupted"
+    else:
+        post_mortem_status = "cancelled"
+    presented = post_mortem_status != "interrupted"
+    post_mortem = ledger.build(status=post_mortem_status, presented=presented)
     dump_path = None
     if write_dump:
         run_info = None
@@ -474,7 +532,10 @@ def run_pipeline_over_directories(
                 "resumed_from": run_control.resumed_from,
             }
         dump_path = write_pipeline_run_dump(
-            pipeline, stats, report, all_generates, all_scrambles, run_info=run_info)
+            pipeline, stats, report, all_generates, all_scrambles, run_info=run_info,
+            post_mortem=post_mortem)
+    dump_path_text = str(dump_path) if dump_path is not None else None
+    post_mortem_summary = _log_post_mortem(pipeline, post_mortem, dump_path_text, presented)
     if run_control is not None:
         run_control.final_checkpoint()
 
@@ -482,5 +543,27 @@ def run_pipeline_over_directories(
         stats=stats, report=report, summary=summary,
         generates=all_generates, scrambles=all_scrambles,
         cancelled=cancelled,
-        dump_path=str(dump_path) if dump_path is not None else None,
+        dump_path=dump_path_text,
+        post_mortem=post_mortem_summary,
     )
+
+
+def _log_post_mortem(pipeline, post_mortem: Optional[dict], dump_path: Optional[str],
+                     presented: bool) -> Optional[dict]:
+    """Log the post-mortem overview and return its status summary when it
+    is presented; for a run that isn't (shutdown), log one line pointing at
+    the dump. The bucket sections with their first groups are logged only
+    with config.debug2."""
+    from compare.pipeline_post_mortem import render_log_text, status_summary
+    if post_mortem is None:
+        return None
+    if not presented:
+        if dump_path:
+            logger.info(_("Pipeline {0}: the post-mortem of the interrupted run is in {1}").format(
+                pipeline.name, dump_path))
+        return None
+    try:
+        logger.info("\n%s", render_log_text(post_mortem, dump_path, detailed=config.debug2))
+    except Exception:
+        logger.exception(_("The pipeline run's post-mortem could not be logged."))
+    return status_summary(post_mortem, dump_path)

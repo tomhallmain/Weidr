@@ -193,8 +193,8 @@ class EmbeddingPrototype:
         """
         Cache a prototype embedding.
         
-        Note: file_list is no longer stored to reduce memory usage. The file_list_id
-        (which is a hash of the file paths) is sufficient for identification.
+        The file list itself is not stored, to save memory: file_list_id
+        (a hash of the file paths) is sufficient for identification.
         
         Args:
             file_list_id: Unique ID for this file configuration (hash of file paths)
@@ -362,7 +362,7 @@ class EmbeddingPrototype:
         if abs_dir not in _directory_caches:
             # Intentionally shares image_embeddings_clip.pkl with CompareEmbeddingClip so
             # embeddings computed by a regular compare run are reused here and vice versa.
-            # Concurrent writes to the same directory are unlikely in practice.
+            # Concurrent writes to the same directory are not guarded against.
             _directory_caches[abs_dir] = CompareData(base_dir=abs_dir, data_filename="image_embeddings_clip.pkl")
             _directory_caches[abs_dir].load_data(overwrite=False)
             _cache_access_times[abs_dir] = current_time

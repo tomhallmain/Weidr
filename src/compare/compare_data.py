@@ -145,7 +145,7 @@ class CompareData:
         if self.file_data_dict is not None:
             total_size += sys.getsizeof(self.file_data_dict)
             # Estimate size of embeddings (each embedding is a list of floats)
-            # CLIP embeddings are typically 512 floats = ~2KB per embedding
+            # A 512-float CLIP embedding is ~2KB
             for rel_path, embedding in self.file_data_dict.items():
                 total_size += sys.getsizeof(rel_path)  # Path string
                 total_size += sys.getsizeof(embedding)  # List of floats

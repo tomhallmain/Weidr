@@ -8,7 +8,7 @@ with WindowManager.add_secondary_window mocked out, so no second real window
 is spawned. base_dir is always None here -- deliberately: the file list spans
 wherever its files actually live, not one directory, and a derived directory
 would incorrectly scope base_dir-keyed prevalidations to whatever directory
-happened to be most common (see design doc section 5). The compare engine's
+happened to be most common. The compare engine's
 own internal base_dir gets a designated substitute elsewhere -- see
 TestFileListCompareArgs in tests/ui/test_search_controller_advanced.py.
 

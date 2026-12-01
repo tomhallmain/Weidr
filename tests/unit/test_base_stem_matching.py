@@ -237,7 +237,7 @@ class TestFindFilesByBaseStemCache:
         d = _write(tmp_path, "stem_a.jpg")
         find_files_by_base_stem([str(tmp_path)], "stem", use_cache=True)
         (tmp_path / "stem_b.jpg").write_bytes(b"")
-        # Fake the cached timestamp to be expired (cache is now a 3-tuple)
+        # Fake the cached timestamp to be expired (cache entries are 3-tuples)
         norm = os.path.normpath(os.path.abspath(str(tmp_path)))
         entries, stems, _ = _ri_mod._base_stem_dir_cache[norm]
         _ri_mod._base_stem_dir_cache[norm] = (

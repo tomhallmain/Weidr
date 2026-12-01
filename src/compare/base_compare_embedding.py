@@ -29,7 +29,7 @@ def cluster_group_indexes(centroids: dict, threshold: float) -> list:
     chain of barely-connected groups collapses into one giant supergroup.
 
     O(g^2) pairwise pre-computation followed by iterative merging; g is the
-    number of groups, which is typically far smaller than the file count.
+    number of groups, at most the file count.
 
     Returns a list of clusters, each a list of group_index values. Order is
     arbitrary; callers that care about ordering (see compute_supergroups)

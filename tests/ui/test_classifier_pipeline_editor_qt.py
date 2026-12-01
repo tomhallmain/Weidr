@@ -768,6 +768,42 @@ class TestOutcomeEditorWidget:
         assert out.action_type == ClassifierActionType.GENERATE
         assert out.action_modifier == "_apple"
 
+    def test_switching_action_clears_hidden_modifier(self, qtbot):
+        """A GENERATE suffix must not be saved under another action unseen."""
+        w = _OutcomeEditorWidget("On match:")
+        qtbot.addWidget(w)
+        w.load(NodeOutcome(OutcomeType.EXECUTE_AND_CONTINUE,
+                           action_type=ClassifierActionType.GENERATE, action_modifier="_apple"), [])
+        w._action_combo.setCurrentIndex(w._action_combo.findData(ClassifierActionType.MOVE))
+        assert w.get_outcome().action_modifier is None
+
+    def test_switching_to_generate_drops_target_directory(self, qtbot):
+        w = _OutcomeEditorWidget("On match:")
+        qtbot.addWidget(w)
+        w.load(NodeOutcome(OutcomeType.EXECUTE, action_type=ClassifierActionType.MOVE,
+                           action_modifier="/target/dir"), [])
+        w._action_combo.setCurrentIndex(w._action_combo.findData(ClassifierActionType.GENERATE))
+        assert w.get_outcome().action_modifier is None
+
+    def test_move_to_copy_keeps_target_directory(self, qtbot):
+        w = _OutcomeEditorWidget("On match:")
+        qtbot.addWidget(w)
+        w.load(NodeOutcome(OutcomeType.EXECUTE, action_type=ClassifierActionType.MOVE,
+                           action_modifier="/target/dir"), [])
+        w._action_combo.setCurrentIndex(w._action_combo.findData(ClassifierActionType.COPY))
+        assert w.get_outcome().action_modifier == "/target/dir"
+
+    def test_loading_outcome_without_action_drops_previous_modifier(self, qtbot):
+        """The widget is reused across nodes; a later EXECUTE must not inherit
+        the modifier of the node loaded before."""
+        w = _OutcomeEditorWidget("On match:")
+        qtbot.addWidget(w)
+        w.load(NodeOutcome(OutcomeType.EXECUTE_AND_CONTINUE,
+                           action_type=ClassifierActionType.GENERATE, action_modifier="_apple"), [])
+        w.load(NodeOutcome(OutcomeType.CONTINUE), [])
+        w._type_combo.setCurrentIndex(w._type_combo.findData(OutcomeType.EXECUTE))
+        assert w.get_outcome().action_modifier is None
+
     def test_execute_and_continue_shows_action_combo(self, qtbot):
         """Action combo must be visible when EXECUTE_AND_CONTINUE is selected."""
         w = _OutcomeEditorWidget("On match:")

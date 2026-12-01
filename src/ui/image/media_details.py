@@ -1600,7 +1600,7 @@ class MediaDetails(SmartWindow):
     def _confirm_advisory_prevalidation(media_path: str, app_actions) -> bool:
         """Advisory prevalidation gate for external-context display (dry run).
 
-        Files shown in the temp canvas usually live outside the invoking
+        Files shown in the temp canvas can live outside the invoking
         window's base directory, so the normal base-dir-gated prevalidation
         (with actions and caching) does not apply. Instead run
         ClassifierActionsManager.advise_media — no gating, no actions, no

@@ -17,7 +17,6 @@ logger = get_logger("related_image")
 DEFAULT_NODE_ID = "LoadImage"
 
 # Module-level state for downstream related-image navigation.
-# These replace the class-level attributes that previously lived on MediaDetails.
 _downstream_index: int = 0
 _downstream_cache: dict = {}
 _downstream_browser = None  # FileBrowser, created lazily to avoid circular import at load time
@@ -365,7 +364,7 @@ def _find_same_directory_related_alias(image_path: str, related_image_path: str)
 
     When an external drive's letter changes (D:\\ -> F:\\) or an ancestor
     directory is renamed/moved, the stored pointer no longer exists on disk —
-    but the source image often sits right next to the image that references
+    but the source image can sit right next to the image that references
     it. If the trailing directory components of the pointer's directory and
     of image_path's own directory agree (up to two levels, drive/root
     excluded, case-insensitive), look for the pointer's basename beside
@@ -416,7 +415,7 @@ def get_related_image_path(
     elif not os.path.isfile(related_image_path):
         # Cheap rescue first, and before the check_extra_directories=False
         # early-out so the media details display benefits too: a pointer left
-        # stale by a drive-letter change or directory move often refers to a
+        # stale by a drive-letter change or directory move can refer to a
         # file sitting right beside the image.
         same_dir_alias = _find_same_directory_related_alias(image_path, related_image_path)
         if same_dir_alias is not None:
@@ -946,6 +945,11 @@ _base_stem_dir_cursor: dict[str, tuple[int, str]] = {}
 # names directly in the directory (no subdirectories), with the time it was
 # built. Same TTL as above; cleared alongside _base_stem_dir_cache.
 _exact_stem_dir_cache: dict[str, tuple[dict[str, list[str]], float]] = {}
+# Derived from _exact_stem_dir_cache for find_files_by_separated_suffix: each
+# stem with its separator runs collapsed to "_" → the lower-cased stems it
+# stands for, with the build time of the exact index it was derived from.
+_separated_stem_dir_cache: dict[str, tuple[dict[str, list[str]], float]] = {}
+_SEPARATOR_RUN_RE = re.compile(r"[\W_]+")
 
 
 def clear_base_stem_dir_cache(search_dir: str | None = None) -> None:
@@ -960,10 +964,12 @@ def clear_base_stem_dir_cache(search_dir: str | None = None) -> None:
         _base_stem_dir_cache.clear()
         _base_stem_dir_cursor.clear()
         _exact_stem_dir_cache.clear()
+        _separated_stem_dir_cache.clear()
     else:
         _base_stem_dir_cache.pop(search_dir, None)
         _base_stem_dir_cursor.pop(search_dir, None)
         _exact_stem_dir_cache.pop(search_dir, None)
+        _separated_stem_dir_cache.pop(search_dir, None)
 
 
 def find_files_by_exact_stem(directory: str, stem: str) -> list[str]:
@@ -975,6 +981,12 @@ def find_files_by_exact_stem(directory: str, stem: str) -> list[str]:
     find_files_by_base_stem cache would hold every file of every nested
     subdirectory again for each directory a run passes through.
     """
+    index, _built = _exact_stem_index(directory)
+    return [os.path.join(directory, name) for name in index.get(stem.lower(), ())]
+
+
+def _exact_stem_index(directory: str) -> tuple[dict[str, list[str]], float]:
+    """(lower-cased stem → file names, build time) for find_files_by_exact_stem."""
     cached = _exact_stem_dir_cache.get(directory)
     if cached is None or (time.time() - cached[1]) > _BASE_STEM_CACHE_TTL:
         index: dict[str, list[str]] = {}
@@ -989,7 +1001,53 @@ def find_files_by_exact_stem(directory: str, stem: str) -> list[str]:
             names.sort(key=str.lower)
         cached = (index, time.time())
         _exact_stem_dir_cache[directory] = cached
-    return [os.path.join(directory, name) for name in cached[0].get(stem.lower(), ())]
+    return cached
+
+
+def stem_has_separated_suffix(stem: str, base_stem: str, suffix: str) -> bool:
+    """Whether *stem* is *base_stem* + *suffix*, or *base_stem* + a run of
+    non-alphanumeric characters + *suffix* without its leading separators
+    ("x_fix", "x__fix" and "x - fix" for "x" and "_fix"), ignoring case.
+
+    The suffix itself must be complete: unlike _stem_matches_any_suffix, no
+    truncation and no variant number.
+    """
+    s, base = stem.lower(), base_stem.lower()
+    if s == base + suffix.lower():
+        return True
+    core = suffix.lower().lstrip("_ ")
+    if not core or not s.startswith(base) or not s.endswith(core):
+        return False
+    separator = s[len(base):len(s) - len(core)]
+    return bool(separator) and _SEPARATOR_RUN_RE.fullmatch(separator) is not None
+
+
+def find_files_by_separated_suffix(directory: str, base_stem: str, suffix: str) -> list[str]:
+    """Paths of files directly in *directory* whose stem passes
+    stem_has_separated_suffix: the exact *base_stem* + *suffix* name first,
+    then the others by name.
+
+    Uses find_files_by_exact_stem's directory index, plus a second index
+    derived from it with separator runs collapsed, so a lookup costs no scan.
+    """
+    index, built = _exact_stem_index(directory)
+    cached = _separated_stem_dir_cache.get(directory)
+    if cached is None or cached[1] != built:
+        separated: dict[str, list[str]] = {}
+        for stem in index:
+            separated.setdefault(_SEPARATOR_RUN_RE.sub("_", stem), []).append(stem)
+        cached = (separated, built)
+        _separated_stem_dir_cache[directory] = cached
+    core = suffix.lower().lstrip("_ ")
+    exact = (base_stem + suffix).lower()
+    candidates = set(cached[0].get(_SEPARATOR_RUN_RE.sub("_", f"{base_stem}_{core}".lower()), ()))
+    if exact in index:
+        candidates.add(exact)
+    stems = sorted(
+        (st for st in candidates if stem_has_separated_suffix(st, base_stem, suffix)),
+        key=lambda st: (st != exact, st),
+    )
+    return [os.path.join(directory, name) for st in stems for name in index[st]]
 
 
 def find_files_by_base_stem(

@@ -377,8 +377,8 @@ def _make_sample_cache_key(media_path: str, ratio: float) -> str:
 
 def _open_video_capture(path: str) -> cv2.VideoCapture:
     """
-    Prefer FFmpeg backend for file-backed video; default (e.g. MSMF on Windows) often
-    mishandles H.264/HEVC seek and returns blank frames after CAP_PROP_POS_FRAMES.
+    Prefer FFmpeg backend for file-backed video; default (e.g. MSMF on Windows) can
+    mishandle H.264/HEVC seek and returns blank frames after CAP_PROP_POS_FRAMES.
     """
     apis: List[int] = []
     ff = getattr(cv2, "CAP_FFMPEG", None)
@@ -425,7 +425,7 @@ def _configure_video_capture(cap: cv2.VideoCapture) -> None:
 
 def _normalize_decoded_frame(frame: Optional[np.ndarray]) -> Optional[np.ndarray]:
     """
-    Ensure uint8 BGR and even width/height. Odd dimensions and exotic dtypes often
+    Ensure uint8 BGR and even width/height. Odd dimensions and exotic dtypes can
     trigger libswscale \"Slice parameters … are invalid\" and black or corrupt output.
     """
     if frame is None or not hasattr(frame, "size") or frame.size == 0:
@@ -460,7 +460,7 @@ def _normalize_decoded_frame(frame: Optional[np.ndarray]) -> Optional[np.ndarray
 
 def _is_likely_decoder_blank(frame: np.ndarray) -> bool:
     """
-    Detect near-uniform black frames that commonly appear when random frame seek fails
+    Detect near-uniform black frames that can appear when random frame seek fails
     but decode still "succeeds". Deliberately ignores legitimately very dark scenes by
     requiring simultaneously low mean, low variance, and low channel peaks.
     """

@@ -202,7 +202,7 @@ class _DirectoryPickerCache:
                 opts = (part.opts or "").lower()
                 device = (part.device or "").strip()
 
-                # Skip pseudo/system mounts that add noise and are rarely useful.
+                # Skip pseudo/system mounts that only add noise.
                 if fs in {"proc", "sysfs", "devtmpfs", "devfs", "tmpfs", "overlay", "squashfs"}:
                     continue
                 if "loop" in device and "rw" not in opts:

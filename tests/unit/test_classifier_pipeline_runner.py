@@ -855,7 +855,7 @@ class TestRunPipelineControlFlow:
         assert run_pipeline(p, IMAGE, ActionCallbacks()) is None
 
     def test_node_results_available_to_later_nodes(self, monkeypatch):
-        """The CLIP-vs-model disagreement pattern from the design doc."""
+        """A later node reads an earlier node's result (CLIP-vs-model disagreement)."""
         # n1 (embedding): match → CONTINUE; n2 (node_result n1=True): match → EXECUTE
         import compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "multi_text_compare",

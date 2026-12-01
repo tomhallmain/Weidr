@@ -118,9 +118,12 @@ class ClassifierPipeline:
     # The category whose file, not the seed, is the source each stem group is
     # evaluated on: a key of category_map, its value being the suffix. When
     # set, a run replaces the file it reached with the working-directory file
-    # named base stem + that suffix, and skips the group when there is no such
-    # file. Kept apart from seed_category, which still names what the seed
-    # itself represents. Empty string = feature disabled.
+    # named base stem + that suffix, any separator run allowed before the
+    # suffix ("x__fix"; the first of several). When there is none, the run
+    # requests it from the seed and the other unfilled categories from it,
+    # without evaluating node conditions (classifier_pipeline_runner.
+    # _generate_missing_preferred). Kept apart from seed_category, which still
+    # names what the seed itself represents. Empty string = feature disabled.
     preferred_target_category: str = ""
     # File order for batch runs (see utils.constants.SortBy).  None = no sort --
     # gather_files' raw, unordered glob result is used as-is, which is the
@@ -663,7 +666,7 @@ class ClassifierPipeline:
         difference most of them cannot exhibit would be noise.
 
         Not raised with preferred_target_category set: every stem group is then
-        evaluated on its preferred file and marked done, whichever member is
+        handled through its preferred file and marked done, whichever member is
         reached first, so the order cannot change what is generated.
         """
         if not self.dedupe_stem_groups:
@@ -712,9 +715,8 @@ class ClassifierPipeline:
                         )
         elif isinstance(condition, VarianceFromOriginalCondition):
             # A band this wide admits almost everything, so the node fires for
-            # almost nothing -- more often a misread of the semantics (it is a
-            # band of ACCEPTABLE similarity, not of rejected similarity) than
-            # a deliberate setting.
+            # almost nothing. It can come from misreading the semantics: it is
+            # a band of ACCEPTABLE similarity, not of rejected similarity.
             if condition.max_similarity - condition.min_similarity > 0.9:
                 warnings.append(
                     _("Node {0}: similarity band {1}-{2} is very wide — the condition will rarely fire.").format(

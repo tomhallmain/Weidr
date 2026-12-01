@@ -157,7 +157,7 @@ class BaseImageClassifier(ABC):
         # Get the directory and module name
         module_dir = os.path.dirname(py_file_path)
         base_name = os.path.splitext(os.path.basename(py_file_path))[0]
-        # Third-party architecture files commonly reuse generic filenames (e.g.
+        # Third-party architecture files can reuse generic filenames (e.g.
         # multiple HF repos each shipping their own "model_architecture.py").
         # Suffix with a hash of the absolute path so two distinct files never
         # share a module identity, regardless of load order.
@@ -745,7 +745,7 @@ class PyTorchImageClassifier(BaseImageClassifier):
                 elif isinstance(size, int):
                     return (size, size)
             
-            # For ResNet models, input is typically 224x224
+            # ResNet models are assumed to take 224x224 input
             model_str = str(self.model).lower()
             if 'resnet' in model_str or 'fastai' in model_str:
                 return (224, 224)

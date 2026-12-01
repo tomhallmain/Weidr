@@ -95,7 +95,7 @@ class NotificationManager:
     # Backward-compat stubs (called from app_window.py / window_manager.py)
     # ------------------------------------------------------------------
     def set_app_actions(self, app_actions, window_id: int = 0) -> None:
-        """No-op — title updates are now driven by NotificationController via QTimer."""
+        """No-op: title updates are driven by NotificationController via QTimer."""
         debug_log(f"set_app_actions called for window {window_id} (no-op in new design)")
 
     def cleanup_threads(self) -> None:

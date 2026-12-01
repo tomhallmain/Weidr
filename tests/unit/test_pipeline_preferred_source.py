@@ -15,7 +15,10 @@ from unittest.mock import patch
 from compare.action_callbacks import ActionCallbacks
 from compare.classifier_pipeline import (
     AlwaysCondition,
+    BaseStemMatchCondition,
     ClassifierPipeline,
+    ClassifierRankCondition,
+    CompositeCondition,
     FilenameContainsCondition,
     NodeOutcome,
     OutcomeType,
@@ -31,6 +34,7 @@ from files.related_image import (
     clear_generate_gate_cache,
     find_files_by_exact_stem,
 )
+from utils.config import config
 from utils.constants import ClassifierActionType
 from utils.translations import _
 
@@ -45,6 +49,12 @@ def _clear_caches():
     yield
     clear_base_stem_dir_cache()
     clear_generate_gate_cache()
+
+
+@pytest.fixture
+def no_filing_dirs(monkeypatch):
+    """No related-image directories: the filed-seed check passes trivially."""
+    monkeypatch.setattr(config, "directories_to_search_for_related_images", [])
 
 
 @pytest.fixture
@@ -180,26 +190,69 @@ class TestBuildPipelineContext:
         (seed,) = _files(tmp_path, BASE + ".png", BASE + "_coherent_2.png")[:1]
         ctx = build_pipeline_context(_pipeline(), seed, BASE)
         assert ctx.preferred_path is None
-        assert ctx.skip_reason is not None
+        assert ctx.preferred_to_generate == os.path.join(str(tmp_path), BASE + "_coherent.png")
         assert ctx.evaluated_path == seed
 
-    def test_no_match(self, tmp_path):
-        (seed,) = _files(tmp_path, BASE + ".png")
-        ctx = build_pipeline_context(_pipeline(), seed, BASE)
+    def test_no_match_with_seed_expects_preferred_with_seed_extension(self, tmp_path):
+        _seed, inco = _files(tmp_path, BASE + ".jpg", BASE + "_inco.png")
+        ctx = build_pipeline_context(_pipeline(), inco, BASE)
         assert ctx.preferred_path is None
+        assert ctx.skip_reason is None
+        assert ctx.preferred_to_generate == os.path.join(str(tmp_path), BASE + "_coherent.jpg")
+        assert ctx.evaluated_path == inco
+
+    def test_no_match_without_seed(self, tmp_path):
+        (inco,) = _files(tmp_path, BASE + "_inco.png")
+        ctx = build_pipeline_context(_pipeline(), inco, BASE)
+        assert ctx.preferred_to_generate is None
         assert ctx.skip_reason is not None
 
-    def test_several_matches(self, tmp_path):
-        seed = _files(tmp_path, BASE + ".png", BASE + "_coherent.png", BASE + "_coherent.jpg")[0]
+    def test_no_match_with_seed_of_disallowed_media_type(self, tmp_path):
+        (seed,) = _files(tmp_path, BASE + ".mp4")
+        p = _pipeline()
+        p.media_type_allowed = lambda path: not path.endswith(".mp4")
+        ctx = build_pipeline_context(p, seed, BASE)
+        assert ctx.preferred_to_generate is None
+        assert ctx.skip_reason is not None
+
+    def test_several_matches_take_the_first(self, tmp_path):
+        seed, png, jpg = _files(tmp_path, BASE + ".png", BASE + "_coherent.png", BASE + "_coherent.jpg")
+        ctx = build_pipeline_context(_pipeline(), seed, BASE)
+        assert ctx.skip_reason is None
+        assert ctx.preferred_path == jpg    # same stem: by name
+
+    def test_double_separator_is_accepted(self, tmp_path):
+        seed, preferred = _files(tmp_path, BASE + ".png", BASE + "__coherent.png")
+        ctx = build_pipeline_context(_pipeline(), seed, BASE)
+        assert ctx.skip_reason is None
+        assert ctx.preferred_path == preferred
+
+    def test_exact_name_comes_before_other_separators(self, tmp_path):
+        seed, other, exact = _files(tmp_path, BASE + ".png", BASE + "__coherent.png",
+                                    BASE + "_coherent.png")
+        ctx = build_pipeline_context(_pipeline(), seed, BASE)
+        assert ctx.preferred_path == exact
+
+    def test_truncated_suffix_is_not_accepted(self, tmp_path):
+        seed = _files(tmp_path, BASE + ".png", BASE + "__coher.png")[0]
         ctx = build_pipeline_context(_pipeline(), seed, BASE)
         assert ctx.preferred_path is None
-        assert ctx.skip_reason is not None
+        assert ctx.preferred_to_generate == os.path.join(str(tmp_path), BASE + "_coherent.png")
+
+    def test_first_of_an_allowed_media_type_is_taken(self, tmp_path):
+        # Exact name first, but of a disallowed type: the separated one is taken.
+        seed, _mp4, png = _files(tmp_path, BASE + ".png", BASE + "_coherent.mp4", BASE + "__coherent.png")
+        p = _pipeline()
+        p.media_type_allowed = lambda path: not path.endswith(".mp4")
+        ctx = build_pipeline_context(p, seed, BASE)
+        assert ctx.skip_reason is None
+        assert ctx.preferred_path == png
 
     def test_match_in_subdirectory_only_is_ignored(self, tmp_path):
         seed = _files(tmp_path, BASE + ".png", os.path.join("sub", BASE + "_coherent.png"))[0]
         ctx = build_pipeline_context(_pipeline(), seed, BASE)
         assert ctx.preferred_path is None
-        assert ctx.skip_reason is not None
+        assert ctx.preferred_to_generate == os.path.join(str(tmp_path), BASE + "_coherent.png")
 
     def test_disallowed_media_type_skips(self, tmp_path):
         seed = _files(tmp_path, BASE + ".png", BASE + "_coherent.mp4")[0]
@@ -258,19 +311,19 @@ class TestRunPipelineSubstitution:
                          base_directory=str(tmp_path), processed_stems=set())
         assert calls == [(ClassifierActionType.GENERATE, "_inco", preferred)]
 
-    def test_group_without_preferred_file_is_skipped_and_marked_done(self, tmp_path):
-        seed, inco = _files(tmp_path, BASE + ".png", BASE + "_inco.png")
+    def test_group_without_preferred_file_or_seed_is_skipped_and_marked_done(self, tmp_path):
+        inco, apple = _files(tmp_path, BASE + "_inco.png", BASE + "_apple.png")
         report = PipelineRunReport()
         patcher, calls = _record_dispatch()
         stems = set()
         with patcher:
             outcome = run_pipeline_with_context(
-                _pipeline(_generate_node("g", "_inco")), seed, ActionCallbacks(),
+                _pipeline(_generate_node("g", "_inco")), inco, ActionCallbacks(),
                 base_directory=str(tmp_path), processed_stems=stems, report=report,
             )
             # A later member of the group is skipped by the done mark.
             later = run_pipeline_with_context(
-                _pipeline(_generate_node("g", "_inco")), inco, ActionCallbacks(),
+                _pipeline(_generate_node("g", "_inco")), apple, ActionCallbacks(),
                 base_directory=str(tmp_path), processed_stems=stems, report=report,
             )
         assert calls == []
@@ -289,6 +342,122 @@ class TestRunPipelineSubstitution:
             run_pipeline(p, seed, ActionCallbacks(), base_directory=str(tmp_path),
                          processed_stems=set())
         assert [c[2] for c in calls] == [os.path.join(str(tmp_path), BASE + "_coherent.png")]
+
+
+@pytest.mark.usefixtures("fixed_base_stem", "no_filing_dirs")
+class TestGenerateMissingPreferred:
+    def _fill_node(self, name, suffix, target_dir, extra=None):
+        """Category-fill style node: GENERATE when *target_dir* has no file of the stem."""
+        subs = [BaseStemMatchCondition(require_match=False, search_directory=str(target_dir))]
+        if extra is not None:
+            subs.append(extra)
+        return _generate_node(name, suffix, condition=CompositeCondition("AND", subs))
+
+    def _run(self, pipeline, reached, tmp_path, **kwargs):
+        patcher, calls = _record_dispatch()
+        stems = set()
+        report = PipelineRunReport()
+        with patcher:
+            outcome = run_pipeline_with_context(
+                pipeline, reached, ActionCallbacks(), base_directory=str(tmp_path),
+                processed_stems=stems, report=report, **kwargs,
+            )
+        return outcome, calls, stems, report
+
+    def test_preferred_requested_from_seed_first_then_others_from_it(self, tmp_path):
+        work = tmp_path / "work"
+        (seed,) = _files(work, BASE + ".png")
+        targets = {s: tmp_path / s for s in ("apple", "coherent", "inco")}
+        for d in targets.values():
+            d.mkdir()
+        p = _pipeline(
+            self._fill_node("apple", "_apple", targets["apple"]),
+            self._fill_node("coherent", "_coherent", targets["coherent"]),
+            self._fill_node("inco", "_inco", targets["inco"]),
+        )
+        outcome, calls, stems, report = self._run(p, seed, work)
+        expected = os.path.join(str(work), BASE + "_coherent.png")
+        assert calls == [
+            (ClassifierActionType.GENERATE, "_coherent", seed),
+            (ClassifierActionType.GENERATE, "_apple", expected),
+            (ClassifierActionType.GENERATE, "_inco", expected),
+        ]
+        assert outcome.action == ClassifierActionType.GENERATE
+        assert not outcome.evaluated
+        assert BASE in stems
+        assert {"preferred_source_generate": True} in [
+            m.data for m in report.messages_by_severity("INFO")]
+
+    def test_content_conditions_are_not_evaluated(self, tmp_path):
+        (seed,) = _files(tmp_path / "work", BASE + ".png")
+        content = ClassifierRankCondition()
+        p = _pipeline(
+            self._fill_node("coherent", "_coherent", tmp_path / "t_coh", extra=content),
+            self._fill_node("inco", "_inco", tmp_path / "t_inco", extra=content),
+        )
+        with patch("compare.classifier_pipeline_runner._eval_classifier_rank") as rank:
+            _outcome, calls, _stems, _report = self._run(p, seed, tmp_path / "work")
+        rank.assert_not_called()
+        assert [c[1] for c in calls] == ["_coherent", "_inco"]
+
+    def test_filled_categories_are_not_requested(self, tmp_path):
+        (seed,) = _files(tmp_path / "work", BASE + ".png")
+        _files(tmp_path / "t_inco", BASE + "_inco.png")
+        p = _pipeline(
+            self._fill_node("coherent", "_coherent", tmp_path / "t_coh"),
+            self._fill_node("inco", "_inco", tmp_path / "t_inco"),
+            self._fill_node("apple", "_apple", tmp_path / "t_apple"),
+        )
+        _outcome, calls, _stems, _report = self._run(p, seed, tmp_path / "work")
+        assert [c[1] for c in calls] == ["_coherent", "_apple"]
+
+    def test_preferred_category_filled_skips_group(self, tmp_path):
+        (seed,) = _files(tmp_path / "work", BASE + ".png")
+        _files(tmp_path / "t_coh", BASE + "_coherent.png")
+        p = _pipeline(
+            self._fill_node("coherent", "_coherent", tmp_path / "t_coh"),
+            self._fill_node("inco", "_inco", tmp_path / "t_inco"),
+        )
+        outcome, calls, stems, report = self._run(p, seed, tmp_path / "work")
+        assert calls == []
+        assert outcome.context.skip_reason is not None
+        assert BASE in stems
+        assert [m.data for m in report.messages_by_severity("INFO")] == [
+            {"preferred_source_skip": True}]
+
+    def test_no_generate_node_for_preferred_category_skips_group(self, tmp_path):
+        (seed,) = _files(tmp_path / "work", BASE + ".png")
+        p = _pipeline(self._fill_node("inco", "_inco", tmp_path / "t_inco"))
+        outcome, calls, stems, _report = self._run(p, seed, tmp_path / "work")
+        assert calls == []
+        assert outcome.context.skip_reason is not None
+        assert BASE in stems
+
+    def test_seed_category_not_requested(self, tmp_path):
+        (seed,) = _files(tmp_path / "work", BASE + ".png")
+        p = _pipeline(
+            self._fill_node("coherent", "_coherent", tmp_path / "t_coh"),
+            self._fill_node("apple", "_apple", tmp_path / "t_apple"),
+            seed_category="Apple",
+        )
+        _outcome, calls, _stems, _report = self._run(p, seed, tmp_path / "work")
+        assert [c[1] for c in calls] == ["_coherent"]
+
+    def test_unfiled_seed_skips_group(self, tmp_path, monkeypatch):
+        (seed,) = _files(tmp_path / "work", BASE + ".png")
+        (tmp_path / "filed").mkdir()
+        monkeypatch.setattr(config, "directories_to_search_for_related_images",
+                            [str(tmp_path / "filed")])
+        p = _pipeline(self._fill_node("coherent", "_coherent", tmp_path / "t_coh"))
+        outcome, calls, _stems, _report = self._run(p, seed, tmp_path / "work")
+        assert calls == []
+        assert outcome.context.skip_reason is not None
+
+    def test_derivative_reached_requests_from_seed(self, tmp_path):
+        seed, apple = _files(tmp_path / "work", BASE + ".png", BASE + "_apple.png")
+        p = _pipeline(self._fill_node("coherent", "_coherent", tmp_path / "t_coh"))
+        _outcome, calls, _stems, _report = self._run(p, apple, tmp_path / "work")
+        assert calls == [(ClassifierActionType.GENERATE, "_coherent", seed)]
 
 
 @pytest.mark.usefixtures("fixed_base_stem")
@@ -390,14 +559,25 @@ class TestTraceability:
         )
 
     def test_batch_summary_for_skipped_group(self, tmp_path):
+        (inco,) = _files(tmp_path, BASE + "_inco.png")
+        report = PipelineRunReport()
+        outcome = run_pipeline_with_context(
+            _pipeline(_generate_node("g", "_inco")), inco, ActionCallbacks(),
+            base_directory=str(tmp_path), processed_stems=set(), report=report,
+        )
+        summary = _seed_summary(report, inco, outcome, 0, True)
+        assert outcome.context.skip_reason in summary
+
+    @pytest.mark.usefixtures("no_filing_dirs")
+    def test_batch_summary_for_requested_preferred_file(self, tmp_path):
         (seed,) = _files(tmp_path, BASE + ".png")
         report = PipelineRunReport()
         outcome = run_pipeline_with_context(
-            _pipeline(_generate_node("g", "_inco")), seed, ActionCallbacks(),
-            base_directory=str(tmp_path), processed_stems=set(), report=report,
+            _pipeline(_generate_node("coherent", "_coherent")), seed, ActionCallbacks(),
+            base_directory=str(tmp_path), processed_stems=set(), report=report, dry_run=True,
         )
-        summary = _seed_summary(report, seed, outcome, 0, True)
-        assert outcome.context.skip_reason in summary
+        assert outcome.context.preferred_to_generate is not None
+        assert _seed_summary(report, seed, outcome, 0, True) is not None
 
     def test_batch_summary_none_for_seed_skipped_by_done_mark(self, tmp_path):
         """A derivative reached first handled the group; the seed reached
@@ -432,7 +612,7 @@ class TestRunCurrent:
         assert calls == [(ClassifierActionType.GENERATE, "_inco", preferred)]
         assert outcome.context.substituted
 
-    def test_without_preferred_file_no_action_and_reason(self, tmp_path):
+    def test_without_preferred_file_or_its_node_no_action_and_reason(self, tmp_path):
         (seed,) = _files(tmp_path, BASE + ".png")
         patcher, calls = _record_dispatch()
         with patcher:
@@ -443,3 +623,18 @@ class TestRunCurrent:
         assert calls == []
         assert outcome.action is None
         assert outcome.context.skip_reason is not None
+
+    def test_without_preferred_file_requests_it(self, tmp_path):
+        (seed,) = _files(tmp_path, BASE + ".png")
+        patcher, calls = _record_dispatch()
+        with patcher:
+            outcome = run_pipeline_with_context(
+                _pipeline(_generate_node("c", "_coherent"), _generate_node("g", "_inco")),
+                seed, ActionCallbacks(), base_directory=str(tmp_path), assume_seed=True,
+            )
+        expected = os.path.join(str(tmp_path), BASE + "_coherent.png")
+        assert calls == [
+            (ClassifierActionType.GENERATE, "_coherent", seed),
+            (ClassifierActionType.GENERATE, "_inco", expected),
+        ]
+        assert outcome.action == ClassifierActionType.GENERATE

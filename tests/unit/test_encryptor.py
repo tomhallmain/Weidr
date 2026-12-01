@@ -702,7 +702,7 @@ class TestQuantumEncryptorPath:
     """The quantum encryptor is what motivated chunking -- a Kyber768 private
     key is 2400 bytes, nearly 2x the Windows credential blob limit the chunking
     worked around. It stores through the same inherited BaseEncryptor methods,
-    so it must behave identically now that the limit no longer applies."""
+    so it must behave identically with chunking in place."""
 
     def test_key_store_holds_the_quantum_key_unchunked(self, fake_keyring):
         enc.PersonalQuantumEncryptor.generate_and_store_keys(SERVICE, APP)

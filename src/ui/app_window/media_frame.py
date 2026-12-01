@@ -426,7 +426,7 @@ class MediaFrame(QFrame):
                     return limit_mb
             except Exception:
                 pass
-        # Qt default allocation guard is typically 256MB.
+        # Qt's default image allocation limit is 256MB.
         return 256
 
     def _load_image_to_qimage(self, path, target_size: QSize | None = None, prefer_hq_downscale: bool = False, source_dims: tuple[int, int] | None = None):

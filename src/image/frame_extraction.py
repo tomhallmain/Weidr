@@ -93,7 +93,7 @@ def gif_frame_timeline_ms(gif_path: str) -> List[int]:
     """Cumulative start time (ms) of each frame, from each frame's own duration.
 
     A GIF frame missing/zero duration defaults to 100ms, matching PIL's own
-    convention for how such frames are commonly displayed.
+    convention for displaying such frames.
     """
     from PIL import Image
 

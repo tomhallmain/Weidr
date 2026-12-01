@@ -32,9 +32,8 @@ class AudioClassifierModelConfig:
     # the wrong rate silently degrades every prediction, so the model's own
     # stated rate always wins over this config value.
     sample_rate: int = 16000
-    # Fixed-length analysis window in seconds (Track B's first pass processes
-    # one window per file rather than sampling multiple segments -- see the
-    # design doc's "segment sampling for long audio" open question).
+    # Fixed-length analysis window in seconds. One window is processed per
+    # file; longer audio is not sampled in several segments.
     max_duration_seconds: float = 10.0
     positive_groups: list[list[str]] = field(default_factory=list)
     neutral_categories: list[str] = field(default_factory=list)

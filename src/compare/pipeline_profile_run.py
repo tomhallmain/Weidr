@@ -295,6 +295,7 @@ class PipelineProfileRuns:
                 self._status["stats"] = dataclasses.asdict(outcome.stats)
                 self._status["summary"] = outcome.summary
                 self._status["cancelled"] = getattr(outcome, "cancelled", False)
+                self._status["post_mortem"] = getattr(outcome, "post_mortem", None)
             if notify_callback is not None:
                 try:
                     notify_callback(outcome.summary)
@@ -322,6 +323,7 @@ class PipelineProfileRuns:
             self._status = {
                 **started, "started_at": time.time(), "finished_at": None,
                 "stats": None, "summary": None, "error": None, "cancelled": False,
+                "post_mortem": None,
             }
         try:
             self._runner.start(run, on_error=on_error, on_finished=on_finished)

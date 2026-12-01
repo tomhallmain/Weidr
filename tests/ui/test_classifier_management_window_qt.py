@@ -94,7 +94,7 @@ class TestTabEnabledState:
             assert win._tabs.isTabEnabled(i), f"Tab {i} should be enabled"
 
     def test_all_tabs_enabled_when_prevalidations_off(self, qtbot, monkeypatch):
-        """Global disable no longer gates the window — per-dir cache does that instead."""
+        """The global disable doesn't gate the window; the per-directory cache does."""
         monkeypatch.setattr(config, "enable_prevalidations", False)
         win = _make_window(qtbot)
         for i in range(win._tabs.count()):

@@ -469,7 +469,9 @@ def resource_descriptors() -> list:
             "description": (
                 "The latest run_pipeline/resume_pipeline run: whether it's still running, "
                 "its run_id, pipeline, profile and directories, live progress, and once "
-                "finished its stats and summary, or error."
+                "finished its stats and summary, or error. A finished run that was not "
+                "interrupted also has post_mortem: the stem-group post-mortem's bucket index "
+                "and the path of the run dump holding the full post-mortem."
             ),
         },
         {

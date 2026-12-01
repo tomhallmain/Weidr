@@ -124,22 +124,15 @@ NEUTRAL_RETURN_ACTIONS: Dict[str, Any] = {
 # Not presentation: these navigate, mutate, persist, or report real state.
 # Must be supplied by the caller.
 #
-# Reachable from the Qt-free packages:
-#   get_base_dir         -- compare/compare_wrapper.py, files/marked_files.py
-#   is_compare_running   -- files/marked_files.py
-#   hide_media,          -- prevalidation/pipeline HIDE and GENERATE callbacks
-#   run_image_generation    (AppActions._build_callbacks)
-# The rest are called only from ui/, routed through this facade so a UI
-# component can reach AppWindow without importing it. No headless code path
-# reaches those, so leaving them unsupplied costs nothing -- they are listed
-# here rather than as no-ops because a caller that does wire one deserves a
-# named failure instead of a silent nothing.
-#
-# A caller supplying one reuses its Qt-free core, not the ui/ implementation:
-# files.image_generation.request_image_generation for run_image_generation,
-# MarkedFiles.set_marks_from_downstream_related_images for
-# set_marks_from_downstream_related_images, MarkedFiles.delete_file_static
-# for delete.
+# Reachable from the Qt-free packages: get_base_dir (compare_wrapper,
+# marked_files), is_compare_running (marked_files), hide_media and
+# run_image_generation (pipeline HIDE/GENERATE callbacks via
+# AppActions._build_callbacks). The rest are called only from ui/; no headless
+# path reaches them, but they are listed so a caller that wires one gets a
+# named failure, not a silent no-op. A caller supplying one reuses its Qt-free
+# core: files.image_generation.request_image_generation,
+# MarkedFiles.set_marks_from_downstream_related_images,
+# MarkedFiles.delete_file_static.
 DOMAIN_ACTIONS = (
     "get_active_media_filepath",
     "get_base_dir",

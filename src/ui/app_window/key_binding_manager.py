@@ -175,8 +175,7 @@ class KeyBindingManager:
         )
         self._bind("Shift+Y", app.file_marks_ctrl.set_marks_from_downstream_related_images)
         self._bind("Ctrl+Y", app.file_marks_ctrl.mark_sources_with_downstream_in_dir, guarded=False)
-        # Ctrl+Shift+Y previously ran mark_downstream_files_in_dir directly;
-        # that action is now a button inside the related images window.
+        # mark_downstream_files_in_dir is a button inside the related images window.
         self._bind("Ctrl+Shift+Y", app.window_launcher.open_related_images_window, guarded=False)
         self._bind("Alt+Y", app.file_marks_ctrl.set_marks_from_downstream_related_images_all_windows)
         self._bind("Ctrl+U", app.file_marks_ctrl.mark_related_family_of_current, guarded=False)

@@ -993,7 +993,7 @@ class ClassifierActionsManager:
         for prevalidation_dict in list(app_info_cache.get_meta("recent_prevalidations", default_val=[])):
             prevalidation: Prevalidation = Prevalidation.from_dict(prevalidation_dict)
             # Post-init methods (update_profile_instance, validate_dirs, ensure_prototype_loaded)
-            # are now called lazily in _ensure_prevalidations_initialized() just before first use
+            # are called lazily in _ensure_prevalidations_initialized() just before first use
             if prevalidation not in ClassifierActionsManager.prevalidations:
                 ClassifierActionsManager.prevalidations.append(prevalidation)
 

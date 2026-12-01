@@ -12,8 +12,7 @@ worker threads, and Qt disconnects the connection automatically when this
 window is destroyed — no manual registration lifecycle. The window sets
 WA_DeleteOnClose so closing destroys it (each open is a fresh window).
 
-Opened via Ctrl+Shift+Y (which previously ran the mark-all-downstream bulk
-action directly; that action remains available as a button here).
+Opened via Ctrl+Shift+Y. The mark-all-downstream bulk action is a button here.
 """
 
 from __future__ import annotations

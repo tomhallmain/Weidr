@@ -224,7 +224,7 @@ class HfHubApiBackend:
 
     @staticmethod
     def download_file(repo_id: str, filename: str, cache_dir: str | None = None) -> str:
-        """Download one file from a model repo (wrapper preserving old behavior)."""
+        """Download one file from a model repo (wrapper around ensure_hf_file)."""
         return ensure_hf_file(repo_id=repo_id, filename=filename, cache_dir=cache_dir)
 
     @staticmethod
@@ -233,7 +233,7 @@ class HfHubApiBackend:
         allow_patterns: list[str] | None = None,
         cache_dir: str | None = None,
     ) -> str:
-        """Download a repo snapshot (wrapper preserving old behavior)."""
+        """Download a repo snapshot (wrapper around ensure_hf_snapshot)."""
         return ensure_hf_snapshot(
             repo_id=repo_id,
             allow_patterns=allow_patterns,

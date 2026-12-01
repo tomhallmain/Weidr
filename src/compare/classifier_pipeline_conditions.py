@@ -138,7 +138,7 @@ class AudioClassifierRankCondition:
     this module (e.g. ``PrototypeCondition`` vs ``LookaheadCondition``) rather
     than retrofitting a field onto a condition type that already just shipped
     a ``negate`` flag.
-    Typically paired with a ``MediaTypeCondition([CompareMediaType.AUDIO])``
+    Pair it with a ``MediaTypeCondition([CompareMediaType.AUDIO])``
     gate earlier in the pipeline, since nothing here restricts evaluation to
     audio files on its own.
     """

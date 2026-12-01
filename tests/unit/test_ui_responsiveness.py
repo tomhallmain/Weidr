@@ -125,8 +125,8 @@ class TestLayeringDirection:
     The dependency runs ui -> utils: AppActions exists so a UI component can
     call back into AppWindow without importing it. An import the other way
     inverts that, and drags the UI layer into every headless import of the
-    facade. warn()/success() used to do it for two toast colours; they name a
-    kind now and the display layer picks the colour.
+    facade. warn()/success() name a toast kind, and the display layer picks
+    the colour.
     """
 
     def test_app_actions_has_no_module_level_ui_import(self):

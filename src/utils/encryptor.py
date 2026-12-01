@@ -42,17 +42,13 @@ ENCRYPTOR_TYPE_KEY = "encryptor_type"
 # =============================================================================
 # Key store
 #
-# macOS prompts per keychain *item* on first access, so the number of items is
-# the number of prompts a user sees on first run. The previous layout stored
-# salt, nonce, tag, encryptor type, and 500-hex-char chunks of the private and
-# public keys as separate items -- 22 of them for the default Kyber768.
-#
-# Only the passphrase needs the keychain. Everything else is either non-secret
-# (salt, nonce, tag, type, public key) or already ciphertext: the private key
-# is encrypted with a passphrase-derived key before it is ever stored. So the
-# keychain keeps one item and the rest moves to this sidecar file, which also
-# removes the chunking -- that existed only for Windows Credential Manager's
-# ~2.5KB blob limit, which does not apply to a file.
+# macOS prompts per keychain *item* on first access, so each item is one more
+# prompt on first run. Only the passphrase needs the keychain: everything else
+# is non-secret (salt, nonce, tag, type, public key) or already ciphertext (the
+# private key is encrypted with a passphrase-derived key before it is stored).
+# So the keychain holds one item and the rest lives in this sidecar file, which
+# needs no chunking: Windows Credential Manager's ~2.5KB blob limit doesn't
+# apply to a file.
 # =============================================================================
 
 KEY_STORE_VERSION = 1
@@ -554,7 +550,7 @@ class PassphraseManager:
         """
         Retrieve passphrase from secure storage with platform-specific methods
 
-        Cached for the process: this is now the only keychain read on the
+        Cached for the process: this is the only keychain read on the
         encrypt/decrypt path, and it would otherwise repeat on every call.
         """
         # 1. Try environment variable first (for containerized environments)

@@ -281,7 +281,7 @@ class TestMoveActionBaseDirectory:
 
         callbacks = ActionCallbacks(notify_callback=_NOOP)
         # base_directory is the TOP-LEVEL directory (tmp_path) — what
-        # gather_sorted_media_paths now returns, not category_dir.
+        # gather_sorted_media_paths returns, not category_dir.
         ca.run([str(tmp_path)], callbacks, media_paths=[(str(img), str(tmp_path))])
 
         assert img.exists()

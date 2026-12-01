@@ -312,10 +312,8 @@ class ClassifierAction:
         (self.positives / self.negatives) isn't configured, so an unconfigured
         side never blocks the other. Combined with `and` (not `or`): a rule
         with only positives set requires the positive terms to actually be
-        found -- previously `or` meant the unconfigured negative side's
-        default-True made the whole check always pass regardless of the
-        positive terms, which defeated positive-only (or negative-only)
-        prompt rules entirely.
+        found. With `or`, the unconfigured side's default True would make the
+        check pass regardless of the configured side's terms.
         """
         try:
             positive_prompt, negative_prompt = image_data_extractor.extract_prompts_all_strategies(image_path)

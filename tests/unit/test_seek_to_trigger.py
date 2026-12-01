@@ -119,7 +119,7 @@ class TestFindFirstTriggerSlotStillImage:
 
 class TestDescribeImagePrediction:
     """Ranked predictions regardless of match — the no-match case is exactly
-    the one a manual check on a still is usually asking about."""
+    one a manual check on a still can be asking about."""
 
     def test_returns_none_without_an_image_classifier(self, tmp_path):
         ca = _action(use_image_classifier=False)

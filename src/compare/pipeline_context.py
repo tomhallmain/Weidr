@@ -3,10 +3,14 @@ The file references one run_pipeline call works with, each under its own name.
 
 A pipeline run touches up to three files of a stem group: the file it was
 called with (*reached*), the group's *seed* (stem equal to the base stem), and
-with ``preferred_target_category`` set, the *preferred* file (stem equal to
-base stem + that category's suffix), which replaces the reached file as the
+with ``preferred_target_category`` set, the *preferred* file (stem: base stem,
+any separator run, that category's suffix), which replaces the reached file as the
 *evaluated* file. Keeping each as a separate field means no variable stands for
 "the seed or whatever replaced it".
+
+When the preferred file is missing but the seed is in the working directory,
+*preferred_to_generate* holds the path the preferred file is expected at: the
+runner then requests it from the seed, and the other categories from that path.
 """
 
 from __future__ import annotations
@@ -35,8 +39,14 @@ class PipelineContext:
     preferred_target_category: str = ""
     preferred_suffix: str = ""
     preferred_path: Optional[str] = None
+    # Expected path of a missing preferred file: base stem + preferred suffix +
+    # the seed's extension, in the working directory. Set only when the seed is
+    # there to generate it from.
+    preferred_to_generate: Optional[str] = None
     # Translated reason the group is skipped without evaluation; None otherwise.
     skip_reason: Optional[str] = None
+    # Untranslated identifier of skip_reason, for the run's post-mortem report.
+    skip_code: Optional[str] = None
 
     @property
     def working_dir(self) -> str:
@@ -116,8 +126,11 @@ def build_pipeline_context(
 
     *base_stem* comes from the caller, which has already extracted it. With
     the pipeline's preferred_target_category set, looks up the preferred file
-    and records a skip_reason when there is none, several, or one of a media
-    type the pipeline does not apply to.
+    (base stem, any separator run, the suffix; the first of several) and
+    records a skip_reason when none of them has a media type the pipeline
+    applies to. When there is none, sets
+    preferred_to_generate if the working directory holds a seed of an allowed
+    media type, and records a skip_reason otherwise.
     """
     reached_is_seed_by_name = _stem_equals(reached_path, base_stem)
     seed_category = pipeline.seed_category or ""
@@ -141,33 +154,56 @@ def build_pipeline_context(
             **fields,
             skip_reason=_("No base stem could be determined for {0}; preferred source file "
                           "lookup skipped.").format(name),
+            skip_code="no_base_stem",
         )
 
     working_dir = os.path.dirname(os.path.abspath(reached_path))
     wanted_stem = base_stem + preferred_suffix
-    matches = related_image.find_files_by_exact_stem(working_dir, wanted_stem)
+    # Generated files can carry the suffix after a separator of their own
+    # ("x__fix" from "x" and "_fix"), so any separator run counts.
+    matches = related_image.find_files_by_separated_suffix(working_dir, base_stem, preferred_suffix)
     if not matches:
-        return PipelineContext(
-            **fields,
-            skip_reason=_("No preferred source file {0} for {1}; stem group skipped.").format(
-                wanted_stem, name
-            ),
-        )
-    if len(matches) > 1:
-        return PipelineContext(
-            **fields,
-            skip_reason=_("Several preferred source files {0} ({1}); stem group skipped.").format(
-                wanted_stem, ", ".join(os.path.basename(m) for m in matches)
-            ),
-        )
-    preferred_path = matches[0]
-    if not pipeline.media_type_allowed(preferred_path):
+        return _context_for_missing_preferred(pipeline, fields, working_dir, wanted_stem, name)
+    # Several candidates are equally good sources: take the first (the exact
+    # name if present) of a media type the pipeline applies to.
+    preferred_path = next((m for m in matches if pipeline.media_type_allowed(m)), None)
+    if preferred_path is None:
         return PipelineContext(
             **fields,
             skip_reason=_("Preferred source file {0} has a media type this pipeline does not "
-                          "apply to; stem group skipped.").format(os.path.basename(preferred_path)),
+                          "apply to; stem group skipped.").format(os.path.basename(matches[0])),
+            skip_code="preferred_media_type",
         )
     return PipelineContext(**fields, preferred_path=preferred_path)
+
+
+def _context_for_missing_preferred(
+    pipeline, fields: dict, working_dir: str, wanted_stem: str, name: str,
+) -> PipelineContext:
+    seeds = related_image.find_files_by_exact_stem(working_dir, fields["base_stem"])
+    if not seeds:
+        return PipelineContext(
+            **fields,
+            skip_reason=_("No preferred source file {0} for {1}, and no seed in the working "
+                          "directory to generate it from; stem group skipped.").format(
+                wanted_stem, name
+            ),
+            skip_code="no_seed_for_preferred",
+        )
+    seed = seeds[0]
+    if not pipeline.media_type_allowed(seed):
+        return PipelineContext(
+            **fields,
+            skip_reason=_("No preferred source file {0} for {1}, and seed {2} has a media type "
+                          "this pipeline does not apply to; stem group skipped.").format(
+                wanted_stem, name, os.path.basename(seed)
+            ),
+            skip_code="seed_media_type",
+        )
+    extension = os.path.splitext(seed)[1]
+    return PipelineContext(
+        **fields, preferred_to_generate=os.path.join(working_dir, wanted_stem + extension),
+    )
 
 
 @dataclass(frozen=True)

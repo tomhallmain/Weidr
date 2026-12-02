@@ -1,4 +1,5 @@
 from enum import Enum
+import errno
 import fnmatch
 import hashlib
 import re
@@ -288,12 +289,50 @@ class Utils:
                 sep = "\\" if "\\" in normalized_path else "/"
                 basename = normalized_path[normalized_path.rfind(sep)+1:]
                 target_path = os.path.join(normalized_trash, basename)
-                os.rename(normalized_path, target_path)
+                Utils._move_to_trash(normalized_path, target_path, is_directory)
                 return
 
             from send2trash import send2trash  # type: ignore
             send2trash(normalized_path)
     
+    @staticmethod
+    def _move_to_trash(path: str, target_path: str, is_directory: bool) -> None:
+        """Rename *path* to *target_path*; across drives, copy then remove.
+
+        An existing *target_path* is never overwritten. If the copy, or a
+        file's removal afterwards, fails, the target is removed and *path*
+        stays in place. A directory removal that fails partway can leave
+        part of it behind.
+        """
+        try:
+            os.rename(path, target_path)
+            return
+        except OSError as e:
+            # WinError 17 (ERROR_NOT_SAME_DEVICE) maps to EXDEV.
+            if e.errno != errno.EXDEV and getattr(e, "winerror", None) != 17:
+                raise
+        if os.path.lexists(target_path):
+            raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), target_path)
+        try:
+            if is_directory:
+                shutil.copytree(path, target_path, symlinks=True)
+            else:
+                shutil.copy2(path, target_path)
+        except BaseException:
+            if is_directory:
+                shutil.rmtree(target_path, ignore_errors=True)
+            elif os.path.lexists(target_path):
+                os.remove(target_path)
+            raise
+        if is_directory:
+            shutil.rmtree(path)
+            return
+        try:
+            os.remove(path)
+        except BaseException:
+            os.remove(target_path)
+            raise
+
     @staticmethod
     def isdir_with_retry(path, max_retries=3, retry_delay=1.0, wake_drive=True):
         """

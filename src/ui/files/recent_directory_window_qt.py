@@ -82,7 +82,8 @@ class RecentDirectoryWindow(DirectoryPickerDialog):
     ) -> None:
         self._is_gui = is_gui
         self._app_actions = app_actions
-        self._base_dir = os.path.normpath(base_dir)
+        # base_dir is None when the window has no directory loaded yet.
+        self._base_dir = os.path.normpath(base_dir) if base_dir else "."
         self._run_compare_media = run_compare_media
 
         # Parse downstream callback

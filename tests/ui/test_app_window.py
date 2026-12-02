@@ -99,6 +99,41 @@ class TestSetBaseDir:
         qtbot.keyClick(box, Qt.Key.Key_Return)
         qtbot.waitUntil(lambda: window.base_dir == media_dir, timeout=2000)
 
+    @staticmethod
+    def _click_set_directory_with_empty_entry(win, monkeypatch, recent_dirs):
+        """Click "Set directory" with the entry cleared; return the recent
+        directory windows shown and the errors the launcher reported."""
+        from files.recent_directories import RecentDirectories
+        from ui.files.recent_directory_window_qt import RecentDirectoryWindow
+        monkeypatch.setattr(RecentDirectories, "directories", list(recent_dirs))
+        shown, errors = [], []
+        monkeypatch.setattr(RecentDirectoryWindow, "show", lambda self: shown.append(self))
+        monkeypatch.setattr(win.window_launcher, "_handle_error",
+                            lambda error, title=None: errors.append(error))
+        win.sidebar_panel.set_base_dir_box.clear()
+        win.sidebar_panel.set_base_dir_btn.click()
+        for picker in shown:
+            picker.deleteLater()
+        return shown, errors
+
+    def test_empty_entry_without_a_directory_opens_recent_directories(
+            self, window, media_dir, monkeypatch):
+        assert window.base_dir is None
+        shown, errors = self._click_set_directory_with_empty_entry(
+            window, monkeypatch, [media_dir])
+        assert errors == []
+        assert len(shown) == 1
+        assert window.base_dir is None
+
+    def test_empty_entry_with_a_directory_opens_recent_directories(
+            self, window_with_dir, monkeypatch):
+        win, media_dir = window_with_dir
+        shown, errors = self._click_set_directory_with_empty_entry(
+            win, monkeypatch, [media_dir])
+        assert errors == []
+        assert len(shown) == 1
+        assert win.base_dir == media_dir
+
 
 # ---------------------------------------------------------------------------
 # Navigation

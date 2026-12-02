@@ -279,6 +279,34 @@ class MediaNavigator:
         )
         return True
 
+    @staticmethod
+    def _snapshot_cursor(file_browser: FileBrowser) -> tuple[int, Optional[str]]:
+        """Capture a browser's cursor and the file at it, for _restore_cursor."""
+        cursor = file_browser.get_cursor()
+        current = file_browser.current_file() if cursor >= 0 else None
+        return cursor, current
+
+    @staticmethod
+    def _restore_cursor(
+        file_browser: FileBrowser, snapshot: tuple[int, Optional[str]]
+    ) -> None:
+        """Put a browser's cursor back where _snapshot_cursor found it.
+
+        go_to_file's refresh() resets the cursor and find() moves it to the
+        hit, so a window that searched but doesn't display the result would
+        otherwise page on from the wrong file. The saved path is preferred
+        over the saved index since refresh() can shift positions.
+        """
+        cursor, path = snapshot
+        files = file_browser.get_files()
+        with file_browser.cursor_lock:
+            if path is not None and path in files:
+                file_browser.file_cursor = files.index(path)
+            elif cursor < 0 or not files:
+                file_browser.file_cursor = cursor
+            else:
+                file_browser.file_cursor = min(cursor, len(files) - 1)
+
     def go_to_file(
         self,
         event=None,
@@ -306,6 +334,7 @@ class MediaNavigator:
 
         # --- Search in current window ---
         if self._app.mode == Mode.BROWSE or self._app.search_ctrl.is_compare_running():
+            cursor_snapshot = self._snapshot_cursor(self._fb)
             if not self._fb.is_incremental_loading:
                 self._fb.refresh()
             if config.debug:
@@ -318,12 +347,14 @@ class MediaNavigator:
             )
             if media_path:
                 if self._suppress_direct_display(media_path):
+                    self._restore_cursor(self._fb, cursor_snapshot)
                     return True
                 self.create_media(media_path)
                 return True
-        else:
+            self._restore_cursor(self._fb, cursor_snapshot)
+        elif self._app.mode != Mode.GROUP_COMPLEMENT:
             media_path, group_indexes = self._cm.find_file_after_comparison(
-                search_text, exact_match=exact_match
+                self._app.mode, search_text, exact_match=exact_match
             )
             if group_indexes:
                 if self._suppress_direct_display(media_path):
@@ -338,6 +369,7 @@ class MediaNavigator:
                 continue
 
             if window.mode == Mode.BROWSE:
+                cursor_snapshot = self._snapshot_cursor(window.file_browser)
                 if not window.file_browser.is_incremental_loading:
                     window.file_browser.refresh()
                 found_path = window.file_browser.find(
@@ -350,15 +382,19 @@ class MediaNavigator:
                     if self._suppress_direct_display(
                         found_path, compare_manager=window.compare_manager
                     ):
+                        self._restore_cursor(window.file_browser, cursor_snapshot)
                         return True
                     window.raise_()
                     window.activateWindow()
                     window.media_navigator.create_media(found_path)
                     return True
+                self._restore_cursor(window.file_browser, cursor_snapshot)
             else:
-                found_path, group_indexes = window.compare_manager.find_file_after_comparison(
-                    search_text, exact_match=exact_match
-                )
+                found_path, group_indexes = (None, None)
+                if window.mode != Mode.GROUP_COMPLEMENT:
+                    found_path, group_indexes = window.compare_manager.find_file_after_comparison(
+                        window.mode, search_text, exact_match=exact_match
+                    )
                 if found_path and group_indexes:
                     if self._suppress_direct_display(
                         found_path, compare_manager=window.compare_manager
@@ -369,7 +405,10 @@ class MediaNavigator:
                     window.raise_()
                     window.activateWindow()
                     return True
-                # If not found in compare results, search the full directory
+                # If not found in compare results, search the full directory.
+                # The file opens in the temp canvas, so this window's cursor
+                # goes back to where it was.
+                cursor_snapshot = self._snapshot_cursor(window.file_browser)
                 if not window.file_browser.is_incremental_loading:
                     window.file_browser.refresh()
                 found_path = window.file_browser.find(
@@ -378,6 +417,7 @@ class MediaNavigator:
                     exact_match=exact_match,
                     closest_sort_by=closest_sort_by,
                 )
+                self._restore_cursor(window.file_browser, cursor_snapshot)
                 if found_path:
                     MediaDetails.open_temp_media_canvas(
                         master=self._app, media_path=found_path,

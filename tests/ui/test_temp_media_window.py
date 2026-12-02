@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QApplication
 from ui.image.media_details import MediaDetails
 from ui.image.temp_media_window import TempMediaWindow
 
+from tests.ui.app_window_fixtures import make_png
+
 
 def _close_temp_canvas() -> None:
     canvas = MediaDetails.temp_media_canvas
@@ -144,3 +146,28 @@ class TestGoToFileRelatedImage:
 
         assert len(opened_paths) == 1, "open_temp_media_canvas was not called"
         assert os.path.normpath(opened_paths[0]) == os.path.normpath(full_path)
+
+    def test_go_to_file_restores_cursor_when_opened_in_temp_canvas(
+        self, window_with_dir, monkeypatch, tmp_path_factory
+    ):
+        """A search that misses this window's browser and ends in the temp
+        canvas must leave the window's cursor on the file it was at, even
+        though go_to_file refreshes the browser before searching."""
+        app_win, media_dir = window_with_dir
+        external = str(tmp_path_factory.mktemp("external_media") / "external.png")
+        make_png(external, (10, 200, 30))
+
+        fb = app_win.file_browser
+        start_file = fb.get_files()[2]
+        fb.go_to_file(start_file)
+
+        opened_paths = []
+        monkeypatch.setattr(
+            "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+            lambda **kwargs: opened_paths.append(kwargs.get("media_path")),
+        )
+
+        app_win.media_navigator.go_to_file(search_text=external)
+
+        assert len(opened_paths) == 1
+        assert fb.current_file() == start_file

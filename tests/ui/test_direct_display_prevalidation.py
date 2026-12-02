@@ -55,6 +55,19 @@ class TestGoToFileSuppression:
         assert any(p.endswith("img02.png") for p in skip_calls)
         assert "img02" not in os.path.basename(win.media_path or "")
 
+    def test_suppressed_file_leaves_cursor_on_previous_file(self, window_with_dir, monkeypatch):
+        win, media_dir = window_with_dir
+        _set_direct_display_config(monkeypatch, True)
+        monkeypatch.setattr(CompareManager, "skip_media", lambda self, p: True)
+        fb = win.file_browser
+        start_file = next(f for f in fb.get_files() if f.endswith("img01.png"))
+        fb.go_to_file(start_file)
+
+        result = win.media_navigator.go_to_file(search_text="img02.png")
+
+        assert result is True
+        assert fb.current_file() == start_file
+
     def test_config_off_displays_without_skip_check(self, window_with_dir, monkeypatch, qtbot):
         win, media_dir = window_with_dir
         _set_direct_display_config(monkeypatch, False)

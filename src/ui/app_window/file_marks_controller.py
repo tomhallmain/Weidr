@@ -759,11 +759,23 @@ class FileMarksController:
         self._app.media_frame.setFocus()
 
     @require_password(ProtectedActions.VIEW_MEDIA_DETAILS)
-    def mark_families_with_missing_seed_in_dir(self, event=None) -> None:
+    def mark_families_with_missing_seed_in_dir(
+        self, event=None, min_members: int = 2, max_members: int | None = None
+    ) -> None:
         """Mark every image family in the current directory whose seed is
-        referenced by metadata but not in the directory, when the family has
-        at least two members."""
+        referenced by metadata but not in the directory, when the family
+        (without the seed) has *min_members* to *max_members* images; no upper
+        bound when *max_members* is None."""
         label = _("Mark families with a missing seed")
+        if max_members is None:
+            range_text = _("at least {0} images").format(min_members)
+        else:
+            range_text = _("{0} to {1} images").format(min_members, max_members)
+        if min_members < 1 or (max_members is not None and max_members < min_members):
+            message = _("Invalid image count range: {0}.").format(range_text)
+            self._app.notification_ctrl.toast(message)
+            self._notify_related_result(message, label, outcome="blocked")
+            return
         base_dir = self._app.get_base_dir()
         source_paths = self._fb.filepaths
         if not source_paths:
@@ -773,10 +785,13 @@ class FileMarksController:
             return
 
         stats: dict = {}
-        family_files = get_families_with_missing_seed(source_paths, stats=stats)
+        family_files = get_families_with_missing_seed(
+            source_paths, min_members=min_members, max_members=max_members, stats=stats)
 
         if not family_files:
-            message = _("No image families with a missing seed found in the current directory.")
+            message = _(
+                "No image families with a missing seed and {0} found in the current directory."
+            ).format(range_text)
             self._app.notification_ctrl.toast(message)
             self._notify_related_result(
                 message, label, found=0, base_dir=base_dir,

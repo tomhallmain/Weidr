@@ -23,7 +23,8 @@ import time
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout,
+    QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSpinBox,
+    QVBoxLayout,
 )
 
 from lib.multi_display_qt import SmartDialog
@@ -42,6 +43,10 @@ class RelatedImagesWindow(SmartDialog):
     """
 
     _MAX_RESULT_LINES = 3
+
+    # Missing-seed count range, kept for the session across window opens.
+    _missing_seed_min_value: int = 2
+    _missing_seed_max_value: int = 0
 
     def __init__(self, app_window, geometry: str = "620x570") -> None:
         super().__init__(
@@ -99,8 +104,6 @@ class RelatedImagesWindow(SmartDialog):
              lambda: app.file_marks_ctrl.set_marks_from_downstream_related_images_all_windows()),
             (_("Mark related image family of current image"), "Ctrl+U",
              lambda: app.file_marks_ctrl.mark_related_family_of_current()),
-            (_("Mark families with a missing seed in current directory"), "—",
-             lambda: app.file_marks_ctrl.mark_families_with_missing_seed_in_dir()),
         ]
 
         grid = QGridLayout()
@@ -135,6 +138,31 @@ class RelatedImagesWindow(SmartDialog):
         suffix_row.addWidget(suffix_btn, 2)
         outer.addLayout(suffix_row)
 
+        missing_seed_row = QHBoxLayout()
+        missing_seed_row.setSpacing(4)
+        count_lbl = QLabel(_("Images without seed:"))
+        count_lbl.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
+        self._missing_seed_min = QSpinBox()
+        self._missing_seed_min.setRange(1, 99999)
+        self._missing_seed_min.setValue(RelatedImagesWindow._missing_seed_min_value)
+        self._missing_seed_min.setToolTip(_("Minimum number of images in the family, not counting the missing seed."))
+        to_lbl = QLabel(_("to"))
+        to_lbl.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
+        self._missing_seed_max = QSpinBox()
+        # 0 is shown as "no limit" and means no upper bound.
+        self._missing_seed_max.setRange(0, 99999)
+        self._missing_seed_max.setSpecialValueText(_("no limit"))
+        self._missing_seed_max.setValue(RelatedImagesWindow._missing_seed_max_value)
+        self._missing_seed_max.setToolTip(_("Maximum number of images in the family, not counting the missing seed."))
+        missing_seed_btn = QPushButton(_("Mark families with a missing seed in current directory"))
+        missing_seed_btn.clicked.connect(lambda _=False: self._run_missing_seed_action())
+        missing_seed_row.addWidget(count_lbl)
+        missing_seed_row.addWidget(self._missing_seed_min)
+        missing_seed_row.addWidget(to_lbl)
+        missing_seed_row.addWidget(self._missing_seed_max)
+        missing_seed_row.addWidget(missing_seed_btn, 1)
+        outer.addLayout(missing_seed_row)
+
         results_header = QLabel(_("Results"))
         results_header.setStyleSheet(
             f"color: {AppStyle.FG_COLOR}; font-weight: bold;"
@@ -149,6 +177,16 @@ class RelatedImagesWindow(SmartDialog):
 
         self._app.app_actions.related_images_signals().result.connect(self._on_result)
         QShortcut(QKeySequence(Qt.Key_Escape), self).activated.connect(self.close)
+
+    def _run_missing_seed_action(self) -> None:
+        min_members = self._missing_seed_min.value()
+        max_value = self._missing_seed_max.value()
+        RelatedImagesWindow._missing_seed_min_value = min_members
+        RelatedImagesWindow._missing_seed_max_value = max_value
+        self._app.file_marks_ctrl.mark_families_with_missing_seed_in_dir(
+            min_members=min_members,
+            max_members=max_value if max_value > 0 else None,
+        )
 
     # ------------------------------------------------------------------
     # Result reporting

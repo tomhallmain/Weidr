@@ -297,10 +297,13 @@ def get_families_with_all_suffixes(
 def get_families_with_missing_seed(
     paths: list[str],
     min_members: int = 2,
+    max_members: int | None = None,
     stats: dict | None = None,
 ) -> list[str]:
     """Return every member of each family in *paths* whose seed is expected
-    but not among *paths*, for families of at least *min_members* members.
+    but not among *paths*, for families of *min_members* to *max_members*
+    members (no upper bound when *max_members* is None). The seed is absent,
+    so the count is the family without its seed.
 
     A seed is expected when a metadata chain from inside *paths* points to a
     file outside them and no filename-pattern parent exists inside them.
@@ -312,7 +315,9 @@ def get_families_with_missing_seed(
     present = {os.path.basename(p) for p in paths}
     qualifying = [
         members for origin, members in families.items()
-        if origin not in present and len(members) >= min_members
+        if origin not in present
+        and len(members) >= min_members
+        and (max_members is None or len(members) <= max_members)
     ]
     if stats is not None:
         stats["families"] = len(families)

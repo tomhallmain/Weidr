@@ -529,7 +529,10 @@ class TestMarkFamiliesWithMissingSeed:
         files = win.file_browser.get_files()
         reports: list = []
 
-        def _fake(paths, stats=None):
+        calls: list = []
+
+        def _fake(paths, min_members=2, max_members=None, stats=None):
+            calls.append((min_members, max_members))
             stats.update(families=4, matched_families=1)
             return files[:2]
 
@@ -549,6 +552,7 @@ class TestMarkFamiliesWithMissingSeed:
             MarkedFiles.file_marks = []
 
         assert marks == files[:2]
+        assert calls == [(2, None)]
         assert len(reports) == 1
         message, action_label, data = reports[0]
         assert action_label == _("Mark families with a missing seed")
@@ -564,7 +568,7 @@ class TestMarkFamiliesWithMissingSeed:
         existing = win.file_browser.get_files()[:1]
 
         with pytest.MonkeyPatch.context() as mp:
-            mp.setattr(self._TARGET, lambda paths, stats=None: [])
+            mp.setattr(self._TARGET, lambda paths, **kwargs: [])
             mp.setattr(win.notification_ctrl, "toast", lambda msg, **kw: toasts.append(msg))
             MarkedFiles.file_marks = existing[:]
             win.file_marks_ctrl.mark_families_with_missing_seed_in_dir()
@@ -573,7 +577,80 @@ class TestMarkFamiliesWithMissingSeed:
 
         assert marks == existing
         assert toasts == [
-            _("No image families with a missing seed found in the current directory.")]
+            _("No image families with a missing seed and {0} found in the current directory.").format(
+                _("at least {0} images").format(2))]
+
+    def test_range_is_passed_and_named_when_nothing_found(self, window_with_dir, qtbot):
+        win, _media_dir = window_with_dir
+        toasts: list = []
+        calls: list = []
+
+        def _fake(paths, min_members=2, max_members=None, stats=None):
+            calls.append((min_members, max_members))
+            return []
+
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(self._TARGET, _fake)
+            mp.setattr(win.notification_ctrl, "toast", lambda msg, **kw: toasts.append(msg))
+            win.file_marks_ctrl.mark_families_with_missing_seed_in_dir(
+                min_members=3, max_members=5)
+
+        assert calls == [(3, 5)]
+        assert toasts == [
+            _("No image families with a missing seed and {0} found in the current directory.").format(
+                _("{0} to {1} images").format(3, 5))]
+
+    @pytest.mark.parametrize("min_members, max_members", [(0, None), (4, 3)])
+    def test_invalid_range_is_refused(self, window_with_dir, qtbot, min_members, max_members):
+        win, _media_dir = window_with_dir
+        toasts: list = []
+        calls: list = []
+        existing = win.file_browser.get_files()[:1]
+
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(self._TARGET, lambda paths, **kwargs: calls.append(kwargs) or [])
+            mp.setattr(win.notification_ctrl, "toast", lambda msg, **kw: toasts.append(msg))
+            MarkedFiles.file_marks = existing[:]
+            win.file_marks_ctrl.mark_families_with_missing_seed_in_dir(
+                min_members=min_members, max_members=max_members)
+            marks = MarkedFiles.file_marks[:]
+            MarkedFiles.file_marks = []
+
+        assert calls == []
+        assert marks == existing
+        range_text = (
+            _("at least {0} images").format(min_members) if max_members is None
+            else _("{0} to {1} images").format(min_members, max_members))
+        assert toasts == [_("Invalid image count range: {0}.").format(range_text)]
+
+    def test_window_spin_boxes_feed_the_action(self, window_with_dir, qtbot, monkeypatch):
+        win, _media_dir = window_with_dir
+        monkeypatch.setattr(RelatedImagesWindow, "_missing_seed_min_value", 2)
+        monkeypatch.setattr(RelatedImagesWindow, "_missing_seed_max_value", 0)
+        calls: list = []
+        rw = _open_window(win, qtbot)
+        try:
+            with pytest.MonkeyPatch.context() as mp:
+                mp.setattr(
+                    win.file_marks_ctrl, "mark_families_with_missing_seed_in_dir",
+                    lambda **kwargs: calls.append(kwargs))
+                button = next(
+                    b for b in rw.findChildren(QPushButton)
+                    if b.text() == _("Mark families with a missing seed in current directory"))
+                button.click()
+                rw._missing_seed_min.setValue(3)
+                rw._missing_seed_max.setValue(6)
+                button.click()
+        finally:
+            rw.close()
+
+        assert calls == [
+            {"min_members": 2, "max_members": None},
+            {"min_members": 3, "max_members": 6},
+        ]
+        # Kept for the next open of the window in this session.
+        assert RelatedImagesWindow._missing_seed_min_value == 3
+        assert RelatedImagesWindow._missing_seed_max_value == 6
 
 
 class TestMarkRelatedFamilyOfCurrent:

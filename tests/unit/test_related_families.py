@@ -236,6 +236,25 @@ class TestGetFamiliesWithMissingSeed:
         assert get_families_with_missing_seed(paths) == []
         assert get_families_with_missing_seed(paths, min_members=1) == paths
 
+    def test_max_members_bound(self, tmp_path):
+        small_seed = str(tmp_path / "elsewhere" / "small.png")
+        big_seed = str(tmp_path / "elsewhere" / "big.png")
+        small = [
+            _make_png(str(tmp_path / f"small_{sf}.png"), related_image=small_seed)
+            for sf in ("a", "b")
+        ]
+        big = [
+            _make_png(str(tmp_path / f"big_{sf}.png"), related_image=big_seed)
+            for sf in ("a", "b", "c", "d")
+        ]
+        paths = [*small, *big]
+        stats: dict = {}
+        assert get_families_with_missing_seed(paths, max_members=3, stats=stats) == small
+        assert stats == {"families": 2, "matched_families": 1}
+        assert get_families_with_missing_seed(paths, min_members=3) == big
+        assert get_families_with_missing_seed(paths, min_members=2, max_members=4) == paths
+        assert get_families_with_missing_seed(paths, min_members=3, max_members=3) == []
+
     def test_seed_inferred_from_filename_only_is_not_expected(self, tmp_path):
         paths = _paths(tmp_path, "cat_edit.png", "cat_up.png")
         assert get_families_with_missing_seed(paths) == []

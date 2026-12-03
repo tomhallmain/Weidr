@@ -2,9 +2,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
-"POT-Creation-Date: 2026-11-17 23:52-0500\n"
-"PO-Revision-Date: 2026-11-17 23:52-0500\n"
-"Last-Translator: Thomas Hall <tomhall.main@gmail.com>\n"
+"POT-Creation-Date: 2026-12-02 21:00-0500\n"
+"PO-Revision-Date: 2026-12-02 21:00-0500\n"
+"Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: ja Team <<EMAIL>>\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -152,8 +152,8 @@ msgstr "ファイルの上書きがキャンセルされました"
 #: src/ui/compare/add_instance_dialog_qt.py:125
 #: src/ui/compare/classifier_action_copy_window_qt.py:166
 #: src/ui/compare/classifier_filter_dialog_qt.py:183
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2014
-#: src/ui/compare/classifier_pipelines_tab_qt.py:606
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2031
+#: src/ui/compare/classifier_pipelines_tab_qt.py:610
 #: src/ui/compare/compare_settings_window_qt.py:367
 #: src/ui/compare/hf_model_manager_window_qt.py:283
 #: src/ui/files/auto_sort_confirmation_window_qt.py:69
@@ -377,190 +377,190 @@ msgstr "オーディオ"
 msgid "image"
 msgstr "画像"
 
-#: src/compare/classifier_action.py:444
+#: src/compare/classifier_action.py:442
 msgid "Loading embedding prototype from {0}..."
 msgstr "{0}から埋め込みプロトタイプを読み込み中..."
 
-#: src/compare/classifier_action.py:460
+#: src/compare/classifier_action.py:458
 msgid "Loading negative embedding prototype from {0}..."
 msgstr "{0}からネガティブ埋め込みプロトタイプを読み込み中..."
 
-#: src/compare/classifier_action.py:645
+#: src/compare/classifier_action.py:643
 #: src/ui/compare/classifier_actions_tab_qt.py:359
 msgid "unknown error"
 msgstr "不明エラー"
 
-#: src/compare/classifier_action.py:710
+#: src/compare/classifier_action.py:708
 msgid "Evaluating {0} files..."
 msgstr "評価中 {0} ファイル..."
 
-#: src/compare/classifier_action.py:1271
-#: src/compare/classifier_pipeline_runner.py:1454
+#: src/compare/classifier_action.py:1269
+#: src/compare/classifier_pipeline_runner.py:1862
 #: src/ui/image/media_details.py:1641
 msgid " detected"
 msgstr " 検出"
 
-#: src/compare/classifier_action.py:1273
-#: src/compare/classifier_pipeline_runner.py:1458
+#: src/compare/classifier_action.py:1271
+#: src/compare/classifier_pipeline_runner.py:1867
 msgid " - skipped"
 msgstr " - スキップ"
 
-#: src/compare/classifier_action.py:1276
-#: src/compare/classifier_pipeline_runner.py:1466
+#: src/compare/classifier_action.py:1274
+#: src/compare/classifier_pipeline_runner.py:1877
 msgid " - hidden"
 msgstr " - 隠し"
 
-#: src/compare/classifier_action.py:1281
-#: src/compare/classifier_pipeline_runner.py:1480
+#: src/compare/classifier_action.py:1279
+#: src/compare/classifier_pipeline_runner.py:1893
 msgid " - marked"
 msgstr " - マーク"
 
-#: src/compare/classifier_action.py:1285
+#: src/compare/classifier_action.py:1283
 msgid " - could not determine rotation angle, skipped"
 msgstr " - 回転角度を判断できず、スキップしました"
 
-#: src/compare/classifier_action.py:1288
+#: src/compare/classifier_action.py:1286
 msgid " - already correctly oriented"
 msgstr " - すでに正しく向いています"
 
-#: src/compare/classifier_action.py:1294 src/compare/classifier_action.py:1298
-#: src/compare/classifier_action.py:1302
+#: src/compare/classifier_action.py:1292 src/compare/classifier_action.py:1296
+#: src/compare/classifier_action.py:1300
 msgid " - rotating {0} degrees (new file)"
 msgstr " - {0}度回転（新しいファイル）"
 
-#: src/compare/classifier_action.py:1316
+#: src/compare/classifier_action.py:1314
 msgid " - rotation not supported for this file type, skipped"
 msgstr " - このファイルタイプでは回転がサポートされていません、スキップしました"
 
-#: src/compare/classifier_action.py:1321
+#: src/compare/classifier_action.py:1319
 msgid " - rotating {0} degrees, saving rendered preview: {1}"
 msgstr " - {0}度回転、レンダリングプレビューを保存中: {1}"
 
-#: src/compare/classifier_action.py:1355
+#: src/compare/classifier_action.py:1353
 msgid "Moving file: "
 msgstr "ファイルの移動: "
 
-#: src/compare/classifier_action.py:1401
-#: src/compare/classifier_pipeline_runner.py:1540
+#: src/compare/classifier_action.py:1399
+#: src/compare/classifier_pipeline_runner.py:1956
 msgid "Deleting file: "
 msgstr "ファイルの削除: "
 
-#: src/compare/classifier_action.py:1410
-#: src/compare/classifier_pipeline_runner.py:1554
+#: src/compare/classifier_action.py:1408
+#: src/compare/classifier_pipeline_runner.py:1971
 msgid " - blurred"
 msgstr " - ぼやけた"
 
-#: src/compare/classifier_action.py:1419
-#: src/compare/classifier_pipeline_runner.py:1562
+#: src/compare/classifier_action.py:1417
+#: src/compare/classifier_pipeline_runner.py:1981
 msgid " - generating"
 msgstr " - 生成中"
 
-#: src/compare/classifier_action.py:1424
-#: src/compare/classifier_pipeline_runner.py:1574
+#: src/compare/classifier_action.py:1422
+#: src/compare/classifier_pipeline_runner.py:1996
 msgid " - scrambling"
 msgstr " - スクランブル"
 
-#: src/compare/classifier_action.py:1524
+#: src/compare/classifier_action.py:1522
 msgid "Action modifier is not a valid directory: "
 msgstr "アクション修飾子は有効なディレクトリではありません : "
 
-#: src/compare/classifier_action.py:1526
+#: src/compare/classifier_action.py:1524
 msgid "Invalid classifier action {0}, may cause errors or be unable to run!"
 msgstr "無効な分類器アクション {0} は、エラーを引き起こすか、実行できない可能性があります！"
 
-#: src/compare/classifier_action.py:1728
+#: src/compare/classifier_action.py:1726
 msgid "embedding"
 msgstr "埋め込み"
 
-#: src/compare/classifier_action.py:1731
+#: src/compare/classifier_action.py:1729
 msgid "audio classifier {0}"
 msgstr "オーディオ分類器 {0}"
 
-#: src/compare/classifier_action.py:1733
+#: src/compare/classifier_action.py:1731
 msgid "classifier {0}"
 msgstr "クラシファイア {0}"
 
-#: src/compare/classifier_action.py:1735
+#: src/compare/classifier_action.py:1733
 msgid "prompts"
 msgstr "プロンプト"
 
-#: src/compare/classifier_action.py:1737
+#: src/compare/classifier_action.py:1735
 msgid "prototype"
 msgstr "試作品"
 
-#: src/compare/classifier_action.py:1739
+#: src/compare/classifier_action.py:1737
 msgid "pseudo-static dynamic media"
 msgstr "疑似静的動的メディア"
 
-#: src/compare/classifier_action.py:1747
+#: src/compare/classifier_action.py:1745
 msgid "categories: {0}"
 msgstr "カテゴリに分類されます： {0}"
 
-#: src/compare/classifier_action.py:1751
+#: src/compare/classifier_action.py:1749
 msgid "{0} positives, {1} negatives"
 msgstr "{0} 陽性、{1} 陰性"
 
-#: src/compare/classifier_action.py:1755
+#: src/compare/classifier_action.py:1753
 msgid " using {0} ({1})"
 msgstr " {0} ({1})"
 
-#: src/compare/classifier_action.py:1757
+#: src/compare/classifier_action.py:1755
 msgid " using {0}"
 msgstr " {0}"
 
-#: src/compare/classifier_action.py:1759
+#: src/compare/classifier_action.py:1757
 msgid " ({0} positives, {1} negatives)"
 msgstr " ({0} 陽性、{1} 陰性)"
 
-#: src/compare/classifier_action.py:1762
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1172
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1194
+#: src/compare/classifier_action.py:1760
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1208
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1230
 msgid "disabled"
 msgstr "無効化"
 
-#: src/compare/classifier_action.py:1764
+#: src/compare/classifier_action.py:1762
 msgid "cannot run"
 msgstr "実行できません"
 
-#: src/compare/classifier_action.py:1865
+#: src/compare/classifier_action.py:1863
 msgid "Profile directory is not a valid directory: "
 msgstr "プロファイルディレクトリが無効なディレクトリです: "
 
-#: src/compare/classifier_action.py:1867
+#: src/compare/classifier_action.py:1865
 msgid "Invalid prevalidation {0}, may cause errors or be unable to run!"
 msgstr "無効な事前検証 {0} は、エラーの原因となるか、実行できない場合があります！"
 
-#: src/compare/classifier_action.py:1964
+#: src/compare/classifier_action.py:1962
 msgid "lookaheads: {0}"
 msgstr "先読み: {0}"
 
 #: src/compare/classifier_pipeline.py:93
-#: src/compare/classifier_pipeline.py:811
-#: src/compare/classifier_pipeline.py:902
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1972
+#: src/compare/classifier_pipeline.py:862
+#: src/compare/classifier_pipeline.py:954
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1989
 #: src/ui/compare/classifier_pipelines_tab_qt.py:97
 msgid "New Pipeline"
 msgstr "新しいパイプライン"
 
-#: src/compare/classifier_pipeline.py:226
+#: src/compare/classifier_pipeline.py:238
 msgid "Pipeline name is empty."
 msgstr "パイプライン名が空です。"
 
-#: src/compare/classifier_pipeline.py:231
+#: src/compare/classifier_pipeline.py:243
 #: tests/unit/test_classifier_pipeline.py:1757
 msgid "seed_category '{0}' is set but category_map is empty."
 msgstr "seed_category '{0}' が設定されていますが、category_map が空です。"
 
-#: src/compare/classifier_pipeline.py:237
+#: src/compare/classifier_pipeline.py:249
 msgid "seed_category '{0}' is not a key in category_map."
 msgstr "seed_category '{0}' は category_map のキーではありません。"
 
-#: src/compare/classifier_pipeline.py:244
-#: tests/unit/test_classifier_pipeline.py:2254
+#: src/compare/classifier_pipeline.py:259
+#: tests/unit/test_classifier_pipeline.py:2265
 msgid "Output root {0} is not an absolute path."
 msgstr "出力ルート{0}は絶対パスではありません。"
 
-#: src/compare/classifier_pipeline.py:250
+#: src/compare/classifier_pipeline.py:265
 #: tests/unit/test_classifier_pipeline.py:1841
 #: tests/unit/test_classifier_pipeline.py:1850
 #: tests/unit/test_classifier_pipeline.py:1867
@@ -569,34 +569,34 @@ msgid ""
 "as a suffix."
 msgstr "category_map エントリ '{0}': サフィックス '{1}' は純粋に数値であり、サフィックスとして使用できません。"
 
-#: src/compare/classifier_pipeline.py:259
+#: src/compare/classifier_pipeline.py:274
 #: tests/unit/test_classifier_pipeline.py:746
 msgid "A node has an empty name."
 msgstr "ノードの名前が空です。"
 
-#: src/compare/classifier_pipeline.py:261
+#: src/compare/classifier_pipeline.py:276
 #: tests/unit/test_classifier_pipeline.py:606
 msgid "Duplicate node name: {0}."
 msgstr "ノード名が重複しています: {0}。"
 
-#: src/compare/classifier_pipeline.py:274
+#: src/compare/classifier_pipeline.py:289
 msgid "Node {0}: GOTO has no target."
 msgstr "ノード {0}: GOTO のターゲットがありません。"
 
-#: src/compare/classifier_pipeline.py:277
+#: src/compare/classifier_pipeline.py:292
 msgid "Node {0}: GOTO target {1} does not exist."
 msgstr "ノード {0}: GOTO ターゲット {1} が存在しません。"
 
-#: src/compare/classifier_pipeline.py:285
+#: src/compare/classifier_pipeline.py:300
 #: tests/unit/test_classifier_pipeline.py:624
 msgid "Node {0}: GOTO target {1} must be a later node (cycle prevention)."
 msgstr "ノード {0}: GOTO ターゲット {1} は後続のノードである必要があります（サイクルの防止）。"
 
-#: src/compare/classifier_pipeline.py:291
+#: src/compare/classifier_pipeline.py:306
 msgid "Node {0}: {1} outcome has no action_type."
 msgstr "ノード {0}: {1} の結果に action_type がありません。"
 
-#: src/compare/classifier_pipeline.py:312
+#: src/compare/classifier_pipeline.py:327
 msgid ""
 "Node {0}: RelatedImageCondition.edit_suffix ({1}) must match the GENERATE "
 "outcome's action_modifier ({2})."
@@ -604,173 +604,173 @@ msgstr ""
 "Node {0}: RelatedImageCondition.edit_suffix ({1}) は、GENERATE アウトカムの "
 "action_modifier ({2}) と一致する必要があります。"
 
-#: src/compare/classifier_pipeline.py:325
+#: src/compare/classifier_pipeline.py:369
 msgid "Node {0}: NodeResultCondition has no node_name."
 msgstr "ノード {0}: NodeResultCondition に node_name がありません。"
 
-#: src/compare/classifier_pipeline.py:328
+#: src/compare/classifier_pipeline.py:372
 #: tests/ui/test_classifier_pipelines_tab_qt.py:637
 #: tests/unit/test_classifier_pipeline.py:642
 msgid ""
 "Node {0}: NodeResultCondition references {1} which is not a prior node."
 msgstr "ノード {0}: NodeResultCondition が {1} を参照していますが、これは先行ノードではありません。"
 
-#: src/compare/classifier_pipeline.py:336
+#: src/compare/classifier_pipeline.py:380
 msgid "Node {0}: ClassifierRankCondition has no classifier_name."
 msgstr "ノード {0}: ClassifierRankCondition に classifier_name がありません。"
 
-#: src/compare/classifier_pipeline.py:344
+#: src/compare/classifier_pipeline.py:388
 msgid "Node {0}: classifier {1} is not registered."
 msgstr "ノード {0}: 分類器 {1} が登録されていません。"
 
-#: src/compare/classifier_pipeline.py:351
-#: src/compare/classifier_pipeline.py:373
+#: src/compare/classifier_pipeline.py:395
+#: src/compare/classifier_pipeline.py:417
 msgid "Node {0}: min_rank must be ≥ 1."
 msgstr "ノード {0}: min_rank は ≥ 1 である必要があります。"
 
-#: src/compare/classifier_pipeline.py:353
-#: src/compare/classifier_pipeline.py:375
+#: src/compare/classifier_pipeline.py:397
+#: src/compare/classifier_pipeline.py:419
 msgid "Node {0}: max_rank must be ≥ min_rank."
 msgstr "ノード {0}: max_rank は min_rank 以上である必要があります。"
 
-#: src/compare/classifier_pipeline.py:358
+#: src/compare/classifier_pipeline.py:402
 msgid "Node {0}: AudioClassifierRankCondition has no classifier_name."
 msgstr "ノード {0}: AudioClassifierRankCondition に classifier_name がありません。"
 
-#: src/compare/classifier_pipeline.py:366
+#: src/compare/classifier_pipeline.py:410
 msgid "Node {0}: audio classifier {1} is not registered."
 msgstr "ノード {0}: オーディオ分類器 {1} が登録されていません。"
 
-#: src/compare/classifier_pipeline.py:380
+#: src/compare/classifier_pipeline.py:424
 msgid "Node {0}: min_similarity must be between 0 and 1."
 msgstr "ノード {0}: min_similarity は 0 から 1 の間である必要があります。"
 
-#: src/compare/classifier_pipeline.py:384
+#: src/compare/classifier_pipeline.py:428
 msgid "Node {0}: max_similarity must be between 0 and 1."
 msgstr "ノード {0}: max_similarity は 0 から 1 の間である必要があります。"
 
-#: src/compare/classifier_pipeline.py:388
+#: src/compare/classifier_pipeline.py:432
 msgid "Node {0}: max_similarity ({1}) must be ≥ min_similarity ({2})."
 msgstr "ノード {0}: max_similarity ({1}) は min_similarity ({2}) 以上である必要があります。"
 
-#: src/compare/classifier_pipeline.py:397
+#: src/compare/classifier_pipeline.py:441
 msgid "Node {0}: {1} is not an embedding compare mode."
 msgstr "ノード {0}: {1} は埋め込み比較モードではありません。"
 
-#: src/compare/classifier_pipeline.py:407
+#: src/compare/classifier_pipeline.py:451
 msgid "Node {0}: FilenameContainsCondition has no patterns."
 msgstr "ノード {0}: FilenameContainsCondition にパターンがありません。"
 
-#: src/compare/classifier_pipeline.py:413
+#: src/compare/classifier_pipeline.py:457
 #: tests/unit/test_classifier_pipeline.py:1292
 msgid "Node {0}: MediaTypeCondition has no media_types."
 msgstr "ノード {0}: MediaTypeCondition に media_types がありません。"
 
-#: src/compare/classifier_pipeline.py:418
+#: src/compare/classifier_pipeline.py:462
 msgid "Node {0}: LookaheadCondition has no lookahead_name."
 msgstr "ノード {0}: LookaheadCondition に lookahead_name がありません。"
 
-#: src/compare/classifier_pipeline.py:424
+#: src/compare/classifier_pipeline.py:468
 msgid "Node {0}: lookahead {1} is not defined."
 msgstr "ノード {0}: 先読み {1} は定義されていません。"
 
-#: src/compare/classifier_pipeline.py:434
-#: tests/unit/test_classifier_pipeline.py:2277
+#: src/compare/classifier_pipeline.py:478
+#: tests/unit/test_classifier_pipeline.py:2288
 msgid ""
 "Node {0}: BaseStemMatchCondition.search_directory ({1}) is not a valid "
 "directory."
 msgstr ""
 "ノード {0}: BaseStemMatchCondition.search_directory ({1}) は有効なディレクトリではありません。"
 
-#: src/compare/classifier_pipeline.py:440
+#: src/compare/classifier_pipeline.py:484
 msgid ""
 "Node {0}: UnknownSuffixCondition.search_directory ({1}) is not a valid "
 "directory."
 msgstr ""
 "ノード {0}: UnknownSuffixCondition.search_directory ({1}) は有効なディレクトリではありません。"
 
-#: src/compare/classifier_pipeline.py:445
+#: src/compare/classifier_pipeline.py:489
 msgid "Node {0}: RelatedImageCondition has no edit_suffix."
 msgstr "ノード {0}: RelatedImageCondition に edit_suffix がありません。"
 
-#: src/compare/classifier_pipeline.py:448
+#: src/compare/classifier_pipeline.py:492
 msgid ""
 "Node {0}: RelatedImageCondition.search_directory ({1}) is not a valid "
 "directory."
 msgstr ""
 "ノード {0}: RelatedImageCondition.search_directory ({1}) は有効なディレクトリではありません。"
 
-#: src/compare/classifier_pipeline.py:454
+#: src/compare/classifier_pipeline.py:498
 msgid "Node {0}: unknown composite operator {1}."
 msgstr "ノード {0}: 不明な合成演算子 {1}。"
 
-#: src/compare/classifier_pipeline.py:459
+#: src/compare/classifier_pipeline.py:503
 msgid "Node {0}: NOT requires exactly 1 sub-condition, got {1}."
 msgstr "ノード {0}: NOT には正確に 1 つのサブ条件が必要ですが、{1} が指定されました。"
 
-#: src/compare/classifier_pipeline.py:463
+#: src/compare/classifier_pipeline.py:507
 msgid "Node {0}: XOR requires exactly 2 sub-conditions, got {1}."
 msgstr "ノード {0}: XOR には正確に 2 つのサブ条件が必要ですが、{1} 個指定されました。"
 
-#: src/compare/classifier_pipeline.py:472
+#: src/compare/classifier_pipeline.py:516
 msgid "Node {0}: {1} requires at least 1 sub-condition, got {2}."
 msgstr "ノード {0}: {1} は少なくとも1つのサブ条件が必要です。取得したのは{2}です。"
 
-#: src/compare/classifier_pipeline.py:482
+#: src/compare/classifier_pipeline.py:526
 msgid "Node {0}: GroupCondition has unknown operator {1}."
 msgstr "ノード {0}: GroupCondition に不明な演算子 {1} があります。"
 
-#: src/compare/classifier_pipeline.py:487
+#: src/compare/classifier_pipeline.py:531
 #: tests/unit/test_classifier_pipeline.py:925
 msgid "Node {0}: GroupCondition has no child nodes."
 msgstr "ノード {0}: GroupCondition に子ノードがありません。"
 
-#: src/compare/classifier_pipeline.py:493
+#: src/compare/classifier_pipeline.py:537
 msgid "Node {0}: GroupCondition child has an empty name."
 msgstr "ノード {0}: GroupConditionの子の名前が空です。"
 
-#: src/compare/classifier_pipeline.py:497
+#: src/compare/classifier_pipeline.py:541
 #: tests/unit/test_classifier_pipeline.py:941
 msgid "Node {0}: GroupCondition duplicate child name {1}."
 msgstr "ノード {0}: GroupCondition 重複する子ノード名 {1}。"
 
-#: src/compare/classifier_pipeline.py:510
+#: src/compare/classifier_pipeline.py:554
 msgid "Node {0}: GroupChildResultCondition has no group_node_name."
 msgstr "ノード {0}: GroupChildResultCondition に group_node_name がありません。"
 
-#: src/compare/classifier_pipeline.py:514
+#: src/compare/classifier_pipeline.py:558
 msgid "Node {0}: GroupChildResultCondition has no child_node_name."
 msgstr "ノード {0}: GroupChildResultCondition に child_node_name がありません。"
 
-#: src/compare/classifier_pipeline.py:518
+#: src/compare/classifier_pipeline.py:562
 msgid ""
 "Node {0}: GroupChildResultCondition references group {1} which is not a "
 "prior node."
 msgstr "ノード {0}: GroupChildResultCondition が先行ノードではないグループ {1} を参照しています。"
 
-#: src/compare/classifier_pipeline.py:526
-#: tests/unit/test_classifier_pipeline.py:2188
-#: tests/unit/test_classifier_pipeline.py:2221
+#: src/compare/classifier_pipeline.py:570
+#: tests/unit/test_classifier_pipeline.py:2199
+#: tests/unit/test_classifier_pipeline.py:2232
 msgid ""
 "Node {0}: {1} is a relative path and the pipeline has no absolute output "
 "root."
 msgstr "ノード {0}: {1} は相対パスで、パイプラインに絶対出力ルートがありません。"
 
-#: src/compare/classifier_pipeline.py:594
-#: tests/unit/test_classifier_pipeline.py:2296
+#: src/compare/classifier_pipeline.py:638
+#: tests/unit/test_classifier_pipeline.py:2307
 msgid ""
 "Node {0}: requires a match of {1}, but a match of {1} ends the run, so this "
 "never holds."
 msgstr "ノード{0}: {1} の一致が必要ですが、{1} の一致で実行が終了するため、決して成立しません。"
 
-#: src/compare/classifier_pipeline.py:599
-#: tests/unit/test_classifier_pipeline.py:2301
+#: src/compare/classifier_pipeline.py:643
+#: tests/unit/test_classifier_pipeline.py:2312
 msgid ""
 "Node {0}: requires a no-match of {1}, but a no-match of {1} ends the run, so"
 " this never holds."
 msgstr "ノード{0}：{1} の不一致が必要ですが、{1} の不一致で実行が終了するため、決して成立しません。"
 
-#: src/compare/classifier_pipeline.py:631
+#: src/compare/classifier_pipeline.py:681
 msgid ""
 "Stem-group dedup is on but the run sort order is not '{0}'. Whichever file "
 "of a stem group is reached first is the only one evaluated, so a derivative "
@@ -779,7 +779,7 @@ msgid ""
 msgstr ""
 "ステムグループの重複除去はオンですが、実行の並び順が'{0}'ではありません。ステムグループ内で最初に到達したファイルだけが評価されるため、シードより先に到達した派生が重複を生成する可能性があります。実行の並び順を'{0}'に設定するか、ステムグループの重複除去をオフにしてください。"
 
-#: src/compare/classifier_pipeline.py:645
+#: src/compare/classifier_pipeline.py:695
 msgid ""
 "Node {0}: ClassifierRankCondition has inherit_categories=True but the "
 "pipeline has no category map — condition will match nothing."
@@ -787,7 +787,7 @@ msgstr ""
 "ノード {0}: ClassifierRankCondition に inherit_categories=True "
 "が指定されていますが、パイプラインにカテゴリマップがありません — 条件は何にも一致しません。"
 
-#: src/compare/classifier_pipeline.py:650
+#: src/compare/classifier_pipeline.py:700
 msgid ""
 "Node {0}: AudioClassifierRankCondition has inherit_categories=True but the "
 "pipeline has no category map — condition will match nothing."
@@ -795,26 +795,26 @@ msgstr ""
 "ノード {0}: AudioClassifierRankCondition は inherit_categories=True "
 "ですが、パイプラインにカテゴリマップがありません — 条件は何にも一致しません。"
 
-#: src/compare/classifier_pipeline.py:657
+#: src/compare/classifier_pipeline.py:707
 msgid "Node {0}: suffix filter {1} is not in the pipeline's category map."
 msgstr "ノード {0}: サフィックスフィルタ {1} がパイプラインのカテゴリマップにありません。"
 
-#: src/compare/classifier_pipeline.py:664
+#: src/compare/classifier_pipeline.py:714
 msgid "Node {0}: expected suffix {1} is not in the pipeline's category map."
 msgstr "ノード {0}: 予期されたサフィックス {1} がパイプラインのカテゴリマップにありません。"
 
-#: src/compare/classifier_pipeline.py:673
+#: src/compare/classifier_pipeline.py:722
 msgid ""
 "Node {0}: similarity band {1}-{2} is very wide — the condition will rarely "
 "fire."
 msgstr "ノード{0}: 類似バンド{1}-{2}は非常に広いです — 条件が発動することはほとんどありません。"
 
-#: src/compare/classifier_pipeline.py:693
+#: src/compare/classifier_pipeline.py:742
 #: tests/unit/test_classifier_pipelines_manager.py:92
 msgid "(empty)"
 msgstr "(空)"
 
-#: src/compare/classifier_pipeline.py:695
+#: src/compare/classifier_pipeline.py:744
 #: src/compare/classifier_pipeline_conditions.py:61
 #: src/ui/compare/classifier_pipeline_editor_qt.py:72
 #: tests/unit/test_classifier_pipeline.py:1166
@@ -823,82 +823,82 @@ msgstr "(空)"
 msgid "Embedding"
 msgstr "埋め込み"
 
-#: src/compare/classifier_pipeline.py:696
+#: src/compare/classifier_pipeline.py:745
 #: src/compare/classifier_pipeline_conditions.py:126
 msgid "ClsRank"
 msgstr "ClsRank"
 
-#: src/compare/classifier_pipeline.py:697
+#: src/compare/classifier_pipeline.py:746
 #: src/compare/classifier_pipeline_conditions.py:190
 msgid "AudioClsRank"
 msgstr "オーディオ分類順位"
 
-#: src/compare/classifier_pipeline.py:698
+#: src/compare/classifier_pipeline.py:747
 #: src/compare/classifier_pipeline_conditions.py:216
 #: src/ui/compare/classifier_pipeline_editor_qt.py:74
 msgid "Prototype"
 msgstr "プロトタイプ"
 
-#: src/compare/classifier_pipeline.py:699
+#: src/compare/classifier_pipeline.py:748
 #: src/ui/compare/classifier_pipeline_editor_qt.py:75
 msgid "Prompt"
 msgstr "プロンプト"
 
-#: src/compare/classifier_pipeline.py:700
+#: src/compare/classifier_pipeline.py:749
 msgid "Always"
 msgstr "常に"
 
-#: src/compare/classifier_pipeline.py:701
+#: src/compare/classifier_pipeline.py:750
 #: src/ui/compare/classifier_pipeline_editor_qt.py:80
 msgid "Lookahead"
 msgstr "Lookahead"
 
-#: src/compare/classifier_pipeline.py:702
+#: src/compare/classifier_pipeline.py:751
 #: src/compare/classifier_pipeline_conditions.py:365
 msgid "NodeResult"
 msgstr "NodeResult"
 
-#: src/compare/classifier_pipeline.py:703
+#: src/compare/classifier_pipeline.py:752
 #: src/compare/classifier_pipeline_conditions.py:393
 #: src/ui/compare/classifier_pipeline_editor_qt.py:83
 msgid "Composite"
 msgstr "コンポジット"
 
-#: src/compare/classifier_pipeline.py:704
+#: src/compare/classifier_pipeline.py:753
 #: src/ui/compare/classifier_pipeline_editor_qt.py:84
 msgid "Group"
 msgstr "グループ"
 
-#: src/compare/classifier_pipeline.py:705
+#: src/compare/classifier_pipeline.py:754
 #: src/compare/classifier_pipeline_conditions.py:698
 msgid "GroupChild"
 msgstr "GroupChild"
 
-#: src/compare/classifier_pipeline.py:713
+#: src/compare/classifier_pipeline.py:762
 msgid "Group ({0}, {1} children)"
 msgstr "グループ（{0}、{1} 子ノード）"
 
-#: src/compare/classifier_pipeline.py:721
-#: src/compare/classifier_pipeline.py:739
+#: src/compare/classifier_pipeline.py:770
+#: src/compare/classifier_pipeline.py:788
 msgid "(end) → {0}"
 msgstr "(終了) → {0}"
 
-#: src/compare/classifier_pipeline.py:726
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2869
+#: src/compare/classifier_pipeline.py:775
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2904
 #: tests/unit/test_classifier_pipeline.py:1078
 msgid "(no nodes)"
 msgstr "(ノードなし)"
 
-#: src/compare/classifier_pipeline.py:734
+#: src/compare/classifier_pipeline.py:783
 msgid "  ({0} of {1} children)"
 msgstr "  （{1} 子ノード中 {0}）"
 
-#: src/compare/classifier_pipeline.py:988
-#: src/compare/classifier_pipeline.py:992
+#: src/compare/classifier_pipeline.py:1040
+#: src/compare/classifier_pipeline.py:1044
 msgid "The file does not contain a pipeline."
 msgstr "ファイルにパイプラインが含まれていません。"
 
-#: src/compare/classifier_pipeline.py:998
+#: src/compare/classifier_pipeline.py:1050
 msgid "Pipeline {0} could not be read: {1}"
 msgstr "パイプライン {0} を読み取れませんでした: {1}"
 
@@ -919,9 +919,9 @@ msgstr ""
 #: src/compare/classifier_pipeline_conditions.py:519
 #: src/ui/compare/classifier_pipeline_editor_qt.py:120
 #: src/ui/compare/classifier_pipeline_editor_qt.py:139
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2380
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2415
 #: src/ui/compare/hf_model_manager_window_qt.py:50
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1102
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1138
 #: tests/ui/test_hf_model_manager_window_detection.py:298
 msgid "(none)"
 msgstr "(なし)"
@@ -1069,13 +1069,14 @@ msgid "Reject"
 msgstr "拒否"
 
 #: src/compare/classifier_pipeline_nodes.py:240
-#: src/compare/pipeline_run_report.py:278
-#: src/compare/pipeline_run_report.py:286
+#: src/compare/pipeline_run_report.py:296
+#: src/compare/pipeline_run_report.py:304
 msgid "(unknown)"
 msgstr "(不明)"
 
 #: src/compare/classifier_pipeline_nodes.py:241
 #: src/compare/classifier_pipeline_nodes.py:246
+#: src/compare/pipeline_post_mortem.py:1494
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
@@ -1088,49 +1089,49 @@ msgstr " → {0}"
 msgid "(no condition)"
 msgstr "（条件なし）"
 
-#: src/compare/classifier_pipeline_runner.py:367
+#: src/compare/classifier_pipeline_runner.py:447
 msgid "Node {0} is disabled — skipped"
 msgstr "ノード {0} が無効です — スキップされました"
 
-#: src/compare/classifier_pipeline_runner.py:392
+#: src/compare/classifier_pipeline_runner.py:475
 msgid "Seed image is assigned to category '{0}'; GENERATE skipped."
 msgstr "シードイメージがカテゴリ '{0}' に割り当てられています。GENERATE はスキップされました。"
 
-#: src/compare/classifier_pipeline_runner.py:1073
+#: src/compare/classifier_pipeline_runner.py:1463
 msgid ""
 "Stem {0} matches {1} files (limit {2}) — base stem is not unique enough"
 msgstr "語幹 {0} は {1} 個のファイルと一致します (制限 {2}) — 基本語幹が一意ではありません"
 
-#: src/compare/classifier_pipeline_runner.py:1086
+#: src/compare/classifier_pipeline_runner.py:1476
 msgid "{0} files share base stem {1} in the search location"
 msgstr "検索場所で {0} 個のファイルが基本ステム {1} を共有しています"
 
-#: src/compare/classifier_pipeline_runner.py:1089
+#: src/compare/classifier_pipeline_runner.py:1479
 msgid " (suffix filter: {0})"
 msgstr " (接尾辞フィルター: {0})"
 
-#: src/compare/classifier_pipeline_runner.py:1160
+#: src/compare/classifier_pipeline_runner.py:1550
 msgid "Unrecognised suffix in stem group: {0}"
 msgstr "ステムグループ内に認識されない接尾辞: {0}"
 
-#: src/compare/classifier_pipeline_runner.py:1176
+#: src/compare/classifier_pipeline_runner.py:1566
 msgid " — classifier inconclusive"
 msgstr " — 分類器が確定できません"
 
-#: src/compare/classifier_pipeline_runner.py:1182
+#: src/compare/classifier_pipeline_runner.py:1572
 msgid "Cannot determine category of {0}{1}"
 msgstr "{0}{1}のカテゴリを特定できません"
 
-#: src/compare/classifier_pipeline_runner.py:1219
+#: src/compare/classifier_pipeline_runner.py:1609
 msgid "{0} inferred as {1} (confidence {2}) — treated as resolved"
 msgstr "{0}は{1}と推測されました（信頼度{2}） — 解決済みとして扱われます"
 
-#: src/compare/classifier_pipeline_runner.py:1525
+#: src/compare/classifier_pipeline_runner.py:1940
 #: src/files/marked_files.py:563
 msgid "Moving"
 msgstr "移動中"
 
-#: src/compare/classifier_pipeline_runner.py:1525
+#: src/compare/classifier_pipeline_runner.py:1940
 #: src/files/marked_files.py:563
 msgid "Copying"
 msgstr "コピー"
@@ -1161,28 +1162,28 @@ msgstr "分類子 \"{0}\" の比較フィルタは、モデルに存在しない
 msgid "The compare filter for classifier \"{0}\" has no categories selected."
 msgstr "分類子\"{0}\"の比較フィルターでカテゴリが選択されていません。"
 
-#: src/compare/compare_manager.py:1286
+#: src/compare/compare_manager.py:1298
 msgid "No matching groups found"
 msgstr "一致するグループが見つかりません"
 
-#: src/compare/compare_manager.py:1288 src/compare/compare_manager.py:1352
-#: src/compare/compare_wrapper.py:892
+#: src/compare/compare_manager.py:1300 src/compare/compare_manager.py:1364
+#: src/compare/compare_wrapper.py:931
 msgid "No Match Found"
 msgstr "マッチが見つかりません"
 
-#: src/compare/compare_manager.py:1289
+#: src/compare/compare_manager.py:1301
 msgid "No groups survived the composite filter criteria."
 msgstr "複合フィルター条件を満たすグループはありませんでした。"
 
-#: src/compare/compare_manager.py:1345
+#: src/compare/compare_manager.py:1357
 msgid "{0} matches found (composite search)"
 msgstr "{0} 件の一致が見つかりました（複合検索）"
 
-#: src/compare/compare_manager.py:1350
+#: src/compare/compare_manager.py:1362
 msgid "No matches found"
 msgstr "一致する項目がありません"
 
-#: src/compare/compare_manager.py:1353
+#: src/compare/compare_manager.py:1365
 msgid "None of the files match the composite search criteria."
 msgstr "ファイルのいずれも複合検索条件に一致しません。"
 
@@ -1218,51 +1219,51 @@ msgstr "比較設定で \"{0}\" を有効にするか、チェックポイント
 msgid "Overwrite cache"
 msgstr "キャッシュを上書き"
 
-#: src/compare/compare_wrapper.py:170 src/compare/compare_wrapper.py:173
+#: src/compare/compare_wrapper.py:175 src/compare/compare_wrapper.py:178
 msgid "Invalid mode"
 msgstr "無効なモード"
 
-#: src/compare/compare_wrapper.py:203 src/compare/compare_wrapper.py:224
+#: src/compare/compare_wrapper.py:208 src/compare/compare_wrapper.py:229
 msgid "Search required"
 msgstr "必須検索"
 
-#: src/compare/compare_wrapper.py:203 src/compare/compare_wrapper.py:224
+#: src/compare/compare_wrapper.py:208 src/compare/compare_wrapper.py:229
 msgid "No matches found. Search again to find potential matches."
 msgstr "該当する検索結果がありません。もう一度検索して一致する可能性のあるものを探してください。"
 
-#: src/compare/compare_wrapper.py:325
+#: src/compare/compare_wrapper.py:364
 msgid "Skipped {0} media."
 msgstr "{0} メディアをスキップしました。"
 
-#: src/compare/compare_wrapper.py:331
+#: src/compare/compare_wrapper.py:370
 msgid "No Unrelated Media"
 msgstr "関連のないメディアはありません"
 
-#: src/compare/compare_wrapper.py:331
+#: src/compare/compare_wrapper.py:370
 msgid "No unrelated media found."
 msgstr "非関係のメディアがありません。"
 
-#: src/compare/compare_wrapper.py:410
+#: src/compare/compare_wrapper.py:449
 msgid "No Supergroups Found"
 msgstr "スーパーグループが見つかりません"
 
-#: src/compare/compare_wrapper.py:421
+#: src/compare/compare_wrapper.py:460
 msgid "Supergroup no longer available"
 msgstr "スーパーグループは利用できなくなりました"
 
-#: src/compare/compare_wrapper.py:438
+#: src/compare/compare_wrapper.py:477
 msgid "No groups available to purge."
 msgstr "パージするグループがありません。"
 
-#: src/compare/compare_wrapper.py:446
+#: src/compare/compare_wrapper.py:485
 msgid "All groups already have only one file."
 msgstr "すべてのグループは既に1つのファイルのみを持っています。"
 
-#: src/compare/compare_wrapper.py:450
+#: src/compare/compare_wrapper.py:489
 msgid "Random Purge"
 msgstr "ランダムなパージ"
 
-#: src/compare/compare_wrapper.py:452
+#: src/compare/compare_wrapper.py:491
 msgid ""
 "This will permanently delete {delete_count} of {total_count} files across {group_count} groups, keeping one random file per group.\n"
 "\n"
@@ -1272,131 +1273,131 @@ msgstr ""
 "\n"
 "この操作は取り消せません。続行しますか？"
 
-#: src/compare/compare_wrapper.py:505
+#: src/compare/compare_wrapper.py:544
 msgid "Purging: group {current} / {total}"
 msgstr "パージ中: グループ {current} / {total}"
 
-#: src/compare/compare_wrapper.py:532 src/compare/compare_wrapper.py:1036
+#: src/compare/compare_wrapper.py:571 src/compare/compare_wrapper.py:1075
 #: src/ui/app_window/sidebar_panel.py:81
 msgid "Set a directory to run comparison."
 msgstr "比較を実行するディレクトリを設定します。"
 
-#: src/compare/compare_wrapper.py:537
+#: src/compare/compare_wrapper.py:576
 msgid "Random purge complete: {deleted} files deleted, {errors} error(s)."
 msgstr "ランダムな消去が完了しました: {deleted} ファイルが削除されました、{errors} エラー。"
 
-#: src/compare/compare_wrapper.py:541
+#: src/compare/compare_wrapper.py:580
 msgid "Random purge complete: {deleted} files deleted across {groups} groups."
 msgstr "ランダムなパージが完了しました：{groups} グループで {deleted} ファイルが削除されました。"
 
-#: src/compare/compare_wrapper.py:560 src/compare/compare_wrapper.py:922
+#: src/compare/compare_wrapper.py:599 src/compare/compare_wrapper.py:961
 msgid "No Groups Found"
 msgstr "グループが見つかりません"
 
-#: src/compare/compare_wrapper.py:593
+#: src/compare/compare_wrapper.py:632
 msgid "No Ungrouped Files"
 msgstr "未グループ化ファイルなし"
 
-#: src/compare/compare_wrapper.py:594
+#: src/compare/compare_wrapper.py:633
 msgid "Every scanned file was placed into a group."
 msgstr "スキャンされたすべてのファイルはグループに配置されました。"
 
-#: src/compare/compare_wrapper.py:612
+#: src/compare/compare_wrapper.py:651
 msgid "{0} ungrouped files"
 msgstr "{0} 未分類ファイル"
 
-#: src/compare/compare_wrapper.py:633
+#: src/compare/compare_wrapper.py:672
 msgid "No More Ungrouped Files"
 msgstr "未グループ化ファイルなし"
 
-#: src/compare/compare_wrapper.py:634
+#: src/compare/compare_wrapper.py:673
 msgid "There are no more ungrouped files remaining."
 msgstr "未分類のファイルはもう残っていません。"
 
-#: src/compare/compare_wrapper.py:668
+#: src/compare/compare_wrapper.py:707
 #: tests/compare/test_direct_display_prevalidation.py:317
 msgid "All media in the group are skipped"
 msgstr "グループ内のすべてのメディアがスキップされます"
 
-#: src/compare/compare_wrapper.py:733
+#: src/compare/compare_wrapper.py:772
 msgid " | Supergroup {0}/{1}"
 msgstr " スーパーグループ {0}/{1}"
 
-#: src/compare/compare_wrapper.py:801
+#: src/compare/compare_wrapper.py:840
 msgid ""
 "Gathering media data... setup may take a while depending on number of files "
 "involved."
 msgstr "メディアデータの収集中... ファイルの数によっては、設定に時間がかかる場合があります。"
 
-#: src/compare/compare_wrapper.py:822
+#: src/compare/compare_wrapper.py:861
 msgid "Confirm group run"
 msgstr "グループ走行の確認"
 
-#: src/compare/compare_wrapper.py:823
+#: src/compare/compare_wrapper.py:862
 msgid ""
 "Search mode detected, please confirm switch to group mode before run. Group "
 "mode will take longer as all media in the base directory are compared."
 msgstr ""
 "検索モードが検出されました。実行前にグループモードへの切り替えを確認してください。グループモードでは、ベースディレクトリ内のすべてのメディアが比較されるため、処理に時間がかかります。"
 
-#: src/compare/compare_wrapper.py:830
+#: src/compare/compare_wrapper.py:869
 msgid "Gathering media data for comparison"
 msgstr "メディアデータの収集（比較用）"
 
-#: src/compare/compare_wrapper.py:837
+#: src/compare/compare_wrapper.py:876
 msgid "Compare filters excluded {0} of {1} files"
 msgstr "比較フィルターは {1} 個のファイルのうち {0} 個を除外しました"
 
-#: src/compare/compare_wrapper.py:885
+#: src/compare/compare_wrapper.py:924
 msgid "Searching media..."
 msgstr "メディアを検索中..."
 
-#: src/compare/compare_wrapper.py:891
+#: src/compare/compare_wrapper.py:930
 msgid "Set a directory and search file or search text."
 msgstr "ディレクトリと検索ファイルまたは検索テキストを設定します。"
 
-#: src/compare/compare_wrapper.py:892
+#: src/compare/compare_wrapper.py:931
 msgid "None of the files match the search filters with current settings."
 msgstr "現在の設定では、検索フィルターに一致するファイルはありません。"
 
-#: src/compare/compare_wrapper.py:907
+#: src/compare/compare_wrapper.py:946
 msgid "{0} possibly related media found."
 msgstr "{0}に関連する可能性のあるメディアが見つかりました。"
 
-#: src/compare/compare_wrapper.py:916
+#: src/compare/compare_wrapper.py:955
 msgid "Running media comparisons..."
 msgstr "メディアの比較を実行中..."
 
-#: src/compare/compare_wrapper.py:921 src/compare/compare_wrapper.py:941
+#: src/compare/compare_wrapper.py:960 src/compare/compare_wrapper.py:980
 msgid "Set a directory and search file."
 msgstr "ディレクトリと検索ファイルを設定します。"
 
-#: src/compare/compare_wrapper.py:922
+#: src/compare/compare_wrapper.py:961
 msgid "None of the files can be grouped with current settings."
 msgstr "現在の設定では、どのファイルもグループ化できない。"
 
-#: src/compare/compare_wrapper.py:942
+#: src/compare/compare_wrapper.py:981
 msgid "No Duplicates Found"
 msgstr "重複が見つかりません"
 
-#: src/compare/compare_wrapper.py:942
+#: src/compare/compare_wrapper.py:981
 msgid ""
 "None of the files appear to be duplicates based on the current settings."
 msgstr "現在の設定では、どのファイルも重複していないようです。"
 
-#: src/compare/compare_wrapper.py:970
+#: src/compare/compare_wrapper.py:1009
 msgid "Stranded Group Members Found"
 msgstr "孤立していたグループのメンバーを発見"
 
-#: src/compare/compare_wrapper.py:970
+#: src/compare/compare_wrapper.py:1009
 msgid "Some group members were left stranded by the grouping process."
 msgstr "グループ分けの過程で取り残されたメンバーもいた。"
 
-#: src/compare/compare_wrapper.py:1026
+#: src/compare/compare_wrapper.py:1065
 msgid "No More Groups"
 msgstr "グループなし"
 
-#: src/compare/compare_wrapper.py:1027
+#: src/compare/compare_wrapper.py:1066
 msgid ""
 "There are no more media groups remaining for this directory and current "
 "filter settings."
@@ -1469,105 +1470,105 @@ msgstr "失敗"
 msgid "Interrupted"
 msgstr "中断"
 
-#: src/compare/pipeline_run_report.py:73
+#: src/compare/pipeline_run_report.py:80
 #: tests/unit/test_classifier_pipeline_runner.py:1569
 msgid "Warnings"
 msgstr "警告"
 
-#: src/compare/pipeline_run_report.py:74
+#: src/compare/pipeline_run_report.py:81
 #: tests/unit/test_classifier_pipeline_runner.py:1570
 msgid "Notable events"
 msgstr "注目すべき出来事"
 
-#: src/compare/pipeline_run_report.py:75
+#: src/compare/pipeline_run_report.py:82
 msgid "Information"
 msgstr "情報"
 
-#: src/compare/pipeline_run_report.py:140
-#: src/ui/compare/classifier_pipelines_tab_qt.py:824
+#: src/compare/pipeline_run_report.py:156
+#: src/ui/compare/classifier_pipelines_tab_qt.py:831
 msgid "(no action)"
 msgstr "(アクションなし)"
 
-#: src/compare/pipeline_run_report.py:160
+#: src/compare/pipeline_run_report.py:178
 #: tests/unit/test_classifier_pipeline_runner.py:1553
 msgid "Pipeline {0} — run cancelled"
 msgstr "パイプライン {0} — 実行がキャンセルされました"
 
-#: src/compare/pipeline_run_report.py:163
+#: src/compare/pipeline_run_report.py:181
 #: tests/unit/test_classifier_pipeline_runner.py:1554
 msgid "Pipeline {0} — run complete"
 msgstr "パイプライン {0} — 実行完了"
 
-#: src/compare/pipeline_run_report.py:168
+#: src/compare/pipeline_run_report.py:186
 msgid "Profile: {0}"
 msgstr "プロフィール: {0}"
 
-#: src/compare/pipeline_run_report.py:172
+#: src/compare/pipeline_run_report.py:190
 msgid "{0} → {1}"
 msgstr "{0} → {1}"
 
-#: src/compare/pipeline_run_report.py:175
+#: src/compare/pipeline_run_report.py:193
 msgid "Categories: {0}"
 msgstr "カテゴリ: {0}"
 
-#: src/compare/pipeline_run_report.py:178
+#: src/compare/pipeline_run_report.py:196
 msgid "Directories scanned:"
 msgstr "スキャンされたディレクトリ:"
 
-#: src/compare/pipeline_run_report.py:182
+#: src/compare/pipeline_run_report.py:200
 msgid "  {0}  ({1} {2})"
 msgstr "  {0}（{1}{2}）"
 
-#: src/compare/pipeline_run_report.py:185
+#: src/compare/pipeline_run_report.py:203
 msgid "file(s)"
 msgstr "ファイル"
 
-#: src/compare/pipeline_run_report.py:191
+#: src/compare/pipeline_run_report.py:209
 msgid "Files evaluated: {0}"
 msgstr "評価されたファイル: {0}"
 
-#: src/compare/pipeline_run_report.py:195
+#: src/compare/pipeline_run_report.py:213
 #: tests/unit/test_classifier_pipeline_runner.py:1555
 msgid "Resumed run: {0} file(s) already processed earlier were skipped"
 msgstr "再開された実行: 既に以前に処理された{0}ファイルはスキップされました"
 
-#: src/compare/pipeline_run_report.py:200
+#: src/compare/pipeline_run_report.py:218
 msgid "Errors during evaluation: {0}"
 msgstr "評価中にエラーが発生しました: {0}"
 
-#: src/compare/pipeline_run_report.py:204
+#: src/compare/pipeline_run_report.py:222
 msgid "Actions taken:"
 msgstr "実行されたアクション:"
 
-#: src/compare/pipeline_run_report.py:212
+#: src/compare/pipeline_run_report.py:230
 msgid "  {0}× {1}"
 msgstr "  {0}× {1}"
 
-#: src/compare/pipeline_run_report.py:220
+#: src/compare/pipeline_run_report.py:238
 msgid "Generations queued: {0} ({1})"
 msgstr "キューに入っている生成: {0} ({1})"
 
-#: src/compare/pipeline_run_report.py:223
+#: src/compare/pipeline_run_report.py:241
 msgid "Generations queued: {0}"
 msgstr "キューに入っている生成: {0}"
 
-#: src/compare/pipeline_run_report.py:233
+#: src/compare/pipeline_run_report.py:251
 #: tests/unit/test_pipeline_decision_record.py:288
 #: tests/unit/test_pipeline_decision_record.py:294
 msgid "Decision records captured: {0}"
 msgstr "取得した決定レコード: {0}"
 
-#: src/compare/pipeline_run_report.py:271
+#: src/compare/pipeline_run_report.py:289
 #: tests/unit/test_classifier_pipeline_runner.py:1619
 msgid "  {0} ({1} file(s))"
 msgstr "  {0}（{1} ファイル）"
 
-#: src/compare/pipeline_run_report.py:276
+#: src/compare/pipeline_run_report.py:294
 #: tests/unit/test_classifier_pipeline_runner.py:1590
 msgid "  [{0}] — {1} files"
 msgstr "  [{0}] — {1} ファイル"
 
-#: src/compare/pipeline_run_report.py:307
+#: src/compare/pipeline_run_report.py:325
 msgid "      · … and {0} more"
 msgstr "      · … と他 {0} 件"
 
@@ -1592,16 +1593,16 @@ msgstr "パイプライン「{0}」は存在しなくなりました。"
 
 #: src/files/file_browser.py:289 src/files/file_browser.py:303
 #: src/files/file_browser.py:315 src/ui/app_window/app_window.py:1061
-#: src/ui/app_window/media_navigator.py:145
-#: src/ui/app_window/media_navigator.py:193
+#: src/ui/app_window/media_navigator.py:149
+#: src/ui/app_window/media_navigator.py:197
 msgid " (try setting recursive to True)"
 msgstr " (再帰をTrueに設定してみてください)"
 
 #: src/files/file_browser.py:290 src/files/file_browser.py:304
 #: src/files/file_browser.py:316 src/files/file_browser.py:393
 #: src/ui/app_window/app_window.py:1063
-#: src/ui/app_window/media_navigator.py:147
-#: src/ui/app_window/media_navigator.py:195
+#: src/ui/app_window/media_navigator.py:151
+#: src/ui/app_window/media_navigator.py:199
 msgid "No files found for current browsing settings."
 msgstr "現在の閲覧設定に該当するファイルが見つかりません。"
 
@@ -1657,7 +1658,7 @@ msgid "Improve image"
 msgstr "画像を改善"
 
 #: src/files/file_interceptor_rule.py:85
-#: src/ui/files/file_actions_window_qt.py:362 src/ui/help_and_config_qt.py:288
+#: src/ui/files/file_actions_window_qt.py:370 src/ui/help_and_config_qt.py:289
 #: src/ui/image/media_details.py:450
 msgid "Convert to JPG"
 msgstr "JPGに変換"
@@ -1742,8 +1743,8 @@ msgstr "ファイルを削除しています： {0}"
 #: src/files/marked_files.py:304 src/files/marked_files.py:310
 #: src/files/marked_files.py:321 src/ui/app_window/app_window.py:1385
 #: src/ui/app_window/search_controller.py:652
-#: src/ui/app_window/search_controller.py:711
-#: src/ui/app_window/search_controller.py:788
+#: src/ui/app_window/search_controller.py:734
+#: src/ui/app_window/search_controller.py:811
 msgid "Warning"
 msgstr "警告"
 
@@ -1845,14 +1846,14 @@ msgstr ""
 "キャンセル — {0}個のすべてのファイルを元の場所に{3}。"
 
 #: src/files/marked_files.py:515 src/files/marked_files.py:1145
-#: src/ui/files/file_actions_window_qt.py:251
-#: src/ui/files/file_actions_window_qt.py:260
+#: src/ui/files/file_actions_window_qt.py:259
+#: src/ui/files/file_actions_window_qt.py:268
 msgid "Moved"
 msgstr "移動する"
 
 #: src/files/marked_files.py:515 src/files/marked_files.py:1145
-#: src/ui/files/file_actions_window_qt.py:252
-#: src/ui/files/file_actions_window_qt.py:261
+#: src/ui/files/file_actions_window_qt.py:260
+#: src/ui/files/file_actions_window_qt.py:269
 msgid "Copied"
 msgstr "コピッド"
 
@@ -2076,33 +2077,33 @@ msgstr "差分PDFを作成しました：{0}"
 msgid "diff-pdf did not create an output file."
 msgstr "diff-pdf は出力ファイルを作成しなかったです。"
 
-#: src/files/related_image.py:86
+#: src/files/related_image.py:85
 msgid "Suffix must be 1–8 alphanumeric characters (letters and digits only)."
 msgstr "サフィックスは1～8文字の英数字（文字と数字のみ）である必要があります。"
 
-#: src/files/related_image.py:88
+#: src/files/related_image.py:87
 msgid "Suffix must not be purely numeric."
 msgstr "サフィックスは純粋に数値であってはなりません。"
 
-#: src/files/related_image.py:366 src/ui/image/media_details.py:1582
+#: src/files/related_image.py:463 src/ui/image/media_details.py:1582
 #: tests/unit/test_downstream_image_matching.py:425
 msgid " (Exact Match Not Found)"
 msgstr " (正確なマッチが見つかりません)"
 
-#: src/files/related_image.py:368 src/ui/image/media_details.py:1573
+#: src/files/related_image.py:465 src/ui/image/media_details.py:1573
 msgid "(No related image found)"
 msgstr "(関連画像が見つかりません)"
 
-#: src/files/related_image.py:416 src/files/related_image.py:425
+#: src/files/related_image.py:513 src/files/related_image.py:522
 msgid "{0} downstream image(s) found."
 msgstr "{0} 下流画像(s)が見つかります。"
 
-#: src/files/related_image.py:420
+#: src/files/related_image.py:517
 msgid "{0} (cached) downstream image(s) found."
 msgstr "{0} (キャッシュ済み) ダウンストリーム画像が見つかりました。"
 
-#: src/files/related_image.py:430
-#: src/ui/app_window/file_marks_controller.py:416
+#: src/files/related_image.py:527
+#: src/ui/app_window/file_marks_controller.py:418
 msgid "No downstream related images found in"
 msgstr "下流関連の画像が見つかりません"
 
@@ -2128,11 +2129,11 @@ msgstr "リポジトリから python scripts/install_native_extras.py を実行�
 msgid "pip install cairosvg"
 msgstr "pip install cairosvg"
 
-#: src/image/frame_cache.py:828
+#: src/image/frame_cache.py:844
 msgid "Unable to render ePub: pyppeteer and pypdfium2 are required"
 msgstr "ePub をレンダリングできません：pyppeteer と pypdfium2 が必要です"
 
-#: src/image/frame_cache.py:1051 src/utils/constants.py:464
+#: src/image/frame_cache.py:1067 src/utils/constants.py:464
 #: tests/unit/test_constants.py:93
 msgid "ePub"
 msgstr "ePub"
@@ -2183,39 +2184,39 @@ msgstr ""
 "を超えています -- これほど長いメディアの抽出は信頼性が低いとみなされます。"
 
 #: src/image/selection_reapply.py:42
-#: src/ui/files/file_actions_window_qt.py:367
+#: src/ui/files/file_actions_window_qt.py:375
 msgid "Crop"
 msgstr "切り抜き"
 
 #: src/image/selection_reapply.py:43
-#: src/ui/files/file_actions_window_qt.py:368
+#: src/ui/files/file_actions_window_qt.py:376
 msgid "Crop (Freeform)"
 msgstr "切り抜き（フリーフォーム）"
 
 #: src/image/selection_reapply.py:44
-#: src/ui/files/file_actions_window_qt.py:369
-#: tests/ui/test_context_menu_builder.py:233
+#: src/ui/files/file_actions_window_qt.py:377
+#: tests/ui/test_context_menu_builder.py:235
 msgid "Box"
 msgstr "ボックス"
 
 #: src/image/selection_reapply.py:45
-#: src/ui/files/file_actions_window_qt.py:370
-#: tests/ui/test_context_menu_builder.py:226
+#: src/ui/files/file_actions_window_qt.py:378
+#: tests/ui/test_context_menu_builder.py:228
 msgid "Box (Freeform)"
 msgstr "ボックス（フリーフォーム）"
 
 #: src/image/selection_reapply.py:46
-#: src/ui/files/file_actions_window_qt.py:371
+#: src/ui/files/file_actions_window_qt.py:379
 msgid "Background Box"
 msgstr "背景ボックス"
 
 #: src/image/selection_reapply.py:47
-#: src/ui/files/file_actions_window_qt.py:372
+#: src/ui/files/file_actions_window_qt.py:380
 #: tests/unit/test_selection_reapply.py:60
 msgid "Background Box (Freeform)"
 msgstr "背景ボックス（フリーフォーム）"
 
-#: src/image/video_ops.py:688 src/image/video_ops.py:802
+#: src/image/video_ops.py:687 src/image/video_ops.py:801
 #: src/ui/app_window/file_ops_controller.py:721
 #: src/ui/app_window/file_ops_controller.py:767
 #: src/ui/app_window/file_ops_controller.py:815
@@ -2223,53 +2224,53 @@ msgstr "背景ボックス（フリーフォーム）"
 msgid "Not a video file"
 msgstr "動画ファイルではありません"
 
-#: src/image/video_ops.py:691 src/image/video_ops.py:805
+#: src/image/video_ops.py:690 src/image/video_ops.py:804
 #: tests/unit/test_cut_video.py:130 tests/unit/test_mute_audio.py:105
 msgid "ffmpeg not found on PATH"
 msgstr "PATH に ffmpeg が見つかりません"
 
-#: src/image/video_ops.py:694 tests/unit/test_cut_video.py:136
+#: src/image/video_ops.py:693 tests/unit/test_cut_video.py:136
 msgid "Cut position must be after the start of the video"
 msgstr "カット位置はビデオの開始後である必要があります"
 
-#: src/image/video_ops.py:696 tests/unit/test_cut_video.py:142
+#: src/image/video_ops.py:695 tests/unit/test_cut_video.py:142
 msgid "Cut position must be before the end of the video"
 msgstr "カット位置はビデオの終わりよりも前である必要があります"
 
-#: src/image/video_ops.py:701 src/image/video_ops.py:815
+#: src/image/video_ops.py:700 src/image/video_ops.py:814
 msgid "Output path must differ from the source file"
 msgstr "出力パスはソースファイルと異なる必要があります"
 
-#: src/image/video_ops.py:703 src/image/video_ops.py:817
+#: src/image/video_ops.py:702 src/image/video_ops.py:816
 msgid "Output file already exists: {0}"
 msgstr "出力ファイルは既に存在します: {0}"
 
-#: src/image/video_ops.py:748
+#: src/image/video_ops.py:747
 msgid "ffmpeg timed out while cutting video"
 msgstr "動画のカット中にffmpegがタイムアウトしました"
 
-#: src/image/video_ops.py:750 src/image/video_ops.py:846
+#: src/image/video_ops.py:749 src/image/video_ops.py:845
 msgid "Failed to run ffmpeg: {0}"
 msgstr "ffmpegの実行に失敗しました: {0}"
 
-#: src/image/video_ops.py:808 tests/unit/test_mute_audio.py:113
+#: src/image/video_ops.py:807 tests/unit/test_mute_audio.py:113
 msgid "Mute range must start at or after the beginning of the video"
 msgstr "ミュート範囲はビデオの開始時またはそれ以降から開始する必要があります"
 
-#: src/image/video_ops.py:810 tests/unit/test_mute_audio.py:120
+#: src/image/video_ops.py:809 tests/unit/test_mute_audio.py:120
 #: tests/unit/test_mute_audio.py:126
 msgid "Mute range end must be after its start"
 msgstr "ミュート範囲の終了は開始より後でなければなりません"
 
-#: src/image/video_ops.py:844
+#: src/image/video_ops.py:843
 msgid "ffmpeg timed out while muting audio"
 msgstr "ffmpegが音声をミュート中にタイムアウトしました"
 
-#: src/image/video_ops.py:1014
+#: src/image/video_ops.py:1013
 msgid "Video ({0})"
 msgstr "動画 ( {0} )"
 
-#: src/image/video_ops.py:1014 src/ui/image/media_details.py:617
+#: src/image/video_ops.py:1013 src/ui/image/media_details.py:617
 #: src/utils/constants.py:460
 msgid "Video"
 msgstr "ビデオ"
@@ -2311,10 +2312,10 @@ msgstr "ナビゲーション"
 #: src/ui/help_and_config_qt.py:103 src/ui/help_and_config_qt.py:115
 #: src/ui/help_and_config_qt.py:126 src/ui/help_and_config_qt.py:139
 #: src/ui/help_and_config_qt.py:149 src/ui/help_and_config_qt.py:160
-#: src/ui/help_and_config_qt.py:177 src/ui/help_and_config_qt.py:190
-#: src/ui/help_and_config_qt.py:206 src/ui/help_and_config_qt.py:214
-#: src/ui/help_and_config_qt.py:255 src/ui/help_and_config_qt.py:278
-#: src/ui/help_and_config_qt.py:316
+#: src/ui/help_and_config_qt.py:178 src/ui/help_and_config_qt.py:191
+#: src/ui/help_and_config_qt.py:207 src/ui/help_and_config_qt.py:215
+#: src/ui/help_and_config_qt.py:256 src/ui/help_and_config_qt.py:279
+#: src/ui/help_and_config_qt.py:317
 msgid "Command"
 msgstr "コマンド"
 
@@ -2322,10 +2323,10 @@ msgstr "コマンド"
 #: src/ui/help_and_config_qt.py:103 src/ui/help_and_config_qt.py:115
 #: src/ui/help_and_config_qt.py:126 src/ui/help_and_config_qt.py:139
 #: src/ui/help_and_config_qt.py:149 src/ui/help_and_config_qt.py:160
-#: src/ui/help_and_config_qt.py:177 src/ui/help_and_config_qt.py:190
-#: src/ui/help_and_config_qt.py:206 src/ui/help_and_config_qt.py:214
-#: src/ui/help_and_config_qt.py:255 src/ui/help_and_config_qt.py:278
-#: src/ui/help_and_config_qt.py:316
+#: src/ui/help_and_config_qt.py:178 src/ui/help_and_config_qt.py:191
+#: src/ui/help_and_config_qt.py:207 src/ui/help_and_config_qt.py:215
+#: src/ui/help_and_config_qt.py:256 src/ui/help_and_config_qt.py:279
+#: src/ui/help_and_config_qt.py:317
 msgid "Description"
 msgstr "コンテンツ"
 
@@ -2357,7 +2358,7 @@ msgstr "前のグループを表示"
 msgid "Show previous/next supergroup"
 msgstr "前/次のスーパーグループを表示"
 
-#: src/ui/files/file_actions_window_qt.py:476 src/ui/help_and_config_qt.py:113
+#: src/ui/files/file_actions_window_qt.py:488 src/ui/help_and_config_qt.py:113
 msgid "View"
 msgstr "ニュース"
 
@@ -2507,7 +2508,7 @@ msgstr "前のマークリストから現在のマークを設定する"
 msgid "Set marks from downstream related images"
 msgstr "下流関連画像からマークを設定する"
 
-#: src/ui/files/related_images_window_qt.py:93
+#: src/ui/files/related_images_window_qt.py:97
 #: src/ui/help_and_config_qt.py:168
 msgid "Mark sources with downstream files in current directory"
 msgstr "現在のディレクトリのダウンストリームファイルでソースをマーク"
@@ -2520,195 +2521,195 @@ msgstr "関連画像ウィンドウを開く（すべての下流をマークす
 msgid "Set marks from downstream related images in all open windows"
 msgstr "すべての開いているウィンドウで、下流の関連画像からマークを設定"
 
-#: src/ui/help_and_config_qt.py:171
+#: src/ui/help_and_config_qt.py:172
 msgid "Run hotkey marks action"
 msgstr "ホットキーマークアクションを実行"
 
-#: src/ui/help_and_config_qt.py:172
+#: src/ui/help_and_config_qt.py:173
 msgid "Run hotkey marks action (shift variant)"
 msgstr "実行ホットキーのマークアクション（シフトバリアント）"
 
-#: src/ui/help_and_config_qt.py:175
+#: src/ui/help_and_config_qt.py:176
 msgid "Marks Actions"
 msgstr "マークアクション"
 
-#: src/ui/help_and_config_qt.py:178
+#: src/ui/help_and_config_qt.py:179
 msgid "Run previous marks action"
 msgstr "前のマークアクションを実行する"
 
-#: src/ui/help_and_config_qt.py:179
+#: src/ui/help_and_config_qt.py:180
 msgid "Run penultimate marks action"
 msgstr "一つ前のマークアクションを実行"
 
-#: src/ui/help_and_config_qt.py:180
+#: src/ui/help_and_config_qt.py:181
 msgid "Run third-most-recent marks action"
 msgstr "三番目に新しいマークアクションを実行"
 
-#: src/ui/help_and_config_qt.py:181
+#: src/ui/help_and_config_qt.py:182
 msgid "Run permanent marks action"
 msgstr "永続マークアクションを実行"
 
-#: src/ui/app_window/file_marks_controller.py:291
-#: src/ui/help_and_config_qt.py:182
+#: src/ui/app_window/file_marks_controller.py:293
+#: src/ui/help_and_config_qt.py:183
 msgid "Run file action set"
 msgstr "ファイルアクションセットを実行"
 
-#: src/ui/help_and_config_qt.py:183
+#: src/ui/help_and_config_qt.py:184
 msgid "Undo previous marks changes"
 msgstr "前のマークの変更を元に戻す"
 
-#: src/ui/help_and_config_qt.py:184
+#: src/ui/help_and_config_qt.py:185
 msgid "Undo last marked files move"
 msgstr "マークされたファイルの最後の移動を元に戻す"
 
-#: src/ui/help_and_config_qt.py:185
+#: src/ui/help_and_config_qt.py:186
 msgid "Create interpolation GIF from marked files"
 msgstr "マークされたファイルから補間GIFを作成"
 
-#: src/ui/help_and_config_qt.py:188
+#: src/ui/help_and_config_qt.py:189
 msgid "File Operations"
 msgstr "ファイル操作"
 
-#: src/ui/app_window/sidebar_panel.py:357 src/ui/help_and_config_qt.py:191
+#: src/ui/app_window/sidebar_panel.py:357 src/ui/help_and_config_qt.py:192
 msgid "Open media location"
 msgstr "メディアの保存場所を開く"
 
-#: src/ui/help_and_config_qt.py:192
+#: src/ui/help_and_config_qt.py:193
 msgid "Open image in GIMP"
 msgstr "GIMPで画像を開く"
 
-#: src/ui/help_and_config_qt.py:193
+#: src/ui/help_and_config_qt.py:194
 msgid "Hide current media"
 msgstr "現在のメディアを隠す"
 
-#: src/ui/help_and_config_qt.py:194
+#: src/ui/help_and_config_qt.py:195
 msgid "Clear all hidden media"
 msgstr "隠されたメディアをすべて削除する"
 
-#: src/ui/help_and_config_qt.py:195
+#: src/ui/help_and_config_qt.py:196
 msgid "Run refacdir"
 msgstr "Refacdir を実行"
 
-#: src/ui/help_and_config_qt.py:196
+#: src/ui/help_and_config_qt.py:197
 msgid "Capture screenshot or copy PDF/SVG/HTML image"
 msgstr "スクリーンショットを撮るか、PDF/SVG/HTMLイメージをコピー"
 
-#: src/ui/help_and_config_qt.py:197
+#: src/ui/help_and_config_qt.py:198
 msgid "Delete media (or marked file group if marks window selected)"
 msgstr "メディアを削除する（マークウィンドウが選択されている場合は、マークされたファイルグループを削除する）"
 
-#: src/ui/help_and_config_qt.py:198
+#: src/ui/help_and_config_qt.py:199
 msgid "Delete current base directory and all contents"
 msgstr "現在のベースディレクトリとすべてのコンテンツを削除します"
 
-#: src/ui/help_and_config_qt.py:199
+#: src/ui/help_and_config_qt.py:200
 msgid "Interactive crop"
 msgstr "インタラクティブクロップ"
 
-#: src/ui/help_and_config_qt.py:200
+#: src/ui/help_and_config_qt.py:201
 msgid "Interactive box"
 msgstr "インタラクティブボックス"
 
-#: src/ui/help_and_config_qt.py:201
+#: src/ui/help_and_config_qt.py:202
 msgid "Reapply last crop/box selection to current media"
 msgstr "最後のクロップ/ボックス選択を現在のメディアに再適用する"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2053
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2070
 #: src/ui/compare/classifier_pipelines_tab_qt.py:212
-#: src/ui/help_and_config_qt.py:204 src/utils/constants.py:589
+#: src/ui/help_and_config_qt.py:205 src/utils/constants.py:589
 #: tests/ui/test_classifier_pipelines_tab_qt.py:148
 msgid "Prevalidation"
 msgstr "事前検証"
 
-#: src/ui/help_and_config_qt.py:207
+#: src/ui/help_and_config_qt.py:208
 msgid "Run content filters for all files in the current directory"
 msgstr "現在のディレクトリ内のすべてのファイルに対してコンテンツフィルタを実行する"
 
-#: src/ui/help_and_config_qt.py:208
+#: src/ui/help_and_config_qt.py:209
 msgid "Toggle content filters"
 msgstr "コンテンツフィルタの切り替え"
 
-#: src/ui/help_and_config_qt.py:209
+#: src/ui/help_and_config_qt.py:210
 msgid "Toggle extra debug logging"
 msgstr "追加のデバッグログを切り替える"
 
-#: src/ui/help_and_config_qt.py:212
+#: src/ui/help_and_config_qt.py:213
 msgid "Window Management"
 msgstr "ウィンドウの管理"
 
-#: src/ui/help_and_config_qt.py:215
+#: src/ui/help_and_config_qt.py:216
 msgid "Quit"
 msgstr "終了"
 
-#: src/ui/help_and_config_qt.py:216
+#: src/ui/help_and_config_qt.py:217
 msgid "Cycle to next window"
 msgstr "次のウィンドウに切り替え"
 
-#: src/ui/help_and_config_qt.py:217
+#: src/ui/help_and_config_qt.py:218
 msgid "Cycle to previous window"
 msgstr "前のウィンドウに切り替え"
 
-#: src/ui/help_and_config_qt.py:218
+#: src/ui/help_and_config_qt.py:219
 msgid "Close secondary window"
 msgstr "セカンダリウィンドウを閉じる"
 
-#: src/ui/help_and_config_qt.py:219
+#: src/ui/help_and_config_qt.py:220
 msgid "Open new compare window"
 msgstr "新しい比較ウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:220
+#: src/ui/help_and_config_qt.py:221
 msgid "Open Go to file window"
 msgstr "オープン ファイルウィンドウに移動"
 
-#: src/ui/help_and_config_qt.py:221
+#: src/ui/help_and_config_qt.py:222
 msgid "Open Go to file window with current media"
 msgstr "現在のメディアで「ファイルへ移動」ウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:222
+#: src/ui/help_and_config_qt.py:223
 msgid "Open Favorites window"
 msgstr "お気に入りウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:223
+#: src/ui/help_and_config_qt.py:224
 msgid "Open marks action history window"
 msgstr "マークアクション履歴ウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:224
+#: src/ui/help_and_config_qt.py:225
 msgid "Open marks window"
 msgstr "マークウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:225
+#: src/ui/help_and_config_qt.py:226
 msgid "Open marks window (no GUI)"
 msgstr "マークウィンドウを開く(GUIなし)"
 
-#: src/ui/help_and_config_qt.py:226
+#: src/ui/help_and_config_qt.py:227
 msgid "Open content filters window"
 msgstr "コンテンツフィルターウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:227
+#: src/ui/help_and_config_qt.py:228
 msgid "Open security configuration window"
 msgstr "セキュリティ設定ウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:228
+#: src/ui/help_and_config_qt.py:229
 msgid "Open type configuration window"
 msgstr "タイプ構成ウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:229
+#: src/ui/help_and_config_qt.py:230
 msgid "Open compare settings window"
 msgstr "比較設定ウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:230
+#: src/ui/help_and_config_qt.py:231
 msgid "Open model manager window"
 msgstr "モデルマネージャーウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:231
+#: src/ui/help_and_config_qt.py:232
 msgid "Open directory notes window"
 msgstr "ディレクトリノートウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:236
+#: src/ui/help_and_config_qt.py:237
 msgid "Move Marks Window Shortcuts"
 msgstr "「移動マーク」ウィンドウのショートカット"
 
-#: src/ui/help_and_config_qt.py:239
+#: src/ui/help_and_config_qt.py:240
 msgid ""
 "These shortcuts apply when the Move Marks dialog has keyboard focus (Ctrl+M "
 "full window, or Ctrl+K minimal). They take priority over the same keys in "
@@ -2716,519 +2717,519 @@ msgid ""
 msgstr ""
 "これらのショートカットは、「マークの移動」ダイアログにキーボードフォーカスが合っているときに有効になります（Ctrl+M：全画面表示、Ctrl+K：最小化表示）。このダイアログがアクティブな間は、メインウィンドウでの同じキー操作よりも優先されます。"
 
-#: src/ui/help_and_config_qt.py:256
+#: src/ui/help_and_config_qt.py:257
 msgid "Close Move Marks window"
 msgstr "「移動マーク」ウィンドウを閉じる"
 
-#: src/ui/help_and_config_qt.py:257
+#: src/ui/help_and_config_qt.py:258
 msgid ""
 "Move marked files to inferred target (filtered row, filter text, or last "
 "used)"
 msgstr "マークしたファイルを推論されたターゲットに移動します。（フィルターされた行、フィルター本文、または最後に使用した）"
 
-#: src/ui/help_and_config_qt.py:258
+#: src/ui/help_and_config_qt.py:259
 msgid "Copy marked files instead of move"
 msgstr "マークしたファイルをコピーする代わりに移動します"
 
-#: src/ui/help_and_config_qt.py:259
+#: src/ui/help_and_config_qt.py:260
 msgid "Choose destination folder, then move or copy"
 msgstr "宛先のフォルダを選び、その後、移動するかコピーします"
 
-#: src/ui/help_and_config_qt.py:260
+#: src/ui/help_and_config_qt.py:261
 msgid "Move or copy using the penultimate marks action target"
 msgstr "「最後から2番目のマーク」のアクション対象を使用して移動またはコピーする"
 
-#: src/ui/help_and_config_qt.py:261 src/ui/help_and_config_qt.py:270
+#: src/ui/help_and_config_qt.py:262 src/ui/help_and_config_qt.py:271
 msgid "Delete all marked files"
 msgstr "マークされたファイルをすべて削除する"
 
-#: src/ui/help_and_config_qt.py:262
+#: src/ui/help_and_config_qt.py:263
 msgid "Arm permanent mark target (next Move/Copy sets the permanent action)"
 msgstr "永続マークの対象を有効にする（次の「移動」または「コピー」で永続アクションが設定される）"
 
-#: src/ui/help_and_config_qt.py:263
+#: src/ui/help_and_config_qt.py:264
 msgid "Sort filtered target directories by CLIP embedding (GUI mode only)"
 msgstr "フィルタリングされたターゲットディレクトリをCLIP埋め込みスコアで並べ替える（GUIモードのみ）"
 
-#: src/ui/help_and_config_qt.py:264
+#: src/ui/help_and_config_qt.py:265
 msgid "Open hotkey actions configuration (password)"
 msgstr "ホットキー アクション 設定 (パスワード 開く)"
 
-#: src/ui/help_and_config_qt.py:265
+#: src/ui/help_and_config_qt.py:266
 msgid "Rotate the filtered target list in chunks"
 msgstr "フィルター済みターゲットリストをブロック単位でローテーション"
 
-#: src/ui/help_and_config_qt.py:266
+#: src/ui/help_and_config_qt.py:267
 msgid "Rotate the filtered target list one row (GUI updates the list)"
 msgstr "フィルタリングされたターゲットリストを1行分スクロールする（GUIでリストが更新されます）"
 
-#: src/ui/help_and_config_qt.py:267
+#: src/ui/help_and_config_qt.py:268
 msgid "Remove last character from target name filter"
 msgstr "ターゲット名フィルターから末尾の文字を削除する"
 
-#: src/ui/help_and_config_qt.py:268
+#: src/ui/help_and_config_qt.py:269
 msgid "Letter keys"
 msgstr "文字キー"
 
-#: src/ui/help_and_config_qt.py:268
+#: src/ui/help_and_config_qt.py:269
 msgid "Filter target directories by name (both window modes)"
 msgstr "対象のディレクトリを名前でフィルタ（双方のウィンドウモード）"
 
-#: src/ui/help_and_config_qt.py:269
+#: src/ui/help_and_config_qt.py:270
 msgid "Test marked files in directory (use Ctrl/Alt/Shift for variants)"
 msgstr "ディレクトリ内のマーク済みファイルをテスト（Ctrl/Alt/Shift でバリエーション）"
 
-#: src/ui/help_and_config_qt.py:275
+#: src/ui/help_and_config_qt.py:276
 msgid "Image Details Shortcuts"
 msgstr "画像詳細ショートカット"
 
-#: src/ui/help_and_config_qt.py:279 src/ui/image/media_details.py:429
+#: src/ui/help_and_config_qt.py:280 src/ui/image/media_details.py:429
 #: tests/ui/test_media_details.py:372
 msgid "Crop Image (Smart Detect)"
 msgstr "画像を切り抜く（スマート検出）"
 
-#: src/ui/help_and_config_qt.py:280 src/ui/image/media_details.py:425
+#: src/ui/help_and_config_qt.py:281 src/ui/image/media_details.py:425
 #: tests/ui/test_media_details.py:371
 msgid "Rotate Image Left"
 msgstr "左にイメージを回転させる"
 
-#: src/ui/help_and_config_qt.py:281 src/ui/image/media_details.py:426
+#: src/ui/help_and_config_qt.py:282 src/ui/image/media_details.py:426
 msgid "Rotate Image Right"
 msgstr "画像を右に回転させる"
 
-#: src/ui/help_and_config_qt.py:282 src/ui/image/media_details.py:430
+#: src/ui/help_and_config_qt.py:283 src/ui/image/media_details.py:430
 msgid "Enhance Image"
 msgstr "イメージの強化"
 
-#: src/ui/files/file_actions_window_qt.py:365 src/ui/help_and_config_qt.py:283
+#: src/ui/files/file_actions_window_qt.py:373 src/ui/help_and_config_qt.py:284
 #: src/ui/image/media_details.py:433
 msgid "Random Crop"
 msgstr "ランダムクロップ"
 
-#: src/ui/help_and_config_qt.py:284
+#: src/ui/help_and_config_qt.py:285
 msgid "Randomly Modify Image"
 msgstr "画像をランダムに変更する"
 
-#: src/ui/help_and_config_qt.py:285 src/ui/image/media_details.py:441
+#: src/ui/help_and_config_qt.py:286 src/ui/image/media_details.py:441
 msgid "Flip Image Horizontally"
 msgstr "横のフリップ イメージ"
 
-#: src/ui/help_and_config_qt.py:286 src/ui/image/media_details.py:442
+#: src/ui/help_and_config_qt.py:287 src/ui/image/media_details.py:442
 msgid "Flip Image Vertically"
 msgstr "縦にフリップ イメージ"
 
-#: src/ui/help_and_config_qt.py:287 src/ui/image/media_details.py:449
+#: src/ui/help_and_config_qt.py:288 src/ui/image/media_details.py:449
 msgid "Copy Without EXIF"
 msgstr "EXIFなしコピー"
 
-#: src/ui/help_and_config_qt.py:289 src/ui/image/media_details.py:453
+#: src/ui/help_and_config_qt.py:290 src/ui/image/media_details.py:453
 msgid "Show Metadata"
 msgstr "メタデータを表示する"
 
-#: src/ui/help_and_config_qt.py:290 src/ui/image/media_details.py:463
+#: src/ui/help_and_config_qt.py:291 src/ui/image/media_details.py:463
 msgid "Open Related Image"
 msgstr "関連する画像を開く"
 
 #: src/ui/app_window/context_menu_builder.py:123
-#: src/ui/help_and_config_qt.py:291 src/ui/image/media_details.py:482
+#: src/ui/help_and_config_qt.py:292 src/ui/image/media_details.py:482
 #: src/ui/image/temp_media_window.py:244 src/utils/constants.py:714
 #: tests/ui/test_context_menu_builder.py:67
 msgid "Run Image Generation"
 msgstr "画像生成を実行"
 
-#: src/ui/help_and_config_qt.py:292 src/ui/image/media_details.py:486
+#: src/ui/help_and_config_qt.py:293 src/ui/image/media_details.py:486
 #: src/utils/constants.py:375
 msgid "Redo Prompt"
 msgstr "プロンプトをやり直す"
 
-#: src/ui/help_and_config_qt.py:296
+#: src/ui/help_and_config_qt.py:297
 msgid ""
 "Note: Using Ctrl instead of Shift marks the created file and opens the marks"
 " window without GUI."
 msgstr "注：Shiftキーの代わりにCtrlキーを使用すると、作成されたファイルにマークを付け、GUIなしでマークウィンドウを開きます。"
 
-#: src/ui/help_and_config_qt.py:313
+#: src/ui/help_and_config_qt.py:314
 msgid "Go To File Shortcuts"
 msgstr "ファイルへのショートカット"
 
-#: src/ui/files/go_to_file_qt.py:176 src/ui/help_and_config_qt.py:317
+#: src/ui/files/go_to_file_qt.py:176 src/ui/help_and_config_qt.py:318
 msgid "Go To Last Moved"
 msgstr "最後移動箇所へ移動"
 
-#: src/ui/help_and_config_qt.py:318
+#: src/ui/help_and_config_qt.py:319
 msgid "Browse File"
 msgstr "ファイルを参照"
 
-#: src/ui/files/go_to_file_qt.py:287 src/ui/help_and_config_qt.py:319
+#: src/ui/files/go_to_file_qt.py:287 src/ui/help_and_config_qt.py:320
 msgid "Current Media"
 msgstr "現在のメディア"
 
-#: src/ui/help_and_config_qt.py:320
+#: src/ui/help_and_config_qt.py:321
 msgid "Find Related Files"
 msgstr "関連ファイルを検索する"
 
-#: src/ui/help_and_config_qt.py:321
+#: src/ui/help_and_config_qt.py:322
 msgid "Extract Base ID"
 msgstr "ベースIDの抽出"
 
-#: src/ui/help_and_config_qt.py:322
+#: src/ui/help_and_config_qt.py:323
 msgid "Browse Directory"
 msgstr "ディレクトリを閲覧する"
 
 #: src/ui/compare/hf_model_manager_window_qt.py:806
-#: src/ui/help_and_config_qt.py:328
+#: src/ui/help_and_config_qt.py:329
 msgid "Config"
 msgstr "設定"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2053
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2070
 #: src/ui/compare/classifier_pipelines_tab_qt.py:213
-#: src/ui/help_and_config_qt.py:331
+#: src/ui/help_and_config_qt.py:332
 #: tests/ui/test_classifier_pipelines_tab_qt.py:159
 msgid "General"
 msgstr "一般"
 
-#: src/ui/help_and_config_qt.py:333
+#: src/ui/help_and_config_qt.py:334
 msgid "Always Open New Windows"
 msgstr "常に新しいウィンドウを開く"
 
-#: src/ui/help_and_config_qt.py:336
+#: src/ui/help_and_config_qt.py:337
 msgid "Font Size"
 msgstr "フォントサイズ"
 
-#: src/ui/help_and_config_qt.py:339
+#: src/ui/help_and_config_qt.py:340
 msgid "Default Main Window Size"
 msgstr "デフォルトのメインウィンドウのサイズ"
 
-#: src/ui/help_and_config_qt.py:342
+#: src/ui/help_and_config_qt.py:343
 msgid "Default Secondary Window Size"
 msgstr "デフォルトのセカンダリウィンドウサイズ"
 
-#: src/ui/help_and_config_qt.py:345
+#: src/ui/help_and_config_qt.py:346
 msgid "Background Opacity (0.0-1.0; depends on OS compositing support)"
 msgstr "背景の不透明度 (0.0-1.0; OS のコンポジットサポートに依存)"
 
-#: src/ui/help_and_config_qt.py:349
+#: src/ui/help_and_config_qt.py:350
 msgid "Show Negative Prompt in Image Details"
 msgstr "画像詳細にネガティブプロンプトを表示"
 
-#: src/ui/help_and_config_qt.py:352
+#: src/ui/help_and_config_qt.py:353
 msgid "Use Per-Instance EQ Volume Control"
 msgstr "インスタンスごとのEQ音量制御を使用"
 
-#: src/ui/help_and_config_qt.py:355
+#: src/ui/help_and_config_qt.py:356
 msgid "Show Toasts"
 msgstr "トーストを表示"
 
-#: src/ui/help_and_config_qt.py:358
+#: src/ui/help_and_config_qt.py:359
 msgid "Toasts Persist (sec)"
 msgstr "トースト表示時間（秒）"
 
-#: src/ui/help_and_config_qt.py:361
+#: src/ui/help_and_config_qt.py:362
 msgid "Title Notify Persist (sec)"
 msgstr "タイトル通知表示時間（秒）"
 
-#: src/ui/help_and_config_qt.py:365
+#: src/ui/help_and_config_qt.py:366
 msgid "Slideshow"
 msgstr "スライドショー"
 
-#: src/ui/help_and_config_qt.py:367
+#: src/ui/help_and_config_qt.py:368
 msgid "Interval (sec)"
 msgstr "間隔 (秒)"
 
-#: src/ui/help_and_config_qt.py:370
+#: src/ui/help_and_config_qt.py:371
 msgid "Video (sec): 0=interval, >0=max, <0=full clip"
 msgstr "ビデオ（秒）：0＝間隔、>0＝最大、<0＝フルクリップ"
 
-#: src/ui/help_and_config_qt.py:374
+#: src/ui/help_and_config_qt.py:375
 msgid "GIF/WebP (sec): 0=interval, >0=max, <0=one full loop"
 msgstr "GIF/WebP (秒): 0=間隔、>0=最大、<0=1回のループ"
 
-#: src/ui/help_and_config_qt.py:378
+#: src/ui/help_and_config_qt.py:379
 msgid "PDF pages: 0=interval, N>0=N×interval, N<0=page count×interval"
 msgstr "PDFページ: 0=間隔, N>0=N×間隔, N<0=ページ数×間隔"
 
-#: src/ui/help_and_config_qt.py:383
+#: src/ui/help_and_config_qt.py:384
 msgid "Comparison / Search"
 msgstr "比較 / 検索"
 
-#: src/ui/help_and_config_qt.py:385
+#: src/ui/help_and_config_qt.py:386
 msgid "Sort By"
 msgstr "並び替え"
 
-#: src/ui/help_and_config_qt.py:393
+#: src/ui/help_and_config_qt.py:394
 msgid "Max Search Results"
 msgstr "最大検索結果数"
 
-#: src/ui/help_and_config_qt.py:396
+#: src/ui/help_and_config_qt.py:397
 msgid "Text Embedding Presets Exclusive Mode"
 msgstr "テキスト埋め込みプリセットの排他モード"
 
-#: src/ui/help_and_config_qt.py:399
+#: src/ui/help_and_config_qt.py:400
 msgid "Potential Duplicate Threshold (embedding)"
 msgstr "潜在的な重複のしきい値（埋め込み）"
 
-#: src/ui/help_and_config_qt.py:402
+#: src/ui/help_and_config_qt.py:403
 msgid "Potential Duplicate Threshold (color)"
 msgstr "重複の可能性のしきい値（色）"
 
-#: src/ui/help_and_config_qt.py:405
+#: src/ui/help_and_config_qt.py:406
 msgid "Embedding Compare Dynamic Media Sample Ratio"
 msgstr "埋め込みの比較 ダイナミックメディアのサンプル比率"
 
-#: src/ui/help_and_config_qt.py:408
+#: src/ui/help_and_config_qt.py:409
 msgid "Embedding Compare Dynamic Media Max Samples"
 msgstr "埋め込み 動的メディアの比較 最大サンプル数"
 
-#: src/ui/help_and_config_qt.py:412
+#: src/ui/help_and_config_qt.py:413
 msgid "File Operations / Marks"
 msgstr "ファイル操作 / マーク"
 
-#: src/ui/help_and_config_qt.py:414
+#: src/ui/help_and_config_qt.py:415
 msgid "Image Tagging Enabled"
 msgstr "画像タグ有効"
 
-#: src/ui/help_and_config_qt.py:417
+#: src/ui/help_and_config_qt.py:418
 msgid "Escape Backslash Filepaths"
 msgstr "ファイルパスのバックスラッシュをエスケープする"
 
-#: src/ui/help_and_config_qt.py:420
+#: src/ui/help_and_config_qt.py:421
 msgid "Delete Instantly"
 msgstr "即時削除"
 
-#: src/ui/help_and_config_qt.py:423
+#: src/ui/help_and_config_qt.py:424
 msgid "Trash Folder"
 msgstr "ゴミ箱フォルダ"
 
-#: src/ui/help_and_config_qt.py:426
+#: src/ui/help_and_config_qt.py:427
 msgid "Clear Marks with Errors After Move"
 msgstr "移動後にエラーが含まれるマークをクリア"
 
-#: src/ui/help_and_config_qt.py:429
+#: src/ui/help_and_config_qt.py:430
 msgid "Overwrite Existing Files When Moving Marks"
 msgstr "マークの移動時に既存のファイルを上書き"
 
-#: src/ui/help_and_config_qt.py:432
+#: src/ui/help_and_config_qt.py:433
 msgid "Marks Action History Max"
 msgstr "マーク アクション履歴 最大"
 
-#: src/ui/help_and_config_qt.py:436
+#: src/ui/help_and_config_qt.py:437
 msgid "File Check"
 msgstr "ファイルチェック"
 
-#: src/ui/help_and_config_qt.py:438
+#: src/ui/help_and_config_qt.py:439
 msgid "File Check Interval (sec)"
 msgstr "ファイル更新間隔 (秒)"
 
-#: src/ui/help_and_config_qt.py:441
+#: src/ui/help_and_config_qt.py:442
 msgid "Skip File Check If Files Over"
 msgstr "ファイルが超過した場合にファイルチェックをスキップします。"
 
-#: src/ui/help_and_config_qt.py:445
+#: src/ui/help_and_config_qt.py:446
 msgid "Screenshots"
 msgstr "スクリーンショット"
 
-#: src/ui/help_and_config_qt.py:447
+#: src/ui/help_and_config_qt.py:448
 msgid "Screenshot Directory"
 msgstr "スクリーンショット ディレクトリ"
 
-#: src/ui/help_and_config_qt.py:450
+#: src/ui/help_and_config_qt.py:451
 msgid "Save Screenshot to Same Directory"
 msgstr "スクリーンショットを同じディレクトリに保存"
 
-#: src/ui/help_and_config_qt.py:454
+#: src/ui/help_and_config_qt.py:455
 msgid "Prevalidation (Dynamic Media)"
 msgstr "事前検証 (Dynamic Media)"
 
-#: src/ui/app_window/context_menu_builder.py:181
+#: src/ui/app_window/context_menu_builder.py:185
 #: src/ui/compare/prevalidations_tab_qt.py:304
-#: src/ui/help_and_config_qt.py:456
+#: src/ui/help_and_config_qt.py:457
 msgid "Enable Prevalidations"
 msgstr "プレバリデーションを有効にする"
 
-#: src/ui/help_and_config_qt.py:459
+#: src/ui/help_and_config_qt.py:460
 msgid ""
 "Prevalidate on Direct Media Display (go-to-file, Home/End, related image)"
 msgstr "Direct Media Displayで事前検証（ファイルへ移動、Home/End、関連画像）"
 
-#: src/ui/help_and_config_qt.py:463
+#: src/ui/help_and_config_qt.py:464
 msgid "Min Sample Count"
 msgstr "最小サンプル数"
 
-#: src/ui/help_and_config_qt.py:466
+#: src/ui/help_and_config_qt.py:467
 msgid "Max Sample Frames"
 msgstr "最大サンプルフレーム"
 
-#: src/ui/help_and_config_qt.py:469
+#: src/ui/help_and_config_qt.py:470
 msgid "Max Sample Pages"
 msgstr "最大サンプルページ"
 
-#: src/ui/help_and_config_qt.py:472
+#: src/ui/help_and_config_qt.py:473
 msgid "Max Sample Duration (sec, 0=no cap)"
 msgstr "最大サンプル時間（秒、0=制限なし）"
 
-#: src/ui/help_and_config_qt.py:475
+#: src/ui/help_and_config_qt.py:476
 msgid "Max Sample File Size (MB, 0=no cap)"
 msgstr "最大サンプルファイルサイズ (MB、0=上限なし)"
 
-#: src/ui/help_and_config_qt.py:479
+#: src/ui/help_and_config_qt.py:480
 msgid "Large Images"
 msgstr "大きな画像"
 
-#: src/ui/help_and_config_qt.py:481
+#: src/ui/help_and_config_qt.py:482
 msgid "Large Image Threshold (px)"
 msgstr "大型画像閾値（ピクセル）"
 
-#: src/ui/help_and_config_qt.py:484
+#: src/ui/help_and_config_qt.py:485
 msgid "Large Preview Overscan"
 msgstr "大 プレビュー オーバースキャン"
 
-#: src/ui/help_and_config_qt.py:487
+#: src/ui/help_and_config_qt.py:488
 msgid "Large Preview Max Dimension"
 msgstr "大型プレビュー 最大次元"
 
-#: src/ui/help_and_config_qt.py:490
+#: src/ui/help_and_config_qt.py:491
 msgid "Large Image HQ Idle Downscale"
 msgstr "大画像 HQ アイドル ダウンスケール"
 
-#: src/ui/help_and_config_qt.py:493
+#: src/ui/help_and_config_qt.py:494
 msgid "Large Image Full-Res Promotion"
 msgstr "大画像のフル解像度への昇格"
 
-#: src/ui/help_and_config_qt.py:496
+#: src/ui/help_and_config_qt.py:497
 msgid "Large HQ Downscale Ratio Threshold"
 msgstr "大画像HQダウンスケール比率のしきい値"
 
-#: src/ui/help_and_config_qt.py:499
+#: src/ui/help_and_config_qt.py:500
 msgid "Large Promotion Min Free RAM (GB)"
 msgstr "フル解像度昇格時の最小空きRAM (GB)"
 
-#: src/ui/help_and_config_qt.py:502
+#: src/ui/help_and_config_qt.py:503
 msgid "Large Promotion Max Estimated (MB)"
 msgstr "フル解像度昇格の推定最大サイズ (MB)"
 
-#: src/ui/help_and_config_qt.py:505
+#: src/ui/help_and_config_qt.py:506
 msgid "Large Promotion RAM Fraction"
 msgstr "フル解像度昇格のRAM割合"
 
-#: src/ui/help_and_config_qt.py:509
+#: src/ui/help_and_config_qt.py:510
 msgid "External Tools"
 msgstr "外部ツール"
 
-#: src/ui/help_and_config_qt.py:511
+#: src/ui/help_and_config_qt.py:512
 msgid "GIMP Executable Location"
 msgstr "GIMP実行可能ファイルの場所"
 
-#: src/ui/help_and_config_qt.py:514
+#: src/ui/help_and_config_qt.py:515
 msgid "GIMP Locale (blank = follow app locale)"
 msgstr "GIMP ロケール（空白 = アプリのロケールに従う）"
 
-#: src/ui/help_and_config_qt.py:517
+#: src/ui/help_and_config_qt.py:518
 msgid "Stable Diffusion Prompt Reader Location"
 msgstr "Stable Diffusion Prompt Reader の場所"
 
-#: src/ui/help_and_config_qt.py:520
+#: src/ui/help_and_config_qt.py:521
 msgid ""
 "Chrome/Edge/Chromium Executable for HTML and ePub (blank = auto-detect)"
 msgstr "HTML と ePub 用 Chrome/Edge/Chromium 実行ファイル（空欄 = 自動検出）"
 
-#: src/ui/help_and_config_qt.py:531
+#: src/ui/help_and_config_qt.py:532
 msgid "Media Edits"
 msgstr "メディア編集"
 
 #: src/ui/app_window/file_ops_controller.py:1180
-#: src/ui/help_and_config_qt.py:533
+#: src/ui/help_and_config_qt.py:534
 msgid "Frame Extraction"
 msgstr "フレーム抽出"
 
-#: src/ui/help_and_config_qt.py:535
+#: src/ui/help_and_config_qt.py:536
 msgid "Extract the First Frame"
 msgstr "最初のフレームを抽出"
 
-#: src/ui/help_and_config_qt.py:538
+#: src/ui/help_and_config_qt.py:539
 msgid "Extract the Last Frame"
 msgstr "最後のフレームを抽出"
 
-#: src/ui/help_and_config_qt.py:541
+#: src/ui/help_and_config_qt.py:542
 msgid "Extract the Triggering Frame"
 msgstr "トリガーフレームを抽出"
 
-#: src/ui/help_and_config_qt.py:544
+#: src/ui/help_and_config_qt.py:545
 msgid "Trigger Action Name (blank = skip that strategy)"
 msgstr "トリガーアクション名（空欄＝その戦略をスキップ）"
 
-#: src/ui/help_and_config_qt.py:548
+#: src/ui/help_and_config_qt.py:549
 msgid "Trigger Kind (classifier_action or prevalidation)"
 msgstr "トリガーの種類 (classifier_action または prevalidation)"
 
-#: src/ui/help_and_config_qt.py:552
+#: src/ui/help_and_config_qt.py:553
 msgid "Skip Frames Already Extracted"
 msgstr "既に抽出されたフレームをスキップ"
 
-#: src/ui/help_and_config_qt.py:555
+#: src/ui/help_and_config_qt.py:556
 msgid "Last Frame Lookback (sec)"
 msgstr "最終フレームのルックバック (秒)"
 
-#: src/ui/help_and_config_qt.py:559
+#: src/ui/help_and_config_qt.py:560
 msgid "Frame Output Directory"
 msgstr "フレーム出力ディレクトリ"
 
-#: src/ui/help_and_config_qt.py:562
+#: src/ui/help_and_config_qt.py:563
 msgid "Save Frames to Same Directory"
 msgstr "フレームを同じディレクトリに保存"
 
-#: src/ui/help_and_config_qt.py:565
+#: src/ui/help_and_config_qt.py:566
 msgid "Frame Extraction (PEEK)"
 msgstr "フレーム抽出 (PEEK)"
 
-#: src/ui/help_and_config_qt.py:567
+#: src/ui/help_and_config_qt.py:568
 msgid "Enable PEEK Frame Detection (needs the optional peek package)"
 msgstr "PEEKフレーム検出を有効にする（オプションのpeekパッケージが必要）"
 
-#: src/ui/help_and_config_qt.py:571
+#: src/ui/help_and_config_qt.py:572
 msgid "PEEK Device (auto, cpu, cuda)"
 msgstr "PEEK デバイス (auto, cpu, cuda)"
 
-#: src/ui/help_and_config_qt.py:574
+#: src/ui/help_and_config_qt.py:575
 msgid "PEEK Frames per Media"
 msgstr "PEEK メディアあたりのフレーム"
 
-#: src/ui/help_and_config_qt.py:577
+#: src/ui/help_and_config_qt.py:578
 msgid "PEEK Candidate Sample Rate (fps)"
 msgstr "PEEK 候補サンプルレート (fps)"
 
-#: src/ui/help_and_config_qt.py:580
+#: src/ui/help_and_config_qt.py:581
 msgid "PEEK Max Candidate Frames"
 msgstr "PEEK 最大候補フレーム"
 
-#: src/ui/help_and_config_qt.py:583
+#: src/ui/help_and_config_qt.py:584
 msgid "PEEK Max Frames Written per Media"
 msgstr "PEEK メディアごとの最大書き込みフレーム数"
 
-#: src/ui/help_and_config_qt.py:586
+#: src/ui/help_and_config_qt.py:587
 msgid "PEEK Minutes per Extra Frame (0 = flat count)"
 msgstr "PEEK 追加フレームあたりの分 (0 = フラットカウント)"
 
-#: src/ui/help_and_config_qt.py:590
+#: src/ui/help_and_config_qt.py:591
 msgid "PEEK Max Video Duration (sec, 0 = no limit)"
 msgstr "PEEK 最大動画時間 (秒、0 = 無制限)"
 
-#: src/ui/help_and_config_qt.py:594
+#: src/ui/help_and_config_qt.py:595
 msgid "Random Image Edits"
 msgstr "ランダム画像編集"
 
-#: src/ui/help_and_config_qt.py:596
+#: src/ui/help_and_config_qt.py:597
 msgid "Preview Random Edits Before Writing (modify / scramble)"
 msgstr "書き込む前にランダム編集をプレビュー (変更 / シャッフル)"
 
-#: src/ui/help_and_config_qt.py:608
+#: src/ui/help_and_config_qt.py:609
 msgid "Save Config"
 msgstr "設定を保存"
 
-#: src/ui/help_and_config_qt.py:719
+#: src/ui/help_and_config_qt.py:720
 msgid "Save Failed"
 msgstr "保存に失敗しました"
 
-#: src/ui/help_and_config_qt.py:720
+#: src/ui/help_and_config_qt.py:721
 msgid ""
 "Could not write config file:\n"
 "\n"
@@ -3236,11 +3237,11 @@ msgstr ""
 "設定ファイルを書き込めませんでした:\n"
 "\n"
 
-#: src/ui/help_and_config_qt.py:728
+#: src/ui/help_and_config_qt.py:729
 msgid "Config Validation Error"
 msgstr "構成検証エラー"
 
-#: src/ui/help_and_config_qt.py:729
+#: src/ui/help_and_config_qt.py:730
 msgid ""
 "Fix these fields before saving:\n"
 "\n"
@@ -3248,11 +3249,11 @@ msgstr ""
 "保存する前にこれらのフィールドを修正してください：\n"
 "\n"
 
-#: src/ui/help_and_config_qt.py:736
+#: src/ui/help_and_config_qt.py:737
 msgid "Config Saved"
 msgstr "構成を保存しました"
 
-#: src/ui/help_and_config_qt.py:737
+#: src/ui/help_and_config_qt.py:738
 msgid ""
 "Settings saved successfully.\n"
 "\n"
@@ -3521,311 +3522,315 @@ msgstr "ディレクトリで画像生成を実行する"
 msgid "Redo image edit from suffix"
 msgstr "サフィックスから画像編集をやり直す"
 
-#: src/ui/app_window/context_menu_builder.py:137
-#: tests/ui/test_context_menu_builder.py:74
+#: src/ui/app_window/context_menu_builder.py:141
+#: tests/ui/test_context_menu_builder.py:75
 msgid "Interactive Crop…"
 msgstr "インタラクティブなトリミング…"
 
-#: src/ui/app_window/context_menu_builder.py:141
-#: tests/ui/test_context_menu_builder.py:75
+#: src/ui/app_window/context_menu_builder.py:145
+#: tests/ui/test_context_menu_builder.py:76
 msgid "Interactive Box…"
 msgstr "インタラクティブボックス…"
 
-#: src/ui/app_window/context_menu_builder.py:145
-#: tests/ui/test_context_menu_builder.py:76
+#: src/ui/app_window/context_menu_builder.py:149
+#: tests/ui/test_context_menu_builder.py:77
 msgid "Interactive Background Box…"
 msgstr "インタラクティブな背景ボックス…"
 
-#: src/ui/app_window/context_menu_builder.py:150
-#: tests/ui/test_context_menu_builder.py:77
+#: src/ui/app_window/context_menu_builder.py:154
+#: tests/ui/test_context_menu_builder.py:78
 msgid "Interactive Crop (Freeform)…"
 msgstr "インタラクティブトリミング（自由形式）…"
 
-#: src/ui/app_window/context_menu_builder.py:154
-#: tests/ui/test_context_menu_builder.py:78
+#: src/ui/app_window/context_menu_builder.py:158
+#: tests/ui/test_context_menu_builder.py:79
 msgid "Interactive Box (Freeform)…"
 msgstr "対話型ボックス (自由形式)…"
 
-#: src/ui/app_window/context_menu_builder.py:158
-#: tests/ui/test_context_menu_builder.py:79
+#: src/ui/app_window/context_menu_builder.py:162
+#: tests/ui/test_context_menu_builder.py:80
 msgid "Interactive Background Box (Freeform)…"
 msgstr "インタラクティブな背景ボックス（フリーフォーム）…"
 
-#: src/ui/app_window/context_menu_builder.py:164
-#: tests/ui/test_context_menu_builder.py:214
+#: src/ui/app_window/context_menu_builder.py:168
+#: tests/ui/test_context_menu_builder.py:216
 msgid "Reapply Last Selection: {0}"
 msgstr "前回の選択を再適用: {0}"
 
-#: src/ui/app_window/context_menu_builder.py:166
-#: tests/ui/test_context_menu_builder.py:80
+#: src/ui/app_window/context_menu_builder.py:170
+#: tests/ui/test_context_menu_builder.py:81
 msgid "Reapply Last Selection"
 msgstr "最後の選択を再適用"
 
-#: src/ui/app_window/context_menu_builder.py:179
+#: src/ui/app_window/context_menu_builder.py:183
 msgid "Disable Prevalidations"
 msgstr "事前検証を無効にする"
 
-#: src/ui/app_window/context_menu_builder.py:184
-#: tests/ui/test_context_menu_builder.py:73
+#: src/ui/app_window/context_menu_builder.py:188
+#: tests/ui/test_context_menu_builder.py:74
 msgid "Run Prevalidations on Directory"
 msgstr "ディレクトリに対して事前検証を実行する"
 
-#: src/ui/app_window/context_menu_builder.py:198
+#: src/ui/app_window/context_menu_builder.py:202
 msgid "Show Source Media"
 msgstr "元メディアを表示します"
 
-#: src/ui/app_window/context_menu_builder.py:202
+#: src/ui/app_window/context_menu_builder.py:206
 msgid "Find Related Media"
 msgstr "関連するメディアを探す"
 
-#: src/ui/app_window/context_menu_builder.py:206
+#: src/ui/app_window/context_menu_builder.py:210
 msgid "Set Marks from Downstream Related Media"
 msgstr "下流の関連メディアからマークを設定する"
 
-#: src/ui/app_window/context_menu_builder.py:211
-#: tests/ui/test_context_menu_builder.py:82
+#: src/ui/app_window/context_menu_builder.py:215
+#: tests/ui/test_context_menu_builder.py:83
 msgid "Set Marked File as Related Image of Current"
 msgstr "マークされたファイルを現在の関連画像として設定"
 
-#: src/ui/app_window/context_menu_builder.py:221
+#: src/ui/app_window/context_menu_builder.py:225
 msgid "Set Current Media as Search Target"
 msgstr "現在のメディアを検索対象に設定します"
 
-#: src/ui/app_window/context_menu_builder.py:225
+#: src/ui/app_window/context_menu_builder.py:229
 msgid "Add Current Media to Negative Search"
 msgstr "現在のメディアをネガティブ検索に追加する"
 
-#: src/ui/app_window/context_menu_builder.py:235
+#: src/ui/app_window/context_menu_builder.py:239
 msgid "Save Supergroup as Embedding Seed…"
 msgstr "スーパーグループを埋め込みシードとして保存…"
 
-#: src/ui/app_window/context_menu_builder.py:240
+#: src/ui/app_window/context_menu_builder.py:244
 msgid "Add Current Media to Embedding Seed Library…"
 msgstr "現在のメディアを埋め込みシードライブラリに追加…"
 
-#: src/ui/app_window/context_menu_builder.py:250
+#: src/ui/app_window/context_menu_builder.py:254
 msgid "Copy file path"
 msgstr "ファイルパスをコピーする"
 
-#: src/ui/app_window/context_menu_builder.py:254
+#: src/ui/app_window/context_menu_builder.py:258
 msgid "Copy file name"
 msgstr "ファイル名コピー"
 
-#: src/ui/app_window/context_menu_builder.py:258
+#: src/ui/app_window/context_menu_builder.py:262
 msgid "Open file location"
 msgstr "ファイルの場所を開く"
 
-#: src/ui/app_window/context_menu_builder.py:264
+#: src/ui/app_window/context_menu_builder.py:268
 #: src/ui/app_window/file_ops_controller.py:729
-#: tests/ui/test_context_menu_builder.py:70
+#: tests/ui/test_context_menu_builder.py:71
 msgid "Save copy without audio"
 msgstr "音声なしのコピーを保存"
 
-#: src/ui/app_window/context_menu_builder.py:268
+#: src/ui/app_window/context_menu_builder.py:272
 #: src/ui/app_window/file_ops_controller.py:775
-#: tests/ui/test_context_menu_builder.py:71
+#: tests/ui/test_context_menu_builder.py:72
 msgid "Save copy without metadata"
 msgstr "メタデータなしでコピーを保存する"
 
-#: src/ui/app_window/context_menu_builder.py:272
-#: tests/ui/test_context_menu_builder.py:72
+#: src/ui/app_window/context_menu_builder.py:276
+#: tests/ui/test_context_menu_builder.py:73
 msgid "Cut video at current position…"
 msgstr "現在の位置でビデオを切り取る…"
 
-#: src/ui/app_window/context_menu_builder.py:276
+#: src/ui/app_window/context_menu_builder.py:280
 msgid "Mute audio at current position…"
 msgstr "現在の位置で音声をミュート…"
 
-#: src/ui/app_window/context_menu_builder.py:282
+#: src/ui/app_window/context_menu_builder.py:286
 msgid "Extract frames from this file…"
 msgstr "このファイルからフレームを抽出…"
 
-#: src/ui/app_window/context_menu_builder.py:287
+#: src/ui/app_window/context_menu_builder.py:291
 msgid "Convert directory images to JPG"
 msgstr "ディレクトリ内の画像をJPGに変換する"
 
-#: src/ui/app_window/context_menu_builder.py:291
+#: src/ui/app_window/context_menu_builder.py:295
 msgid "Scale directory images to equivalent pixel area…"
 msgstr "ディレクトリの画像を等価なピクセル領域にスケール…"
 
-#: src/ui/app_window/context_menu_builder.py:296
+#: src/ui/app_window/context_menu_builder.py:300
 msgid "Convert directory SVGs to PNG"
 msgstr "フォルダ内のSVGファイルをPNGに変換する"
 
-#: src/ui/app_window/context_menu_builder.py:301
+#: src/ui/app_window/context_menu_builder.py:305
 msgid "Save copies of all videos in directory without metadata"
 msgstr "メタデータなしで、すべての動画のコピーをディレクトリに保存する"
 
-#: src/ui/app_window/context_menu_builder.py:306
+#: src/ui/app_window/context_menu_builder.py:310
 msgid "Extract frames from directory…"
 msgstr "ディレクトリからフレームを抽出…"
 
-#: src/ui/app_window/context_menu_builder.py:313
+#: src/ui/app_window/context_menu_builder.py:317
 msgid "Randomize filenames"
 msgstr "ファイル名をランダマイズ"
 
-#: src/ui/app_window/context_menu_builder.py:317
+#: src/ui/app_window/context_menu_builder.py:321
 msgid "Run Refacdir"
 msgstr "RefacDirを実行してください。"
 
-#: src/ui/app_window/context_menu_builder.py:325
+#: src/ui/app_window/context_menu_builder.py:329
 #: src/ui/app_window/file_ops_controller.py:275
 #: src/ui/compare/classifier_actions_tab_qt.py:217
 #: src/ui/compare/classifier_pipelines_tab_qt.py:269
 #: src/ui/compare/embedding_seed_library_window_qt.py:95
 #: src/ui/compare/prevalidations_tab_qt.py:385
-#: src/ui/files/file_actions_window_qt.py:108
-#: src/ui/files/file_actions_window_qt.py:428 src/utils/constants.py:653
+#: src/ui/files/file_actions_window_qt.py:116
+#: src/ui/files/file_actions_window_qt.py:436 src/utils/constants.py:653
 msgid "Delete"
 msgstr "削除"
 
-#: src/ui/app_window/file_marks_controller.py:64
+#: src/ui/app_window/file_marks_controller.py:66
 msgid "Add or remove a mark"
 msgstr "マークを追加または削除"
 
-#: src/ui/app_window/file_marks_controller.py:70
+#: src/ui/app_window/file_marks_controller.py:72
 msgid "DELETE_LOCK_MARK_STOP"
 msgstr ""
 "スライドショーの後にロックを削除\n"
 "トランジションでマークが付かない"
 
-#: src/ui/app_window/file_marks_controller.py:84
+#: src/ui/app_window/file_marks_controller.py:86
 msgid "Mark removed. Remaining: {0}"
 msgstr "マーク削除 残っている {0}"
 
-#: src/ui/app_window/file_marks_controller.py:90
+#: src/ui/app_window/file_marks_controller.py:92
 msgid "Mark added. Total set: {0}"
 msgstr "マークが付け加えた。合計セット： {0}"
 
-#: src/ui/app_window/file_marks_controller.py:101
+#: src/ui/app_window/file_marks_controller.py:103
 msgid "Add marks from group"
 msgstr "グループからマークを追加"
 
-#: src/ui/app_window/file_marks_controller.py:127
+#: src/ui/app_window/file_marks_controller.py:129
 msgid "Marks added. Total set: {0}"
 msgstr "マークが追加された。合計セット： {0}"
 
-#: src/ui/app_window/file_marks_controller.py:141
+#: src/ui/app_window/file_marks_controller.py:143
 msgid "First sorted mark"
 msgstr "ファーストソートマーク"
 
-#: src/ui/app_window/file_marks_controller.py:147
+#: src/ui/app_window/file_marks_controller.py:149
 msgid "Only one marked file set."
 msgstr "1つのマーク付きファイルセットのみ。"
 
-#: src/ui/app_window/file_marks_controller.py:176
+#: src/ui/app_window/file_marks_controller.py:178
 msgid "Invalid file path"
 msgstr "無効なファイルパス"
 
-#: src/ui/app_window/file_marks_controller.py:177
+#: src/ui/app_window/file_marks_controller.py:179
 msgid "The file path {0} is invalid."
 msgstr "ファイルパス {0} は無効です。"
 
-#: src/ui/app_window/file_marks_controller.py:190
+#: src/ui/app_window/file_marks_controller.py:192
 msgid "Add marks"
 msgstr "マークを追加"
 
-#: src/ui/app_window/file_marks_controller.py:194
+#: src/ui/app_window/file_marks_controller.py:196
 msgid "Including marks: {0}"
 msgstr "マークを含む：{0}"
 
-#: src/ui/app_window/file_marks_controller.py:215
+#: src/ui/app_window/file_marks_controller.py:217
 msgid "Marked Files Window Error"
 msgstr "マークされたファイルウィンドウ エラー"
 
-#: src/ui/app_window/file_marks_controller.py:296
+#: src/ui/app_window/file_marks_controller.py:298
 msgid "No file action set actions selected."
 msgstr "setアクションのファイルアクションが選択されていません。"
 
-#: src/ui/app_window/file_marks_controller.py:345
+#: src/ui/app_window/file_marks_controller.py:347
 msgid "NO_MARKS_SET"
 msgstr ""
 "{0}マークが設定された(>={1}の予定)。\n"
 "マークを設定するには Shift+M を使用します。"
 
-#: src/ui/app_window/file_marks_controller.py:381
-#: src/ui/files/related_images_window_qt.py:91
+#: src/ui/app_window/file_marks_controller.py:383
+#: src/ui/files/related_images_window_qt.py:95
 msgid "Set marks from downstream images"
 msgstr "下流画像からマークを設定"
 
-#: src/ui/app_window/file_marks_controller.py:392
-#: src/ui/app_window/file_marks_controller.py:559
-#: src/ui/app_window/file_marks_controller.py:614
-#: src/ui/app_window/search_controller.py:736
+#: src/ui/app_window/file_marks_controller.py:394
+#: src/ui/app_window/file_marks_controller.py:561
+#: src/ui/app_window/file_marks_controller.py:616
+#: src/ui/app_window/search_controller.py:759
 msgid "Waiting for a directory selection."
 msgstr "ディレクトリの選択を待っています。"
 
-#: src/ui/app_window/file_marks_controller.py:405
-#: src/ui/app_window/search_controller.py:749
+#: src/ui/app_window/file_marks_controller.py:407
+#: src/ui/app_window/search_controller.py:772
 msgid "find related media"
 msgstr "関連メディアを検索"
 
-#: src/ui/app_window/file_marks_controller.py:407
-#: src/ui/app_window/search_controller.py:751
+#: src/ui/app_window/file_marks_controller.py:409
+#: src/ui/app_window/search_controller.py:774
 msgid "Cancelled: that directory has too many files."
 msgstr "キャンセル済み: そのディレクトリにはファイルが多すぎます。"
 
-#: src/ui/app_window/file_marks_controller.py:412
+#: src/ui/app_window/file_marks_controller.py:414
 msgid "Set marks from related media"
 msgstr "関連メディアからマークを設定"
 
-#: src/ui/app_window/file_marks_controller.py:421
-#: src/ui/app_window/file_marks_controller.py:526
-#: src/ui/app_window/file_marks_controller.py:584
-#: src/ui/app_window/file_marks_controller.py:639
-#: src/ui/app_window/file_marks_controller.py:691
-#: src/ui/app_window/file_marks_controller.py:745
+#: src/ui/app_window/file_marks_controller.py:423
+#: src/ui/app_window/file_marks_controller.py:528
+#: src/ui/app_window/file_marks_controller.py:586
+#: src/ui/app_window/file_marks_controller.py:641
+#: src/ui/app_window/file_marks_controller.py:693
+#: src/ui/app_window/file_marks_controller.py:747
+#: src/ui/app_window/file_marks_controller.py:803
+#: src/ui/app_window/file_marks_controller.py:849
 msgid "Cancelled: marks were not changed."
 msgstr "キャンセル: マークは変更されませんでした。"
 
-#: src/ui/app_window/file_marks_controller.py:424
+#: src/ui/app_window/file_marks_controller.py:426
 msgid "{0} file marks set"
 msgstr "{0} ファイル マーク セット"
 
-#: src/ui/app_window/file_marks_controller.py:446
+#: src/ui/app_window/file_marks_controller.py:448
 msgid "Search all open windows"
 msgstr "すべての開いているウィンドウを検索"
 
-#: src/ui/app_window/file_marks_controller.py:453
+#: src/ui/app_window/file_marks_controller.py:455
 msgid "No active media to search from."
 msgstr "検索できるアクティブメディアがありません。"
 
-#: src/ui/app_window/file_marks_controller.py:500
+#: src/ui/app_window/file_marks_controller.py:502
 msgid "Source: {0}"
 msgstr "ソース: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:506
-#: tests/ui/test_related_images_window.py:312
+#: src/ui/app_window/file_marks_controller.py:508
+#: tests/ui/test_related_images_window.py:314
 msgid "Skipped {0} large unconfirmed director(ies)."
 msgstr "スキップされた {0} 件の大きな未確認ディレクター。"
 
-#: src/ui/app_window/file_marks_controller.py:511
-#: tests/ui/test_related_images_window.py:331
+#: src/ui/app_window/file_marks_controller.py:513
+#: tests/ui/test_related_images_window.py:333
 msgid "No downstream related images found across {0} open window(s)."
 msgstr "開いている{0}個のウィンドウで下流の関連画像が見つかりませんでした。"
 
-#: src/ui/app_window/file_marks_controller.py:523
+#: src/ui/app_window/file_marks_controller.py:525
 msgid "Set marks from related media (all windows)"
 msgstr "関連メディアからマークを設定 (すべてのウィンドウ)"
 
-#: src/ui/app_window/file_marks_controller.py:530
-#: tests/ui/test_related_images_window.py:256
+#: src/ui/app_window/file_marks_controller.py:532
+#: tests/ui/test_related_images_window.py:258
 msgid "{0} file marks set from {1} window(s)"
 msgstr "{0} ファイルマークが {1} ウィンドウから設定されました"
 
-#: src/ui/app_window/file_marks_controller.py:552
+#: src/ui/app_window/file_marks_controller.py:554
 msgid "Mark sources with downstream"
 msgstr "下流のあるソースにマークする"
 
-#: src/ui/app_window/file_marks_controller.py:564
-#: src/ui/app_window/file_marks_controller.py:619
-#: src/ui/app_window/file_marks_controller.py:670
-#: src/ui/app_window/file_marks_controller.py:725
-#: tests/ui/test_related_images_window.py:443
+#: src/ui/app_window/file_marks_controller.py:566
+#: src/ui/app_window/file_marks_controller.py:621
+#: src/ui/app_window/file_marks_controller.py:672
+#: src/ui/app_window/file_marks_controller.py:727
+#: src/ui/app_window/file_marks_controller.py:782
+#: src/ui/app_window/file_marks_controller.py:833
+#: tests/ui/test_related_images_window.py:445
 msgid "No files in current directory."
 msgstr "現在のディレクトリにファイルがありません。"
 
-#: src/ui/app_window/file_marks_controller.py:573
+#: src/ui/app_window/file_marks_controller.py:575
 msgid ""
 "No source files with downstream images found in\n"
 "{0}"
@@ -3833,20 +3838,20 @@ msgstr ""
 "ダウンストリーム画像を含むソースファイルが見つかりません\n"
 "{0}"
 
-#: src/ui/app_window/file_marks_controller.py:581
+#: src/ui/app_window/file_marks_controller.py:583
 msgid "Mark sources with downstream images"
 msgstr "下流イメージを持つソースをマーク"
 
-#: src/ui/app_window/file_marks_controller.py:589
+#: src/ui/app_window/file_marks_controller.py:591
 msgid "{0} source file(s) marked"
 msgstr "{0} 個のソースファイルがマークされました"
 
-#: src/ui/app_window/file_marks_controller.py:607
-#: src/ui/app_window/file_marks_controller.py:636
+#: src/ui/app_window/file_marks_controller.py:609
+#: src/ui/app_window/file_marks_controller.py:638
 msgid "Mark downstream files"
 msgstr "ダウンストリームファイルをマーク"
 
-#: src/ui/app_window/file_marks_controller.py:628
+#: src/ui/app_window/file_marks_controller.py:630
 msgid ""
 "No downstream files found in\n"
 "{0}"
@@ -3854,68 +3859,69 @@ msgstr ""
 "ダウンストリームファイルが見つかりませんでした\n"
 "{0}"
 
-#: src/ui/app_window/file_marks_controller.py:644
+#: src/ui/app_window/file_marks_controller.py:646
 msgid "{0} downstream file(s) marked"
 msgstr "{0}個のダウンストリームファイルがマークされました"
 
-#: src/ui/app_window/file_marks_controller.py:666
-#: src/ui/app_window/file_marks_controller.py:688
-#: tests/ui/test_related_images_window.py:429
+#: src/ui/app_window/file_marks_controller.py:668
+#: src/ui/app_window/file_marks_controller.py:690
+#: tests/ui/test_related_images_window.py:431
 msgid "Mark files without related images"
 msgstr "関連画像がないファイルをマーク"
 
-#: src/ui/app_window/file_marks_controller.py:680
-#: tests/ui/test_related_images_window.py:397
+#: src/ui/app_window/file_marks_controller.py:682
+#: tests/ui/test_related_images_window.py:399
 msgid "Every file in the current directory has a related image."
 msgstr "現在のディレクトリ内のすべてのファイルには、関連する画像があります。"
 
-#: src/ui/app_window/file_marks_controller.py:696
+#: src/ui/app_window/file_marks_controller.py:698
 msgid "{0} file(s) without a related image marked"
 msgstr "{0} 個のファイルに関連画像がマークされていません"
 
-#: src/ui/app_window/file_marks_controller.py:714
-#: src/ui/files/related_images_window_qt.py:126
+#: src/ui/app_window/file_marks_controller.py:716
+#: src/ui/files/related_images_window_qt.py:132
 #: tests/ui/test_mark_families_with_all_suffixes.py:215
-#: tests/ui/test_related_images_window.py:76
-#: tests/ui/test_related_images_window.py:90
-#: tests/ui/test_related_images_window.py:484
+#: tests/ui/test_related_images_window.py:78
+#: tests/ui/test_related_images_window.py:92
+#: tests/ui/test_related_images_window.py:486
 msgid "Mark families with all suffixes"
 msgstr "すべてのサフィックスでファミリーをマークする"
 
-#: src/ui/app_window/file_marks_controller.py:717
+#: src/ui/app_window/file_marks_controller.py:719
 msgid "Enter at least one suffix."
 msgstr "少なくとも1つの接尾辞を入力してください。"
 
-#: src/ui/app_window/file_marks_controller.py:735
-#: tests/ui/test_related_images_window.py:516
+#: src/ui/app_window/file_marks_controller.py:737
+#: tests/ui/test_related_images_window.py:518
 msgid "No image families with all of these suffixes found: {0}"
 msgstr "すべてのサフィックスを持つ画像ファミリーが見つかりません: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:750
+#: src/ui/app_window/file_marks_controller.py:752
 msgid "{0} file(s) in {1} of {2} image families marked ({3})"
 msgstr "{0} ファイルが {1}/{2} の画像ファミリでマークされました ({3})"
 
-#: src/ui/app_window/file_marks_controller.py:770
+#: src/ui/app_window/file_marks_controller.py:872
 msgid "Set related image"
 msgstr "関連画像を設定"
 
-#: src/ui/app_window/file_marks_controller.py:776
+#: src/ui/app_window/file_marks_controller.py:878
 msgid "Exactly one file must be marked for this operation."
 msgstr "この操作には、正確に1つのファイルをマークする必要があります。"
 
-#: src/ui/app_window/file_marks_controller.py:784
+#: src/ui/app_window/file_marks_controller.py:825
+#: src/ui/app_window/file_marks_controller.py:886
 msgid "No valid current media file."
 msgstr "有効な現在のメディアファイルがありません。"
 
-#: src/ui/app_window/file_marks_controller.py:787
+#: src/ui/app_window/file_marks_controller.py:889
 msgid "Marked file no longer exists."
 msgstr "マークされたファイルはもう存在しません。"
 
-#: src/ui/app_window/file_marks_controller.py:796
+#: src/ui/app_window/file_marks_controller.py:898
 msgid "Set as Related Image"
 msgstr "関連画像として設定"
 
-#: src/ui/app_window/file_marks_controller.py:798
+#: src/ui/app_window/file_marks_controller.py:900
 msgid ""
 "Enter a suffix (1–8 alphanumeric characters, not purely numeric).\n"
 "The marked file will be renamed to:\n"
@@ -3925,23 +3931,23 @@ msgstr ""
 "マークされたファイルの名前は次のように変更されます：\n"
 "{0}_<サフィックス>{1}"
 
-#: src/ui/app_window/file_marks_controller.py:810
+#: src/ui/app_window/file_marks_controller.py:912
 msgid "Invalid Suffix"
 msgstr "無効なサフィックス"
 
-#: src/ui/app_window/file_marks_controller.py:819
+#: src/ui/app_window/file_marks_controller.py:921
 msgid "File Already Exists"
 msgstr "ファイルは既に存在します"
 
-#: src/ui/app_window/file_marks_controller.py:820
+#: src/ui/app_window/file_marks_controller.py:922
 msgid "A file named {0} already exists in that directory."
 msgstr "そのディレクトリには既に {0} という名前のファイルが存在します。"
 
-#: src/ui/app_window/file_marks_controller.py:830
+#: src/ui/app_window/file_marks_controller.py:932
 msgid "Rename Failed"
 msgstr "名前の変更に失敗しました"
 
-#: src/ui/app_window/file_marks_controller.py:835
+#: src/ui/app_window/file_marks_controller.py:937
 msgid "Renamed to {0}"
 msgstr "{0}に名前変更"
 
@@ -4645,129 +4651,129 @@ msgstr "シークインデックスがありません"
 msgid "Seeking unavailable — container has no seek index"
 msgstr "シーク不可 — コンテナにシークインデックスがありません"
 
-#: src/ui/app_window/media_controls_overlay.py:375
+#: src/ui/app_window/media_controls_overlay.py:384
 #: tests/ui/test_media_controls_overlay.py:203
 msgid "Unmute"
 msgstr "ミュート解除"
 
-#: src/ui/app_window/media_controls_overlay.py:375
+#: src/ui/app_window/media_controls_overlay.py:384
 #: tests/ui/test_media_controls_overlay.py:207
 msgid "Mute"
 msgstr "ミュート"
 
-#: src/ui/app_window/media_frame.py:83
+#: src/ui/app_window/media_frame.py:84
 #: tests/unit/test_optional_native_libraries.py:58
 msgid "Video playback is unavailable because VLC was not found."
 msgstr "VLC が見つからないため、ビデオの再生は利用できません。"
 
-#: src/ui/app_window/media_frame.py:269
+#: src/ui/app_window/media_frame.py:268
 msgid "No displayable files found in this directory for the current settings."
 msgstr "この設定での現在のディレクトリに表示可能なファイルは見つかりませんでした。"
 
-#: src/ui/app_window/media_frame.py:729
+#: src/ui/app_window/media_frame.py:736
 msgid "Animated media format is not supported for playback: "
 msgstr "アニメーションメディアフォーマットは再生に対応していません： "
 
-#: src/ui/app_window/media_frame.py:808
+#: src/ui/app_window/media_frame.py:815
 msgid "Video: "
 msgstr "ビデオ： "
 
-#: src/ui/app_window/media_frame.py:828 src/ui/app_window/media_frame.py:834
+#: src/ui/app_window/media_frame.py:835 src/ui/app_window/media_frame.py:841
 #: tests/ui/test_media_frame_lifecycle.py:67
 msgid "Unable to display this file: "
 msgstr "このファイルを表示できません： "
 
-#: src/ui/app_window/media_frame.py:900 src/utils/audio_media.py:97
+#: src/ui/app_window/media_frame.py:908 src/utils/audio_media.py:97
 msgid "Audio: "
 msgstr "音声: "
 
-#: src/ui/app_window/media_frame.py:1219
+#: src/ui/app_window/media_frame.py:1246
 msgid "No output path provided."
 msgstr "出力パスが指定されていませんでした。"
 
-#: src/ui/app_window/media_frame.py:1223
+#: src/ui/app_window/media_frame.py:1250
 msgid "VLC player is unavailable."
 msgstr "vlcプレーヤーはご利用いただけません。"
 
-#: src/ui/app_window/media_frame.py:1227
+#: src/ui/app_window/media_frame.py:1254
 msgid "VLC snapshot operation failed."
 msgstr "VLCのスナップショット操作が失敗しました。"
 
-#: src/ui/app_window/media_frame.py:1232
+#: src/ui/app_window/media_frame.py:1259
 msgid "Snapshot file was not created."
 msgstr "スナップショットファイルが作成されませんでした。"
 
-#: src/ui/app_window/media_frame.py:1243
+#: src/ui/app_window/media_frame.py:1270
 msgid "No GIF frame available for screenshot."
 msgstr "スクリーンショットにGIFフレームが利用できません。"
 
-#: src/ui/app_window/media_frame.py:1249
+#: src/ui/app_window/media_frame.py:1276
 msgid "Failed to save GIF frame image."
 msgstr "GIF フレーム画像の保存に失敗しました。"
 
-#: src/ui/app_window/media_frame.py:1252
+#: src/ui/app_window/media_frame.py:1279
 msgid "No time-based media is currently active."
 msgstr "現在、タイムベースメディアがありません。"
 
-#: src/ui/app_window/media_navigator.py:91
-#: src/ui/app_window/media_navigator.py:117
+#: src/ui/app_window/media_navigator.py:95
+#: src/ui/app_window/media_navigator.py:121
 msgid "Exception"
 msgstr "例外"
 
-#: src/ui/app_window/media_navigator.py:142
-#: src/ui/app_window/media_navigator.py:162
+#: src/ui/app_window/media_navigator.py:146
+#: src/ui/app_window/media_navigator.py:166
 msgid "Directory is still loading; no files available yet."
 msgstr "ディレクトリはまだ読み込み中です；まだファイルは利用できません。"
 
-#: src/ui/app_window/media_navigator.py:189
+#: src/ui/app_window/media_navigator.py:193
 msgid "Directory is still loading; try again in a moment."
 msgstr "ディレクトリはまだ読み込み中です；もう一度お試しください。"
 
-#: src/ui/app_window/media_navigator.py:272
+#: src/ui/app_window/media_navigator.py:276
 msgid "Not shown (prevalidation or hidden): {0}"
 msgstr "表示されていません（事前検証または非表示）：{0}"
 
-#: src/ui/app_window/media_navigator.py:394
+#: src/ui/app_window/media_navigator.py:438
 msgid "File not found"
 msgstr "ファイルが見つかりません"
 
-#: src/ui/app_window/media_navigator.py:395
+#: src/ui/app_window/media_navigator.py:439
 msgid "No file was found for the search text: \"{0}\""
 msgstr "検索テキストに該当するファイルが見つかりませんでした： \"{0}\""
 
-#: src/ui/app_window/media_navigator.py:403
+#: src/ui/app_window/media_navigator.py:447
 msgid "Index navigation not available"
 msgstr "インデックスナビゲーションは利用できません"
 
-#: src/ui/app_window/media_navigator.py:404
+#: src/ui/app_window/media_navigator.py:448
 msgid "Index navigation is only available in BROWSE mode."
 msgstr "インデックスナビゲーションは閲覧モードでのみ利用可能です。"
 
-#: src/ui/app_window/media_navigator.py:418
+#: src/ui/app_window/media_navigator.py:462
 msgid "Invalid index"
 msgstr "無効なインデックス"
 
-#: src/ui/app_window/media_navigator.py:421
+#: src/ui/app_window/media_navigator.py:465
 msgid "Go To Index Error"
 msgstr "インデックス エラーへ移動"
 
-#: src/ui/app_window/media_navigator.py:479
+#: src/ui/app_window/media_navigator.py:525
 msgid "(search media)"
 msgstr "(メディアを検索)"
 
-#: src/ui/app_window/media_navigator.py:483
+#: src/ui/app_window/media_navigator.py:529
 msgid "Somehow, the search file is invalid"
 msgstr "どういうわけか、検索ファイルが無効です"
 
-#: src/ui/app_window/media_navigator.py:538
+#: src/ui/app_window/media_navigator.py:584
 msgid "Slideshow for new media started"
 msgstr "新メディア用のスライドショーが始まりました"
 
-#: src/ui/app_window/media_navigator.py:541
+#: src/ui/app_window/media_navigator.py:587
 msgid "Slideshow started"
 msgstr "スライドショー開始"
 
-#: src/ui/app_window/media_navigator.py:546
+#: src/ui/app_window/media_navigator.py:593
 msgid "Slideshows ended"
 msgstr "スライドショー終了"
 
@@ -4868,7 +4874,7 @@ msgstr "無効な除外検索ファイル"
 
 #: src/ui/app_window/search_controller.py:520
 #: src/ui/app_window/search_controller.py:551
-#: src/ui/app_window/search_controller.py:788
+#: src/ui/app_window/search_controller.py:811
 msgid "Failed to get active media filepath"
 msgstr "アクティブなメディアファイルパスを取得できませんでした"
 
@@ -4886,7 +4892,7 @@ msgid "Running image gen: "
 msgstr "イメージ・ジェネレーションの実行： "
 
 #: src/ui/app_window/search_controller.py:652
-#: src/ui/app_window/search_controller.py:711
+#: src/ui/app_window/search_controller.py:734
 msgid "Error running image generation:"
 msgstr "画像生成の実行エラー："
 
@@ -4894,19 +4900,19 @@ msgstr "画像生成の実行エラー："
 msgid "Not a valid image edit — no related image reference or suffix found."
 msgstr "無効な画像編集です — 関連する画像参照またはサフィックスが見つかりません。"
 
-#: src/ui/app_window/search_controller.py:706
+#: src/ui/app_window/search_controller.py:729
 msgid "Running image gen on directory: "
 msgstr "ディレクトリで画像生成を実行中: "
 
-#: src/ui/app_window/search_controller.py:727
+#: src/ui/app_window/search_controller.py:750
 msgid "Next downstream image"
 msgstr "次の下流画像"
 
-#: src/ui/app_window/search_controller.py:765
+#: src/ui/app_window/search_controller.py:788
 msgid "Navigated to {0}"
 msgstr "{0} に移動しました"
 
-#: src/ui/app_window/search_controller.py:770
+#: src/ui/app_window/search_controller.py:793
 msgid "No downstream related image(s) found in {0}"
 msgstr "{0} に下流関連の画像は見つかりませんでした。"
 
@@ -5218,49 +5224,49 @@ msgstr "グループに戻る"
 msgid "Ended slideshows"
 msgstr "終了したスライドショー"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:141
+#: src/ui/app_window/video_crop_overlay_qt.py:148
 msgid "VLC player unavailable"
 msgstr "VLCプレーヤーが利用できません"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:145
+#: src/ui/app_window/video_crop_overlay_qt.py:152
 msgid "Could not determine video dimensions"
 msgstr "ビデオの寸法を特定できませんでした"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:200
+#: src/ui/app_window/video_crop_overlay_qt.py:214
 msgid "Video crop produced no output"
 msgstr "動画のクロップで出力が生成されませんでした"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:201
+#: src/ui/app_window/video_crop_overlay_qt.py:215
 msgid "Video cropped"
 msgstr "ビデオがトリミングされました"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:202
+#: src/ui/app_window/video_crop_overlay_qt.py:216
 #: src/ui/app_window/window_launcher.py:1009
 msgid "Drag to select crop, Enter to confirm, Escape to cancel"
 msgstr "ドラッグしてトリミングを選択、Enterで確定、Escapeでキャンセル"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:213
+#: src/ui/app_window/video_crop_overlay_qt.py:227
 msgid "Video box draw produced no output"
 msgstr "ビデオボックスの描画で出力が生成されませんでした"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:214
+#: src/ui/app_window/video_crop_overlay_qt.py:228
 msgid "Video box added"
 msgstr "ビデオボックスが追加されました"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:215
+#: src/ui/app_window/video_crop_overlay_qt.py:229
 #: src/ui/app_window/window_launcher.py:1026
 msgid "Drag to select box location, Enter to confirm, Escape to cancel"
 msgstr "ボックスの場所を選択するにはドラッグ、確定はEnter、キャンセルはEscape"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:227
+#: src/ui/app_window/video_crop_overlay_qt.py:241
 msgid "Video background box draw produced no output"
 msgstr "ビデオ背景ボックスの描画で出力が生成されませんでした"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:228
+#: src/ui/app_window/video_crop_overlay_qt.py:242
 msgid "Video background box added"
 msgstr "ビデオ背景ボックスを追加しました"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:229
+#: src/ui/app_window/video_crop_overlay_qt.py:243
 #: src/ui/app_window/window_launcher.py:1044
 msgid "Drag to select area to keep, Enter to confirm, Escape to cancel"
 msgstr "保持する範囲をドラッグして選択、Enterで確定、Escapeでキャンセル"
@@ -5510,7 +5516,7 @@ msgid "Edit Note - {0}"
 msgstr "編集注 - {0}"
 
 #: src/ui/app_window/window_launcher.py:1339
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2011
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2028
 #: src/ui/compare/hf_model_manager_window_qt.py:286
 #: src/ui/files/auto_sort_confirmation_window_qt.py:72
 #: src/ui/files/directory_notes_window_qt.py:376
@@ -5878,8 +5884,8 @@ msgstr "新しい名前："
 #: src/ui/files/file_action_sets_window_qt.py:329
 #: src/ui/files/file_action_sets_window_qt.py:336
 #: src/ui/files/file_action_sets_window_qt.py:363
-#: src/ui/files/file_actions_window_qt.py:107
-#: src/ui/files/file_actions_window_qt.py:435
+#: src/ui/files/file_actions_window_qt.py:115
+#: src/ui/files/file_actions_window_qt.py:443
 #: src/ui/files/marked_file_mover_qt.py:412 src/utils/constants.py:651
 msgid "Copy"
 msgstr "コピー"
@@ -5913,7 +5919,7 @@ msgid "Run on Profile:"
 msgstr "プロファイル上で実行:"
 
 #: src/ui/compare/classifier_actions_tab_qt.py:180
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2039
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2056
 #: src/ui/compare/classifier_pipelines_tab_qt.py:186
 #: src/ui/compare/prevalidations_tab_qt.py:337
 msgid "Active"
@@ -5943,8 +5949,8 @@ msgstr "実行"
 
 #: src/ui/compare/classifier_actions_tab_qt.py:209
 #: src/ui/compare/prevalidations_tab_qt.py:373
-#: src/ui/files/file_actions_window_qt.py:449
-#: src/ui/files/file_actions_window_qt.py:497
+#: src/ui/files/file_actions_window_qt.py:457
+#: src/ui/files/file_actions_window_qt.py:509
 msgid "Modify"
 msgstr "変更する"
 
@@ -5961,7 +5967,7 @@ msgid "Pipelines"
 msgstr "パイプライン"
 
 #: src/ui/compare/classifier_actions_tab_qt.py:258
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2021
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2038
 #: src/ui/compare/pipeline_history_tab_qt.py:65
 msgid "Pipeline"
 msgstr "パイプライン"
@@ -6000,8 +6006,8 @@ msgstr "パイプラインを有効化"
 #: src/ui/compare/classifier_actions_tab_qt.py:418
 #: src/ui/compare/classifier_pipelines_tab_qt.py:506
 #: src/ui/compare/classifier_pipelines_tab_qt.py:509
-#: src/ui/compare/classifier_pipelines_tab_qt.py:687
-#: src/ui/compare/classifier_pipelines_tab_qt.py:749
+#: src/ui/compare/classifier_pipelines_tab_qt.py:691
+#: src/ui/compare/classifier_pipelines_tab_qt.py:753
 msgid "Run Pipeline"
 msgstr "パイプラインを実行"
 
@@ -6422,7 +6428,7 @@ msgstr "元データからの差異"
 #: src/ui/compare/classifier_pipeline_editor_qt.py:202
 #: src/ui/compare/classifier_pipeline_editor_qt.py:277
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1580
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2201
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2228
 #: src/ui/compare/directory_profile_window_qt.py:146
 msgid "Add"
 msgstr "追加"
@@ -6430,7 +6436,7 @@ msgstr "追加"
 #: src/ui/compare/classifier_pipeline_editor_qt.py:206
 #: src/ui/compare/classifier_pipeline_editor_qt.py:281
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1581
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2202
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2229
 #: src/ui/compare/directory_profile_window_qt.py:154
 #: src/ui/compare/directory_profile_window_qt.py:418
 #: src/ui/compare/pipeline_history_tab_qt.py:93
@@ -6613,7 +6619,7 @@ msgstr "正のプロトタイプディレクトリ"
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1026
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1104
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1828
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2136
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2163
 msgid "Browse…"
 msgstr "参照…"
 
@@ -6895,7 +6901,7 @@ msgid ""
 msgstr "チェックなし — このノードは常に一致するため、オンマッチ結果はそのまま実行されます。"
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1363
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2057
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2074
 msgid "Type:"
 msgstr "タイプ:"
 
@@ -6925,12 +6931,12 @@ msgid "Child nodes:"
 msgstr "子ノード:"
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1582
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2203
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2230
 msgid "↑"
 msgstr "↑"
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1583
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2204
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2231
 #: src/ui/compare/classifier_pipelines_tab_qt.py:273
 msgid "↓"
 msgstr "↓"
@@ -6967,32 +6973,32 @@ msgstr "ターゲットディレクトリ:"
 msgid "Target directory for MOVE/COPY"
 msgstr "移動/コピーの宛先ディレクトリ"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1838
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1840
 msgid "Select target directory"
 msgstr "ターゲットディレクトリを選択"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1887
-#: tests/ui/test_classifier_pipeline_editor_qt.py:793
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1900
+#: tests/ui/test_classifier_pipeline_editor_qt.py:829
 msgid "(no later nodes)"
 msgstr "（それ以降のノードなし）"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1972
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1989
 msgid "Edit Pipeline"
 msgstr "パイプラインを編集"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2031
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2048
 msgid "Name:"
 msgstr "名前:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2036
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2053
 msgid "Description:"
 msgstr "説明:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2042
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2059
 msgid "Move generated to working dir"
 msgstr "生成されたものを作業ディレクトリに移動"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2045
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2062
 msgid ""
 "When enabled, GENERATE actions pass the current working directory to Teikr "
 "so generated files land there instead of the default output folder."
@@ -7000,88 +7006,88 @@ msgstr ""
 "この機能を有効にすると、GENERATE アクションは現在の作業ディレクトリを Teikr "
 "に渡すため、生成されたファイルはデフォルトの出力フォルダではなく、そのディレクトリに保存されます。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2061
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3071
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2078
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3106
 #: src/ui/compare/classifier_pipelines_tab_qt.py:297
 msgid "(no profiles)"
 msgstr "(プロファイルなし)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2066
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2083
 msgid "Profile:"
 msgstr "プロフィール:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2074
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2091
 msgid "Default action:"
 msgstr "デフォルトのアクション:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2080
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2097
 msgid "Default reject action:"
 msgstr "デフォルトの拒否アクション:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2083
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2100
 msgid "(Use global setting)"
 msgstr "(グローバル設定を使用)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2092
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2109
 msgid "Generation type:"
 msgstr "生成タイプ:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2095
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2112
 msgid "category name, e.g. Apple"
 msgstr "カテゴリ名（例: Apple）"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2096
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2113
 msgid "suffix, e.g. _apple"
 msgstr "接尾辞、例：_apple"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2100
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2117
 msgid "Category map:"
 msgstr "カテゴリーマップ:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2104
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2121
 msgid ""
 "The category this pipeline generates from seed images. Used in the run "
 "confirmation dialog to label the operation."
 msgstr "このパイプラインがシード画像から生成するカテゴリ。実行確認ダイアログで操作をラベル付けするために使用されます。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2108
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2125
 msgid "Seed category:"
 msgstr "シードのカテゴリ："
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2113
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2140
 msgid ""
 "File order for a batch run. No sort is fastest for a large directory since "
 "it skips wrapping/sorting entirely and uses the raw scan order as-is."
 msgstr ""
 "バッチ実行時のファイル順序。大きなディレクトリではソートしない方が最速です。ラップ/ソートを完全に省略し、生のスキャン順序をそのまま使用します。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2117
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2144
 msgid "No sort (fastest)"
 msgstr "ソートなし（最速）"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2125
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2152
 msgid "Run sort order:"
 msgstr "実行順序:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2128
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2155
 msgid "(empty = relative directories are not allowed)"
 msgstr "(空 = 相対ディレクトリは許可されていません)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2130
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2157
 msgid ""
 "Absolute directory that relative MOVE/COPY targets and search directories in"
 " this pipeline resolve against."
 msgstr "このパイプライン内の相対的な移動／コピーの対象および検索ディレクトリが、これを基準として解決される絶対ディレクトリ。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2139
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2166
 msgid "Output root:"
 msgstr "出力ルート:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2141
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2168
 msgid "Evaluate each stem group once"
 msgstr "各ステムグループを一度評価する"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2144
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2171
 msgid ""
 "In a batch run, skip a file whose stem group has already been evaluated. A "
 "pipeline that can generate also skips stem groups whose seed cannot be "
@@ -7091,31 +7097,31 @@ msgid ""
 msgstr ""
 "バッチ実行時に、ステムグループがすでに評価済みのファイルをスキップします。生成可能なパイプラインは、シードが見つからない、またはファイル化されていないステムグループもスキップします。オフにすると、すべてのファイルを個別に評価します。関連画像のソート順により、派生物を早めにスキップできますが、正確さに必須ではありません。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2156
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2183
 msgid ""
 "For video, GIF, PDF and ePub files, the share of frames or pages that "
 "classifier, embedding and prototype conditions sample."
 msgstr "動画、GIF、PDF、ePub ファイルについて、分類器、埋め込み、プロトタイプ条件がサンプリングするフレームまたはページの割合。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2159
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2186
 msgid "Dynamic media sample ratio:"
 msgstr "ダイナミックメディアのサンプル比率："
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2162
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2189
 msgid ""
 "The share of sampled frames or pages that must match for such a condition to"
 " match the file."
 msgstr "条件がファイルに一致するために、サンプリングされたフレームまたはページのうち一致しなければならない割合。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2165
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2192
 msgid "Dynamic media positive ratio:"
 msgstr "ダイナミックメディアの正の比率:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2167
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2194
 msgid "Record per-node decisions"
 msgstr "ノードごとの決定を記録"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2170
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2197
 msgid ""
 "Write each evaluated file's per-node match result and score into the run "
 "dump, for auditing or threshold calibration. Adds one record per file, held "
@@ -7123,29 +7129,29 @@ msgid ""
 msgstr ""
 "評価された各ファイルのノード単位のマッチ結果とスコアを実行ダンプに書き込みます。監査やしきい値のキャリブレーションに使用します。ファイルごとに1つのレコードを追加し、実行が完了するまでメモリに保持します。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2186
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2213
 #: src/ui/compare/classifier_pipelines_tab_qt.py:189
 msgid "Nodes"
 msgstr "ノード"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2212
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2239
 msgid "Group Selected →"
 msgstr "選択したグループ →"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2214
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2241
 msgid ""
 "Convert the selected nodes into children of a new Group node (select 2 or "
 "more with Ctrl+click)"
 msgstr "選択したノードを新しいグループノードの子ノードに変換します（Ctrl+クリックで2つ以上を選択）"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2221
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2629
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2641
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2685
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2248
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2664
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2676
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2720
 msgid "Fill from Map"
 msgstr "マップから入力"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2223
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2250
 msgid ""
 "Append one Generate node per category-map entry. Each node checks that no "
 "derivative exists yet and that the target directory lacks this stem, then "
@@ -7154,84 +7160,84 @@ msgid ""
 msgstr ""
 "カテゴリマップエントリごとに1つのGenerateノードを追加します。各ノードは、派生物がまだ存在せず、ターゲットディレクトリにこのステムがないことを確認してから、カテゴリサフィックスを使用して生成します。生成後にノードごとにターゲットディレクトリを設定します。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2247
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2274
 msgid "Node Editor"
 msgstr "ノードエディター"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2253
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2280
 msgid "unique node name"
 msgstr "一意のノード名"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2255
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2282
 msgid "Node name:"
 msgstr "ノード名:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2260
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2287
 msgid "Enabled:"
 msgstr "有効:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2269
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2296
 msgid "Condition type:"
 msgstr "条件タイプ:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2312
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2339
 msgid "On match:"
 msgstr "一致時:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2313
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2340
 msgid "On no-match:"
 msgstr "一致しない場合:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2323
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2350
 msgid "Flow Preview"
 msgstr "フローのプレビュー"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2368
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2395
 msgid "Select output root"
 msgstr "出力ルートを選択"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2466
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2501
 msgid "Toggle Enabled ({0} nodes)"
 msgstr "切替有効 ({0} ノード)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2468
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2503
 msgid "Disable Node"
 msgstr "ノードを無効にする"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2468
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2503
 msgid "Enable Node"
 msgstr "ノードを有効化"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2472
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2507
 msgid "Run Node on Current Media"
 msgstr "現在のメディアでノードを実行"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2534
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2569
 msgid "Run Node"
 msgstr "Nodeを実行"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2534
-#: src/ui/compare/classifier_pipelines_tab_qt.py:749
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2569
+#: src/ui/compare/classifier_pipelines_tab_qt.py:753
 msgid "No active media to run on."
 msgstr "実行できるアクティブメディアがありません。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2554
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2589
 msgid "Node '{node}' on {file}: {result}{action}"
 msgstr "ファイル「{file}」のノード「{node}」: {result}{action}"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2557
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2592
 msgid "match"
 msgstr "一致"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2557
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2592
 msgid "no match"
 msgstr "一致なし"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2630
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2665
 msgid "The category map is empty. Add categories before generating nodes."
 msgstr "カテゴリマップが空です。ノードを生成する前にカテゴリを追加してください。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2642
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2677
 msgid ""
 "The following categories already have a matching Generate node and will be skipped: {cats}.\n"
 "\n"
@@ -7241,38 +7247,38 @@ msgstr ""
 "\n"
 "残りのカテゴリにノードを追加しますか？"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2686
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2721
 msgid ""
 "{count} node(s) added. Set the target directory on each BaseStemMatch sub-"
 "condition to the per-category output folder."
 msgstr ""
 "{count}ノードが追加されました。各BaseStemMatchサブ条件のターゲットディレクトリをカテゴリごとの出力フォルダーに設定します。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2858
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1169
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2893
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1205
 msgid "(preview unavailable)"
 msgstr "(プレビューできません)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3036
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3044
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3053
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3071
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3079
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3088
 msgid "Validation Error"
 msgstr "検証エラー"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3036
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3071
 msgid "Pipeline name is required."
 msgstr "パイプライン名が必要です。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3045
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3054
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3080
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3089
 msgid "A pipeline named '{}' already exists."
 msgstr "'{}' という名前のパイプラインは既に存在します。"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3102
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3138
 msgid "Validation Errors"
 msgstr "検証エラー"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3112
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3148
 msgid "Category Map Warnings"
 msgstr "カテゴリマップの警告"
 
@@ -7339,9 +7345,9 @@ msgid "Run on the currently displayed media item only"
 msgstr "現在表示されているメディア項目だけで実行"
 
 #: src/ui/compare/classifier_pipelines_tab_qt.py:248
-#: src/ui/compare/classifier_pipelines_tab_qt.py:849
-#: src/ui/compare/classifier_pipelines_tab_qt.py:858
-#: src/ui/compare/classifier_pipelines_tab_qt.py:877
+#: src/ui/compare/classifier_pipelines_tab_qt.py:867
+#: src/ui/compare/classifier_pipelines_tab_qt.py:876
+#: src/ui/compare/classifier_pipelines_tab_qt.py:895
 msgid "Rerun Last"
 msgstr "最後を再実行"
 
@@ -7444,18 +7450,18 @@ msgstr "プロファイルが選択されていないか、プロファイルが
 msgid "Seed category: {cat}{suffix}"
 msgstr "種子のカテゴリ: {cat}{suffix}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:528
+#: src/ui/compare/classifier_pipelines_tab_qt.py:532
 #: tests/ui/test_classifier_pipelines_tab_qt.py:836
 #: tests/ui/test_classifier_pipelines_tab_qt.py:845
 msgid "Last run on: {profile} (now switching to: {current})"
 msgstr "最後の実行場所: {profile} (現在切り替え中: {current})"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:531
+#: src/ui/compare/classifier_pipelines_tab_qt.py:535
 #: tests/ui/test_classifier_pipelines_tab_qt.py:835
 msgid "Last run on: {profile}"
 msgstr "最終実行日時: {profile}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:537
+#: src/ui/compare/classifier_pipelines_tab_qt.py:541
 msgid ""
 "Run pipeline '{name}' on profile '{profile}'?{details}\n"
 "\n"
@@ -7467,11 +7473,11 @@ msgstr ""
 "ディレクトリ：\n"
 "{dirs}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:543
+#: src/ui/compare/classifier_pipelines_tab_qt.py:547
 msgid "Run Pipeline on Profile"
 msgstr "プロファイルでパイプラインを実行"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:568
+#: src/ui/compare/classifier_pipelines_tab_qt.py:572
 #: tests/ui/test_classifier_actions_tab_qt.py:208
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1176
 msgid ""
@@ -7479,71 +7485,71 @@ msgid ""
 "'{profile}')"
 msgstr "このパイプラインの最終実行（対象ディレクトリ）: {date} ({status}, プロファイル '{profile}')"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:570
+#: src/ui/compare/classifier_pipelines_tab_qt.py:574
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1187
 msgid ""
 "Last run of this pipeline on overlapping directories: {date} ({status}, "
 "profile '{profile}')"
 msgstr "このパイプラインの重複ディレクトリでの最終実行: {date} ({status}、プロファイル '{profile}')"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:575
+#: src/ui/compare/classifier_pipelines_tab_qt.py:579
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1188
 msgid "  Overlap: {0} ↔ {1}"
 msgstr "  重なり: {0} ↔ {1}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:577
+#: src/ui/compare/classifier_pipelines_tab_qt.py:581
 msgid ""
 "WARNING: pipeline '{name}' is running on overlapping directories (started "
 "{date})."
 msgstr "警告: パイプライン '{name}' が重複したディレクトリで実行中です (開始 {date})。"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:580
+#: src/ui/compare/classifier_pipelines_tab_qt.py:584
 msgid ""
 "The last run on these directories did not finish ({status}, {count} file(s) "
 "processed)."
 msgstr "これらのディレクトリの最後の実行は完了しませんでした（{status}、処理されたファイル数: {count}）。"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:596
+#: src/ui/compare/classifier_pipelines_tab_qt.py:600
 msgid "Resume the unfinished run, or start a new run from the beginning?"
 msgstr "未完了の実行を再開しますか、または最初から新しい実行を開始しますか？"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:597
+#: src/ui/compare/classifier_pipelines_tab_qt.py:601
 #: src/ui/compare/pipeline_history_tab_qt.py:87
 msgid "Resume"
-msgstr "履歴書"
+msgstr "再開"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:597
+#: src/ui/compare/classifier_pipelines_tab_qt.py:601
 msgid "Start New Run"
 msgstr "新しい実行を開始"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:606
+#: src/ui/compare/classifier_pipelines_tab_qt.py:610
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1206
 msgid "Run Anyway"
 msgstr "それでも実行"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:616
-#: src/ui/compare/classifier_pipelines_tab_qt.py:619
-#: src/ui/compare/classifier_pipelines_tab_qt.py:638
+#: src/ui/compare/classifier_pipelines_tab_qt.py:620
+#: src/ui/compare/classifier_pipelines_tab_qt.py:623
+#: src/ui/compare/classifier_pipelines_tab_qt.py:642
 #: src/ui/compare/pipeline_history_tab_qt.py:259
 msgid "Resume Pipeline Run"
 msgstr "パイプラインの実行を再開"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:623
+#: src/ui/compare/classifier_pipelines_tab_qt.py:627
 msgid ""
 "The pipeline was edited since this run; the current definition will be used."
 msgstr "この実行以降にパイプラインが編集されました; 現在の定義が使用されます。"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:625
+#: src/ui/compare/classifier_pipelines_tab_qt.py:629
 msgid "Missing directories (skipped): {0}"
 msgstr "不足しているディレクトリ（スキップ）: {0}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:628
+#: src/ui/compare/classifier_pipelines_tab_qt.py:632
 msgid ""
 "Profile '{0}' has changed since this run; the directories recorded at that "
 "time are used."
 msgstr "プロファイル「{0}」はこの実行以降に変更されました。その時点で記録されたディレクトリが使用されます。"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:630
+#: src/ui/compare/classifier_pipelines_tab_qt.py:634
 msgid ""
 "Resume pipeline '{name}' from {date}? {count} file(s) already processed will be skipped.\n"
 "\n"
@@ -7555,8 +7561,8 @@ msgstr ""
 "ディレクトリ:\n"
 "{dirs}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:660
-#: src/ui/compare/classifier_pipelines_tab_qt.py:768
+#: src/ui/compare/classifier_pipelines_tab_qt.py:664
+#: src/ui/compare/classifier_pipelines_tab_qt.py:772
 #: tests/ui/test_classifier_pipelines_tab_qt.py:995
 msgid "Teikr Not Available"
 msgstr "Teikrが利用できません"
@@ -7576,7 +7582,7 @@ msgstr ""
 "\n"
 "それでも続行しますか？"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:688
+#: src/ui/compare/classifier_pipelines_tab_qt.py:692
 msgid ""
 "This run cannot start:\n"
 "{0}"
@@ -7584,15 +7590,15 @@ msgstr ""
 "この実行は開始できません:\n"
 "{0}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:705
+#: src/ui/compare/classifier_pipelines_tab_qt.py:709
 msgid "Pipeline {0} failed: {1}"
 msgstr "パイプライン {0} が失敗しました: {1}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:731
+#: src/ui/compare/classifier_pipelines_tab_qt.py:735
 msgid "Disabled nodes (will be skipped): {nodes}"
 msgstr "無効なノード（スキップされます）：{nodes}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:756
+#: src/ui/compare/classifier_pipelines_tab_qt.py:760
 msgid ""
 "Run pipeline '{name}' on the current media?{details}\n"
 "\n"
@@ -7604,23 +7610,23 @@ msgstr ""
 "メディア:\n"
 "  {path}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:759
+#: src/ui/compare/classifier_pipelines_tab_qt.py:763
 msgid "Run Pipeline on Current Media"
 msgstr "現在のメディアでパイプラインを実行"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:821
+#: src/ui/compare/classifier_pipelines_tab_qt.py:828
 msgid "Pipeline '{name}' on {file}: {action}"
 msgstr "パイプライン「{name}」の{file}: {action}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:827
+#: src/ui/compare/classifier_pipelines_tab_qt.py:845
 msgid "{n} generation request(s) queued"
 msgstr "{n} 件の生成リクエストがキューに入っています"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:850
+#: src/ui/compare/classifier_pipelines_tab_qt.py:868
 msgid "No previous run dump found for '{name}'."
 msgstr "'{name}' の以前の実行ダンプが見つかりません。"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:859
+#: src/ui/compare/classifier_pipelines_tab_qt.py:877
 msgid ""
 "Could not load dump file:\n"
 "{err}"
@@ -7628,7 +7634,7 @@ msgstr ""
 "ダンプファイルを読み込めませんでした:\n"
 "{err}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:872
+#: src/ui/compare/classifier_pipelines_tab_qt.py:890
 msgid ""
 "Rerun last run of '{name}'?\n"
 "\n"
@@ -7642,7 +7648,7 @@ msgstr ""
 "再ディスパッチ対象のGenerates: {n_gen}\n"
 "再実行対象のScrambles: {n_scr}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:926
+#: src/ui/compare/classifier_pipelines_tab_qt.py:944
 msgid ""
 "Rerun complete for '{name}'.\n"
 "Generates dispatched: {n_gen}  Scrambles executed: {n_scr}"
@@ -8025,7 +8031,7 @@ msgstr "(カウント対象: {0})"
 #: src/ui/compare/hf_model_manager_window_qt.py:61
 #: src/ui/files/directory_notes_window_qt.py:524
 #: src/ui/files/directory_notes_window_qt.py:555
-#: src/ui/files/file_actions_window_qt.py:334
+#: src/ui/files/file_actions_window_qt.py:342
 #: tests/ui/test_hf_model_manager_window_detection.py:303
 msgid "... and {0} more"
 msgstr "...および{0}件以上"
@@ -8779,7 +8785,7 @@ msgstr "エラー: {0}"
 
 #: src/ui/compare/pipeline_history_tab_qt.py:188
 msgid "Resumes run {0}"
-msgstr "履歴書が実行されました {0}"
+msgstr "実行 {0} を再開"
 
 #: src/ui/compare/pipeline_history_tab_qt.py:190
 msgid "Resumed by run {0}"
@@ -9359,7 +9365,7 @@ msgid "Remove Favorite"
 msgstr "お気に入りを削除する"
 
 #: src/ui/files/favorites_window_qt.py:253
-#: src/ui/files/file_actions_window_qt.py:527
+#: src/ui/files/file_actions_window_qt.py:552
 msgid "File not found: "
 msgstr "ファイルが見つかりませんでした： "
 
@@ -9419,14 +9425,14 @@ msgstr "ショートカットまたは最近使用したものからアクショ
 #: src/ui/files/file_action_sets_window_qt.py:329
 #: src/ui/files/file_action_sets_window_qt.py:336
 #: src/ui/files/file_action_sets_window_qt.py:363
-#: src/ui/files/file_actions_window_qt.py:106
-#: src/ui/files/file_actions_window_qt.py:433
+#: src/ui/files/file_actions_window_qt.py:114
+#: src/ui/files/file_actions_window_qt.py:441
 #: src/ui/files/marked_file_mover_qt.py:405 src/utils/constants.py:649
 msgid "Move"
 msgstr "交通アクセス"
 
 #: src/ui/files/file_action_sets_window_qt.py:271
-#: src/ui/files/related_images_window_qt.py:75
+#: src/ui/files/related_images_window_qt.py:79
 msgid "(no directory)"
 msgstr "(ディレクトリなし)"
 
@@ -9463,191 +9469,191 @@ msgstr "ファイルアクションセットのエラー"
 msgid "Executed {0} action(s) on {1} file(s)."
 msgstr "{1}個のファイルで{0}個のアクションを実行しました。"
 
-#: src/ui/files/file_actions_window_qt.py:74
+#: src/ui/files/file_actions_window_qt.py:79
 msgid "File Actions"
 msgstr "ファイル操作"
 
-#: src/ui/files/file_actions_window_qt.py:96
+#: src/ui/files/file_actions_window_qt.py:104
 msgid "File Action History"
 msgstr "ファイル操作履歴"
 
-#: src/ui/files/file_actions_window_qt.py:105
+#: src/ui/files/file_actions_window_qt.py:113
 msgid "All"
 msgstr "すべて"
 
-#: src/ui/files/file_actions_window_qt.py:109
-#: src/ui/files/file_actions_window_qt.py:431
+#: src/ui/files/file_actions_window_qt.py:117
+#: src/ui/files/file_actions_window_qt.py:439
 msgid "Image Op"
 msgstr "画像操作"
 
-#: src/ui/files/file_actions_window_qt.py:117
+#: src/ui/files/file_actions_window_qt.py:125
 msgid "Any"
 msgstr "すべて"
 
-#: src/ui/files/file_actions_window_qt.py:118
+#: src/ui/files/file_actions_window_qt.py:126
 msgid "User"
 msgstr "ユーザー"
 
-#: src/ui/files/file_actions_window_qt.py:119
+#: src/ui/files/file_actions_window_qt.py:127
 msgid "Auto"
 msgstr "自動"
 
-#: src/ui/files/file_actions_window_qt.py:125
+#: src/ui/files/file_actions_window_qt.py:133
 msgid "Search Media"
 msgstr "メディアを検索"
 
-#: src/ui/files/file_actions_window_qt.py:130
+#: src/ui/files/file_actions_window_qt.py:138
 msgid "Open in New Window"
 msgstr "新しいウィンドウで開く"
 
-#: src/ui/files/file_actions_window_qt.py:136
+#: src/ui/files/file_actions_window_qt.py:144
 msgid "Search in New Window"
 msgstr "新しいウィンドウで検索"
 
-#: src/ui/files/file_actions_window_qt.py:142
+#: src/ui/files/file_actions_window_qt.py:150
 msgid "Clear History"
 msgstr "履歴をクリア"
 
-#: src/ui/files/file_actions_window_qt.py:209
+#: src/ui/files/file_actions_window_qt.py:217
 msgid "moves"
 msgstr "動き"
 
-#: src/ui/files/file_actions_window_qt.py:210
+#: src/ui/files/file_actions_window_qt.py:218
 msgid "copies"
 msgstr "コピー"
 
-#: src/ui/files/file_actions_window_qt.py:211
+#: src/ui/files/file_actions_window_qt.py:219
 msgid "deletes"
 msgstr "削除"
 
-#: src/ui/files/file_actions_window_qt.py:212
+#: src/ui/files/file_actions_window_qt.py:220
 msgid "image ops"
 msgstr "画像操作"
 
-#: src/ui/files/file_actions_window_qt.py:215
+#: src/ui/files/file_actions_window_qt.py:223
 msgid "No {0} in history."
 msgstr "歴史上、{0}は存在しません。"
 
-#: src/ui/files/file_actions_window_qt.py:217
+#: src/ui/files/file_actions_window_qt.py:225
 msgid "No actions match the current filter."
 msgstr "現在のフィルターに一致するアクションがありません。"
 
-#: src/ui/files/file_actions_window_qt.py:229
+#: src/ui/files/file_actions_window_qt.py:237
 msgid "Load More ({0} remaining)"
 msgstr "さらに表示（残り {0} 件）"
 
-#: src/ui/files/file_actions_window_qt.py:253
-#: src/ui/files/file_actions_window_qt.py:262
+#: src/ui/files/file_actions_window_qt.py:261
+#: src/ui/files/file_actions_window_qt.py:270
 msgid "Deleted"
 msgstr "削除済み"
 
-#: src/ui/files/file_actions_window_qt.py:254
-#: src/ui/files/file_actions_window_qt.py:263
+#: src/ui/files/file_actions_window_qt.py:262
+#: src/ui/files/file_actions_window_qt.py:271
 msgid "Image Ops"
 msgstr "画像操作"
 
-#: src/ui/files/file_actions_window_qt.py:255
+#: src/ui/files/file_actions_window_qt.py:263
 msgid "Total"
 msgstr "合計"
 
-#: src/ui/files/file_actions_window_qt.py:289
+#: src/ui/files/file_actions_window_qt.py:297
 msgid "Move Statistics"
 msgstr "移動統計"
 
-#: src/ui/files/file_actions_window_qt.py:290
+#: src/ui/files/file_actions_window_qt.py:298
 msgid "Copy Statistics"
 msgstr "コピー統計"
 
-#: src/ui/files/file_actions_window_qt.py:291
+#: src/ui/files/file_actions_window_qt.py:299
 msgid "Delete Statistics"
 msgstr "削除に関する統計"
 
-#: src/ui/files/file_actions_window_qt.py:292
+#: src/ui/files/file_actions_window_qt.py:300
 msgid "Image Op Statistics"
 msgstr "画像操作統計"
 
-#: src/ui/files/file_actions_window_qt.py:295
+#: src/ui/files/file_actions_window_qt.py:303
 msgid "Today's File Actions"
 msgstr "本日のファイル操作"
 
-#: src/ui/files/file_actions_window_qt.py:299
+#: src/ui/files/file_actions_window_qt.py:307
 msgid "File Action Statistics"
 msgstr "ファイル操作統計"
 
-#: src/ui/files/file_actions_window_qt.py:306
+#: src/ui/files/file_actions_window_qt.py:314
 msgid "All Time"
 msgstr "全期間"
 
-#: src/ui/files/file_actions_window_qt.py:306
+#: src/ui/files/file_actions_window_qt.py:314
 msgid "Today Only"
 msgstr "本日限定"
 
-#: src/ui/files/file_actions_window_qt.py:312
+#: src/ui/files/file_actions_window_qt.py:320
 msgid "Target Directory"
 msgstr "ターゲットディレクトリ"
 
-#: src/ui/files/file_actions_window_qt.py:358 src/utils/constants.py:663
+#: src/ui/files/file_actions_window_qt.py:366 src/utils/constants.py:663
 msgid "Rotate"
 msgstr "回転"
 
-#: src/ui/files/file_actions_window_qt.py:359
+#: src/ui/files/file_actions_window_qt.py:367
 msgid "Enhance"
 msgstr "強化"
 
-#: src/ui/files/file_actions_window_qt.py:360
+#: src/ui/files/file_actions_window_qt.py:368
 msgid "Flip"
 msgstr "フリップ"
 
-#: src/ui/files/file_actions_window_qt.py:361
+#: src/ui/files/file_actions_window_qt.py:369
 msgid "Aspect Ratio"
 msgstr "アスペクト比"
 
-#: src/ui/files/file_actions_window_qt.py:363 src/utils/constants.py:661
+#: src/ui/files/file_actions_window_qt.py:371 src/utils/constants.py:661
 msgid "Scramble"
 msgstr "スクランブル"
 
-#: src/ui/files/file_actions_window_qt.py:364
+#: src/ui/files/file_actions_window_qt.py:372
 msgid "Semi-Scramble"
 msgstr "セミスクランブル"
 
-#: src/ui/files/file_actions_window_qt.py:366
+#: src/ui/files/file_actions_window_qt.py:374
 msgid "Random Modification"
 msgstr "ランダムな変更"
 
-#: src/ui/files/file_actions_window_qt.py:373
+#: src/ui/files/file_actions_window_qt.py:381
 msgid "Smart Crop"
 msgstr "スマートクロップ"
 
-#: src/ui/files/file_actions_window_qt.py:374
+#: src/ui/files/file_actions_window_qt.py:382
 msgid "Strip Metadata"
 msgstr "メタデータを削除"
 
-#: src/ui/files/file_actions_window_qt.py:418
+#: src/ui/files/file_actions_window_qt.py:426
 msgid " ({0} files)"
 msgstr " ({0} ファイル)"
 
-#: src/ui/files/file_actions_window_qt.py:420
+#: src/ui/files/file_actions_window_qt.py:428
 msgid "(auto)"
 msgstr "(自動)"
 
-#: src/ui/files/file_actions_window_qt.py:443
-#: src/ui/files/file_actions_window_qt.py:489
+#: src/ui/files/file_actions_window_qt.py:451
+#: src/ui/files/file_actions_window_qt.py:501
 msgid "Undo"
 msgstr "ログイン"
 
-#: src/ui/files/file_actions_window_qt.py:482
+#: src/ui/files/file_actions_window_qt.py:494
 msgid "Copy Filename"
 msgstr "ファイル名コピー"
 
-#: src/ui/files/file_actions_window_qt.py:538
+#: src/ui/files/file_actions_window_qt.py:563
 msgid "Error opening media: "
 msgstr "メディアを開けません： "
 
-#: src/ui/files/file_actions_window_qt.py:561
+#: src/ui/files/file_actions_window_qt.py:586
 msgid "Override Prevalidation?"
 msgstr "事前検証を上書きしますか？"
 
-#: src/ui/files/file_actions_window_qt.py:563
+#: src/ui/files/file_actions_window_qt.py:588
 msgid ""
 "This action was performed automatically by a prevalidation. Undoing it will create a prevalidation override for this file.\n"
 "\n"
@@ -9657,56 +9663,56 @@ msgstr ""
 "\n"
 "続行しますか？"
 
-#: src/ui/files/file_actions_window_qt.py:576
+#: src/ui/files/file_actions_window_qt.py:601
 msgid "Image does not exist: "
 msgstr "画像が存在しません。 "
 
-#: src/ui/files/file_actions_window_qt.py:578
-#: src/ui/files/file_actions_window_qt.py:597
+#: src/ui/files/file_actions_window_qt.py:603
+#: src/ui/files/file_actions_window_qt.py:622
 msgid "File Action Error"
 msgstr "ファイルアクションエラー"
 
-#: src/ui/files/file_actions_window_qt.py:595
+#: src/ui/files/file_actions_window_qt.py:620
 msgid "Images not found"
 msgstr "見つからない画像"
 
-#: src/ui/files/file_actions_window_qt.py:642
+#: src/ui/files/file_actions_window_qt.py:667
 msgid "Copied filename: {0}"
 msgstr "コピーされたファイル名: {0}"
 
-#: src/ui/files/file_actions_window_qt.py:727
+#: src/ui/files/file_actions_window_qt.py:752
 msgid "moves only"
 msgstr "移動のみ"
 
-#: src/ui/files/file_actions_window_qt.py:728
+#: src/ui/files/file_actions_window_qt.py:753
 msgid "copies only"
 msgstr "コピーのみ"
 
-#: src/ui/files/file_actions_window_qt.py:729
+#: src/ui/files/file_actions_window_qt.py:754
 msgid "deletes only"
 msgstr "削除のみ"
 
-#: src/ui/files/file_actions_window_qt.py:730
+#: src/ui/files/file_actions_window_qt.py:755
 msgid "image ops only"
 msgstr "画像操作のみ"
 
-#: src/ui/files/file_actions_window_qt.py:734
+#: src/ui/files/file_actions_window_qt.py:759
 msgid "auto only"
 msgstr "自動のみ"
 
-#: src/ui/files/file_actions_window_qt.py:734
+#: src/ui/files/file_actions_window_qt.py:759
 msgid "user only"
 msgstr "ユーザーのみ"
 
-#: src/ui/files/file_actions_window_qt.py:736
+#: src/ui/files/file_actions_window_qt.py:761
 msgid "Filter: {}"
 msgstr "フィルター: {}"
 
-#: src/ui/files/file_actions_window_qt.py:754
+#: src/ui/files/file_actions_window_qt.py:783
 msgid "Clear File Action History?"
 msgstr "ファイル操作履歴をクリアしますか？"
 
-#: src/ui/files/file_actions_window_qt.py:756
+#: src/ui/files/file_actions_window_qt.py:785
 msgid ""
 "This will permanently clear the entire recorded file action history. This cannot be undone.\n"
 "\n"
@@ -9716,12 +9722,12 @@ msgstr ""
 "\n"
 "続行しますか？"
 
-#: src/ui/files/file_actions_window_qt.py:856
+#: src/ui/files/file_actions_window_qt.py:885
 msgid "No active media file to search with."
 msgstr "検索対象のアクティブなメディアファイルがありません。"
 
-#: src/ui/files/file_actions_window_qt.py:862
-#: src/ui/files/file_actions_window_qt.py:890
+#: src/ui/files/file_actions_window_qt.py:891
+#: src/ui/files/file_actions_window_qt.py:919
 msgid "No existing destination files found in action history."
 msgstr "アクション履歴に既存の宛先ファイルが見つかりません。"
 
@@ -10017,7 +10023,7 @@ msgid "File Operation"
 msgstr "ファイル操作"
 
 #: src/ui/files/marked_file_mover_qt.py:130
-#: src/ui/files/recent_directory_window_qt.py:182
+#: src/ui/files/recent_directory_window_qt.py:183
 msgid "Invalid directory: {0}"
 msgstr "無効なディレクトリです： {0}"
 
@@ -10258,59 +10264,59 @@ msgstr ""
 "有効にする と 、 画像は元の品質 と 形式を保ち ます。\n"
 "無効にす る と 、 画像は圧縮 さ れて PDF サ イ ズ を縮小 し ます。"
 
-#: src/ui/files/recent_directory_window_qt.py:107
+#: src/ui/files/recent_directory_window_qt.py:108
 msgid "Set Image Comparison Directory"
 msgstr "画像比較ディレクトリの設定"
 
-#: src/ui/files/recent_directory_window_qt.py:162
+#: src/ui/files/recent_directory_window_qt.py:163
 msgid "Set image comparison directory"
 msgstr "画像比較ディレクトリの設定"
 
-#: src/ui/files/related_images_window_qt.py:51
+#: src/ui/files/related_images_window_qt.py:55
 msgid "Related Images"
 msgstr "関連画像"
 
-#: src/ui/files/related_images_window_qt.py:65
+#: src/ui/files/related_images_window_qt.py:69
 msgid "Related Image Actions"
 msgstr "関連画像アクション"
 
-#: src/ui/files/related_images_window_qt.py:76
+#: src/ui/files/related_images_window_qt.py:80
 msgid "Current media source: {0}"
 msgstr "現在のメディアソース: {0}"
 
-#: src/ui/files/related_images_window_qt.py:80
+#: src/ui/files/related_images_window_qt.py:84
 msgid ""
 "Actions in this window use the current media of the window that opened it."
 msgstr "このウィンドウでの操作は、そのウィンドウを開いた元のウィンドウの現在のメディアを使用します。"
 
-#: src/ui/files/related_images_window_qt.py:87
+#: src/ui/files/related_images_window_qt.py:91
 #: src/ui/image/media_details.py:1568
 msgid "View related image"
 msgstr "関連画像を見る"
 
-#: src/ui/files/related_images_window_qt.py:89
+#: src/ui/files/related_images_window_qt.py:93
 msgid "Next downstream image in open window"
 msgstr "開いているウィンドウで次の下流画像"
 
-#: src/ui/files/related_images_window_qt.py:95
+#: src/ui/files/related_images_window_qt.py:99
 msgid "Mark all downstream files in current directory"
 msgstr "現在のディレクトリ内のダウンストリームファイルをすべてマーク"
 
-#: src/ui/files/related_images_window_qt.py:97
-#: tests/ui/test_related_images_window.py:75
+#: src/ui/files/related_images_window_qt.py:101
+#: tests/ui/test_related_images_window.py:77
 msgid "Mark files without a related image in current directory"
 msgstr "現在のディレクトリで関連画像がないファイルにマーキングする"
 
-#: src/ui/files/related_images_window_qt.py:99
+#: src/ui/files/related_images_window_qt.py:103
 #: tests/ui/test_related_images_window.py:74
 msgid "Search all open windows for downstream images"
 msgstr "すべての開いているウィンドウで下流画像を検索"
 
-#: src/ui/files/related_images_window_qt.py:120
+#: src/ui/files/related_images_window_qt.py:126
 msgid "Suffixes, e.g. edit, upscale"
 msgstr "サフィックス（例：edit、upscale）"
 
-#: src/ui/files/related_images_window_qt.py:122
+#: src/ui/files/related_images_window_qt.py:128
 msgid ""
 "Comma- or space-separated suffixes. Every image family in the current "
 "directory with at least one related image per suffix is marked in full: the "
@@ -10318,89 +10324,89 @@ msgid ""
 msgstr ""
 "カンマまたはスペースで区切られたサフィックス。現在のディレクトリにある、サフィックスごとに少なくとも1つの関連画像があるすべての画像ファミリーは、シードとすべての関連画像が完全にマークされます。"
 
-#: src/ui/files/related_images_window_qt.py:135
+#: src/ui/files/related_images_window_qt.py:166
 msgid "Results"
 msgstr "結果"
 
-#: src/ui/files/related_images_window_qt.py:141
+#: src/ui/files/related_images_window_qt.py:172
 msgid "(no results yet)"
 msgstr "（結果はまだありません）"
 
-#: src/ui/files/related_images_window_qt.py:165
-#: tests/ui/test_related_images_window.py:170
+#: src/ui/files/related_images_window_qt.py:206
+#: tests/ui/test_related_images_window.py:172
 msgid "cancelled"
 msgstr "キャンセル済み"
 
-#: src/ui/files/related_images_window_qt.py:166
+#: src/ui/files/related_images_window_qt.py:207
 msgid "waiting"
 msgstr "待機中"
 
-#: src/ui/files/related_images_window_qt.py:167
+#: src/ui/files/related_images_window_qt.py:208
 msgid "no media"
 msgstr "メディアなし"
 
-#: src/ui/files/related_images_window_qt.py:168
+#: src/ui/files/related_images_window_qt.py:209
 msgid "no files"
 msgstr "ファイルがありません"
 
-#: src/ui/files/related_images_window_qt.py:169
+#: src/ui/files/related_images_window_qt.py:210
 msgid "too many files"
 msgstr "ファイルが多すぎます"
 
-#: src/ui/files/related_images_window_qt.py:180
-#: tests/ui/test_related_images_window.py:146
+#: src/ui/files/related_images_window_qt.py:221
+#: tests/ui/test_related_images_window.py:148
 msgid "metadata"
 msgstr "メタデータ"
 
-#: src/ui/files/related_images_window_qt.py:181
+#: src/ui/files/related_images_window_qt.py:222
 msgid "filename"
 msgstr "ファイル名"
 
-#: src/ui/files/related_images_window_qt.py:182
-#: tests/ui/test_related_images_window.py:146
+#: src/ui/files/related_images_window_qt.py:223
+#: tests/ui/test_related_images_window.py:148
 msgid "name prefix"
 msgstr "名前の接頭辞"
 
-#: src/ui/files/related_images_window_qt.py:203
+#: src/ui/files/related_images_window_qt.py:244
 msgid "source: {0}"
 msgstr "ソース: {0}"
 
-#: src/ui/files/related_images_window_qt.py:213
+#: src/ui/files/related_images_window_qt.py:254
 msgid "searched {0} director(ies)"
 msgstr "検索した {0} 監督"
 
-#: src/ui/files/related_images_window_qt.py:215
+#: src/ui/files/related_images_window_qt.py:256
 msgid "in {0}"
 msgstr "{0} 内"
 
-#: src/ui/files/related_images_window_qt.py:221
+#: src/ui/files/related_images_window_qt.py:262
 msgid "{0} of {1} file(s) scanned"
 msgstr "{0}/{1} ファイルをスキャンしました"
 
-#: src/ui/files/related_images_window_qt.py:223
+#: src/ui/files/related_images_window_qt.py:264
 msgid "{0} file(s) scanned"
 msgstr "{0} 個のファイルがスキャンされました"
 
-#: src/ui/files/related_images_window_qt.py:227
-#: tests/ui/test_related_images_window.py:158
+#: src/ui/files/related_images_window_qt.py:268
+#: tests/ui/test_related_images_window.py:160
 msgid "{0} of {1} in cycle"
 msgstr "{0}/{1} のサイクル"
 
-#: src/ui/files/related_images_window_qt.py:231
+#: src/ui/files/related_images_window_qt.py:272
 msgid "matched by: "
 msgstr "一致: "
 
-#: src/ui/files/related_images_window_qt.py:236
-#: tests/ui/test_related_images_window.py:147
+#: src/ui/files/related_images_window_qt.py:277
+#: tests/ui/test_related_images_window.py:149
 msgid "from a cached scan"
 msgstr "キャッシュされたスキャンから"
 
-#: src/ui/files/related_images_window_qt.py:243
+#: src/ui/files/related_images_window_qt.py:284
 msgid ", and {0} more"
 msgstr ", 他{0}件"
 
-#: src/ui/files/related_images_window_qt.py:248
-#: tests/ui/test_related_images_window.py:133
+#: src/ui/files/related_images_window_qt.py:289
+#: tests/ui/test_related_images_window.py:135
 msgid "{0} large unconfirmed director(ies) skipped"
 msgstr "{0}件の大きな未確認監督がスキップされました"
 
@@ -11399,10 +11405,603 @@ msgstr "Shift"
 msgid "Alt"
 msgstr "Alt"
 
-#: src/compare/early_prevalidation.py:118
+#: src/compare/early_prevalidation.py:104
 msgid "Early prevalidation failed for {0}"
 msgstr "{0} の初期事前検証に失敗しました"
 
 #: src/ui/app_window/early_prevalidation_runner.py:191
 msgid "Early prevalidation callback failed."
 msgstr "初期の事前検証コールバックが失敗しました。"
+
+#: src/compare/pipeline_context.py:155
+msgid ""
+"No base stem could be determined for {0}; preferred source file lookup "
+"skipped."
+msgstr "{0} のベースステムを特定できませんでした。優先ソースファイルの検索をスキップしました。"
+
+#: src/compare/pipeline_context.py:173
+msgid "Several preferred source files {0} ({1}); stem group skipped."
+msgstr "優先ソースファイルが複数あります {0} ({1})。ステムグループをスキップしました。"
+
+#: src/compare/pipeline_context.py:173
+msgid ""
+"Preferred source file {0} has a media type this pipeline does not apply to; "
+"stem group skipped."
+msgstr "優先ソースファイル {0} のメディアタイプはこのパイプラインの対象外です。ステムグループをスキップしました。"
+
+#: src/compare/classifier_pipeline_runner.py:658
+#: src/compare/classifier_pipeline_runner.py:834
+msgid "Preferred source"
+msgstr "優先ソース"
+
+#: src/compare/classifier_pipeline_runner.py:478
+msgid "Preferred source file is category '{0}'; GENERATE skipped."
+msgstr "優先ソースファイルはカテゴリ '{0}' です。GENERATE をスキップしました。"
+
+#: src/compare/classifier_pipeline.py:339
+#: tests/unit/test_pipeline_preferred_source.py:121
+msgid "preferred_target_category '{0}' is set but category_map is empty."
+msgstr "preferred_target_category '{0}' が設定されていますが、category_map が空です。"
+
+#: src/compare/classifier_pipeline.py:347
+#: tests/unit/test_pipeline_preferred_source.py:126
+msgid "preferred_target_category '{0}' must differ from seed_category."
+msgstr "preferred_target_category '{0}' は seed_category と異なる必要があります。"
+
+#: src/compare/classifier_pipeline.py:353
+#: tests/unit/test_pipeline_preferred_source.py:130
+msgid "preferred_target_category '{0}' requires dedupe_stem_groups."
+msgstr "preferred_target_category '{0}' には dedupe_stem_groups が必要です。"
+
+#: src/compare/classifier_pipeline.py:343
+#: tests/unit/test_pipeline_preferred_source.py:116
+msgid "preferred_target_category '{0}' is not a key in category_map."
+msgstr "preferred_target_category '{0}' は category_map のキーではありません。"
+
+#: src/compare/pipeline_run_report.py:159
+#: tests/unit/test_pipeline_preferred_source.py:558
+msgid "{0} (seed: {1})"
+msgstr "{0} (シード: {1})"
+
+#: src/ui/compare/classifier_pipelines_tab_qt.py:521
+msgid "Preferred source category: {cat} ({suffix})"
+msgstr "優先ソースカテゴリ: {cat} ({suffix})"
+
+#: src/ui/compare/classifier_pipelines_tab_qt.py:834
+msgid "Preferred source file evaluated in place of {0}"
+msgstr "{0} の代わりに優先ソースファイルを評価しました"
+
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2129
+msgid ""
+"Evaluate and generate from each stem group's file of this category instead "
+"of the seed. When that file is missing, it is generated from the seed, and "
+"the other unfilled categories from it. Requires stem group deduplication."
+msgstr "シードの代わりに、各ステムグループのこのカテゴリのファイルを評価し、生成元にします。そのファイルがない場合はシードから生成し、他の未作成のカテゴリはそのファイルから生成します。ステムグループの重複排除が必要です。"
+
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2135
+msgid "Preferred source category:"
+msgstr "優先ソースカテゴリ："
+
+#: src/compare/pipeline_context.py:187
+msgid ""
+"No preferred source file {0} for {1}, and no seed in the working directory "
+"to generate it from; stem group skipped."
+msgstr "{1} の優先ソースファイル {0} がなく、生成元となるシードも作業ディレクトリにありません。ステムグループをスキップしました。"
+
+#: src/compare/pipeline_context.py:197
+msgid ""
+"No preferred source file {0} for {1}, and seed {2} has a media type this "
+"pipeline does not apply to; stem group skipped."
+msgstr "{1} の優先ソースファイル {0} がなく、シード {2} のメディアタイプはこのパイプラインの対象外です。ステムグループをスキップしました。"
+
+#: src/compare/classifier_pipeline_runner.py:802
+msgid ""
+"Seed {0} is not filed in any related-image directory; preferred source file "
+"{1} not generated, stem group skipped."
+msgstr "シード {0} はどの関連画像ディレクトリにも振り分けられていません。優先ソースファイル {1} は生成されず、ステムグループをスキップしました。"
+
+#: src/compare/classifier_pipeline_runner.py:808
+msgid ""
+"No preferred source file {0}, and no enabled GENERATE node for category "
+"'{1}' to generate it; stem group skipped."
+msgstr "優先ソースファイル {0} がなく、それを生成するカテゴリ '{1}' の有効な GENERATE ノードもありません。ステムグループをスキップしました。"
+
+#: src/compare/classifier_pipeline_runner.py:812
+msgid ""
+"No preferred source file {0}, and category '{1}' is already filled for this "
+"stem group; stem group skipped."
+msgstr "優先ソースファイル {0} がなく、このステムグループのカテゴリ '{1}' は既に埋まっています。ステムグループをスキップしました。"
+
+#: src/compare/classifier_pipeline_runner.py:835
+msgid ""
+"Preferred source file {0} missing; requested from seed {1}, then {2} from "
+"it."
+msgstr "優先ソースファイル {0} がありません。シード {1} から要求し、続いてそのファイルから {2} を要求しました。"
+
+#: src/compare/classifier_pipeline_runner.py:838
+msgid "no other category"
+msgstr "他のカテゴリなし"
+
+#: src/ui/compare/classifier_pipelines_tab_qt.py:840
+msgid "Preferred source file {0} missing; requested from the seed."
+msgstr "優先ソースファイル {0} がありません。シードから要求しました。"
+
+#: src/compare/classifier_pipeline_batch.py:562
+msgid "Pipeline {0}: the post-mortem of the interrupted run is in {1}"
+msgstr "パイプライン {0}: 中断された実行のポストモーテムは {1} にあります"
+
+#: src/compare/classifier_pipeline_batch.py:568
+msgid "The pipeline run's post-mortem could not be logged."
+msgstr "パイプライン実行のポストモーテムをログに記録できませんでした。"
+
+#: src/compare/pipeline_post_mortem.py:249
+msgid ""
+"Post-mortem recording failed in {0}; the run continues, but its post-mortem "
+"may be incomplete."
+msgstr "{0} でポストモーテムの記録に失敗しました。実行は続行しますが、ポストモーテムは不完全な可能性があります。"
+
+#: src/compare/pipeline_post_mortem.py:417
+msgid ""
+"Post-mortem: the pipeline's categories could not be read; the post-mortem "
+"will not list them."
+msgstr "ポストモーテム: パイプラインのカテゴリを読み取れませんでした。ポストモーテムには表示されません。"
+
+#: src/compare/pipeline_post_mortem.py:741
+msgid "The pipeline run's post-mortem could not be built."
+msgstr "パイプライン実行のポストモーテムを作成できませんでした。"
+
+#: src/compare/pipeline_post_mortem.py:1310
+msgid "run complete"
+msgstr "実行完了"
+
+#: src/compare/pipeline_post_mortem.py:1311
+msgid "run stopped"
+msgstr "実行停止"
+
+#: src/compare/pipeline_post_mortem.py:1312
+msgid "run interrupted"
+msgstr "実行中断"
+
+#: src/compare/pipeline_post_mortem.py:1318
+msgid "Error during evaluation"
+msgstr "評価中にエラー"
+
+#: src/compare/pipeline_post_mortem.py:1319
+msgid "Skipped before evaluation"
+msgstr "評価前にスキップ"
+
+#: src/compare/pipeline_post_mortem.py:1320
+msgid "Not evaluated (media type)"
+msgstr "未評価 (メディアタイプ)"
+
+#: src/compare/pipeline_post_mortem.py:1321
+msgid "Preferred file missing, requested from seed"
+msgstr "優先ファイルなし、シードから要求"
+
+#: src/compare/pipeline_post_mortem.py:1322
+msgid "Evaluated"
+msgstr "評価済み"
+
+#: src/compare/pipeline_post_mortem.py:1323
+msgid "Decided by the earlier run"
+msgstr "前回の実行で決定済み"
+
+#: src/compare/pipeline_post_mortem.py:1324
+msgid "Not reached"
+msgstr "未到達"
+
+#: src/compare/pipeline_post_mortem.py:1325
+msgid "Pipeline did not evaluate"
+msgstr "パイプラインは評価しませんでした"
+
+#: src/compare/pipeline_post_mortem.py:1331
+msgid "no base stem"
+msgstr "ベースステムなし"
+
+#: src/compare/pipeline_post_mortem.py:1332
+msgid "preferred file of a media type the pipeline doesn't apply to"
+msgstr "優先ファイルのメディアタイプがパイプラインの対象外"
+
+#: src/compare/pipeline_post_mortem.py:1333
+msgid "preferred file missing, no seed in the working directory"
+msgstr "優先ファイルなし、作業ディレクトリにシードなし"
+
+#: src/compare/pipeline_post_mortem.py:1334
+msgid "preferred file missing, seed of a disallowed media type"
+msgstr "優先ファイルなし、シードのメディアタイプが許可されていない"
+
+#: src/compare/pipeline_post_mortem.py:1335
+msgid "preferred file missing, seed not filed"
+msgstr "優先ファイルなし、シードが振り分けられていない"
+
+#: src/compare/pipeline_post_mortem.py:1336
+msgid "preferred file missing, no enabled GENERATE node for it"
+msgstr "優先ファイルなし、対応する有効な GENERATE ノードなし"
+
+#: src/compare/pipeline_post_mortem.py:1337
+msgid "preferred file missing, preferred category already filled"
+msgstr "優先ファイルなし、優先カテゴリは既に埋まっている"
+
+#: src/compare/pipeline_post_mortem.py:1338
+msgid "no seed and no related-image metadata"
+msgstr "シードも関連画像メタデータもない"
+
+#: src/compare/pipeline_post_mortem.py:1339
+msgid "related-image source not found in the target directories"
+msgstr "関連画像のソースがターゲットディレクトリに見つからない"
+
+#: src/compare/pipeline_post_mortem.py:1340
+msgid "seed not filed in any related-image directory"
+msgstr "シードがどの関連画像ディレクトリにも振り分けられていない"
+
+#: src/compare/pipeline_post_mortem.py:1341
+msgid "stem group not valid"
+msgstr "ステムグループが無効"
+
+#: src/compare/pipeline_post_mortem.py:1347
+msgid "absent"
+msgstr "なし"
+
+#: src/compare/pipeline_post_mortem.py:1348
+msgid "in working dir"
+msgstr "作業ディレクトリ内"
+
+#: src/compare/pipeline_post_mortem.py:1349
+msgid "several in working dir"
+msgstr "作業ディレクトリに複数"
+
+#: src/compare/pipeline_post_mortem.py:1350
+#: src/compare/pipeline_post_mortem.py:1380
+msgid "filed"
+msgstr "振り分け済み"
+
+#: src/compare/pipeline_post_mortem.py:1351
+msgid "in working dir + filed"
+msgstr "作業ディレクトリ内 + 振り分け済み"
+
+#: src/compare/pipeline_post_mortem.py:1352
+msgid "unknown"
+msgstr "不明"
+
+#: src/compare/pipeline_post_mortem.py:1353
+msgid "seed"
+msgstr "シード"
+
+#: src/compare/pipeline_post_mortem.py:1354
+#: src/compare/pipeline_post_mortem.py:1383
+msgid "no seed"
+msgstr "シードなし"
+
+#: src/compare/pipeline_post_mortem.py:1355
+msgid "present"
+msgstr "あり"
+
+#: src/compare/pipeline_post_mortem.py:1356
+msgid "several"
+msgstr "複数"
+
+#: src/compare/pipeline_post_mortem.py:1357
+msgid "media type not allowed"
+msgstr "メディアタイプが許可されていない"
+
+#: src/compare/pipeline_post_mortem.py:1358
+msgid "present, but not under the expected name"
+msgstr "あるが、想定された名前ではない"
+
+#: src/compare/pipeline_post_mortem.py:1364
+msgid "requested although present"
+msgstr "存在するのに要求"
+
+#: src/compare/pipeline_post_mortem.py:1365
+msgid "requested twice"
+msgstr "2 回要求"
+
+#: src/compare/pipeline_post_mortem.py:1366
+msgid "several decisions"
+msgstr "複数の決定"
+
+#: src/compare/pipeline_post_mortem.py:1367
+msgid "several seeds"
+msgstr "複数のシード"
+
+#: src/compare/pipeline_post_mortem.py:1368
+msgid "suspected seeds"
+msgstr "シードの疑い"
+
+#: src/compare/pipeline_post_mortem.py:1369
+msgid "spans directories"
+msgstr "複数ディレクトリにまたがる"
+
+#: src/compare/pipeline_post_mortem.py:1370
+msgid "error"
+msgstr "エラー"
+
+#: src/compare/pipeline_post_mortem.py:1371
+msgid "listing mismatch"
+msgstr "一覧の不一致"
+
+#: src/compare/pipeline_post_mortem.py:1372
+msgid "base stem case collision"
+msgstr "ベースステムが大文字・小文字の違いのみで衝突"
+
+#: src/compare/pipeline_post_mortem.py:1373
+msgid "cut short by an earlier node"
+msgstr "前のノードで打ち切り"
+
+#: src/compare/pipeline_post_mortem.py:1374
+msgid "preferred file not under the expected name"
+msgstr "優先ファイルが想定された名前ではない"
+
+#: src/compare/pipeline_post_mortem.py:1380
+msgid "not filed"
+msgstr "未振り分け"
+
+#: src/compare/pipeline_post_mortem.py:1380
+msgid "filing not checked"
+msgstr "振り分け未確認"
+
+#: src/compare/pipeline_post_mortem.py:1385
+msgid "several seeds, {0}"
+msgstr "複数のシード, {0}"
+
+#: src/compare/pipeline_post_mortem.py:1386
+msgid "seed, {0}"
+msgstr "シード, {0}"
+
+#: src/compare/pipeline_post_mortem.py:1406
+msgid "actions: {0}"
+msgstr "アクション: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1407
+msgid "no actions"
+msgstr "アクションなし"
+
+#: src/compare/pipeline_post_mortem.py:1415
+msgid "no category present"
+msgstr "カテゴリなし"
+
+#: src/compare/pipeline_post_mortem.py:1425
+msgid "Post-mortem — {0} — {1}"
+msgstr "ポストモーテム — {0} — {1}"
+
+#: src/compare/pipeline_post_mortem.py:1427
+msgid ""
+"{0} stem groups · {1} files · {2} outcome buckets · {3} before-state buckets"
+msgstr "{0} ステムグループ · {1} ファイル · {2} 結果バケット · {3} 事前状態バケット"
+
+#: src/compare/pipeline_post_mortem.py:1431
+msgid "Flagged groups: {0}"
+msgstr "フラグ付きグループ: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1434
+msgid "Stopped after: {0}"
+msgstr "停止位置: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1436
+msgid "Directories not scanned: {0}"
+msgstr "スキャンされなかったディレクトリ: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1439
+msgid "Directories completed by run {0}: {1}"
+msgstr "実行 {0} で完了したディレクトリ: {1}"
+
+#: src/compare/pipeline_post_mortem.py:1443
+msgid "Pipeline facts"
+msgstr "パイプライン情報"
+
+#: src/compare/pipeline_post_mortem.py:1444
+msgid "Seed category: {0} · preferred category: {1}"
+msgstr "シードのカテゴリ: {0} · 優先カテゴリ: {1}"
+
+#: src/compare/pipeline_post_mortem.py:1448
+msgid "{0} (enabled)"
+msgstr "{0} (有効)"
+
+#: src/compare/pipeline_post_mortem.py:1448
+msgid "{0} (disabled)"
+msgstr "{0} (無効)"
+
+#: src/compare/pipeline_post_mortem.py:1452
+msgid "{0} checks {1} but generates {2}"
+msgstr "{0} は {1} を確認しますが、{2} を生成します"
+
+#: src/compare/pipeline_post_mortem.py:1457
+msgid "no GENERATE node"
+msgstr "GENERATE ノードなし"
+
+#: src/compare/pipeline_post_mortem.py:1460
+msgid "GENERATE modifiers outside the category map: {0}"
+msgstr "カテゴリマップ外の GENERATE 修飾子: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1464
+#: tests/compare/test_pipeline_post_mortem.py:313
+msgid "Buckets"
+msgstr "バケット"
+
+#: src/compare/pipeline_post_mortem.py:1468
+msgid "{0} groups, {1} files, {2} before-states"
+msgstr "{0} グループ, {1} ファイル, {2} 事前状態"
+
+#: src/compare/pipeline_post_mortem.py:1479
+msgid "Full post-mortem: the post_mortem block in {0}"
+msgstr "完全なポストモーテム: {0} の post_mortem ブロック"
+
+#: src/compare/pipeline_post_mortem.py:1481
+msgid ""
+"The run data could not be written, so the full post-mortem was not saved."
+msgstr "実行データを書き込めなかったため、完全なポストモーテムは保存されませんでした。"
+
+#: src/compare/pipeline_post_mortem.py:1490
+msgid "{0} groups, {1} files"
+msgstr "{0} グループ, {1} ファイル"
+
+#: src/compare/pipeline_post_mortem.py:1500
+msgid "{0} groups"
+msgstr "{0}グループ"
+
+#: src/compare/pipeline_post_mortem.py:1502
+msgid "… {0} more before-states"
+msgstr "… 他 {0} 件の事前状態"
+
+#: src/compare/pipeline_post_mortem.py:1512
+msgid "(no base stem)"
+msgstr "(ベースステムなし)"
+
+#: src/compare/pipeline_post_mortem.py:1518
+msgid "… {0} more groups, see the post_mortem block in {1}"
+msgstr "… 他 {0} グループ。{1} の post_mortem ブロックを参照してください"
+
+#: src/compare/pipeline_post_mortem.py:1519
+msgid "(run data not written)"
+msgstr "(実行データ未書き込み)"
+
+#: src/files/file_metadata_cache.py:118
+msgid "Failed to load the file metadata cache {0}: {1}"
+msgstr "ファイルメタデータキャッシュ {0} を読み込めませんでした: {1}"
+
+#: src/files/file_metadata_cache.py:121
+msgid "Ignoring a file metadata cache with an unknown format: {0}"
+msgstr "不明な形式のファイルメタデータキャッシュを無視します: {0}"
+
+#: src/files/file_metadata_cache.py:141
+msgid "Skipping the file metadata cache store before load"
+msgstr "ファイルメタデータキャッシュは未読み込みのため、保存をスキップします"
+
+#: src/files/file_metadata_cache.py:156
+msgid "Failed to store the file metadata cache {0}: {1}"
+msgstr "ファイルメタデータキャッシュ {0} の保存に失敗しました: {1}"
+
+#: src/ui/help_and_config_qt.py:171
+msgid "Mark the related image family of the current image"
+msgstr "現在の画像の関連画像ファミリーをマーク"
+
+#: src/ui/app_window/context_menu_builder.py:136
+#: tests/ui/test_context_menu_builder.py:70
+msgid "Redo image edit from suffix on this image"
+msgstr "サフィックスに基づく画像編集をこの画像でやり直す"
+
+#: src/ui/app_window/file_marks_controller.py:769
+#: tests/ui/test_related_images_window.py:558
+msgid "Mark families with a missing seed"
+msgstr "シードが欠けているファミリーをマーク"
+
+#: src/ui/app_window/file_marks_controller.py:771
+#: tests/ui/test_related_images_window.py:581
+#: tests/ui/test_related_images_window.py:622
+msgid "at least {0} images"
+msgstr "{0} 枚以上"
+
+#: src/ui/app_window/file_marks_controller.py:773
+#: tests/ui/test_related_images_window.py:601
+#: tests/ui/test_related_images_window.py:623
+msgid "{0} to {1} images"
+msgstr "{0}～{1} 枚"
+
+#: src/ui/app_window/file_marks_controller.py:775
+#: tests/ui/test_related_images_window.py:624
+msgid "Invalid image count range: {0}."
+msgstr "画像数の範囲が無効です：{0}。"
+
+#: src/ui/app_window/file_marks_controller.py:793
+#: tests/ui/test_related_images_window.py:580
+#: tests/ui/test_related_images_window.py:600
+msgid ""
+"No image families with a missing seed and {0} found in the current "
+"directory."
+msgstr "現在のディレクトリに、シードが欠けていて {0} の画像ファミリーは見つかりませんでした。"
+
+#: src/ui/app_window/file_marks_controller.py:808
+#: tests/ui/test_related_images_window.py:560
+msgid "{0} file(s) in {1} of {2} image families with a missing seed marked"
+msgstr "シードが欠けている画像ファミリー {2} 件中 {1} 件で {0} 個のファイルをマークしました"
+
+#: src/ui/app_window/file_marks_controller.py:822
+#: tests/ui/test_related_images_window.py:693
+msgid "Mark related image family"
+msgstr "関連画像ファミリーをマーク"
+
+#: src/ui/app_window/file_marks_controller.py:840
+#: tests/ui/test_related_images_window.py:712
+msgid "The current image has no related images in the current directory."
+msgstr "現在の画像には、現在のディレクトリに関連画像がありません。"
+
+#: src/ui/app_window/file_marks_controller.py:854
+msgid "{0} file(s) of the related image family marked"
+msgstr "関連画像ファミリーの {0} 個のファイルをマークしました"
+
+#: src/ui/app_window/media_frame.py:999
+msgid ""
+"VLC stop() timed out for {0} — Matroska container likely missing Cues "
+"element; abandoning hung player and creating a fresh instance"
+msgstr "{0} の VLC stop() がタイムアウトしました — Matroska コンテナに Cues 要素がない可能性があります。停止したプレーヤーを破棄し、新しいインスタンスを作成します"
+
+#: src/ui/app_window/search_controller.py:693
+msgid "Not a valid image edit — no edit suffix found in the file name."
+msgstr "有効な画像編集ではありません — ファイル名に編集サフィックスが見つかりません。"
+
+#: src/ui/app_window/vlc_video_embed.py:78
+msgid ""
+"Qt is running on Wayland: videos cannot be embedded in the window and the "
+"playback controls cannot be placed over the media. Start the app with "
+"QT_QPA_PLATFORM=xcb to use XWayland."
+msgstr ""
+"WaylandでQtが動作しています。ウィンドウ内に動画を埋め込むことはできませんし、メディア上に再生コントロールを配置することもできません。QT_QPA_PLATFORM=xcbでアプリケーションを起動してXWaylandを使用してください。"
+
+#: src/ui/app_window/vlc_video_embed.py:155
+msgid "Could not read the media frame position: {0}"
+msgstr "メディアフレームの位置を読み取れませんでした: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:203
+msgid "Could not move the video window: {0}"
+msgstr "動画ウィンドウを移動できませんでした: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:233
+msgid "Could not set WS_CLIPCHILDREN on the video window: {0}"
+msgstr "動画ウィンドウに WS_CLIPCHILDREN を設定できませんでした: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:632
+msgid "Rebuilding video output for the display the window was moved to"
+msgstr "ウィンドウの移動先ディスプレイ用に動画出力を再構築しています"
+
+#: src/ui/app_window/vlc_video_embed.py:644
+msgid "Could not reopen video after a display change: {0}"
+msgstr "ディスプレイ変更後に動画を再度開けませんでした: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:656
+msgid "Failed to resume video after a display change"
+msgstr "ディスプレイ変更後に動画を再開できませんでした"
+
+#: src/ui/files/file_actions_window_qt.py:521
+msgid "Show {0} more ({1} hidden)"
+msgstr "さらに {0} 件表示 ({1} 件非表示)"
+
+#: src/ui/files/related_images_window_qt.py:105
+#: tests/ui/test_related_images_window.py:75
+msgid "Mark related image family of current image"
+msgstr "現在の画像の関連画像ファミリーをマーク"
+
+#: src/ui/files/related_images_window_qt.py:143
+msgid "Images without seed:"
+msgstr "シードのない画像:"
+
+#: src/ui/files/related_images_window_qt.py:148
+msgid "Minimum number of images in the family, not counting the missing seed."
+msgstr "ファミリー内の画像の最小数 (欠けているシードは含まない)。"
+
+#: src/ui/files/related_images_window_qt.py:149
+msgid "to"
+msgstr "～"
+
+#: src/ui/files/related_images_window_qt.py:154
+msgid "no limit"
+msgstr "制限なし"
+
+#: src/ui/files/related_images_window_qt.py:156
+msgid "Maximum number of images in the family, not counting the missing seed."
+msgstr "ファミリー内の画像の最大数 (欠けているシードは含まない)。"
+
+#: src/ui/files/related_images_window_qt.py:157
+#: tests/ui/test_related_images_window.py:76
+#: tests/ui/test_related_images_window.py:639
+msgid "Mark families with a missing seed in current directory"
+msgstr "現在のディレクトリでシードが欠けているファミリーをマーク"

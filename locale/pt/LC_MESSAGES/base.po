@@ -2,9 +2,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
-"POT-Creation-Date: 2026-11-17 23:52-0500\n"
-"PO-Revision-Date: 2026-11-17 23:52-0500\n"
-"Last-Translator: Thomas Hall <tomhall.main@gmail.com>\n"
+"POT-Creation-Date: 2026-12-02 21:00-0500\n"
+"PO-Revision-Date: 2026-12-02 21:00-0500\n"
+"Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: pt Team <<EMAIL>>\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
@@ -155,8 +155,8 @@ msgstr "Substituição do ficheiro cancelada"
 #: src/ui/compare/add_instance_dialog_qt.py:125
 #: src/ui/compare/classifier_action_copy_window_qt.py:166
 #: src/ui/compare/classifier_filter_dialog_qt.py:183
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2014
-#: src/ui/compare/classifier_pipelines_tab_qt.py:606
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2031
+#: src/ui/compare/classifier_pipelines_tab_qt.py:610
 #: src/ui/compare/compare_settings_window_qt.py:367
 #: src/ui/compare/hf_model_manager_window_qt.py:283
 #: src/ui/files/auto_sort_confirmation_window_qt.py:69
@@ -205,7 +205,7 @@ msgstr "CD/DVD"
 
 #: lib/fast_directory_picker_qt.py:144
 msgid "RAM Disk"
-msgstr "Disco de Memória RAM"
+msgstr "Disco RAM"
 
 #: lib/fast_directory_picker_qt.py:156
 #: src/ui/compare/embedding_seed_library_window_qt.py:33
@@ -383,193 +383,193 @@ msgstr "áudio"
 msgid "image"
 msgstr "imagem"
 
-#: src/compare/classifier_action.py:444
+#: src/compare/classifier_action.py:442
 msgid "Loading embedding prototype from {0}..."
 msgstr "A carregar protótipo de incorporação de {0}..."
 
-#: src/compare/classifier_action.py:460
+#: src/compare/classifier_action.py:458
 msgid "Loading negative embedding prototype from {0}..."
 msgstr "A carregar protótipo de incorporação negativa de {0}..."
 
-#: src/compare/classifier_action.py:645
+#: src/compare/classifier_action.py:643
 #: src/ui/compare/classifier_actions_tab_qt.py:359
 msgid "unknown error"
 msgstr "erro desconhecido"
 
-#: src/compare/classifier_action.py:710
+#: src/compare/classifier_action.py:708
 msgid "Evaluating {0} files..."
 msgstr "Avaliando {0} arquivos..."
 
-#: src/compare/classifier_action.py:1271
-#: src/compare/classifier_pipeline_runner.py:1454
+#: src/compare/classifier_action.py:1269
+#: src/compare/classifier_pipeline_runner.py:1862
 #: src/ui/image/media_details.py:1641
 msgid " detected"
 msgstr " detectado"
 
-#: src/compare/classifier_action.py:1273
-#: src/compare/classifier_pipeline_runner.py:1458
+#: src/compare/classifier_action.py:1271
+#: src/compare/classifier_pipeline_runner.py:1867
 msgid " - skipped"
 msgstr " - Saltou"
 
-#: src/compare/classifier_action.py:1276
-#: src/compare/classifier_pipeline_runner.py:1466
+#: src/compare/classifier_action.py:1274
+#: src/compare/classifier_pipeline_runner.py:1877
 msgid " - hidden"
 msgstr " - Escondido"
 
-#: src/compare/classifier_action.py:1281
-#: src/compare/classifier_pipeline_runner.py:1480
+#: src/compare/classifier_action.py:1279
+#: src/compare/classifier_pipeline_runner.py:1893
 msgid " - marked"
 msgstr " - assinalado"
 
-#: src/compare/classifier_action.py:1285
+#: src/compare/classifier_action.py:1283
 msgid " - could not determine rotation angle, skipped"
 msgstr " - não foi possível determinar o ângulo de rotação, ignorado"
 
-#: src/compare/classifier_action.py:1288
+#: src/compare/classifier_action.py:1286
 msgid " - already correctly oriented"
 msgstr " - já está corretamente orientado"
 
-#: src/compare/classifier_action.py:1294 src/compare/classifier_action.py:1298
-#: src/compare/classifier_action.py:1302
+#: src/compare/classifier_action.py:1292 src/compare/classifier_action.py:1296
+#: src/compare/classifier_action.py:1300
 msgid " - rotating {0} degrees (new file)"
 msgstr " - girando {0} graus (novo arquivo)"
 
-#: src/compare/classifier_action.py:1316
+#: src/compare/classifier_action.py:1314
 msgid " - rotation not supported for this file type, skipped"
 msgstr " - rotação não suportada para este tipo de arquivo, ignorada"
 
-#: src/compare/classifier_action.py:1321
+#: src/compare/classifier_action.py:1319
 msgid " - rotating {0} degrees, saving rendered preview: {1}"
 msgstr " - girando {0} graus, salvando pré‑visualização renderizada: {1}"
 
-#: src/compare/classifier_action.py:1355
+#: src/compare/classifier_action.py:1353
 msgid "Moving file: "
 msgstr "Movendo arquivo: "
 
-#: src/compare/classifier_action.py:1401
-#: src/compare/classifier_pipeline_runner.py:1540
+#: src/compare/classifier_action.py:1399
+#: src/compare/classifier_pipeline_runner.py:1956
 msgid "Deleting file: "
 msgstr "Excluindo arquivo: "
 
-#: src/compare/classifier_action.py:1410
-#: src/compare/classifier_pipeline_runner.py:1554
+#: src/compare/classifier_action.py:1408
+#: src/compare/classifier_pipeline_runner.py:1971
 msgid " - blurred"
 msgstr " - desfocado"
 
-#: src/compare/classifier_action.py:1419
-#: src/compare/classifier_pipeline_runner.py:1562
+#: src/compare/classifier_action.py:1417
+#: src/compare/classifier_pipeline_runner.py:1981
 msgid " - generating"
 msgstr " - gerando"
 
-#: src/compare/classifier_action.py:1424
-#: src/compare/classifier_pipeline_runner.py:1574
+#: src/compare/classifier_action.py:1422
+#: src/compare/classifier_pipeline_runner.py:1996
 msgid " - scrambling"
 msgstr " - distorcer"
 
-#: src/compare/classifier_action.py:1524
+#: src/compare/classifier_action.py:1522
 msgid "Action modifier is not a valid directory: "
 msgstr "O modificador de ação não é uma pasta válida: "
 
-#: src/compare/classifier_action.py:1526
+#: src/compare/classifier_action.py:1524
 msgid "Invalid classifier action {0}, may cause errors or be unable to run!"
 msgstr ""
 "Ação inválida do classificador {0}, pode causar erros ou não ser possível "
 "executar!"
 
-#: src/compare/classifier_action.py:1728
+#: src/compare/classifier_action.py:1726
 msgid "embedding"
 msgstr "incorporação"
 
-#: src/compare/classifier_action.py:1731
+#: src/compare/classifier_action.py:1729
 msgid "audio classifier {0}"
 msgstr "classificador de áudio {0}"
 
-#: src/compare/classifier_action.py:1733
+#: src/compare/classifier_action.py:1731
 msgid "classifier {0}"
 msgstr "classificador {0}"
 
-#: src/compare/classifier_action.py:1735
+#: src/compare/classifier_action.py:1733
 msgid "prompts"
 msgstr "avisos"
 
-#: src/compare/classifier_action.py:1737
+#: src/compare/classifier_action.py:1735
 msgid "prototype"
 msgstr "protótipo"
 
-#: src/compare/classifier_action.py:1739
+#: src/compare/classifier_action.py:1737
 msgid "pseudo-static dynamic media"
 msgstr "mídia dinâmica pseudoestática"
 
-#: src/compare/classifier_action.py:1747
+#: src/compare/classifier_action.py:1745
 msgid "categories: {0}"
 msgstr "categorias: {0}"
 
-#: src/compare/classifier_action.py:1751
+#: src/compare/classifier_action.py:1749
 msgid "{0} positives, {1} negatives"
 msgstr "{0} positivos, {1} negativos"
 
-#: src/compare/classifier_action.py:1755
+#: src/compare/classifier_action.py:1753
 msgid " using {0} ({1})"
 msgstr " usando {0} ({1})"
 
-#: src/compare/classifier_action.py:1757
+#: src/compare/classifier_action.py:1755
 msgid " using {0}"
 msgstr " usando {0}"
 
-#: src/compare/classifier_action.py:1759
+#: src/compare/classifier_action.py:1757
 msgid " ({0} positives, {1} negatives)"
 msgstr " ({0} positivos, {1} negativos)"
 
-#: src/compare/classifier_action.py:1762
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1172
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1194
+#: src/compare/classifier_action.py:1760
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1208
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1230
 msgid "disabled"
 msgstr "desativado"
 
-#: src/compare/classifier_action.py:1764
+#: src/compare/classifier_action.py:1762
 msgid "cannot run"
 msgstr "não consegue executar"
 
-#: src/compare/classifier_action.py:1865
+#: src/compare/classifier_action.py:1863
 msgid "Profile directory is not a valid directory: "
 msgstr "O diretório do perfil não é um diretório válido: "
 
-#: src/compare/classifier_action.py:1867
+#: src/compare/classifier_action.py:1865
 msgid "Invalid prevalidation {0}, may cause errors or be unable to run!"
 msgstr ""
 "Prevalidação inválida {0}, pode causar erros ou ser incapaz de executar!"
 
-#: src/compare/classifier_action.py:1964
+#: src/compare/classifier_action.py:1962
 msgid "lookaheads: {0}"
 msgstr "antevisões: {0}"
 
 #: src/compare/classifier_pipeline.py:93
-#: src/compare/classifier_pipeline.py:811
-#: src/compare/classifier_pipeline.py:902
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1972
+#: src/compare/classifier_pipeline.py:862
+#: src/compare/classifier_pipeline.py:954
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1989
 #: src/ui/compare/classifier_pipelines_tab_qt.py:97
 msgid "New Pipeline"
 msgstr "Novo pipeline"
 
-#: src/compare/classifier_pipeline.py:226
+#: src/compare/classifier_pipeline.py:238
 msgid "Pipeline name is empty."
 msgstr "O nome do pipeline está vazio."
 
-#: src/compare/classifier_pipeline.py:231
+#: src/compare/classifier_pipeline.py:243
 #: tests/unit/test_classifier_pipeline.py:1757
 msgid "seed_category '{0}' is set but category_map is empty."
 msgstr "seed_category '{0}' está definido, mas category_map está vazio."
 
-#: src/compare/classifier_pipeline.py:237
+#: src/compare/classifier_pipeline.py:249
 msgid "seed_category '{0}' is not a key in category_map."
 msgstr "seed_category '{0}' não é uma chave em category_map."
 
-#: src/compare/classifier_pipeline.py:244
-#: tests/unit/test_classifier_pipeline.py:2254
+#: src/compare/classifier_pipeline.py:259
+#: tests/unit/test_classifier_pipeline.py:2265
 msgid "Output root {0} is not an absolute path."
 msgstr "A raiz de saída {0} não é um caminho absoluto."
 
-#: src/compare/classifier_pipeline.py:250
+#: src/compare/classifier_pipeline.py:265
 #: tests/unit/test_classifier_pipeline.py:1841
 #: tests/unit/test_classifier_pipeline.py:1850
 #: tests/unit/test_classifier_pipeline.py:1867
@@ -580,35 +580,35 @@ msgstr ""
 "Entrada de category_map '{0}': o sufixo '{1}' é puramente numérico e não "
 "pode ser usado como sufixo."
 
-#: src/compare/classifier_pipeline.py:259
+#: src/compare/classifier_pipeline.py:274
 #: tests/unit/test_classifier_pipeline.py:746
 msgid "A node has an empty name."
 msgstr "Um nó tem um nome vazio."
 
-#: src/compare/classifier_pipeline.py:261
+#: src/compare/classifier_pipeline.py:276
 #: tests/unit/test_classifier_pipeline.py:606
 msgid "Duplicate node name: {0}."
 msgstr "Nome de nó duplicado: {0}."
 
-#: src/compare/classifier_pipeline.py:274
+#: src/compare/classifier_pipeline.py:289
 msgid "Node {0}: GOTO has no target."
 msgstr "Nó {0}: GOTO não tem destino."
 
-#: src/compare/classifier_pipeline.py:277
+#: src/compare/classifier_pipeline.py:292
 msgid "Node {0}: GOTO target {1} does not exist."
 msgstr "Nó {0}: o destino GOTO {1} não existe."
 
-#: src/compare/classifier_pipeline.py:285
+#: src/compare/classifier_pipeline.py:300
 #: tests/unit/test_classifier_pipeline.py:624
 msgid "Node {0}: GOTO target {1} must be a later node (cycle prevention)."
 msgstr ""
 "Nó {0}: o destino GOTO {1} deve ser um nó posterior (prevenção de ciclos)."
 
-#: src/compare/classifier_pipeline.py:291
+#: src/compare/classifier_pipeline.py:306
 msgid "Node {0}: {1} outcome has no action_type."
 msgstr "Nó {0}: o resultado {1} não tem action_type."
 
-#: src/compare/classifier_pipeline.py:312
+#: src/compare/classifier_pipeline.py:327
 msgid ""
 "Node {0}: RelatedImageCondition.edit_suffix ({1}) must match the GENERATE "
 "outcome's action_modifier ({2})."
@@ -616,11 +616,11 @@ msgstr ""
 "Node {0}: RelatedImageCondition.edit_suffix ({1}) deve corresponder ao "
 "action_modifier ({2}) do resultado GENERATE."
 
-#: src/compare/classifier_pipeline.py:325
+#: src/compare/classifier_pipeline.py:369
 msgid "Node {0}: NodeResultCondition has no node_name."
 msgstr "Nó {0}: NodeResultCondition não possui node_name."
 
-#: src/compare/classifier_pipeline.py:328
+#: src/compare/classifier_pipeline.py:372
 #: tests/ui/test_classifier_pipelines_tab_qt.py:637
 #: tests/unit/test_classifier_pipeline.py:642
 msgid ""
@@ -628,67 +628,67 @@ msgid ""
 msgstr ""
 "Nó {0}: NodeResultCondition faz referência a {1}, que não é um nó anterior."
 
-#: src/compare/classifier_pipeline.py:336
+#: src/compare/classifier_pipeline.py:380
 msgid "Node {0}: ClassifierRankCondition has no classifier_name."
 msgstr "Nó {0}: ClassifierRankCondition não tem classifier_name."
 
-#: src/compare/classifier_pipeline.py:344
+#: src/compare/classifier_pipeline.py:388
 msgid "Node {0}: classifier {1} is not registered."
 msgstr "Nó {0}: classificador {1} não está registrado."
 
-#: src/compare/classifier_pipeline.py:351
-#: src/compare/classifier_pipeline.py:373
+#: src/compare/classifier_pipeline.py:395
+#: src/compare/classifier_pipeline.py:417
 msgid "Node {0}: min_rank must be ≥ 1."
 msgstr "Nó {0}: min_rank deve ser ≥ 1."
 
-#: src/compare/classifier_pipeline.py:353
-#: src/compare/classifier_pipeline.py:375
+#: src/compare/classifier_pipeline.py:397
+#: src/compare/classifier_pipeline.py:419
 msgid "Node {0}: max_rank must be ≥ min_rank."
 msgstr "Nó {0}: max_rank deve ser ≥ min_rank."
 
-#: src/compare/classifier_pipeline.py:358
+#: src/compare/classifier_pipeline.py:402
 msgid "Node {0}: AudioClassifierRankCondition has no classifier_name."
 msgstr "Nó {0}: AudioClassifierRankCondition não tem classifier_name."
 
-#: src/compare/classifier_pipeline.py:366
+#: src/compare/classifier_pipeline.py:410
 msgid "Node {0}: audio classifier {1} is not registered."
 msgstr "Nó {0}: o classificador de áudio {1} não está registrado."
 
-#: src/compare/classifier_pipeline.py:380
+#: src/compare/classifier_pipeline.py:424
 msgid "Node {0}: min_similarity must be between 0 and 1."
 msgstr "Nó {0}: min_similarity deve estar entre 0 e 1."
 
-#: src/compare/classifier_pipeline.py:384
+#: src/compare/classifier_pipeline.py:428
 msgid "Node {0}: max_similarity must be between 0 and 1."
 msgstr "Nó {0}: max_similarity deve estar entre 0 e 1."
 
-#: src/compare/classifier_pipeline.py:388
+#: src/compare/classifier_pipeline.py:432
 msgid "Node {0}: max_similarity ({1}) must be ≥ min_similarity ({2})."
 msgstr "Nó {0}: max_similarity ({1}) deve ser ≥ min_similarity ({2})."
 
-#: src/compare/classifier_pipeline.py:397
+#: src/compare/classifier_pipeline.py:441
 msgid "Node {0}: {1} is not an embedding compare mode."
 msgstr "Nó {0}: {1} não é um modo de comparação de incorporação."
 
-#: src/compare/classifier_pipeline.py:407
+#: src/compare/classifier_pipeline.py:451
 msgid "Node {0}: FilenameContainsCondition has no patterns."
 msgstr "Nó {0}: FilenameContainsCondition não tem padrões."
 
-#: src/compare/classifier_pipeline.py:413
+#: src/compare/classifier_pipeline.py:457
 #: tests/unit/test_classifier_pipeline.py:1292
 msgid "Node {0}: MediaTypeCondition has no media_types."
 msgstr "Nó {0}: MediaTypeCondition não tem media_types."
 
-#: src/compare/classifier_pipeline.py:418
+#: src/compare/classifier_pipeline.py:462
 msgid "Node {0}: LookaheadCondition has no lookahead_name."
 msgstr "Nó {0}: LookaheadCondition não tem lookahead_name."
 
-#: src/compare/classifier_pipeline.py:424
+#: src/compare/classifier_pipeline.py:468
 msgid "Node {0}: lookahead {1} is not defined."
 msgstr "Nó {0}: o lookahead {1} não está definido."
 
-#: src/compare/classifier_pipeline.py:434
-#: tests/unit/test_classifier_pipeline.py:2277
+#: src/compare/classifier_pipeline.py:478
+#: tests/unit/test_classifier_pipeline.py:2288
 msgid ""
 "Node {0}: BaseStemMatchCondition.search_directory ({1}) is not a valid "
 "directory."
@@ -696,7 +696,7 @@ msgstr ""
 "Nó {0}: BaseStemMatchCondition.search_directory ({1}) não é um diretório "
 "válido."
 
-#: src/compare/classifier_pipeline.py:440
+#: src/compare/classifier_pipeline.py:484
 msgid ""
 "Node {0}: UnknownSuffixCondition.search_directory ({1}) is not a valid "
 "directory."
@@ -704,11 +704,11 @@ msgstr ""
 "Nó {0}: UnknownSuffixCondition.search_directory ({1}) não é um diretório "
 "válido."
 
-#: src/compare/classifier_pipeline.py:445
+#: src/compare/classifier_pipeline.py:489
 msgid "Node {0}: RelatedImageCondition has no edit_suffix."
 msgstr "Nó {0}: RelatedImageCondition não tem edit_suffix."
 
-#: src/compare/classifier_pipeline.py:448
+#: src/compare/classifier_pipeline.py:492
 msgid ""
 "Node {0}: RelatedImageCondition.search_directory ({1}) is not a valid "
 "directory."
@@ -716,50 +716,50 @@ msgstr ""
 "Nó {0}: RelatedImageCondition.search_directory ({1}) não é um diretório "
 "válido."
 
-#: src/compare/classifier_pipeline.py:454
+#: src/compare/classifier_pipeline.py:498
 msgid "Node {0}: unknown composite operator {1}."
 msgstr "Nó {0}: operador composto desconhecido {1}."
 
-#: src/compare/classifier_pipeline.py:459
+#: src/compare/classifier_pipeline.py:503
 msgid "Node {0}: NOT requires exactly 1 sub-condition, got {1}."
 msgstr "Nó {0}: NOT requer exatamente 1 subcondição, obteve {1}."
 
-#: src/compare/classifier_pipeline.py:463
+#: src/compare/classifier_pipeline.py:507
 msgid "Node {0}: XOR requires exactly 2 sub-conditions, got {1}."
 msgstr ""
 "Nó {0}: XOR requer exatamente 2 subcondições, mas {1} foram fornecidas."
 
-#: src/compare/classifier_pipeline.py:472
+#: src/compare/classifier_pipeline.py:516
 msgid "Node {0}: {1} requires at least 1 sub-condition, got {2}."
 msgstr "Nó {0}: {1} requer pelo menos 1 subcondição, obtido {2}."
 
-#: src/compare/classifier_pipeline.py:482
+#: src/compare/classifier_pipeline.py:526
 msgid "Node {0}: GroupCondition has unknown operator {1}."
 msgstr "Nó {0}: GroupCondition tem um operador desconhecido {1}."
 
-#: src/compare/classifier_pipeline.py:487
+#: src/compare/classifier_pipeline.py:531
 #: tests/unit/test_classifier_pipeline.py:925
 msgid "Node {0}: GroupCondition has no child nodes."
 msgstr "Nó {0}: GroupCondition não tem nós filho."
 
-#: src/compare/classifier_pipeline.py:493
+#: src/compare/classifier_pipeline.py:537
 msgid "Node {0}: GroupCondition child has an empty name."
 msgstr "Nó {0}: o filho de GroupCondition tem um nome vazio."
 
-#: src/compare/classifier_pipeline.py:497
+#: src/compare/classifier_pipeline.py:541
 #: tests/unit/test_classifier_pipeline.py:941
 msgid "Node {0}: GroupCondition duplicate child name {1}."
 msgstr "Nó {0}: GroupCondition nome de filho duplicado {1}."
 
-#: src/compare/classifier_pipeline.py:510
+#: src/compare/classifier_pipeline.py:554
 msgid "Node {0}: GroupChildResultCondition has no group_node_name."
 msgstr "Nó {0}: GroupChildResultCondition não tem group_node_name."
 
-#: src/compare/classifier_pipeline.py:514
+#: src/compare/classifier_pipeline.py:558
 msgid "Node {0}: GroupChildResultCondition has no child_node_name."
 msgstr "Nó {0}: GroupChildResultCondition não tem child_node_name."
 
-#: src/compare/classifier_pipeline.py:518
+#: src/compare/classifier_pipeline.py:562
 msgid ""
 "Node {0}: GroupChildResultCondition references group {1} which is not a "
 "prior node."
@@ -767,9 +767,9 @@ msgstr ""
 "Nó {0}: GroupChildResultCondition faz referência ao grupo {1}, que não é um "
 "nó anterior."
 
-#: src/compare/classifier_pipeline.py:526
-#: tests/unit/test_classifier_pipeline.py:2188
-#: tests/unit/test_classifier_pipeline.py:2221
+#: src/compare/classifier_pipeline.py:570
+#: tests/unit/test_classifier_pipeline.py:2199
+#: tests/unit/test_classifier_pipeline.py:2232
 msgid ""
 "Node {0}: {1} is a relative path and the pipeline has no absolute output "
 "root."
@@ -777,8 +777,8 @@ msgstr ""
 "Nó {0}: {1} é um caminho relativo e o pipeline não tem uma raiz de saída "
 "absoluta."
 
-#: src/compare/classifier_pipeline.py:594
-#: tests/unit/test_classifier_pipeline.py:2296
+#: src/compare/classifier_pipeline.py:638
+#: tests/unit/test_classifier_pipeline.py:2307
 msgid ""
 "Node {0}: requires a match of {1}, but a match of {1} ends the run, so this "
 "never holds."
@@ -786,8 +786,8 @@ msgstr ""
 "Nó {0}: requer uma correspondência de {1}, mas uma correspondência de {1} "
 "termina a execução, portanto isso nunca ocorre."
 
-#: src/compare/classifier_pipeline.py:599
-#: tests/unit/test_classifier_pipeline.py:2301
+#: src/compare/classifier_pipeline.py:643
+#: tests/unit/test_classifier_pipeline.py:2312
 msgid ""
 "Node {0}: requires a no-match of {1}, but a no-match of {1} ends the run, so"
 " this never holds."
@@ -795,7 +795,7 @@ msgstr ""
 "Nó {0}: requer que {1} não corresponda, mas um não‑correspondência de {1} "
 "encerra a execução, portanto isso nunca ocorre."
 
-#: src/compare/classifier_pipeline.py:631
+#: src/compare/classifier_pipeline.py:681
 msgid ""
 "Stem-group dedup is on but the run sort order is not '{0}'. Whichever file "
 "of a stem group is reached first is the only one evaluated, so a derivative "
@@ -808,7 +808,7 @@ msgstr ""
 "gerar duplicatas. Defina a ordem de classificação da execução para '{0}' ou "
 "desative a deduplicação de grupos stem."
 
-#: src/compare/classifier_pipeline.py:645
+#: src/compare/classifier_pipeline.py:695
 msgid ""
 "Node {0}: ClassifierRankCondition has inherit_categories=True but the "
 "pipeline has no category map — condition will match nothing."
@@ -816,7 +816,7 @@ msgstr ""
 "Nó {0}: ClassifierRankCondition tem inherit_categories=True, mas o pipeline "
 "não tem mapa de categorias — a condição não corresponderá a nada."
 
-#: src/compare/classifier_pipeline.py:650
+#: src/compare/classifier_pipeline.py:700
 msgid ""
 "Node {0}: AudioClassifierRankCondition has inherit_categories=True but the "
 "pipeline has no category map — condition will match nothing."
@@ -824,17 +824,17 @@ msgstr ""
 "Nó {0}: AudioClassifierRankCondition tem inherit_categories=True, mas o "
 "pipeline não tem mapa de categorias — a condição não corresponderá a nada."
 
-#: src/compare/classifier_pipeline.py:657
+#: src/compare/classifier_pipeline.py:707
 msgid "Node {0}: suffix filter {1} is not in the pipeline's category map."
 msgstr ""
 "Nó {0}: o filtro de sufixo {1} não está no mapa de categorias do pipeline."
 
-#: src/compare/classifier_pipeline.py:664
+#: src/compare/classifier_pipeline.py:714
 msgid "Node {0}: expected suffix {1} is not in the pipeline's category map."
 msgstr ""
 "Nó {0}: o sufixo esperado {1} não está no mapa de categorias do pipeline."
 
-#: src/compare/classifier_pipeline.py:673
+#: src/compare/classifier_pipeline.py:722
 msgid ""
 "Node {0}: similarity band {1}-{2} is very wide — the condition will rarely "
 "fire."
@@ -842,12 +842,12 @@ msgstr ""
 "Nó {0}: banda de similaridade {1}-{2} está muito larga — a condição "
 "raramente será acionada."
 
-#: src/compare/classifier_pipeline.py:693
+#: src/compare/classifier_pipeline.py:742
 #: tests/unit/test_classifier_pipelines_manager.py:92
 msgid "(empty)"
 msgstr "(vazio)"
 
-#: src/compare/classifier_pipeline.py:695
+#: src/compare/classifier_pipeline.py:744
 #: src/compare/classifier_pipeline_conditions.py:61
 #: src/ui/compare/classifier_pipeline_editor_qt.py:72
 #: tests/unit/test_classifier_pipeline.py:1166
@@ -856,82 +856,82 @@ msgstr "(vazio)"
 msgid "Embedding"
 msgstr "Incorporação"
 
-#: src/compare/classifier_pipeline.py:696
+#: src/compare/classifier_pipeline.py:745
 #: src/compare/classifier_pipeline_conditions.py:126
 msgid "ClsRank"
 msgstr "ClsRank"
 
-#: src/compare/classifier_pipeline.py:697
+#: src/compare/classifier_pipeline.py:746
 #: src/compare/classifier_pipeline_conditions.py:190
 msgid "AudioClsRank"
 msgstr "Classificação de áudio"
 
-#: src/compare/classifier_pipeline.py:698
+#: src/compare/classifier_pipeline.py:747
 #: src/compare/classifier_pipeline_conditions.py:216
 #: src/ui/compare/classifier_pipeline_editor_qt.py:74
 msgid "Prototype"
 msgstr "Protótipo"
 
-#: src/compare/classifier_pipeline.py:699
+#: src/compare/classifier_pipeline.py:748
 #: src/ui/compare/classifier_pipeline_editor_qt.py:75
 msgid "Prompt"
 msgstr "Prompt"
 
-#: src/compare/classifier_pipeline.py:700
+#: src/compare/classifier_pipeline.py:749
 msgid "Always"
 msgstr "Sempre"
 
-#: src/compare/classifier_pipeline.py:701
+#: src/compare/classifier_pipeline.py:750
 #: src/ui/compare/classifier_pipeline_editor_qt.py:80
 msgid "Lookahead"
 msgstr "Lookahead"
 
-#: src/compare/classifier_pipeline.py:702
+#: src/compare/classifier_pipeline.py:751
 #: src/compare/classifier_pipeline_conditions.py:365
 msgid "NodeResult"
 msgstr "NodeResult"
 
-#: src/compare/classifier_pipeline.py:703
+#: src/compare/classifier_pipeline.py:752
 #: src/compare/classifier_pipeline_conditions.py:393
 #: src/ui/compare/classifier_pipeline_editor_qt.py:83
 msgid "Composite"
 msgstr "Composto"
 
-#: src/compare/classifier_pipeline.py:704
+#: src/compare/classifier_pipeline.py:753
 #: src/ui/compare/classifier_pipeline_editor_qt.py:84
 msgid "Group"
 msgstr "Grupo"
 
-#: src/compare/classifier_pipeline.py:705
+#: src/compare/classifier_pipeline.py:754
 #: src/compare/classifier_pipeline_conditions.py:698
 msgid "GroupChild"
 msgstr "GroupChild"
 
-#: src/compare/classifier_pipeline.py:713
+#: src/compare/classifier_pipeline.py:762
 msgid "Group ({0}, {1} children)"
 msgstr "Grupo ({0}, {1} nós filhos)"
 
-#: src/compare/classifier_pipeline.py:721
-#: src/compare/classifier_pipeline.py:739
+#: src/compare/classifier_pipeline.py:770
+#: src/compare/classifier_pipeline.py:788
 msgid "(end) → {0}"
 msgstr "(fim) → {0}"
 
-#: src/compare/classifier_pipeline.py:726
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2869
+#: src/compare/classifier_pipeline.py:775
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2904
 #: tests/unit/test_classifier_pipeline.py:1078
 msgid "(no nodes)"
 msgstr "(sem nós)"
 
-#: src/compare/classifier_pipeline.py:734
+#: src/compare/classifier_pipeline.py:783
 msgid "  ({0} of {1} children)"
 msgstr "  ({0} de {1} nós filhos)"
 
-#: src/compare/classifier_pipeline.py:988
-#: src/compare/classifier_pipeline.py:992
+#: src/compare/classifier_pipeline.py:1040
+#: src/compare/classifier_pipeline.py:1044
 msgid "The file does not contain a pipeline."
 msgstr "O arquivo não contém um pipeline."
 
-#: src/compare/classifier_pipeline.py:998
+#: src/compare/classifier_pipeline.py:1050
 msgid "Pipeline {0} could not be read: {1}"
 msgstr "Não foi possível ler o pipeline {0}: {1}"
 
@@ -952,9 +952,9 @@ msgstr ""
 #: src/compare/classifier_pipeline_conditions.py:519
 #: src/ui/compare/classifier_pipeline_editor_qt.py:120
 #: src/ui/compare/classifier_pipeline_editor_qt.py:139
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2380
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2415
 #: src/ui/compare/hf_model_manager_window_qt.py:50
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1102
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1138
 #: tests/ui/test_hf_model_manager_window_detection.py:298
 msgid "(none)"
 msgstr "(nenhuma)"
@@ -1102,13 +1102,14 @@ msgid "Reject"
 msgstr "Rejeitar"
 
 #: src/compare/classifier_pipeline_nodes.py:240
-#: src/compare/pipeline_run_report.py:278
-#: src/compare/pipeline_run_report.py:286
+#: src/compare/pipeline_run_report.py:296
+#: src/compare/pipeline_run_report.py:304
 msgid "(unknown)"
 msgstr "(desconhecido)"
 
 #: src/compare/classifier_pipeline_nodes.py:241
 #: src/compare/classifier_pipeline_nodes.py:246
+#: src/compare/pipeline_post_mortem.py:1494
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
@@ -1121,52 +1122,52 @@ msgstr " → {0}"
 msgid "(no condition)"
 msgstr "(sem condição)"
 
-#: src/compare/classifier_pipeline_runner.py:367
+#: src/compare/classifier_pipeline_runner.py:447
 msgid "Node {0} is disabled — skipped"
 msgstr "Nó {0} está desabilitado — ignorado"
 
-#: src/compare/classifier_pipeline_runner.py:392
+#: src/compare/classifier_pipeline_runner.py:475
 msgid "Seed image is assigned to category '{0}'; GENERATE skipped."
 msgstr ""
 "A imagem de semente está atribuída à categoria '{0}'; GENERATE ignorado."
 
-#: src/compare/classifier_pipeline_runner.py:1073
+#: src/compare/classifier_pipeline_runner.py:1463
 msgid ""
 "Stem {0} matches {1} files (limit {2}) — base stem is not unique enough"
 msgstr ""
 "A raiz {0} corresponde a {1} arquivos (limite {2}) — a raiz base não é única"
 " o suficiente"
 
-#: src/compare/classifier_pipeline_runner.py:1086
+#: src/compare/classifier_pipeline_runner.py:1476
 msgid "{0} files share base stem {1} in the search location"
 msgstr "{0} arquivos compartilham a raiz base {1} no local de pesquisa"
 
-#: src/compare/classifier_pipeline_runner.py:1089
+#: src/compare/classifier_pipeline_runner.py:1479
 msgid " (suffix filter: {0})"
 msgstr " (filtro de sufixos: {0})"
 
-#: src/compare/classifier_pipeline_runner.py:1160
+#: src/compare/classifier_pipeline_runner.py:1550
 msgid "Unrecognised suffix in stem group: {0}"
 msgstr "Sufixo não reconhecido no grupo de raiz de nome: {0}"
 
-#: src/compare/classifier_pipeline_runner.py:1176
+#: src/compare/classifier_pipeline_runner.py:1566
 msgid " — classifier inconclusive"
 msgstr " — classificador inconclusivo"
 
-#: src/compare/classifier_pipeline_runner.py:1182
+#: src/compare/classifier_pipeline_runner.py:1572
 msgid "Cannot determine category of {0}{1}"
 msgstr "Não é possível determinar a categoria de {0}{1}"
 
-#: src/compare/classifier_pipeline_runner.py:1219
+#: src/compare/classifier_pipeline_runner.py:1609
 msgid "{0} inferred as {1} (confidence {2}) — treated as resolved"
 msgstr "{0} inferido como {1} (confiança {2}) — tratado como resolvido"
 
-#: src/compare/classifier_pipeline_runner.py:1525
+#: src/compare/classifier_pipeline_runner.py:1940
 #: src/files/marked_files.py:563
 msgid "Moving"
 msgstr "Movendo"
 
-#: src/compare/classifier_pipeline_runner.py:1525
+#: src/compare/classifier_pipeline_runner.py:1940
 #: src/files/marked_files.py:563
 msgid "Copying"
 msgstr "Copiando"
@@ -1206,28 +1207,28 @@ msgstr ""
 "O filtro de comparação para o classificador \"{0}\" não tem categorias "
 "selecionadas."
 
-#: src/compare/compare_manager.py:1286
+#: src/compare/compare_manager.py:1298
 msgid "No matching groups found"
 msgstr "Nenhum grupo correspondente encontrado"
 
-#: src/compare/compare_manager.py:1288 src/compare/compare_manager.py:1352
-#: src/compare/compare_wrapper.py:892
+#: src/compare/compare_manager.py:1300 src/compare/compare_manager.py:1364
+#: src/compare/compare_wrapper.py:931
 msgid "No Match Found"
 msgstr "Nenhuma correspondência encontrada"
 
-#: src/compare/compare_manager.py:1289
+#: src/compare/compare_manager.py:1301
 msgid "No groups survived the composite filter criteria."
 msgstr "Nenhum grupo atendeu aos critérios de filtro compostos."
 
-#: src/compare/compare_manager.py:1345
+#: src/compare/compare_manager.py:1357
 msgid "{0} matches found (composite search)"
 msgstr "{0} correspondências encontradas (pesquisa composta)"
 
-#: src/compare/compare_manager.py:1350
+#: src/compare/compare_manager.py:1362
 msgid "No matches found"
 msgstr "Nenhum resultado encontrado"
 
-#: src/compare/compare_manager.py:1353
+#: src/compare/compare_manager.py:1365
 msgid "None of the files match the composite search criteria."
 msgstr "Nenhum dos arquivos corresponde aos critérios de pesquisa composta."
 
@@ -1269,53 +1270,53 @@ msgstr ""
 msgid "Overwrite cache"
 msgstr "Substituir a cache"
 
-#: src/compare/compare_wrapper.py:170 src/compare/compare_wrapper.py:173
+#: src/compare/compare_wrapper.py:175 src/compare/compare_wrapper.py:178
 msgid "Invalid mode"
 msgstr "Modo inválido"
 
-#: src/compare/compare_wrapper.py:203 src/compare/compare_wrapper.py:224
+#: src/compare/compare_wrapper.py:208 src/compare/compare_wrapper.py:229
 msgid "Search required"
 msgstr "Procura necessária"
 
-#: src/compare/compare_wrapper.py:203 src/compare/compare_wrapper.py:224
+#: src/compare/compare_wrapper.py:208 src/compare/compare_wrapper.py:229
 msgid "No matches found. Search again to find potential matches."
 msgstr ""
 "Não foram encontradas correspondências. Pesquise novamente para encontrar "
 "possíveis correspondências."
 
-#: src/compare/compare_wrapper.py:325
+#: src/compare/compare_wrapper.py:364
 msgid "Skipped {0} media."
 msgstr "Omitidos {0} mídia."
 
-#: src/compare/compare_wrapper.py:331
+#: src/compare/compare_wrapper.py:370
 msgid "No Unrelated Media"
 msgstr "Sem ficheiros multimédia não relacionados"
 
-#: src/compare/compare_wrapper.py:331
+#: src/compare/compare_wrapper.py:370
 msgid "No unrelated media found."
 msgstr "Nenhum mídia não relacionado encontrado."
 
-#: src/compare/compare_wrapper.py:410
+#: src/compare/compare_wrapper.py:449
 msgid "No Supergroups Found"
 msgstr "Nenhum supergrupo encontrado"
 
-#: src/compare/compare_wrapper.py:421
+#: src/compare/compare_wrapper.py:460
 msgid "Supergroup no longer available"
 msgstr "Supergrupo não disponível"
 
-#: src/compare/compare_wrapper.py:438
+#: src/compare/compare_wrapper.py:477
 msgid "No groups available to purge."
 msgstr "Nenhum grupo disponível para limpar."
 
-#: src/compare/compare_wrapper.py:446
+#: src/compare/compare_wrapper.py:485
 msgid "All groups already have only one file."
 msgstr "Todos os grupos já têm apenas um arquivo."
 
-#: src/compare/compare_wrapper.py:450
+#: src/compare/compare_wrapper.py:489
 msgid "Random Purge"
 msgstr "Purga aleatória"
 
-#: src/compare/compare_wrapper.py:452
+#: src/compare/compare_wrapper.py:491
 msgid ""
 "This will permanently delete {delete_count} of {total_count} files across {group_count} groups, keeping one random file per group.\n"
 "\n"
@@ -1325,59 +1326,59 @@ msgstr ""
 "\n"
 "Esta ação não pode ser desfeita. Continuar?"
 
-#: src/compare/compare_wrapper.py:505
+#: src/compare/compare_wrapper.py:544
 msgid "Purging: group {current} / {total}"
 msgstr "Purgando: grupo {current} / {total}"
 
-#: src/compare/compare_wrapper.py:532 src/compare/compare_wrapper.py:1036
+#: src/compare/compare_wrapper.py:571 src/compare/compare_wrapper.py:1075
 #: src/ui/app_window/sidebar_panel.py:81
 msgid "Set a directory to run comparison."
 msgstr "Definir um diretório para executar a comparação."
 
-#: src/compare/compare_wrapper.py:537
+#: src/compare/compare_wrapper.py:576
 msgid "Random purge complete: {deleted} files deleted, {errors} error(s)."
 msgstr ""
 "Limpeza aleatória concluída: {deleted} arquivos excluídos, {errors} erro(s)."
 
-#: src/compare/compare_wrapper.py:541
+#: src/compare/compare_wrapper.py:580
 msgid "Random purge complete: {deleted} files deleted across {groups} groups."
 msgstr ""
 "Purga aleatória concluída: {deleted} arquivos excluídos em {groups} grupos."
 
-#: src/compare/compare_wrapper.py:560 src/compare/compare_wrapper.py:922
+#: src/compare/compare_wrapper.py:599 src/compare/compare_wrapper.py:961
 msgid "No Groups Found"
 msgstr "Nenhum Grupo Encontrado"
 
-#: src/compare/compare_wrapper.py:593
+#: src/compare/compare_wrapper.py:632
 msgid "No Ungrouped Files"
 msgstr "Nenhum arquivo não agrupado"
 
-#: src/compare/compare_wrapper.py:594
+#: src/compare/compare_wrapper.py:633
 msgid "Every scanned file was placed into a group."
 msgstr "Cada arquivo escaneado foi colocado em um grupo."
 
-#: src/compare/compare_wrapper.py:612
+#: src/compare/compare_wrapper.py:651
 msgid "{0} ungrouped files"
 msgstr "{0} arquivos não agrupados"
 
-#: src/compare/compare_wrapper.py:633
+#: src/compare/compare_wrapper.py:672
 msgid "No More Ungrouped Files"
 msgstr "Não há mais arquivos não agrupados"
 
-#: src/compare/compare_wrapper.py:634
+#: src/compare/compare_wrapper.py:673
 msgid "There are no more ungrouped files remaining."
 msgstr "Não restam mais arquivos não agrupados."
 
-#: src/compare/compare_wrapper.py:668
+#: src/compare/compare_wrapper.py:707
 #: tests/compare/test_direct_display_prevalidation.py:317
 msgid "All media in the group are skipped"
 msgstr "Todas as mídias do grupo são ignoradas"
 
-#: src/compare/compare_wrapper.py:733
+#: src/compare/compare_wrapper.py:772
 msgid " | Supergroup {0}/{1}"
 msgstr " Supergrupo {0}/{1}"
 
-#: src/compare/compare_wrapper.py:801
+#: src/compare/compare_wrapper.py:840
 msgid ""
 "Gathering media data... setup may take a while depending on number of files "
 "involved."
@@ -1385,11 +1386,11 @@ msgstr ""
 "A recolher dados multimédia... A configuração pode demorar algum tempo, "
 "dependendo do número de ficheiros envolvidos."
 
-#: src/compare/compare_wrapper.py:822
+#: src/compare/compare_wrapper.py:861
 msgid "Confirm group run"
 msgstr "Confirmar a execução do grupo"
 
-#: src/compare/compare_wrapper.py:823
+#: src/compare/compare_wrapper.py:862
 msgid ""
 "Search mode detected, please confirm switch to group mode before run. Group "
 "mode will take longer as all media in the base directory are compared."
@@ -1398,67 +1399,67 @@ msgstr ""
 "de grupo antes de iniciar. O modo de grupo demorará mais tempo, uma vez que "
 "todos os ficheiros multimédia no diretório principal serão comparados."
 
-#: src/compare/compare_wrapper.py:830
+#: src/compare/compare_wrapper.py:869
 msgid "Gathering media data for comparison"
 msgstr "Coletando dados de mídia para comparação"
 
-#: src/compare/compare_wrapper.py:837
+#: src/compare/compare_wrapper.py:876
 msgid "Compare filters excluded {0} of {1} files"
 msgstr "Os filtros de comparação excluiram {0} de {1} arquivos"
 
-#: src/compare/compare_wrapper.py:885
+#: src/compare/compare_wrapper.py:924
 msgid "Searching media..."
 msgstr "Pesquisando mídia..."
 
-#: src/compare/compare_wrapper.py:891
+#: src/compare/compare_wrapper.py:930
 msgid "Set a directory and search file or search text."
 msgstr "Definir um diretório e um ficheiro de pesquisa ou texto de pesquisa."
 
-#: src/compare/compare_wrapper.py:892
+#: src/compare/compare_wrapper.py:931
 msgid "None of the files match the search filters with current settings."
 msgstr ""
 "Nenhum dos arquivos corresponde aos filtros de pesquisa com as configurações"
 " atuais."
 
-#: src/compare/compare_wrapper.py:907
+#: src/compare/compare_wrapper.py:946
 msgid "{0} possibly related media found."
 msgstr "{0} mídia provavelmente relacionados foi encontrado."
 
-#: src/compare/compare_wrapper.py:916
+#: src/compare/compare_wrapper.py:955
 msgid "Running media comparisons..."
 msgstr "Realizando comparações com a mídia..."
 
-#: src/compare/compare_wrapper.py:921 src/compare/compare_wrapper.py:941
+#: src/compare/compare_wrapper.py:960 src/compare/compare_wrapper.py:980
 msgid "Set a directory and search file."
 msgstr "Define uma pasta e um ficheiro de pesquisa."
 
-#: src/compare/compare_wrapper.py:922
+#: src/compare/compare_wrapper.py:961
 msgid "None of the files can be grouped with current settings."
 msgstr "Nenhum dos arquivos pode ser agrupado com as configurações atuais."
 
-#: src/compare/compare_wrapper.py:942
+#: src/compare/compare_wrapper.py:981
 msgid "No Duplicates Found"
 msgstr "Nenhum Duplicado Encontrado"
 
-#: src/compare/compare_wrapper.py:942
+#: src/compare/compare_wrapper.py:981
 msgid ""
 "None of the files appear to be duplicates based on the current settings."
 msgstr ""
 "Nenhum dos arquivos parece ser duplicado com base nas configurações atuais."
 
-#: src/compare/compare_wrapper.py:970
+#: src/compare/compare_wrapper.py:1009
 msgid "Stranded Group Members Found"
 msgstr "Encontrados membros de grupos isolados"
 
-#: src/compare/compare_wrapper.py:970
+#: src/compare/compare_wrapper.py:1009
 msgid "Some group members were left stranded by the grouping process."
 msgstr "Alguns membros do grupo ficaram de fora do processo de agrupamento."
 
-#: src/compare/compare_wrapper.py:1026
+#: src/compare/compare_wrapper.py:1065
 msgid "No More Groups"
 msgstr "Sem mais grupos"
 
-#: src/compare/compare_wrapper.py:1027
+#: src/compare/compare_wrapper.py:1066
 msgid ""
 "There are no more media groups remaining for this directory and current "
 "filter settings."
@@ -1533,107 +1534,107 @@ msgstr "Falhou"
 msgid "Interrupted"
 msgstr "Interrompido"
 
-#: src/compare/pipeline_run_report.py:73
+#: src/compare/pipeline_run_report.py:80
 #: tests/unit/test_classifier_pipeline_runner.py:1569
 msgid "Warnings"
 msgstr "Avisos"
 
-#: src/compare/pipeline_run_report.py:74
+#: src/compare/pipeline_run_report.py:81
 #: tests/unit/test_classifier_pipeline_runner.py:1570
 msgid "Notable events"
 msgstr "Eventos notáveis"
 
-#: src/compare/pipeline_run_report.py:75
+#: src/compare/pipeline_run_report.py:82
 msgid "Information"
 msgstr "Informação"
 
-#: src/compare/pipeline_run_report.py:140
-#: src/ui/compare/classifier_pipelines_tab_qt.py:824
+#: src/compare/pipeline_run_report.py:156
+#: src/ui/compare/classifier_pipelines_tab_qt.py:831
 msgid "(no action)"
 msgstr "(nenhuma ação)"
 
-#: src/compare/pipeline_run_report.py:160
+#: src/compare/pipeline_run_report.py:178
 #: tests/unit/test_classifier_pipeline_runner.py:1553
 msgid "Pipeline {0} — run cancelled"
 msgstr "Pipeline {0} — execução cancelada"
 
-#: src/compare/pipeline_run_report.py:163
+#: src/compare/pipeline_run_report.py:181
 #: tests/unit/test_classifier_pipeline_runner.py:1554
 msgid "Pipeline {0} — run complete"
 msgstr "Pipeline {0} — execução concluída"
 
-#: src/compare/pipeline_run_report.py:168
+#: src/compare/pipeline_run_report.py:186
 msgid "Profile: {0}"
 msgstr "Perfil: {0}"
 
-#: src/compare/pipeline_run_report.py:172
+#: src/compare/pipeline_run_report.py:190
 msgid "{0} → {1}"
 msgstr "{0} → {1}"
 
-#: src/compare/pipeline_run_report.py:175
+#: src/compare/pipeline_run_report.py:193
 msgid "Categories: {0}"
 msgstr "Categorias: {0}"
 
-#: src/compare/pipeline_run_report.py:178
+#: src/compare/pipeline_run_report.py:196
 msgid "Directories scanned:"
 msgstr "Diretórios verificados:"
 
-#: src/compare/pipeline_run_report.py:182
+#: src/compare/pipeline_run_report.py:200
 msgid "  {0}  ({1} {2})"
 msgstr "  {0} ({1} {2})"
 
-#: src/compare/pipeline_run_report.py:185
+#: src/compare/pipeline_run_report.py:203
 msgid "file(s)"
 msgstr "arquivo(s)"
 
-#: src/compare/pipeline_run_report.py:191
+#: src/compare/pipeline_run_report.py:209
 msgid "Files evaluated: {0}"
 msgstr "Arquivos avaliados: {0}"
 
-#: src/compare/pipeline_run_report.py:195
+#: src/compare/pipeline_run_report.py:213
 #: tests/unit/test_classifier_pipeline_runner.py:1555
 msgid "Resumed run: {0} file(s) already processed earlier were skipped"
 msgstr ""
 "Execução retomada: {0} arquivo(s) já processado(s) anteriormente foram "
 "ignorados"
 
-#: src/compare/pipeline_run_report.py:200
+#: src/compare/pipeline_run_report.py:218
 msgid "Errors during evaluation: {0}"
 msgstr "Erros durante a avaliação: {0}"
 
-#: src/compare/pipeline_run_report.py:204
+#: src/compare/pipeline_run_report.py:222
 msgid "Actions taken:"
 msgstr "Ações tomadas:"
 
-#: src/compare/pipeline_run_report.py:212
+#: src/compare/pipeline_run_report.py:230
 msgid "  {0}× {1}"
 msgstr "  {0}× {1}"
 
-#: src/compare/pipeline_run_report.py:220
+#: src/compare/pipeline_run_report.py:238
 msgid "Generations queued: {0} ({1})"
 msgstr "Gerações na fila: {0} ({1})"
 
-#: src/compare/pipeline_run_report.py:223
+#: src/compare/pipeline_run_report.py:241
 msgid "Generations queued: {0}"
 msgstr "Gerações na fila: {0}"
 
-#: src/compare/pipeline_run_report.py:233
+#: src/compare/pipeline_run_report.py:251
 #: tests/unit/test_pipeline_decision_record.py:288
 #: tests/unit/test_pipeline_decision_record.py:294
 msgid "Decision records captured: {0}"
 msgstr "Registros de decisões capturados: {0}"
 
-#: src/compare/pipeline_run_report.py:271
+#: src/compare/pipeline_run_report.py:289
 #: tests/unit/test_classifier_pipeline_runner.py:1619
 msgid "  {0} ({1} file(s))"
 msgstr "  {0} ({1} arquivo(s))"
 
-#: src/compare/pipeline_run_report.py:276
+#: src/compare/pipeline_run_report.py:294
 #: tests/unit/test_classifier_pipeline_runner.py:1590
 msgid "  [{0}] — {1} files"
 msgstr "  [{0}] — {1} arquivos"
 
-#: src/compare/pipeline_run_report.py:307
+#: src/compare/pipeline_run_report.py:325
 msgid "      · … and {0} more"
 msgstr "      · … e mais {0}"
 
@@ -1660,16 +1661,16 @@ msgstr "O pipeline '{0}' não existe mais."
 
 #: src/files/file_browser.py:289 src/files/file_browser.py:303
 #: src/files/file_browser.py:315 src/ui/app_window/app_window.py:1061
-#: src/ui/app_window/media_navigator.py:145
-#: src/ui/app_window/media_navigator.py:193
+#: src/ui/app_window/media_navigator.py:149
+#: src/ui/app_window/media_navigator.py:197
 msgid " (try setting recursive to True)"
 msgstr " (tente definir recursivo como Verdadeiro)"
 
 #: src/files/file_browser.py:290 src/files/file_browser.py:304
 #: src/files/file_browser.py:316 src/files/file_browser.py:393
 #: src/ui/app_window/app_window.py:1063
-#: src/ui/app_window/media_navigator.py:147
-#: src/ui/app_window/media_navigator.py:195
+#: src/ui/app_window/media_navigator.py:151
+#: src/ui/app_window/media_navigator.py:199
 msgid "No files found for current browsing settings."
 msgstr ""
 "Não foram encontrados ficheiros para as definições de navegação actuais."
@@ -1728,7 +1729,7 @@ msgid "Improve image"
 msgstr "Melhorar imagem"
 
 #: src/files/file_interceptor_rule.py:85
-#: src/ui/files/file_actions_window_qt.py:362 src/ui/help_and_config_qt.py:288
+#: src/ui/files/file_actions_window_qt.py:370 src/ui/help_and_config_qt.py:289
 #: src/ui/image/media_details.py:450
 msgid "Convert to JPG"
 msgstr "Converter em JPG"
@@ -1814,8 +1815,8 @@ msgstr "Removendo arquivo: {0}"
 #: src/files/marked_files.py:304 src/files/marked_files.py:310
 #: src/files/marked_files.py:321 src/ui/app_window/app_window.py:1385
 #: src/ui/app_window/search_controller.py:652
-#: src/ui/app_window/search_controller.py:711
-#: src/ui/app_window/search_controller.py:788
+#: src/ui/app_window/search_controller.py:734
+#: src/ui/app_window/search_controller.py:811
 msgid "Warning"
 msgstr "Atenção"
 
@@ -1923,14 +1924,14 @@ msgstr ""
 "Cancelar — {3} todos os {0} arquivo(s) de volta ao local original."
 
 #: src/files/marked_files.py:515 src/files/marked_files.py:1145
-#: src/ui/files/file_actions_window_qt.py:251
-#: src/ui/files/file_actions_window_qt.py:260
+#: src/ui/files/file_actions_window_qt.py:259
+#: src/ui/files/file_actions_window_qt.py:268
 msgid "Moved"
 msgstr "Movido"
 
 #: src/files/marked_files.py:515 src/files/marked_files.py:1145
-#: src/ui/files/file_actions_window_qt.py:252
-#: src/ui/files/file_actions_window_qt.py:261
+#: src/ui/files/file_actions_window_qt.py:260
+#: src/ui/files/file_actions_window_qt.py:269
 msgid "Copied"
 msgstr "Copiado"
 
@@ -2115,7 +2116,7 @@ msgstr "A criação de PDF requer o pacote pypdfium2"
 
 #: src/files/pdf_creator.py:173 src/ui/files/marked_file_mover_qt.py:353
 msgid "Diff PDFs"
-msgstr "Diferença entre PDFs"
+msgstr "Comparar PDFs"
 
 #: src/files/pdf_creator.py:174
 msgid "Please mark exactly 2 files."
@@ -2157,34 +2158,34 @@ msgstr "Criado PDF de diff: {0}"
 msgid "diff-pdf did not create an output file."
 msgstr "o diff-pdf não criou um arquivo de saída"
 
-#: src/files/related_image.py:86
+#: src/files/related_image.py:85
 msgid "Suffix must be 1–8 alphanumeric characters (letters and digits only)."
 msgstr ""
 "O sufixo deve ter 1–8 caracteres alfanuméricos (apenas letras e dígitos)."
 
-#: src/files/related_image.py:88
+#: src/files/related_image.py:87
 msgid "Suffix must not be purely numeric."
 msgstr "O sufixo não deve ser puramente numérico."
 
-#: src/files/related_image.py:366 src/ui/image/media_details.py:1582
+#: src/files/related_image.py:463 src/ui/image/media_details.py:1582
 #: tests/unit/test_downstream_image_matching.py:425
 msgid " (Exact Match Not Found)"
 msgstr " (Correspondência exacta não encontrada)"
 
-#: src/files/related_image.py:368 src/ui/image/media_details.py:1573
+#: src/files/related_image.py:465 src/ui/image/media_details.py:1573
 msgid "(No related image found)"
 msgstr "(Nenhuma imagem relacionada encontrada)"
 
-#: src/files/related_image.py:416 src/files/related_image.py:425
+#: src/files/related_image.py:513 src/files/related_image.py:522
 msgid "{0} downstream image(s) found."
 msgstr "{0} imagem(ns) a jusante encontrada(s)."
 
-#: src/files/related_image.py:420
+#: src/files/related_image.py:517
 msgid "{0} (cached) downstream image(s) found."
 msgstr "{0} (em cache) imagem(ns) a jusante encontrada(s)."
 
-#: src/files/related_image.py:430
-#: src/ui/app_window/file_marks_controller.py:416
+#: src/files/related_image.py:527
+#: src/ui/app_window/file_marks_controller.py:418
 msgid "No downstream related images found in"
 msgstr "Não foram encontradas imagens relacionadas com o downstream em"
 
@@ -2214,12 +2215,12 @@ msgstr ""
 msgid "pip install cairosvg"
 msgstr "pip install cairosvg"
 
-#: src/image/frame_cache.py:828
+#: src/image/frame_cache.py:844
 msgid "Unable to render ePub: pyppeteer and pypdfium2 are required"
 msgstr ""
 "Não foi possível renderizar ePub: pyppeteer e pypdfium2 são necessários"
 
-#: src/image/frame_cache.py:1051 src/utils/constants.py:464
+#: src/image/frame_cache.py:1067 src/utils/constants.py:464
 #: tests/unit/test_constants.py:93
 msgid "ePub"
 msgstr "ePub"
@@ -2279,39 +2280,39 @@ msgstr ""
 "considerada pouco confiável."
 
 #: src/image/selection_reapply.py:42
-#: src/ui/files/file_actions_window_qt.py:367
+#: src/ui/files/file_actions_window_qt.py:375
 msgid "Crop"
 msgstr "Cortar"
 
 #: src/image/selection_reapply.py:43
-#: src/ui/files/file_actions_window_qt.py:368
+#: src/ui/files/file_actions_window_qt.py:376
 msgid "Crop (Freeform)"
 msgstr "Cortar (Forma livre)"
 
 #: src/image/selection_reapply.py:44
-#: src/ui/files/file_actions_window_qt.py:369
-#: tests/ui/test_context_menu_builder.py:233
+#: src/ui/files/file_actions_window_qt.py:377
+#: tests/ui/test_context_menu_builder.py:235
 msgid "Box"
 msgstr "Caixa"
 
 #: src/image/selection_reapply.py:45
-#: src/ui/files/file_actions_window_qt.py:370
-#: tests/ui/test_context_menu_builder.py:226
+#: src/ui/files/file_actions_window_qt.py:378
+#: tests/ui/test_context_menu_builder.py:228
 msgid "Box (Freeform)"
 msgstr "Caixa (Livre)"
 
 #: src/image/selection_reapply.py:46
-#: src/ui/files/file_actions_window_qt.py:371
+#: src/ui/files/file_actions_window_qt.py:379
 msgid "Background Box"
 msgstr "Caixa de fundo"
 
 #: src/image/selection_reapply.py:47
-#: src/ui/files/file_actions_window_qt.py:372
+#: src/ui/files/file_actions_window_qt.py:380
 #: tests/unit/test_selection_reapply.py:60
 msgid "Background Box (Freeform)"
 msgstr "Caixa de fundo (Forma livre)"
 
-#: src/image/video_ops.py:688 src/image/video_ops.py:802
+#: src/image/video_ops.py:687 src/image/video_ops.py:801
 #: src/ui/app_window/file_ops_controller.py:721
 #: src/ui/app_window/file_ops_controller.py:767
 #: src/ui/app_window/file_ops_controller.py:815
@@ -2319,55 +2320,55 @@ msgstr "Caixa de fundo (Forma livre)"
 msgid "Not a video file"
 msgstr "Não é um ficheiro de vídeo"
 
-#: src/image/video_ops.py:691 src/image/video_ops.py:805
+#: src/image/video_ops.py:690 src/image/video_ops.py:804
 #: tests/unit/test_cut_video.py:130 tests/unit/test_mute_audio.py:105
 msgid "ffmpeg not found on PATH"
 msgstr "ffmpeg não encontrado no PATH"
 
-#: src/image/video_ops.py:694 tests/unit/test_cut_video.py:136
+#: src/image/video_ops.py:693 tests/unit/test_cut_video.py:136
 msgid "Cut position must be after the start of the video"
 msgstr "A posição de corte deve ser após o início do vídeo"
 
-#: src/image/video_ops.py:696 tests/unit/test_cut_video.py:142
+#: src/image/video_ops.py:695 tests/unit/test_cut_video.py:142
 msgid "Cut position must be before the end of the video"
 msgstr "A posição de corte deve ser antes do fim do vídeo"
 
-#: src/image/video_ops.py:701 src/image/video_ops.py:815
+#: src/image/video_ops.py:700 src/image/video_ops.py:814
 msgid "Output path must differ from the source file"
 msgstr "O caminho de saída deve ser diferente do arquivo de origem"
 
-#: src/image/video_ops.py:703 src/image/video_ops.py:817
+#: src/image/video_ops.py:702 src/image/video_ops.py:816
 msgid "Output file already exists: {0}"
 msgstr "O arquivo de saída já existe: {0}"
 
-#: src/image/video_ops.py:748
+#: src/image/video_ops.py:747
 msgid "ffmpeg timed out while cutting video"
 msgstr "o tempo limite do ffmpeg expirou ao cortar o vídeo"
 
-#: src/image/video_ops.py:750 src/image/video_ops.py:846
+#: src/image/video_ops.py:749 src/image/video_ops.py:845
 msgid "Failed to run ffmpeg: {0}"
 msgstr "Falha ao executar ffmpeg: {0}"
 
-#: src/image/video_ops.py:808 tests/unit/test_mute_audio.py:113
+#: src/image/video_ops.py:807 tests/unit/test_mute_audio.py:113
 msgid "Mute range must start at or after the beginning of the video"
 msgstr ""
 "O intervalo de silenciamento deve começar no início ou após o início do "
 "vídeo"
 
-#: src/image/video_ops.py:810 tests/unit/test_mute_audio.py:120
+#: src/image/video_ops.py:809 tests/unit/test_mute_audio.py:120
 #: tests/unit/test_mute_audio.py:126
 msgid "Mute range end must be after its start"
 msgstr "O final do intervalo de silêncio deve estar após o início"
 
-#: src/image/video_ops.py:844
+#: src/image/video_ops.py:843
 msgid "ffmpeg timed out while muting audio"
 msgstr "ffmpeg excedeu o tempo limite ao silenciar o áudio"
 
-#: src/image/video_ops.py:1014
+#: src/image/video_ops.py:1013
 msgid "Video ({0})"
 msgstr "Vídeo ({0})"
 
-#: src/image/video_ops.py:1014 src/ui/image/media_details.py:617
+#: src/image/video_ops.py:1013 src/ui/image/media_details.py:617
 #: src/utils/constants.py:460
 msgid "Video"
 msgstr "Vídeo"
@@ -2409,10 +2410,10 @@ msgstr "Navegação"
 #: src/ui/help_and_config_qt.py:103 src/ui/help_and_config_qt.py:115
 #: src/ui/help_and_config_qt.py:126 src/ui/help_and_config_qt.py:139
 #: src/ui/help_and_config_qt.py:149 src/ui/help_and_config_qt.py:160
-#: src/ui/help_and_config_qt.py:177 src/ui/help_and_config_qt.py:190
-#: src/ui/help_and_config_qt.py:206 src/ui/help_and_config_qt.py:214
-#: src/ui/help_and_config_qt.py:255 src/ui/help_and_config_qt.py:278
-#: src/ui/help_and_config_qt.py:316
+#: src/ui/help_and_config_qt.py:178 src/ui/help_and_config_qt.py:191
+#: src/ui/help_and_config_qt.py:207 src/ui/help_and_config_qt.py:215
+#: src/ui/help_and_config_qt.py:256 src/ui/help_and_config_qt.py:279
+#: src/ui/help_and_config_qt.py:317
 msgid "Command"
 msgstr "Comando"
 
@@ -2420,10 +2421,10 @@ msgstr "Comando"
 #: src/ui/help_and_config_qt.py:103 src/ui/help_and_config_qt.py:115
 #: src/ui/help_and_config_qt.py:126 src/ui/help_and_config_qt.py:139
 #: src/ui/help_and_config_qt.py:149 src/ui/help_and_config_qt.py:160
-#: src/ui/help_and_config_qt.py:177 src/ui/help_and_config_qt.py:190
-#: src/ui/help_and_config_qt.py:206 src/ui/help_and_config_qt.py:214
-#: src/ui/help_and_config_qt.py:255 src/ui/help_and_config_qt.py:278
-#: src/ui/help_and_config_qt.py:316
+#: src/ui/help_and_config_qt.py:178 src/ui/help_and_config_qt.py:191
+#: src/ui/help_and_config_qt.py:207 src/ui/help_and_config_qt.py:215
+#: src/ui/help_and_config_qt.py:256 src/ui/help_and_config_qt.py:279
+#: src/ui/help_and_config_qt.py:317
 msgid "Description"
 msgstr "Descrição"
 
@@ -2455,7 +2456,7 @@ msgstr "Mostrar o grupo anterior/próximo"
 msgid "Show previous/next supergroup"
 msgstr "Mostrar supergrupo anterior/próximo"
 
-#: src/ui/files/file_actions_window_qt.py:476 src/ui/help_and_config_qt.py:113
+#: src/ui/files/file_actions_window_qt.py:488 src/ui/help_and_config_qt.py:113
 msgid "View"
 msgstr "Ver"
 
@@ -2607,7 +2608,7 @@ msgstr "Definir marcas actuais a partir da lista de marcas anteriores"
 msgid "Set marks from downstream related images"
 msgstr "Definir marcas de imagens relacionadas a jusante"
 
-#: src/ui/files/related_images_window_qt.py:93
+#: src/ui/files/related_images_window_qt.py:97
 #: src/ui/help_and_config_qt.py:168
 msgid "Mark sources with downstream files in current directory"
 msgstr "Marcar fontes com arquivos downstream no diretório atual"
@@ -2623,198 +2624,198 @@ msgstr ""
 "Definir marcas das imagens relacionadas a jusante em todas as janelas "
 "abertas"
 
-#: src/ui/help_and_config_qt.py:171
+#: src/ui/help_and_config_qt.py:172
 msgid "Run hotkey marks action"
 msgstr "Executar marca de atalho"
 
-#: src/ui/help_and_config_qt.py:172
+#: src/ui/help_and_config_qt.py:173
 msgid "Run hotkey marks action (shift variant)"
 msgstr "Tecla de atalho de marcação de ação de execução (variante de shift)"
 
-#: src/ui/help_and_config_qt.py:175
+#: src/ui/help_and_config_qt.py:176
 msgid "Marks Actions"
 msgstr "Ações de marcas"
 
-#: src/ui/help_and_config_qt.py:178
+#: src/ui/help_and_config_qt.py:179
 msgid "Run previous marks action"
 msgstr "Executar ação anterior em marcas"
 
-#: src/ui/help_and_config_qt.py:179
+#: src/ui/help_and_config_qt.py:180
 msgid "Run penultimate marks action"
 msgstr "Executar a penúltima ação em marcas"
 
-#: src/ui/help_and_config_qt.py:180
+#: src/ui/help_and_config_qt.py:181
 msgid "Run third-most-recent marks action"
 msgstr "Executar a terceira mais recente ação de marcar"
 
-#: src/ui/help_and_config_qt.py:181
+#: src/ui/help_and_config_qt.py:182
 msgid "Run permanent marks action"
 msgstr "Executar uma ação permanente nas marcas"
 
-#: src/ui/app_window/file_marks_controller.py:291
-#: src/ui/help_and_config_qt.py:182
+#: src/ui/app_window/file_marks_controller.py:293
+#: src/ui/help_and_config_qt.py:183
 msgid "Run file action set"
 msgstr "Executar conjunto de ações de arquivo"
 
-#: src/ui/help_and_config_qt.py:183
+#: src/ui/help_and_config_qt.py:184
 msgid "Undo previous marks changes"
 msgstr "Desfazer as alterações das marcas anteriores"
 
-#: src/ui/help_and_config_qt.py:184
+#: src/ui/help_and_config_qt.py:185
 msgid "Undo last marked files move"
 msgstr "Desfazer a última movimentação de arquivos marcados"
 
-#: src/ui/help_and_config_qt.py:185
+#: src/ui/help_and_config_qt.py:186
 msgid "Create interpolation GIF from marked files"
 msgstr "Criar GIF de interpolação a partir de arquivos marcados"
 
-#: src/ui/help_and_config_qt.py:188
+#: src/ui/help_and_config_qt.py:189
 msgid "File Operations"
 msgstr "Operações de arquivo"
 
-#: src/ui/app_window/sidebar_panel.py:357 src/ui/help_and_config_qt.py:191
+#: src/ui/app_window/sidebar_panel.py:357 src/ui/help_and_config_qt.py:192
 msgid "Open media location"
 msgstr "Abrir localização de mídia"
 
-#: src/ui/help_and_config_qt.py:192
+#: src/ui/help_and_config_qt.py:193
 msgid "Open image in GIMP"
 msgstr "Abrir imagem no GIMP"
 
-#: src/ui/help_and_config_qt.py:193
+#: src/ui/help_and_config_qt.py:194
 msgid "Hide current media"
 msgstr "Ocultar a mídia atual"
 
-#: src/ui/help_and_config_qt.py:194
+#: src/ui/help_and_config_qt.py:195
 msgid "Clear all hidden media"
 msgstr "Limpar toda mídia oculta"
 
-#: src/ui/help_and_config_qt.py:195
+#: src/ui/help_and_config_qt.py:196
 msgid "Run refacdir"
 msgstr "Executar o refacdir"
 
-#: src/ui/help_and_config_qt.py:196
+#: src/ui/help_and_config_qt.py:197
 msgid "Capture screenshot or copy PDF/SVG/HTML image"
 msgstr "Capturar captura de tela ou copiar imagem PDF/SVG/HTML"
 
-#: src/ui/help_and_config_qt.py:197
+#: src/ui/help_and_config_qt.py:198
 msgid "Delete media (or marked file group if marks window selected)"
 msgstr ""
 "Excluir mídia (ou grupo de arquivos marcados se a janela de marcas estiver "
 "selecionada)"
 
-#: src/ui/help_and_config_qt.py:198
+#: src/ui/help_and_config_qt.py:199
 msgid "Delete current base directory and all contents"
 msgstr "Eliminar o diretório base atual e todo o seu conteúdo"
 
-#: src/ui/help_and_config_qt.py:199
+#: src/ui/help_and_config_qt.py:200
 msgid "Interactive crop"
 msgstr "Recorte interativo"
 
-#: src/ui/help_and_config_qt.py:200
+#: src/ui/help_and_config_qt.py:201
 msgid "Interactive box"
 msgstr "Caixa interativa"
 
-#: src/ui/help_and_config_qt.py:201
+#: src/ui/help_and_config_qt.py:202
 msgid "Reapply last crop/box selection to current media"
 msgstr "Reaplicar a última seleção de corte/caixa à mídia atual"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2053
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2070
 #: src/ui/compare/classifier_pipelines_tab_qt.py:212
-#: src/ui/help_and_config_qt.py:204 src/utils/constants.py:589
+#: src/ui/help_and_config_qt.py:205 src/utils/constants.py:589
 #: tests/ui/test_classifier_pipelines_tab_qt.py:148
 msgid "Prevalidation"
 msgstr "Pré-validação"
 
-#: src/ui/help_and_config_qt.py:207
+#: src/ui/help_and_config_qt.py:208
 msgid "Run content filters for all files in the current directory"
 msgstr ""
 "Executar filtros de conteúdo para todos os ficheiros no diretório atual"
 
-#: src/ui/help_and_config_qt.py:208
+#: src/ui/help_and_config_qt.py:209
 msgid "Toggle content filters"
 msgstr "Alternar os filtros de conteúdo"
 
-#: src/ui/help_and_config_qt.py:209
+#: src/ui/help_and_config_qt.py:210
 msgid "Toggle extra debug logging"
 msgstr "Alternar registro de depuração extra"
 
-#: src/ui/help_and_config_qt.py:212
+#: src/ui/help_and_config_qt.py:213
 msgid "Window Management"
 msgstr "Gerenciamento de janelas"
 
-#: src/ui/help_and_config_qt.py:215
+#: src/ui/help_and_config_qt.py:216
 msgid "Quit"
 msgstr "Sair"
 
-#: src/ui/help_and_config_qt.py:216
+#: src/ui/help_and_config_qt.py:217
 msgid "Cycle to next window"
 msgstr "Alternar para a janela seguinte"
 
-#: src/ui/help_and_config_qt.py:217
+#: src/ui/help_and_config_qt.py:218
 msgid "Cycle to previous window"
 msgstr "Alternar para a janela anterior"
 
-#: src/ui/help_and_config_qt.py:218
+#: src/ui/help_and_config_qt.py:219
 msgid "Close secondary window"
 msgstr "Fechar janela secundária"
 
-#: src/ui/help_and_config_qt.py:219
+#: src/ui/help_and_config_qt.py:220
 msgid "Open new compare window"
 msgstr "Abrir nova janela de comparação"
 
-#: src/ui/help_and_config_qt.py:220
+#: src/ui/help_and_config_qt.py:221
 msgid "Open Go to file window"
 msgstr "Abrir a janela Ir para o ficheiro"
 
-#: src/ui/help_and_config_qt.py:221
+#: src/ui/help_and_config_qt.py:222
 msgid "Open Go to file window with current media"
 msgstr "Abrir janela Ir para arquivo com mídia atual"
 
-#: src/ui/help_and_config_qt.py:222
+#: src/ui/help_and_config_qt.py:223
 msgid "Open Favorites window"
 msgstr "Abrir a janela dos Favoritos"
 
-#: src/ui/help_and_config_qt.py:223
+#: src/ui/help_and_config_qt.py:224
 msgid "Open marks action history window"
 msgstr "Abrir marcas na janela do histórico de acções"
 
-#: src/ui/help_and_config_qt.py:224
+#: src/ui/help_and_config_qt.py:225
 msgid "Open marks window"
 msgstr "Abrir janela de marcas"
 
-#: src/ui/help_and_config_qt.py:225
+#: src/ui/help_and_config_qt.py:226
 msgid "Open marks window (no GUI)"
 msgstr "Abrir a janela de marcas (sem interface gráfica)"
 
-#: src/ui/help_and_config_qt.py:226
+#: src/ui/help_and_config_qt.py:227
 msgid "Open content filters window"
 msgstr "Abrir a janela de filtros de conteúdo"
 
-#: src/ui/help_and_config_qt.py:227
+#: src/ui/help_and_config_qt.py:228
 msgid "Open security configuration window"
 msgstr "Abrir a janela de configuração da segurança"
 
-#: src/ui/help_and_config_qt.py:228
+#: src/ui/help_and_config_qt.py:229
 msgid "Open type configuration window"
 msgstr "Abrir a janela de configuração do tipo"
 
-#: src/ui/help_and_config_qt.py:229
+#: src/ui/help_and_config_qt.py:230
 msgid "Open compare settings window"
 msgstr "Abrir janela de configurações de comparação"
 
-#: src/ui/help_and_config_qt.py:230
+#: src/ui/help_and_config_qt.py:231
 msgid "Open model manager window"
 msgstr "Abrir janela do gerenciador de modelos"
 
-#: src/ui/help_and_config_qt.py:231
+#: src/ui/help_and_config_qt.py:232
 msgid "Open directory notes window"
 msgstr "Abrir janela de notas do diretório"
 
-#: src/ui/help_and_config_qt.py:236
+#: src/ui/help_and_config_qt.py:237
 msgid "Move Marks Window Shortcuts"
 msgstr "Atalhos da janela «Marcações de deslocamento»"
 
-#: src/ui/help_and_config_qt.py:239
+#: src/ui/help_and_config_qt.py:240
 msgid ""
 "These shortcuts apply when the Move Marks dialog has keyboard focus (Ctrl+M "
 "full window, or Ctrl+K minimal). They take priority over the same keys in "
@@ -2825,11 +2826,11 @@ msgstr ""
 "Enquanto esta caixa de diálogo estiver ativa, estes atalhos têm prioridade "
 "sobre as teclas correspondentes na janela principal."
 
-#: src/ui/help_and_config_qt.py:256
+#: src/ui/help_and_config_qt.py:257
 msgid "Close Move Marks window"
 msgstr "Fechar a janela «Marcações de deslocamento»"
 
-#: src/ui/help_and_config_qt.py:257
+#: src/ui/help_and_config_qt.py:258
 msgid ""
 "Move marked files to inferred target (filtered row, filter text, or last "
 "used)"
@@ -2837,130 +2838,130 @@ msgstr ""
 "Mova os arquivos marcados para o destino inferido (linha filtrada, texto de "
 "filtro ou último utilizado)"
 
-#: src/ui/help_and_config_qt.py:258
+#: src/ui/help_and_config_qt.py:259
 msgid "Copy marked files instead of move"
 msgstr "Copiar arquivos marcados em vez de mover"
 
-#: src/ui/help_and_config_qt.py:259
+#: src/ui/help_and_config_qt.py:260
 msgid "Choose destination folder, then move or copy"
 msgstr "Escolha pasta de destino, em seguida, mova ou copie"
 
-#: src/ui/help_and_config_qt.py:260
+#: src/ui/help_and_config_qt.py:261
 msgid "Move or copy using the penultimate marks action target"
 msgstr "Mover ou copiar utilizando as marcas de ação do penúltimo alvo"
 
-#: src/ui/help_and_config_qt.py:261 src/ui/help_and_config_qt.py:270
+#: src/ui/help_and_config_qt.py:262 src/ui/help_and_config_qt.py:271
 msgid "Delete all marked files"
 msgstr "Excluir todos os arquivos marcados"
 
-#: src/ui/help_and_config_qt.py:262
+#: src/ui/help_and_config_qt.py:263
 msgid "Arm permanent mark target (next Move/Copy sets the permanent action)"
 msgstr ""
 "Ativar o alvo da marca permanente (a próxima ação «Mover/Copiar» define a "
 "ação permanente)"
 
-#: src/ui/help_and_config_qt.py:263
+#: src/ui/help_and_config_qt.py:264
 msgid "Sort filtered target directories by CLIP embedding (GUI mode only)"
 msgstr ""
 "Ordenar os diretórios de destino filtrados por incorporação CLIP (apenas no "
 "modo GUI)"
 
-#: src/ui/help_and_config_qt.py:264
+#: src/ui/help_and_config_qt.py:265
 msgid "Open hotkey actions configuration (password)"
 msgstr "Abrir configuração de ações de atalho de teclado (senha)"
 
-#: src/ui/help_and_config_qt.py:265
+#: src/ui/help_and_config_qt.py:266
 msgid "Rotate the filtered target list in chunks"
 msgstr "Rotacionar a lista de destino filtrada em lotes"
 
-#: src/ui/help_and_config_qt.py:266
+#: src/ui/help_and_config_qt.py:267
 msgid "Rotate the filtered target list one row (GUI updates the list)"
 msgstr ""
 "Rote a lista de alvos filtrados uma linha (a interface gráfica atualiza a "
 "lista)"
 
-#: src/ui/help_and_config_qt.py:267
+#: src/ui/help_and_config_qt.py:268
 msgid "Remove last character from target name filter"
 msgstr "Remova o último caractere do filtro de nome do alvo"
 
-#: src/ui/help_and_config_qt.py:268
+#: src/ui/help_and_config_qt.py:269
 msgid "Letter keys"
 msgstr "Teclas de letras"
 
-#: src/ui/help_and_config_qt.py:268
+#: src/ui/help_and_config_qt.py:269
 msgid "Filter target directories by name (both window modes)"
 msgstr "Filtrar diretórios alvo por nome (ambas as formas de janela)"
 
-#: src/ui/help_and_config_qt.py:269
+#: src/ui/help_and_config_qt.py:270
 msgid "Test marked files in directory (use Ctrl/Alt/Shift for variants)"
 msgstr ""
 "Teste os ficheiros marcados no diretório (use as teclas Ctrl/Alt/Shift para "
 "as variantes)"
 
-#: src/ui/help_and_config_qt.py:275
+#: src/ui/help_and_config_qt.py:276
 msgid "Image Details Shortcuts"
 msgstr "Detalhes da imagem Atalhos"
 
-#: src/ui/help_and_config_qt.py:279 src/ui/image/media_details.py:429
+#: src/ui/help_and_config_qt.py:280 src/ui/image/media_details.py:429
 #: tests/ui/test_media_details.py:372
 msgid "Crop Image (Smart Detect)"
 msgstr "Recortar a Imagem (Detecção Inteligente)"
 
-#: src/ui/help_and_config_qt.py:280 src/ui/image/media_details.py:425
+#: src/ui/help_and_config_qt.py:281 src/ui/image/media_details.py:425
 #: tests/ui/test_media_details.py:371
 msgid "Rotate Image Left"
 msgstr "Rodar imagem à esquerda"
 
-#: src/ui/help_and_config_qt.py:281 src/ui/image/media_details.py:426
+#: src/ui/help_and_config_qt.py:282 src/ui/image/media_details.py:426
 msgid "Rotate Image Right"
 msgstr "Rodar imagem à direita"
 
-#: src/ui/help_and_config_qt.py:282 src/ui/image/media_details.py:430
+#: src/ui/help_and_config_qt.py:283 src/ui/image/media_details.py:430
 msgid "Enhance Image"
 msgstr "Melhorar a Imagem"
 
-#: src/ui/files/file_actions_window_qt.py:365 src/ui/help_and_config_qt.py:283
+#: src/ui/files/file_actions_window_qt.py:373 src/ui/help_and_config_qt.py:284
 #: src/ui/image/media_details.py:433
 msgid "Random Crop"
 msgstr "Recorte Aleatório"
 
-#: src/ui/help_and_config_qt.py:284
+#: src/ui/help_and_config_qt.py:285
 msgid "Randomly Modify Image"
 msgstr "Modificar imagem aleatoriamente"
 
-#: src/ui/help_and_config_qt.py:285 src/ui/image/media_details.py:441
+#: src/ui/help_and_config_qt.py:286 src/ui/image/media_details.py:441
 msgid "Flip Image Horizontally"
 msgstr "Inverter a Imagem Horizontalmente"
 
-#: src/ui/help_and_config_qt.py:286 src/ui/image/media_details.py:442
+#: src/ui/help_and_config_qt.py:287 src/ui/image/media_details.py:442
 msgid "Flip Image Vertically"
 msgstr "Inverter a Imagem Verticalmente"
 
-#: src/ui/help_and_config_qt.py:287 src/ui/image/media_details.py:449
+#: src/ui/help_and_config_qt.py:288 src/ui/image/media_details.py:449
 msgid "Copy Without EXIF"
 msgstr "Copiar sem EXIF"
 
-#: src/ui/help_and_config_qt.py:289 src/ui/image/media_details.py:453
+#: src/ui/help_and_config_qt.py:290 src/ui/image/media_details.py:453
 msgid "Show Metadata"
 msgstr "Mostrar metadados"
 
-#: src/ui/help_and_config_qt.py:290 src/ui/image/media_details.py:463
+#: src/ui/help_and_config_qt.py:291 src/ui/image/media_details.py:463
 msgid "Open Related Image"
 msgstr "Abrir imagem relacionada"
 
 #: src/ui/app_window/context_menu_builder.py:123
-#: src/ui/help_and_config_qt.py:291 src/ui/image/media_details.py:482
+#: src/ui/help_and_config_qt.py:292 src/ui/image/media_details.py:482
 #: src/ui/image/temp_media_window.py:244 src/utils/constants.py:714
 #: tests/ui/test_context_menu_builder.py:67
 msgid "Run Image Generation"
 msgstr "Executar a Geração de Imagens"
 
-#: src/ui/help_and_config_qt.py:292 src/ui/image/media_details.py:486
+#: src/ui/help_and_config_qt.py:293 src/ui/image/media_details.py:486
 #: src/utils/constants.py:375
 msgid "Redo Prompt"
 msgstr "Refazer o prompt"
 
-#: src/ui/help_and_config_qt.py:296
+#: src/ui/help_and_config_qt.py:297
 msgid ""
 "Note: Using Ctrl instead of Shift marks the created file and opens the marks"
 " window without GUI."
@@ -2968,394 +2969,394 @@ msgstr ""
 "Nota: Usar Ctrl em vez de Shift marca o ficheiro criado e abre a janela de "
 "marcas sem GUI."
 
-#: src/ui/help_and_config_qt.py:313
+#: src/ui/help_and_config_qt.py:314
 msgid "Go To File Shortcuts"
 msgstr "Ir para atalhos de ficheiros"
 
-#: src/ui/files/go_to_file_qt.py:176 src/ui/help_and_config_qt.py:317
+#: src/ui/files/go_to_file_qt.py:176 src/ui/help_and_config_qt.py:318
 msgid "Go To Last Moved"
 msgstr "Ir para o último movimento"
 
-#: src/ui/help_and_config_qt.py:318
+#: src/ui/help_and_config_qt.py:319
 msgid "Browse File"
 msgstr "Procurar ficheiro"
 
-#: src/ui/files/go_to_file_qt.py:287 src/ui/help_and_config_qt.py:319
+#: src/ui/files/go_to_file_qt.py:287 src/ui/help_and_config_qt.py:320
 msgid "Current Media"
 msgstr "Mídia atual"
 
-#: src/ui/help_and_config_qt.py:320
+#: src/ui/help_and_config_qt.py:321
 msgid "Find Related Files"
 msgstr "Encontrar ficheiros relacionados"
 
-#: src/ui/help_and_config_qt.py:321
+#: src/ui/help_and_config_qt.py:322
 msgid "Extract Base ID"
 msgstr "Extrair ID base"
 
-#: src/ui/help_and_config_qt.py:322
+#: src/ui/help_and_config_qt.py:323
 msgid "Browse Directory"
 msgstr "Navegar pelo diretório"
 
 #: src/ui/compare/hf_model_manager_window_qt.py:806
-#: src/ui/help_and_config_qt.py:328
+#: src/ui/help_and_config_qt.py:329
 msgid "Config"
 msgstr "Config"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2053
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2070
 #: src/ui/compare/classifier_pipelines_tab_qt.py:213
-#: src/ui/help_and_config_qt.py:331
+#: src/ui/help_and_config_qt.py:332
 #: tests/ui/test_classifier_pipelines_tab_qt.py:159
 msgid "General"
 msgstr "Geral"
 
-#: src/ui/help_and_config_qt.py:333
+#: src/ui/help_and_config_qt.py:334
 msgid "Always Open New Windows"
 msgstr "Sempre abrir novas janelas"
 
-#: src/ui/help_and_config_qt.py:336
+#: src/ui/help_and_config_qt.py:337
 msgid "Font Size"
 msgstr "Tamanho da fonte"
 
-#: src/ui/help_and_config_qt.py:339
+#: src/ui/help_and_config_qt.py:340
 msgid "Default Main Window Size"
 msgstr "Tamanho padrão da janela principal"
 
-#: src/ui/help_and_config_qt.py:342
+#: src/ui/help_and_config_qt.py:343
 msgid "Default Secondary Window Size"
 msgstr "Tamanho padrão da janela secundária"
 
-#: src/ui/help_and_config_qt.py:345
+#: src/ui/help_and_config_qt.py:346
 msgid "Background Opacity (0.0-1.0; depends on OS compositing support)"
 msgstr "Opacidade do fundo (0.0-1.0; depende do suporte de composição do SO)"
 
-#: src/ui/help_and_config_qt.py:349
+#: src/ui/help_and_config_qt.py:350
 msgid "Show Negative Prompt in Image Details"
 msgstr "Mostrar prompt negativo nos detalhes da imagem"
 
-#: src/ui/help_and_config_qt.py:352
+#: src/ui/help_and_config_qt.py:353
 msgid "Use Per-Instance EQ Volume Control"
 msgstr "Usar controle de volume EQ por instância"
 
-#: src/ui/help_and_config_qt.py:355
+#: src/ui/help_and_config_qt.py:356
 msgid "Show Toasts"
 msgstr "Mostrar brindes"
 
-#: src/ui/help_and_config_qt.py:358
+#: src/ui/help_and_config_qt.py:359
 msgid "Toasts Persist (sec)"
 msgstr "Duração das notificações toast (seg)"
 
-#: src/ui/help_and_config_qt.py:361
+#: src/ui/help_and_config_qt.py:362
 msgid "Title Notify Persist (sec)"
 msgstr "Duração da notificação no título (seg)"
 
-#: src/ui/help_and_config_qt.py:365
+#: src/ui/help_and_config_qt.py:366
 msgid "Slideshow"
 msgstr "Apresentação"
 
-#: src/ui/help_and_config_qt.py:367
+#: src/ui/help_and_config_qt.py:368
 msgid "Interval (sec)"
 msgstr "Intervalo (s)"
 
-#: src/ui/help_and_config_qt.py:370
+#: src/ui/help_and_config_qt.py:371
 msgid "Video (sec): 0=interval, >0=max, <0=full clip"
 msgstr "Vídeo (seg): 0=intervalo, >0=máx, <0=clip completo"
 
-#: src/ui/help_and_config_qt.py:374
+#: src/ui/help_and_config_qt.py:375
 msgid "GIF/WebP (sec): 0=interval, >0=max, <0=one full loop"
 msgstr "GIF/WebP (seg): 0=intervalo, >0=máx, <0=um ciclo completo"
 
-#: src/ui/help_and_config_qt.py:378
+#: src/ui/help_and_config_qt.py:379
 msgid "PDF pages: 0=interval, N>0=N×interval, N<0=page count×interval"
 msgstr ""
 "Páginas PDF: 0=intervalo, N>0=N×intervalo, N<0=número de páginas×intervalo"
 
-#: src/ui/help_and_config_qt.py:383
+#: src/ui/help_and_config_qt.py:384
 msgid "Comparison / Search"
 msgstr "Comparação / Pesquisa"
 
-#: src/ui/help_and_config_qt.py:385
+#: src/ui/help_and_config_qt.py:386
 msgid "Sort By"
 msgstr "Ordenar por"
 
-#: src/ui/help_and_config_qt.py:393
+#: src/ui/help_and_config_qt.py:394
 msgid "Max Search Results"
 msgstr "Resultados da Pesquisa Máxima"
 
-#: src/ui/help_and_config_qt.py:396
+#: src/ui/help_and_config_qt.py:397
 msgid "Text Embedding Presets Exclusive Mode"
 msgstr "Modo exclusivo de predefinições de incorporação de texto"
 
-#: src/ui/help_and_config_qt.py:399
+#: src/ui/help_and_config_qt.py:400
 msgid "Potential Duplicate Threshold (embedding)"
 msgstr "Limite de duplicata potencial (incorporação)"
 
-#: src/ui/help_and_config_qt.py:402
+#: src/ui/help_and_config_qt.py:403
 msgid "Potential Duplicate Threshold (color)"
 msgstr "Limite de duplicação potencial (cor)"
 
-#: src/ui/help_and_config_qt.py:405
+#: src/ui/help_and_config_qt.py:406
 msgid "Embedding Compare Dynamic Media Sample Ratio"
 msgstr "Comparar incorporações Rácio de amostras do Dynamic Media"
 
-#: src/ui/help_and_config_qt.py:408
+#: src/ui/help_and_config_qt.py:409
 msgid "Embedding Compare Dynamic Media Max Samples"
 msgstr "Incorporação Comparar mídia dinâmica amostras máximas"
 
-#: src/ui/help_and_config_qt.py:412
+#: src/ui/help_and_config_qt.py:413
 msgid "File Operations / Marks"
 msgstr "Operações de arquivo / Marcas"
 
-#: src/ui/help_and_config_qt.py:414
+#: src/ui/help_and_config_qt.py:415
 msgid "Image Tagging Enabled"
 msgstr "Etiquetagem de imagens activada"
 
-#: src/ui/help_and_config_qt.py:417
+#: src/ui/help_and_config_qt.py:418
 msgid "Escape Backslash Filepaths"
 msgstr "Escape as barras invertidas nos caminhos dos ficheiros"
 
-#: src/ui/help_and_config_qt.py:420
+#: src/ui/help_and_config_qt.py:421
 msgid "Delete Instantly"
 msgstr "Apagar Instantaneamente"
 
-#: src/ui/help_and_config_qt.py:423
+#: src/ui/help_and_config_qt.py:424
 msgid "Trash Folder"
 msgstr "Pasta de Lixo"
 
-#: src/ui/help_and_config_qt.py:426
+#: src/ui/help_and_config_qt.py:427
 msgid "Clear Marks with Errors After Move"
 msgstr "Limpar marcas com erros após mover"
 
-#: src/ui/help_and_config_qt.py:429
+#: src/ui/help_and_config_qt.py:430
 msgid "Overwrite Existing Files When Moving Marks"
 msgstr "Substituir arquivos existentes ao mover marcas"
 
-#: src/ui/help_and_config_qt.py:432
+#: src/ui/help_and_config_qt.py:433
 msgid "Marks Action History Max"
 msgstr "Histórico de ações máximo de marcas"
 
-#: src/ui/help_and_config_qt.py:436
+#: src/ui/help_and_config_qt.py:437
 msgid "File Check"
 msgstr "Verificação de arquivo"
 
-#: src/ui/help_and_config_qt.py:438
+#: src/ui/help_and_config_qt.py:439
 msgid "File Check Interval (sec)"
 msgstr "Intervalo de atualização de ficheiros (seg)"
 
-#: src/ui/help_and_config_qt.py:441
+#: src/ui/help_and_config_qt.py:442
 msgid "Skip File Check If Files Over"
 msgstr "Ignorar verificação de arquivo se os arquivos excederem o limite"
 
-#: src/ui/help_and_config_qt.py:445
+#: src/ui/help_and_config_qt.py:446
 msgid "Screenshots"
 msgstr "Capturas de tela"
 
-#: src/ui/help_and_config_qt.py:447
+#: src/ui/help_and_config_qt.py:448
 msgid "Screenshot Directory"
 msgstr "Repositório de capturas de tela"
 
-#: src/ui/help_and_config_qt.py:450
+#: src/ui/help_and_config_qt.py:451
 msgid "Save Screenshot to Same Directory"
 msgstr "Salvar captura de tela no mesmo diretório"
 
-#: src/ui/help_and_config_qt.py:454
+#: src/ui/help_and_config_qt.py:455
 msgid "Prevalidation (Dynamic Media)"
 msgstr "Pré-validação (Dynamic Media)"
 
-#: src/ui/app_window/context_menu_builder.py:181
+#: src/ui/app_window/context_menu_builder.py:185
 #: src/ui/compare/prevalidations_tab_qt.py:304
-#: src/ui/help_and_config_qt.py:456
+#: src/ui/help_and_config_qt.py:457
 msgid "Enable Prevalidations"
 msgstr "Ativar as pré-validações"
 
-#: src/ui/help_and_config_qt.py:459
+#: src/ui/help_and_config_qt.py:460
 msgid ""
 "Prevalidate on Direct Media Display (go-to-file, Home/End, related image)"
 msgstr ""
 "Pré‑validar no Direct Media Display (ir para o arquivo, Home/End, imagem "
 "relacionada)"
 
-#: src/ui/help_and_config_qt.py:463
+#: src/ui/help_and_config_qt.py:464
 msgid "Min Sample Count"
 msgstr "Contagem mínima de amostras"
 
-#: src/ui/help_and_config_qt.py:466
+#: src/ui/help_and_config_qt.py:467
 msgid "Max Sample Frames"
 msgstr "Quadros de amostra máximos"
 
-#: src/ui/help_and_config_qt.py:469
+#: src/ui/help_and_config_qt.py:470
 msgid "Max Sample Pages"
 msgstr "Páginas de exemplo máx"
 
-#: src/ui/help_and_config_qt.py:472
+#: src/ui/help_and_config_qt.py:473
 msgid "Max Sample Duration (sec, 0=no cap)"
 msgstr "Duração máxima da amostra (seg, 0=sem limite)"
 
-#: src/ui/help_and_config_qt.py:475
+#: src/ui/help_and_config_qt.py:476
 msgid "Max Sample File Size (MB, 0=no cap)"
 msgstr "Tamanho máximo do arquivo de amostra (MB, 0=sem limite)"
 
-#: src/ui/help_and_config_qt.py:479
+#: src/ui/help_and_config_qt.py:480
 msgid "Large Images"
 msgstr "Imagens grandes"
 
-#: src/ui/help_and_config_qt.py:481
+#: src/ui/help_and_config_qt.py:482
 msgid "Large Image Threshold (px)"
 msgstr "Limiar da imagem (px)"
 
-#: src/ui/help_and_config_qt.py:484
+#: src/ui/help_and_config_qt.py:485
 msgid "Large Preview Overscan"
 msgstr "Prévia Grande Overscan"
 
-#: src/ui/help_and_config_qt.py:487
+#: src/ui/help_and_config_qt.py:488
 msgid "Large Preview Max Dimension"
 msgstr "Pré-visualização Grande Dimensão Máxima"
 
-#: src/ui/help_and_config_qt.py:490
+#: src/ui/help_and_config_qt.py:491
 msgid "Large Image HQ Idle Downscale"
 msgstr "Imagem Grande Alta Qualidade Inativo Reduzir para Menor"
 
-#: src/ui/help_and_config_qt.py:493
+#: src/ui/help_and_config_qt.py:494
 msgid "Large Image Full-Res Promotion"
 msgstr "Ativação em resolução total (imagem grande)"
 
-#: src/ui/help_and_config_qt.py:496
+#: src/ui/help_and_config_qt.py:497
 msgid "Large HQ Downscale Ratio Threshold"
 msgstr "Grande Escalação HQ Razão Limite"
 
-#: src/ui/help_and_config_qt.py:499
+#: src/ui/help_and_config_qt.py:500
 msgid "Large Promotion Min Free RAM (GB)"
 msgstr "RAM livre mín. para resolução total (GB)"
 
-#: src/ui/help_and_config_qt.py:502
+#: src/ui/help_and_config_qt.py:503
 msgid "Large Promotion Max Estimated (MB)"
 msgstr "Tamanho máx. estimado para resolução total (MB)"
 
-#: src/ui/help_and_config_qt.py:505
+#: src/ui/help_and_config_qt.py:506
 msgid "Large Promotion RAM Fraction"
 msgstr "Fração de RAM para resolução total"
 
-#: src/ui/help_and_config_qt.py:509
+#: src/ui/help_and_config_qt.py:510
 msgid "External Tools"
 msgstr "Ferramentas externas"
 
-#: src/ui/help_and_config_qt.py:511
+#: src/ui/help_and_config_qt.py:512
 msgid "GIMP Executable Location"
 msgstr "Localização do executável GIMP"
 
-#: src/ui/help_and_config_qt.py:514
+#: src/ui/help_and_config_qt.py:515
 msgid "GIMP Locale (blank = follow app locale)"
 msgstr "Local do GIMP (em branco = usar local do aplicativo)"
 
-#: src/ui/help_and_config_qt.py:517
+#: src/ui/help_and_config_qt.py:518
 msgid "Stable Diffusion Prompt Reader Location"
 msgstr "Localização do Stable Diffusion Prompt Reader"
 
-#: src/ui/help_and_config_qt.py:520
+#: src/ui/help_and_config_qt.py:521
 msgid ""
 "Chrome/Edge/Chromium Executable for HTML and ePub (blank = auto-detect)"
 msgstr ""
 "Executável Chrome/Edge/Chromium para HTML e ePub (em branco = detecção "
 "automática)"
 
-#: src/ui/help_and_config_qt.py:531
+#: src/ui/help_and_config_qt.py:532
 msgid "Media Edits"
 msgstr "Edições de mídia"
 
 #: src/ui/app_window/file_ops_controller.py:1180
-#: src/ui/help_and_config_qt.py:533
+#: src/ui/help_and_config_qt.py:534
 msgid "Frame Extraction"
 msgstr "Extração de quadros"
 
-#: src/ui/help_and_config_qt.py:535
+#: src/ui/help_and_config_qt.py:536
 msgid "Extract the First Frame"
 msgstr "Extrair o primeiro quadro"
 
-#: src/ui/help_and_config_qt.py:538
+#: src/ui/help_and_config_qt.py:539
 msgid "Extract the Last Frame"
 msgstr "Extrair o último quadro"
 
-#: src/ui/help_and_config_qt.py:541
+#: src/ui/help_and_config_qt.py:542
 msgid "Extract the Triggering Frame"
 msgstr "Extrair o quadro de disparo"
 
-#: src/ui/help_and_config_qt.py:544
+#: src/ui/help_and_config_qt.py:545
 msgid "Trigger Action Name (blank = skip that strategy)"
 msgstr "Nome da ação disparadora (vazio = pular essa estratégia)"
 
-#: src/ui/help_and_config_qt.py:548
+#: src/ui/help_and_config_qt.py:549
 msgid "Trigger Kind (classifier_action or prevalidation)"
 msgstr "Tipo de gatilho (classifier_action ou prevalidation)"
 
-#: src/ui/help_and_config_qt.py:552
+#: src/ui/help_and_config_qt.py:553
 msgid "Skip Frames Already Extracted"
 msgstr "Ignorar quadros já extraídos"
 
-#: src/ui/help_and_config_qt.py:555
+#: src/ui/help_and_config_qt.py:556
 msgid "Last Frame Lookback (sec)"
 msgstr "Retrocesso do último quadro (seg)"
 
-#: src/ui/help_and_config_qt.py:559
+#: src/ui/help_and_config_qt.py:560
 msgid "Frame Output Directory"
 msgstr "Diretório de saída do quadro"
 
-#: src/ui/help_and_config_qt.py:562
+#: src/ui/help_and_config_qt.py:563
 msgid "Save Frames to Same Directory"
 msgstr "Salvar quadros no mesmo diretório"
 
-#: src/ui/help_and_config_qt.py:565
+#: src/ui/help_and_config_qt.py:566
 msgid "Frame Extraction (PEEK)"
 msgstr "Extração de quadros (PEEK)"
 
-#: src/ui/help_and_config_qt.py:567
+#: src/ui/help_and_config_qt.py:568
 msgid "Enable PEEK Frame Detection (needs the optional peek package)"
 msgstr "Ativar detecção de quadros PEEK (necessita do pacote opcional peek)"
 
-#: src/ui/help_and_config_qt.py:571
+#: src/ui/help_and_config_qt.py:572
 msgid "PEEK Device (auto, cpu, cuda)"
 msgstr "Dispositivo PEEK (auto, cpu, cuda)"
 
-#: src/ui/help_and_config_qt.py:574
+#: src/ui/help_and_config_qt.py:575
 msgid "PEEK Frames per Media"
 msgstr "PEEK quadros por mídia"
 
-#: src/ui/help_and_config_qt.py:577
+#: src/ui/help_and_config_qt.py:578
 msgid "PEEK Candidate Sample Rate (fps)"
 msgstr "PEEK Taxa de amostragem do candidato (fps)"
 
-#: src/ui/help_and_config_qt.py:580
+#: src/ui/help_and_config_qt.py:581
 msgid "PEEK Max Candidate Frames"
 msgstr "PEEK Máx Quadros Candidatos"
 
-#: src/ui/help_and_config_qt.py:583
+#: src/ui/help_and_config_qt.py:584
 msgid "PEEK Max Frames Written per Media"
 msgstr "PEEK Máx. de quadros gravados por mídia"
 
-#: src/ui/help_and_config_qt.py:586
+#: src/ui/help_and_config_qt.py:587
 msgid "PEEK Minutes per Extra Frame (0 = flat count)"
 msgstr "Minutos PEEK por quadro extra (0 = contagem plana)"
 
-#: src/ui/help_and_config_qt.py:590
+#: src/ui/help_and_config_qt.py:591
 msgid "PEEK Max Video Duration (sec, 0 = no limit)"
 msgstr "PEEK Duração máxima do vídeo (seg, 0 = ilimitado)"
 
-#: src/ui/help_and_config_qt.py:594
+#: src/ui/help_and_config_qt.py:595
 msgid "Random Image Edits"
 msgstr "Edições aleatórias de imagens"
 
-#: src/ui/help_and_config_qt.py:596
+#: src/ui/help_and_config_qt.py:597
 msgid "Preview Random Edits Before Writing (modify / scramble)"
 msgstr ""
 "Visualizar edições aleatórias antes de escrever (modificar / embaralhar)"
 
-#: src/ui/help_and_config_qt.py:608
+#: src/ui/help_and_config_qt.py:609
 msgid "Save Config"
 msgstr "Salvar configuração"
 
-#: src/ui/help_and_config_qt.py:719
+#: src/ui/help_and_config_qt.py:720
 msgid "Save Failed"
 msgstr "Falha ao salvar"
 
-#: src/ui/help_and_config_qt.py:720
+#: src/ui/help_and_config_qt.py:721
 msgid ""
 "Could not write config file:\n"
 "\n"
@@ -3363,11 +3364,11 @@ msgstr ""
 "Não foi possível gravar o arquivo de configuração:\n"
 "\n"
 
-#: src/ui/help_and_config_qt.py:728
+#: src/ui/help_and_config_qt.py:729
 msgid "Config Validation Error"
 msgstr "Erro de validação de configuração"
 
-#: src/ui/help_and_config_qt.py:729
+#: src/ui/help_and_config_qt.py:730
 msgid ""
 "Fix these fields before saving:\n"
 "\n"
@@ -3375,11 +3376,11 @@ msgstr ""
 "Corrija estes campos antes de salvar:\n"
 "\n"
 
-#: src/ui/help_and_config_qt.py:736
+#: src/ui/help_and_config_qt.py:737
 msgid "Config Saved"
 msgstr "Configuração salva"
 
-#: src/ui/help_and_config_qt.py:737
+#: src/ui/help_and_config_qt.py:738
 msgid ""
 "Settings saved successfully.\n"
 "\n"
@@ -3659,312 +3660,316 @@ msgstr "Executar geração de imagem no diretório"
 msgid "Redo image edit from suffix"
 msgstr "Refazer edição de imagem a partir do sufixo"
 
-#: src/ui/app_window/context_menu_builder.py:137
-#: tests/ui/test_context_menu_builder.py:74
+#: src/ui/app_window/context_menu_builder.py:141
+#: tests/ui/test_context_menu_builder.py:75
 msgid "Interactive Crop…"
 msgstr "Corte interativo…"
 
-#: src/ui/app_window/context_menu_builder.py:141
-#: tests/ui/test_context_menu_builder.py:75
+#: src/ui/app_window/context_menu_builder.py:145
+#: tests/ui/test_context_menu_builder.py:76
 msgid "Interactive Box…"
 msgstr "Caixa interativa…"
 
-#: src/ui/app_window/context_menu_builder.py:145
-#: tests/ui/test_context_menu_builder.py:76
+#: src/ui/app_window/context_menu_builder.py:149
+#: tests/ui/test_context_menu_builder.py:77
 msgid "Interactive Background Box…"
 msgstr "Caixa de fundo interativa…"
 
-#: src/ui/app_window/context_menu_builder.py:150
-#: tests/ui/test_context_menu_builder.py:77
+#: src/ui/app_window/context_menu_builder.py:154
+#: tests/ui/test_context_menu_builder.py:78
 msgid "Interactive Crop (Freeform)…"
 msgstr "Corte interativo (forma livre)…"
 
-#: src/ui/app_window/context_menu_builder.py:154
-#: tests/ui/test_context_menu_builder.py:78
+#: src/ui/app_window/context_menu_builder.py:158
+#: tests/ui/test_context_menu_builder.py:79
 msgid "Interactive Box (Freeform)…"
 msgstr "Caixa interativa (forma livre)…"
 
-#: src/ui/app_window/context_menu_builder.py:158
-#: tests/ui/test_context_menu_builder.py:79
+#: src/ui/app_window/context_menu_builder.py:162
+#: tests/ui/test_context_menu_builder.py:80
 msgid "Interactive Background Box (Freeform)…"
 msgstr "Caixa de fundo interativa (forma livre)…"
 
-#: src/ui/app_window/context_menu_builder.py:164
-#: tests/ui/test_context_menu_builder.py:214
+#: src/ui/app_window/context_menu_builder.py:168
+#: tests/ui/test_context_menu_builder.py:216
 msgid "Reapply Last Selection: {0}"
 msgstr "Reaplicar última seleção: {0}"
 
-#: src/ui/app_window/context_menu_builder.py:166
-#: tests/ui/test_context_menu_builder.py:80
+#: src/ui/app_window/context_menu_builder.py:170
+#: tests/ui/test_context_menu_builder.py:81
 msgid "Reapply Last Selection"
 msgstr "Reaplicar a última seleção"
 
-#: src/ui/app_window/context_menu_builder.py:179
+#: src/ui/app_window/context_menu_builder.py:183
 msgid "Disable Prevalidations"
 msgstr "Desativar pré-validações"
 
-#: src/ui/app_window/context_menu_builder.py:184
-#: tests/ui/test_context_menu_builder.py:73
+#: src/ui/app_window/context_menu_builder.py:188
+#: tests/ui/test_context_menu_builder.py:74
 msgid "Run Prevalidations on Directory"
 msgstr "Executar Préváldições no Directório"
 
-#: src/ui/app_window/context_menu_builder.py:198
+#: src/ui/app_window/context_menu_builder.py:202
 msgid "Show Source Media"
 msgstr "Mostrar Fonte da Mídia"
 
-#: src/ui/app_window/context_menu_builder.py:202
+#: src/ui/app_window/context_menu_builder.py:206
 msgid "Find Related Media"
 msgstr "Encontre Mídias Relacionadas"
 
-#: src/ui/app_window/context_menu_builder.py:206
+#: src/ui/app_window/context_menu_builder.py:210
 msgid "Set Marks from Downstream Related Media"
 msgstr "Definir marcas de meios relacionados a jusante"
 
-#: src/ui/app_window/context_menu_builder.py:211
-#: tests/ui/test_context_menu_builder.py:82
+#: src/ui/app_window/context_menu_builder.py:215
+#: tests/ui/test_context_menu_builder.py:83
 msgid "Set Marked File as Related Image of Current"
 msgstr "Definir arquivo marcado como imagem relacionada do atual"
 
-#: src/ui/app_window/context_menu_builder.py:221
+#: src/ui/app_window/context_menu_builder.py:225
 msgid "Set Current Media as Search Target"
 msgstr "Definir Mídia Atual como Objetivo de Pesquisa"
 
-#: src/ui/app_window/context_menu_builder.py:225
+#: src/ui/app_window/context_menu_builder.py:229
 msgid "Add Current Media to Negative Search"
 msgstr "Adicionar Mídia Atual à Pesquisa Negativa"
 
-#: src/ui/app_window/context_menu_builder.py:235
+#: src/ui/app_window/context_menu_builder.py:239
 msgid "Save Supergroup as Embedding Seed…"
 msgstr "Salvar Supergrupo como semente de incorporação…"
 
-#: src/ui/app_window/context_menu_builder.py:240
+#: src/ui/app_window/context_menu_builder.py:244
 msgid "Add Current Media to Embedding Seed Library…"
 msgstr "Adicionar mídia atual à Biblioteca de Sementes de Embedding…"
 
-#: src/ui/app_window/context_menu_builder.py:250
+#: src/ui/app_window/context_menu_builder.py:254
 msgid "Copy file path"
 msgstr "Copiar caminho do arquivo"
 
-#: src/ui/app_window/context_menu_builder.py:254
+#: src/ui/app_window/context_menu_builder.py:258
 msgid "Copy file name"
 msgstr "Copiar nome do arquivo"
 
-#: src/ui/app_window/context_menu_builder.py:258
+#: src/ui/app_window/context_menu_builder.py:262
 msgid "Open file location"
 msgstr "Abra a localização do arquivo"
 
-#: src/ui/app_window/context_menu_builder.py:264
+#: src/ui/app_window/context_menu_builder.py:268
 #: src/ui/app_window/file_ops_controller.py:729
-#: tests/ui/test_context_menu_builder.py:70
+#: tests/ui/test_context_menu_builder.py:71
 msgid "Save copy without audio"
 msgstr "Guardar cópia sem áudio"
 
-#: src/ui/app_window/context_menu_builder.py:268
+#: src/ui/app_window/context_menu_builder.py:272
 #: src/ui/app_window/file_ops_controller.py:775
-#: tests/ui/test_context_menu_builder.py:71
+#: tests/ui/test_context_menu_builder.py:72
 msgid "Save copy without metadata"
 msgstr "Guardar cópia sem metadados"
 
-#: src/ui/app_window/context_menu_builder.py:272
-#: tests/ui/test_context_menu_builder.py:72
+#: src/ui/app_window/context_menu_builder.py:276
+#: tests/ui/test_context_menu_builder.py:73
 msgid "Cut video at current position…"
 msgstr "Cortar vídeo na posição atual…"
 
-#: src/ui/app_window/context_menu_builder.py:276
+#: src/ui/app_window/context_menu_builder.py:280
 msgid "Mute audio at current position…"
 msgstr "Silenciar áudio na posição atual…"
 
-#: src/ui/app_window/context_menu_builder.py:282
+#: src/ui/app_window/context_menu_builder.py:286
 msgid "Extract frames from this file…"
 msgstr "Extrair quadros deste arquivo…"
 
-#: src/ui/app_window/context_menu_builder.py:287
+#: src/ui/app_window/context_menu_builder.py:291
 msgid "Convert directory images to JPG"
 msgstr "Converter imagens de diretório para JPG"
 
-#: src/ui/app_window/context_menu_builder.py:291
+#: src/ui/app_window/context_menu_builder.py:295
 msgid "Scale directory images to equivalent pixel area…"
 msgstr "Escalar imagens do diretório para área de pixels equivalente…"
 
-#: src/ui/app_window/context_menu_builder.py:296
+#: src/ui/app_window/context_menu_builder.py:300
 msgid "Convert directory SVGs to PNG"
 msgstr "Conversão de diretórios SVG para PNG"
 
-#: src/ui/app_window/context_menu_builder.py:301
+#: src/ui/app_window/context_menu_builder.py:305
 msgid "Save copies of all videos in directory without metadata"
 msgstr "Guardar cópias de todos os vídeos no diretório sem metadados"
 
-#: src/ui/app_window/context_menu_builder.py:306
+#: src/ui/app_window/context_menu_builder.py:310
 msgid "Extract frames from directory…"
 msgstr "Extrair quadros do diretório…"
 
-#: src/ui/app_window/context_menu_builder.py:313
+#: src/ui/app_window/context_menu_builder.py:317
 msgid "Randomize filenames"
 msgstr "Aleatorizar nomes de arquivos"
 
-#: src/ui/app_window/context_menu_builder.py:317
+#: src/ui/app_window/context_menu_builder.py:321
 msgid "Run Refacdir"
 msgstr "Executar RefacDir"
 
-#: src/ui/app_window/context_menu_builder.py:325
+#: src/ui/app_window/context_menu_builder.py:329
 #: src/ui/app_window/file_ops_controller.py:275
 #: src/ui/compare/classifier_actions_tab_qt.py:217
 #: src/ui/compare/classifier_pipelines_tab_qt.py:269
 #: src/ui/compare/embedding_seed_library_window_qt.py:95
 #: src/ui/compare/prevalidations_tab_qt.py:385
-#: src/ui/files/file_actions_window_qt.py:108
-#: src/ui/files/file_actions_window_qt.py:428 src/utils/constants.py:653
+#: src/ui/files/file_actions_window_qt.py:116
+#: src/ui/files/file_actions_window_qt.py:436 src/utils/constants.py:653
 msgid "Delete"
 msgstr "Apagar"
 
-#: src/ui/app_window/file_marks_controller.py:64
+#: src/ui/app_window/file_marks_controller.py:66
 msgid "Add or remove a mark"
 msgstr "Adicionar ou remover uma marca"
 
-#: src/ui/app_window/file_marks_controller.py:70
+#: src/ui/app_window/file_marks_controller.py:72
 msgid "DELETE_LOCK_MARK_STOP"
 msgstr ""
 "Eliminar o bloqueio após a apresentação \n"
 "transição impediu a adição de marca"
 
-#: src/ui/app_window/file_marks_controller.py:84
+#: src/ui/app_window/file_marks_controller.py:86
 msgid "Mark removed. Remaining: {0}"
 msgstr "Marca removida. Restante: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:90
+#: src/ui/app_window/file_marks_controller.py:92
 msgid "Mark added. Total set: {0}"
 msgstr "Marca adicionada. Conjunto total: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:101
+#: src/ui/app_window/file_marks_controller.py:103
 msgid "Add marks from group"
 msgstr "Adicionar marcas do grupo"
 
-#: src/ui/app_window/file_marks_controller.py:127
+#: src/ui/app_window/file_marks_controller.py:129
 msgid "Marks added. Total set: {0}"
 msgstr "Marcas adicionadas. Conjunto total: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:141
+#: src/ui/app_window/file_marks_controller.py:143
 msgid "First sorted mark"
 msgstr "Primeira marca ordenada"
 
-#: src/ui/app_window/file_marks_controller.py:147
+#: src/ui/app_window/file_marks_controller.py:149
 msgid "Only one marked file set."
 msgstr "Apenas um ficheiro marcado."
 
-#: src/ui/app_window/file_marks_controller.py:176
+#: src/ui/app_window/file_marks_controller.py:178
 msgid "Invalid file path"
 msgstr "Caminho do ficheiro inválido"
 
-#: src/ui/app_window/file_marks_controller.py:177
+#: src/ui/app_window/file_marks_controller.py:179
 msgid "The file path {0} is invalid."
 msgstr "O caminho do ficheiro {0} é inválido."
 
-#: src/ui/app_window/file_marks_controller.py:190
+#: src/ui/app_window/file_marks_controller.py:192
 msgid "Add marks"
 msgstr "Adicionar marcas"
 
-#: src/ui/app_window/file_marks_controller.py:194
+#: src/ui/app_window/file_marks_controller.py:196
 msgid "Including marks: {0}"
 msgstr "Incluindo marcas: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:215
+#: src/ui/app_window/file_marks_controller.py:217
 msgid "Marked Files Window Error"
 msgstr "Erro na janela de Arquivos Marcados"
 
-#: src/ui/app_window/file_marks_controller.py:296
+#: src/ui/app_window/file_marks_controller.py:298
 msgid "No file action set actions selected."
 msgstr "Nenhuma ação de arquivo para ações definidas selecionada."
 
-#: src/ui/app_window/file_marks_controller.py:345
+#: src/ui/app_window/file_marks_controller.py:347
 msgid "NO_MARKS_SET"
 msgstr ""
 "{0} marcas foram definidas (>={1} esperado).\n"
 "Utilize Shift+M para definir uma marca."
 
-#: src/ui/app_window/file_marks_controller.py:381
-#: src/ui/files/related_images_window_qt.py:91
+#: src/ui/app_window/file_marks_controller.py:383
+#: src/ui/files/related_images_window_qt.py:95
 msgid "Set marks from downstream images"
 msgstr "Definir marcas a partir de imagens downstream"
 
-#: src/ui/app_window/file_marks_controller.py:392
-#: src/ui/app_window/file_marks_controller.py:559
-#: src/ui/app_window/file_marks_controller.py:614
-#: src/ui/app_window/search_controller.py:736
+#: src/ui/app_window/file_marks_controller.py:394
+#: src/ui/app_window/file_marks_controller.py:561
+#: src/ui/app_window/file_marks_controller.py:616
+#: src/ui/app_window/search_controller.py:759
 msgid "Waiting for a directory selection."
 msgstr "Aguardando a seleção de um diretório."
 
-#: src/ui/app_window/file_marks_controller.py:405
-#: src/ui/app_window/search_controller.py:749
+#: src/ui/app_window/file_marks_controller.py:407
+#: src/ui/app_window/search_controller.py:772
 msgid "find related media"
 msgstr "encontrar mídia relacionada"
 
-#: src/ui/app_window/file_marks_controller.py:407
-#: src/ui/app_window/search_controller.py:751
+#: src/ui/app_window/file_marks_controller.py:409
+#: src/ui/app_window/search_controller.py:774
 msgid "Cancelled: that directory has too many files."
 msgstr "Cancelado: esse diretório tem arquivos demais."
 
-#: src/ui/app_window/file_marks_controller.py:412
+#: src/ui/app_window/file_marks_controller.py:414
 msgid "Set marks from related media"
 msgstr "Definir marcas de mídia relacionada"
 
-#: src/ui/app_window/file_marks_controller.py:421
-#: src/ui/app_window/file_marks_controller.py:526
-#: src/ui/app_window/file_marks_controller.py:584
-#: src/ui/app_window/file_marks_controller.py:639
-#: src/ui/app_window/file_marks_controller.py:691
-#: src/ui/app_window/file_marks_controller.py:745
+#: src/ui/app_window/file_marks_controller.py:423
+#: src/ui/app_window/file_marks_controller.py:528
+#: src/ui/app_window/file_marks_controller.py:586
+#: src/ui/app_window/file_marks_controller.py:641
+#: src/ui/app_window/file_marks_controller.py:693
+#: src/ui/app_window/file_marks_controller.py:747
+#: src/ui/app_window/file_marks_controller.py:803
+#: src/ui/app_window/file_marks_controller.py:849
 msgid "Cancelled: marks were not changed."
 msgstr "Cancelado: as marcas não foram alteradas."
 
-#: src/ui/app_window/file_marks_controller.py:424
+#: src/ui/app_window/file_marks_controller.py:426
 msgid "{0} file marks set"
 msgstr "{0} as marcas de ficheiro são definidas"
 
-#: src/ui/app_window/file_marks_controller.py:446
+#: src/ui/app_window/file_marks_controller.py:448
 msgid "Search all open windows"
 msgstr "Pesquisar todas as janelas abertas"
 
-#: src/ui/app_window/file_marks_controller.py:453
+#: src/ui/app_window/file_marks_controller.py:455
 msgid "No active media to search from."
 msgstr "Nenhuma mídia ativa para pesquisar."
 
-#: src/ui/app_window/file_marks_controller.py:500
+#: src/ui/app_window/file_marks_controller.py:502
 msgid "Source: {0}"
 msgstr "Fonte: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:506
-#: tests/ui/test_related_images_window.py:312
+#: src/ui/app_window/file_marks_controller.py:508
+#: tests/ui/test_related_images_window.py:314
 msgid "Skipped {0} large unconfirmed director(ies)."
 msgstr "Ignorado {0} grande(s) diretor(es) não confirmado(s)."
 
-#: src/ui/app_window/file_marks_controller.py:511
-#: tests/ui/test_related_images_window.py:331
+#: src/ui/app_window/file_marks_controller.py:513
+#: tests/ui/test_related_images_window.py:333
 msgid "No downstream related images found across {0} open window(s)."
 msgstr ""
 "Nenhuma imagem relacionada a jusante encontrada em {0} janela(s) aberta(s)."
 
-#: src/ui/app_window/file_marks_controller.py:523
+#: src/ui/app_window/file_marks_controller.py:525
 msgid "Set marks from related media (all windows)"
 msgstr "Definir marcas a partir da mídia relacionada (todas as janelas)"
 
-#: src/ui/app_window/file_marks_controller.py:530
-#: tests/ui/test_related_images_window.py:256
+#: src/ui/app_window/file_marks_controller.py:532
+#: tests/ui/test_related_images_window.py:258
 msgid "{0} file marks set from {1} window(s)"
 msgstr "{0} marcas de arquivo definidas a partir de {1} janela(s)"
 
-#: src/ui/app_window/file_marks_controller.py:552
+#: src/ui/app_window/file_marks_controller.py:554
 msgid "Mark sources with downstream"
 msgstr "Marcar fontes com downstream"
 
-#: src/ui/app_window/file_marks_controller.py:564
-#: src/ui/app_window/file_marks_controller.py:619
-#: src/ui/app_window/file_marks_controller.py:670
-#: src/ui/app_window/file_marks_controller.py:725
-#: tests/ui/test_related_images_window.py:443
+#: src/ui/app_window/file_marks_controller.py:566
+#: src/ui/app_window/file_marks_controller.py:621
+#: src/ui/app_window/file_marks_controller.py:672
+#: src/ui/app_window/file_marks_controller.py:727
+#: src/ui/app_window/file_marks_controller.py:782
+#: src/ui/app_window/file_marks_controller.py:833
+#: tests/ui/test_related_images_window.py:445
 msgid "No files in current directory."
 msgstr "Nenhum arquivo no diretório atual."
 
-#: src/ui/app_window/file_marks_controller.py:573
+#: src/ui/app_window/file_marks_controller.py:575
 msgid ""
 "No source files with downstream images found in\n"
 "{0}"
@@ -3972,20 +3977,20 @@ msgstr ""
 "Nenhum arquivo de origem com imagens downstream encontrado em\n"
 "{0}"
 
-#: src/ui/app_window/file_marks_controller.py:581
+#: src/ui/app_window/file_marks_controller.py:583
 msgid "Mark sources with downstream images"
 msgstr "Marcar fontes com imagens posteriores na cadeia"
 
-#: src/ui/app_window/file_marks_controller.py:589
+#: src/ui/app_window/file_marks_controller.py:591
 msgid "{0} source file(s) marked"
 msgstr "{0} arquivo(s) de origem marcado(s)"
 
-#: src/ui/app_window/file_marks_controller.py:607
-#: src/ui/app_window/file_marks_controller.py:636
+#: src/ui/app_window/file_marks_controller.py:609
+#: src/ui/app_window/file_marks_controller.py:638
 msgid "Mark downstream files"
 msgstr "Marcar arquivos posteriores na cadeia"
 
-#: src/ui/app_window/file_marks_controller.py:628
+#: src/ui/app_window/file_marks_controller.py:630
 msgid ""
 "No downstream files found in\n"
 "{0}"
@@ -3993,68 +3998,69 @@ msgstr ""
 "Nenhum arquivo downstream encontrado em\n"
 "{0}"
 
-#: src/ui/app_window/file_marks_controller.py:644
+#: src/ui/app_window/file_marks_controller.py:646
 msgid "{0} downstream file(s) marked"
 msgstr "{0} arquivo(s) posteriores na cadeia marcado(s)"
 
-#: src/ui/app_window/file_marks_controller.py:666
-#: src/ui/app_window/file_marks_controller.py:688
-#: tests/ui/test_related_images_window.py:429
+#: src/ui/app_window/file_marks_controller.py:668
+#: src/ui/app_window/file_marks_controller.py:690
+#: tests/ui/test_related_images_window.py:431
 msgid "Mark files without related images"
 msgstr "Marcar arquivos sem imagens relacionadas"
 
-#: src/ui/app_window/file_marks_controller.py:680
-#: tests/ui/test_related_images_window.py:397
+#: src/ui/app_window/file_marks_controller.py:682
+#: tests/ui/test_related_images_window.py:399
 msgid "Every file in the current directory has a related image."
 msgstr "Cada arquivo no diretório atual tem uma imagem relacionada."
 
-#: src/ui/app_window/file_marks_controller.py:696
+#: src/ui/app_window/file_marks_controller.py:698
 msgid "{0} file(s) without a related image marked"
 msgstr "{0} arquivo(s) sem uma imagem relacionada marcada"
 
-#: src/ui/app_window/file_marks_controller.py:714
-#: src/ui/files/related_images_window_qt.py:126
+#: src/ui/app_window/file_marks_controller.py:716
+#: src/ui/files/related_images_window_qt.py:132
 #: tests/ui/test_mark_families_with_all_suffixes.py:215
-#: tests/ui/test_related_images_window.py:76
-#: tests/ui/test_related_images_window.py:90
-#: tests/ui/test_related_images_window.py:484
+#: tests/ui/test_related_images_window.py:78
+#: tests/ui/test_related_images_window.py:92
+#: tests/ui/test_related_images_window.py:486
 msgid "Mark families with all suffixes"
 msgstr "Marcar famílias com todos os sufixos"
 
-#: src/ui/app_window/file_marks_controller.py:717
+#: src/ui/app_window/file_marks_controller.py:719
 msgid "Enter at least one suffix."
 msgstr "Insira pelo menos um sufixo."
 
-#: src/ui/app_window/file_marks_controller.py:735
-#: tests/ui/test_related_images_window.py:516
+#: src/ui/app_window/file_marks_controller.py:737
+#: tests/ui/test_related_images_window.py:518
 msgid "No image families with all of these suffixes found: {0}"
 msgstr "Nenhuma família de imagens com todos esses sufixos encontrada: {0}"
 
-#: src/ui/app_window/file_marks_controller.py:750
+#: src/ui/app_window/file_marks_controller.py:752
 msgid "{0} file(s) in {1} of {2} image families marked ({3})"
 msgstr "{0} arquivo(s) em {1} de {2} famílias de imagens marcados ({3})"
 
-#: src/ui/app_window/file_marks_controller.py:770
+#: src/ui/app_window/file_marks_controller.py:872
 msgid "Set related image"
 msgstr "Definir imagem relacionada"
 
-#: src/ui/app_window/file_marks_controller.py:776
+#: src/ui/app_window/file_marks_controller.py:878
 msgid "Exactly one file must be marked for this operation."
 msgstr "Exatamente um arquivo deve ser marcado para esta operação."
 
-#: src/ui/app_window/file_marks_controller.py:784
+#: src/ui/app_window/file_marks_controller.py:825
+#: src/ui/app_window/file_marks_controller.py:886
 msgid "No valid current media file."
 msgstr "Nenhum arquivo de mídia atual válido."
 
-#: src/ui/app_window/file_marks_controller.py:787
+#: src/ui/app_window/file_marks_controller.py:889
 msgid "Marked file no longer exists."
 msgstr "O arquivo marcado não existe mais."
 
-#: src/ui/app_window/file_marks_controller.py:796
+#: src/ui/app_window/file_marks_controller.py:898
 msgid "Set as Related Image"
 msgstr "Definir como imagem relacionada"
 
-#: src/ui/app_window/file_marks_controller.py:798
+#: src/ui/app_window/file_marks_controller.py:900
 msgid ""
 "Enter a suffix (1–8 alphanumeric characters, not purely numeric).\n"
 "The marked file will be renamed to:\n"
@@ -4064,23 +4070,23 @@ msgstr ""
 "O arquivo marcado será renomeado para:\n"
 "{0}_<sufixo>{1}"
 
-#: src/ui/app_window/file_marks_controller.py:810
+#: src/ui/app_window/file_marks_controller.py:912
 msgid "Invalid Suffix"
 msgstr "Sufixo inválido"
 
-#: src/ui/app_window/file_marks_controller.py:819
+#: src/ui/app_window/file_marks_controller.py:921
 msgid "File Already Exists"
 msgstr "O arquivo já existe"
 
-#: src/ui/app_window/file_marks_controller.py:820
+#: src/ui/app_window/file_marks_controller.py:922
 msgid "A file named {0} already exists in that directory."
 msgstr "Já existe um arquivo chamado {0} nesse diretório."
 
-#: src/ui/app_window/file_marks_controller.py:830
+#: src/ui/app_window/file_marks_controller.py:932
 msgid "Rename Failed"
 msgstr "Falha ao renomear"
 
-#: src/ui/app_window/file_marks_controller.py:835
+#: src/ui/app_window/file_marks_controller.py:937
 msgid "Renamed to {0}"
 msgstr "Renomeado para {0}"
 
@@ -4804,133 +4810,133 @@ msgstr "Sem índice de busca"
 msgid "Seeking unavailable — container has no seek index"
 msgstr "Busca indisponível — contêiner não tem índice de busca"
 
-#: src/ui/app_window/media_controls_overlay.py:375
+#: src/ui/app_window/media_controls_overlay.py:384
 #: tests/ui/test_media_controls_overlay.py:203
 msgid "Unmute"
 msgstr "Ativar som"
 
-#: src/ui/app_window/media_controls_overlay.py:375
+#: src/ui/app_window/media_controls_overlay.py:384
 #: tests/ui/test_media_controls_overlay.py:207
 msgid "Mute"
 msgstr "Mudo"
 
-#: src/ui/app_window/media_frame.py:83
+#: src/ui/app_window/media_frame.py:84
 #: tests/unit/test_optional_native_libraries.py:58
 msgid "Video playback is unavailable because VLC was not found."
 msgstr ""
 "A reprodução de vídeo não está disponível porque o VLC não foi encontrado."
 
-#: src/ui/app_window/media_frame.py:269
+#: src/ui/app_window/media_frame.py:268
 msgid "No displayable files found in this directory for the current settings."
 msgstr ""
 "Nenhum arquivo exibível foi encontrado neste diretório com base nas "
 "configurações atuais."
 
-#: src/ui/app_window/media_frame.py:729
+#: src/ui/app_window/media_frame.py:736
 msgid "Animated media format is not supported for playback: "
 msgstr "O formato de mídia animada não é suportado para reprodução: "
 
-#: src/ui/app_window/media_frame.py:808
+#: src/ui/app_window/media_frame.py:815
 msgid "Video: "
 msgstr "Vídeo: "
 
-#: src/ui/app_window/media_frame.py:828 src/ui/app_window/media_frame.py:834
+#: src/ui/app_window/media_frame.py:835 src/ui/app_window/media_frame.py:841
 #: tests/ui/test_media_frame_lifecycle.py:67
 msgid "Unable to display this file: "
 msgstr "Não é possível exibir este arquivo: "
 
-#: src/ui/app_window/media_frame.py:900 src/utils/audio_media.py:97
+#: src/ui/app_window/media_frame.py:908 src/utils/audio_media.py:97
 msgid "Audio: "
 msgstr "Áudio: "
 
-#: src/ui/app_window/media_frame.py:1219
+#: src/ui/app_window/media_frame.py:1246
 msgid "No output path provided."
 msgstr "Nenhum caminho de saída fornecido."
 
-#: src/ui/app_window/media_frame.py:1223
+#: src/ui/app_window/media_frame.py:1250
 msgid "VLC player is unavailable."
 msgstr "O Reprodutor VLC está indisponível."
 
-#: src/ui/app_window/media_frame.py:1227
+#: src/ui/app_window/media_frame.py:1254
 msgid "VLC snapshot operation failed."
 msgstr "A captura de imagem no VLC falhou."
 
-#: src/ui/app_window/media_frame.py:1232
+#: src/ui/app_window/media_frame.py:1259
 msgid "Snapshot file was not created."
 msgstr "O arquivo de snapshot não foi criado."
 
-#: src/ui/app_window/media_frame.py:1243
+#: src/ui/app_window/media_frame.py:1270
 msgid "No GIF frame available for screenshot."
 msgstr "Nenhum quadro GIF está disponível para captura de tela."
 
-#: src/ui/app_window/media_frame.py:1249
+#: src/ui/app_window/media_frame.py:1276
 msgid "Failed to save GIF frame image."
 msgstr "Falhou ao salvar imagem de quadro GIF."
 
-#: src/ui/app_window/media_frame.py:1252
+#: src/ui/app_window/media_frame.py:1279
 msgid "No time-based media is currently active."
 msgstr "Nenhuma mídia baseada em tempo está atualmente ativa."
 
-#: src/ui/app_window/media_navigator.py:91
-#: src/ui/app_window/media_navigator.py:117
+#: src/ui/app_window/media_navigator.py:95
+#: src/ui/app_window/media_navigator.py:121
 msgid "Exception"
 msgstr "Exceção"
 
-#: src/ui/app_window/media_navigator.py:142
-#: src/ui/app_window/media_navigator.py:162
+#: src/ui/app_window/media_navigator.py:146
+#: src/ui/app_window/media_navigator.py:166
 msgid "Directory is still loading; no files available yet."
 msgstr ""
 "O diretório está carregando ainda; nenhum arquivo está disponível por ora."
 
-#: src/ui/app_window/media_navigator.py:189
+#: src/ui/app_window/media_navigator.py:193
 msgid "Directory is still loading; try again in a moment."
 msgstr "O diretório ainda está carregando; tente novamente em breve."
 
-#: src/ui/app_window/media_navigator.py:272
+#: src/ui/app_window/media_navigator.py:276
 msgid "Not shown (prevalidation or hidden): {0}"
 msgstr "Não exibido (pré-validação ou oculto): {0}"
 
-#: src/ui/app_window/media_navigator.py:394
+#: src/ui/app_window/media_navigator.py:438
 msgid "File not found"
 msgstr "Ficheiro não encontrado"
 
-#: src/ui/app_window/media_navigator.py:395
+#: src/ui/app_window/media_navigator.py:439
 msgid "No file was found for the search text: \"{0}\""
 msgstr "Não foi encontrado nenhum ficheiro para o texto de pesquisa: “{0}”"
 
-#: src/ui/app_window/media_navigator.py:403
+#: src/ui/app_window/media_navigator.py:447
 msgid "Index navigation not available"
 msgstr "Navegação por índice indisponível"
 
-#: src/ui/app_window/media_navigator.py:404
+#: src/ui/app_window/media_navigator.py:448
 msgid "Index navigation is only available in BROWSE mode."
 msgstr "A navegação por índice só está disponível no modo Navegar."
 
-#: src/ui/app_window/media_navigator.py:418
+#: src/ui/app_window/media_navigator.py:462
 msgid "Invalid index"
 msgstr "Índice inválido"
 
-#: src/ui/app_window/media_navigator.py:421
+#: src/ui/app_window/media_navigator.py:465
 msgid "Go To Index Error"
 msgstr "Erro ao ir para o índice"
 
-#: src/ui/app_window/media_navigator.py:479
+#: src/ui/app_window/media_navigator.py:525
 msgid "(search media)"
 msgstr "(pesquisar mídia)"
 
-#: src/ui/app_window/media_navigator.py:483
+#: src/ui/app_window/media_navigator.py:529
 msgid "Somehow, the search file is invalid"
 msgstr "De alguma forma, o arquivo de pesquisa é inválido"
 
-#: src/ui/app_window/media_navigator.py:538
+#: src/ui/app_window/media_navigator.py:584
 msgid "Slideshow for new media started"
 msgstr "Apresentação em slides para novas mídias iniciou"
 
-#: src/ui/app_window/media_navigator.py:541
+#: src/ui/app_window/media_navigator.py:587
 msgid "Slideshow started"
 msgstr "Apresentação iniciada"
 
-#: src/ui/app_window/media_navigator.py:546
+#: src/ui/app_window/media_navigator.py:593
 msgid "Slideshows ended"
 msgstr "Apresentação terminada"
 
@@ -5037,7 +5043,7 @@ msgstr "Arquivo de pesquisa negativa inválido"
 
 #: src/ui/app_window/search_controller.py:520
 #: src/ui/app_window/search_controller.py:551
-#: src/ui/app_window/search_controller.py:788
+#: src/ui/app_window/search_controller.py:811
 msgid "Failed to get active media filepath"
 msgstr "Falha ao obter o caminho do ficheiro de mídia ativo"
 
@@ -5057,7 +5063,7 @@ msgid "Running image gen: "
 msgstr "Geração da imagem em execução: "
 
 #: src/ui/app_window/search_controller.py:652
-#: src/ui/app_window/search_controller.py:711
+#: src/ui/app_window/search_controller.py:734
 msgid "Error running image generation:"
 msgstr "Erro ao executar a geração de imagens:"
 
@@ -5067,19 +5073,19 @@ msgstr ""
 "Edição de imagem inválida — nenhuma referência de imagem ou sufixo "
 "relacionado encontrado."
 
-#: src/ui/app_window/search_controller.py:706
+#: src/ui/app_window/search_controller.py:729
 msgid "Running image gen on directory: "
 msgstr "Executando a geração de imagens no diretório: "
 
-#: src/ui/app_window/search_controller.py:727
+#: src/ui/app_window/search_controller.py:750
 msgid "Next downstream image"
 msgstr "Próxima imagem a jusante"
 
-#: src/ui/app_window/search_controller.py:765
+#: src/ui/app_window/search_controller.py:788
 msgid "Navigated to {0}"
 msgstr "Navegado para {0}"
 
-#: src/ui/app_window/search_controller.py:770
+#: src/ui/app_window/search_controller.py:793
 msgid "No downstream related image(s) found in {0}"
 msgstr "Não foram encontradas imagens relacionadas com downstream em {0}"
 
@@ -5415,53 +5421,53 @@ msgstr "Voltar aos grupos"
 msgid "Ended slideshows"
 msgstr "Apresentações de diapositivos terminadas"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:141
+#: src/ui/app_window/video_crop_overlay_qt.py:148
 msgid "VLC player unavailable"
 msgstr "Reprodutor VLC indisponível"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:145
+#: src/ui/app_window/video_crop_overlay_qt.py:152
 msgid "Could not determine video dimensions"
 msgstr "Não foi possível determinar as dimensões do vídeo"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:200
+#: src/ui/app_window/video_crop_overlay_qt.py:214
 msgid "Video crop produced no output"
 msgstr "O corte de vídeo não produziu saída"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:201
+#: src/ui/app_window/video_crop_overlay_qt.py:215
 msgid "Video cropped"
 msgstr "Vídeo cortado"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:202
+#: src/ui/app_window/video_crop_overlay_qt.py:216
 #: src/ui/app_window/window_launcher.py:1009
 msgid "Drag to select crop, Enter to confirm, Escape to cancel"
 msgstr ""
 "Arraste para selecionar o recorte, Enter para confirmar, Escape para "
 "cancelar"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:213
+#: src/ui/app_window/video_crop_overlay_qt.py:227
 msgid "Video box draw produced no output"
 msgstr "O desenho da caixa de vídeo não produziu nenhuma saída"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:214
+#: src/ui/app_window/video_crop_overlay_qt.py:228
 msgid "Video box added"
 msgstr "Caixa de vídeo adicionada"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:215
+#: src/ui/app_window/video_crop_overlay_qt.py:229
 #: src/ui/app_window/window_launcher.py:1026
 msgid "Drag to select box location, Enter to confirm, Escape to cancel"
 msgstr ""
 "Arraste para selecionar a localização da caixa, Enter para confirmar, Escape"
 " para cancelar"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:227
+#: src/ui/app_window/video_crop_overlay_qt.py:241
 msgid "Video background box draw produced no output"
 msgstr "O desenho da caixa de fundo do vídeo não produziu saída"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:228
+#: src/ui/app_window/video_crop_overlay_qt.py:242
 msgid "Video background box added"
 msgstr "Caixa de fundo de vídeo adicionada"
 
-#: src/ui/app_window/video_crop_overlay_qt.py:229
+#: src/ui/app_window/video_crop_overlay_qt.py:243
 #: src/ui/app_window/window_launcher.py:1044
 msgid "Drag to select area to keep, Enter to confirm, Escape to cancel"
 msgstr ""
@@ -5719,7 +5725,7 @@ msgid "Edit Note - {0}"
 msgstr "Editar a nota - {0}"
 
 #: src/ui/app_window/window_launcher.py:1339
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2011
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2028
 #: src/ui/compare/hf_model_manager_window_qt.py:286
 #: src/ui/files/auto_sort_confirmation_window_qt.py:72
 #: src/ui/files/directory_notes_window_qt.py:376
@@ -6100,8 +6106,8 @@ msgstr "Novo Nome:"
 #: src/ui/files/file_action_sets_window_qt.py:329
 #: src/ui/files/file_action_sets_window_qt.py:336
 #: src/ui/files/file_action_sets_window_qt.py:363
-#: src/ui/files/file_actions_window_qt.py:107
-#: src/ui/files/file_actions_window_qt.py:435
+#: src/ui/files/file_actions_window_qt.py:115
+#: src/ui/files/file_actions_window_qt.py:443
 #: src/ui/files/marked_file_mover_qt.py:412 src/utils/constants.py:651
 msgid "Copy"
 msgstr "Copiar"
@@ -6135,7 +6141,7 @@ msgid "Run on Profile:"
 msgstr "Executar no perfil:"
 
 #: src/ui/compare/classifier_actions_tab_qt.py:180
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2039
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2056
 #: src/ui/compare/classifier_pipelines_tab_qt.py:186
 #: src/ui/compare/prevalidations_tab_qt.py:337
 msgid "Active"
@@ -6165,8 +6171,8 @@ msgstr "Executar"
 
 #: src/ui/compare/classifier_actions_tab_qt.py:209
 #: src/ui/compare/prevalidations_tab_qt.py:373
-#: src/ui/files/file_actions_window_qt.py:449
-#: src/ui/files/file_actions_window_qt.py:497
+#: src/ui/files/file_actions_window_qt.py:457
+#: src/ui/files/file_actions_window_qt.py:509
 msgid "Modify"
 msgstr "Modificar"
 
@@ -6183,7 +6189,7 @@ msgid "Pipelines"
 msgstr "Pipelines"
 
 #: src/ui/compare/classifier_actions_tab_qt.py:258
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2021
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2038
 #: src/ui/compare/pipeline_history_tab_qt.py:65
 msgid "Pipeline"
 msgstr "Pipeline"
@@ -6224,8 +6230,8 @@ msgstr "Ativar pipeline"
 #: src/ui/compare/classifier_actions_tab_qt.py:418
 #: src/ui/compare/classifier_pipelines_tab_qt.py:506
 #: src/ui/compare/classifier_pipelines_tab_qt.py:509
-#: src/ui/compare/classifier_pipelines_tab_qt.py:687
-#: src/ui/compare/classifier_pipelines_tab_qt.py:749
+#: src/ui/compare/classifier_pipelines_tab_qt.py:691
+#: src/ui/compare/classifier_pipelines_tab_qt.py:753
 msgid "Run Pipeline"
 msgstr "Executar pipeline"
 
@@ -6661,7 +6667,7 @@ msgstr "Variação em relação ao original"
 #: src/ui/compare/classifier_pipeline_editor_qt.py:202
 #: src/ui/compare/classifier_pipeline_editor_qt.py:277
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1580
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2201
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2228
 #: src/ui/compare/directory_profile_window_qt.py:146
 msgid "Add"
 msgstr "Adicionar"
@@ -6669,7 +6675,7 @@ msgstr "Adicionar"
 #: src/ui/compare/classifier_pipeline_editor_qt.py:206
 #: src/ui/compare/classifier_pipeline_editor_qt.py:281
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1581
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2202
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2229
 #: src/ui/compare/directory_profile_window_qt.py:154
 #: src/ui/compare/directory_profile_window_qt.py:418
 #: src/ui/compare/pipeline_history_tab_qt.py:93
@@ -6876,7 +6882,7 @@ msgstr "Diretório de protótipos positivos"
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1026
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1104
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1828
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2136
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2163
 msgid "Browse…"
 msgstr "Procurar…"
 
@@ -7194,7 +7200,7 @@ msgstr ""
 "coincidir simplesmente é executado."
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1363
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2057
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2074
 msgid "Type:"
 msgstr "Tipo:"
 
@@ -7226,12 +7232,12 @@ msgid "Child nodes:"
 msgstr "Nós filho:"
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1582
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2203
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2230
 msgid "↑"
 msgstr "↑"
 
 #: src/ui/compare/classifier_pipeline_editor_qt.py:1583
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2204
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2231
 #: src/ui/compare/classifier_pipelines_tab_qt.py:273
 msgid "↓"
 msgstr "↓"
@@ -7268,32 +7274,32 @@ msgstr "Diretório de destino:"
 msgid "Target directory for MOVE/COPY"
 msgstr "Diretório de destino para MOVER/COPIAR"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1838
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1840
 msgid "Select target directory"
 msgstr "Selecionar diretório de destino"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1887
-#: tests/ui/test_classifier_pipeline_editor_qt.py:793
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1900
+#: tests/ui/test_classifier_pipeline_editor_qt.py:829
 msgid "(no later nodes)"
 msgstr "(sem nós posteriores)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:1972
+#: src/ui/compare/classifier_pipeline_editor_qt.py:1989
 msgid "Edit Pipeline"
 msgstr "Editar pipeline"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2031
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2048
 msgid "Name:"
 msgstr "Nome:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2036
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2053
 msgid "Description:"
 msgstr "Descrição:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2042
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2059
 msgid "Move generated to working dir"
 msgstr "Mover gerado para o diretório de trabalho"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2045
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2062
 msgid ""
 "When enabled, GENERATE actions pass the current working directory to Teikr "
 "so generated files land there instead of the default output folder."
@@ -7302,45 +7308,45 @@ msgstr ""
 "ao Teikr, para que os ficheiros gerados sejam guardados nesse diretório, em "
 "vez de na pasta de saída predefinida."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2061
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3071
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2078
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3106
 #: src/ui/compare/classifier_pipelines_tab_qt.py:297
 msgid "(no profiles)"
 msgstr "(sem perfis)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2066
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2083
 msgid "Profile:"
 msgstr "Perfil:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2074
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2091
 msgid "Default action:"
 msgstr "Ação padrão:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2080
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2097
 msgid "Default reject action:"
 msgstr "Ação de rejeição padrão:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2083
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2100
 msgid "(Use global setting)"
 msgstr "(Usar configuração global)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2092
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2109
 msgid "Generation type:"
 msgstr "Tipo de geração:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2095
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2112
 msgid "category name, e.g. Apple"
 msgstr "nome da categoria, por exemplo, Apple"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2096
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2113
 msgid "suffix, e.g. _apple"
 msgstr "sufixo, por exemplo, _apple"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2100
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2117
 msgid "Category map:"
 msgstr "Mapa de categorias:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2104
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2121
 msgid ""
 "The category this pipeline generates from seed images. Used in the run "
 "confirmation dialog to label the operation."
@@ -7348,11 +7354,11 @@ msgstr ""
 "A categoria que este pipeline gera a partir de imagens de semente. Usada no "
 "diálogo de confirmação da execução para rotular a operação."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2108
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2125
 msgid "Seed category:"
 msgstr "Categoria de semente:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2113
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2140
 msgid ""
 "File order for a batch run. No sort is fastest for a large directory since "
 "it skips wrapping/sorting entirely and uses the raw scan order as-is."
@@ -7361,19 +7367,19 @@ msgstr ""
 "para um diretório grande, pois ignora totalmente o empacotamento/ordenamento"
 " e usa a ordem de varredura bruta como está."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2117
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2144
 msgid "No sort (fastest)"
 msgstr "Sem ordenação (mais rápido)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2125
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2152
 msgid "Run sort order:"
 msgstr "Ordem de execução:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2128
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2155
 msgid "(empty = relative directories are not allowed)"
 msgstr "(vazio = diretórios relativos não são permitidos)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2130
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2157
 msgid ""
 "Absolute directory that relative MOVE/COPY targets and search directories in"
 " this pipeline resolve against."
@@ -7382,15 +7388,15 @@ msgstr ""
 "movimentação/cópia e os diretórios de pesquisa neste pipeline são "
 "resolvidos."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2139
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2166
 msgid "Output root:"
 msgstr "Raiz de saída:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2141
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2168
 msgid "Evaluate each stem group once"
 msgstr "Avaliar cada grupo de caules uma vez"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2144
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2171
 msgid ""
 "In a batch run, skip a file whose stem group has already been evaluated. A "
 "pipeline that can generate also skips stem groups whose seed cannot be "
@@ -7405,7 +7411,7 @@ msgstr ""
 "permite que os derivados sejam ignorados mais cedo, mas não é necessária "
 "para a correção."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2156
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2183
 msgid ""
 "For video, GIF, PDF and ePub files, the share of frames or pages that "
 "classifier, embedding and prototype conditions sample."
@@ -7413,11 +7419,11 @@ msgstr ""
 "Para arquivos de vídeo, GIF, PDF e ePub, a parcela de quadros ou páginas que"
 " as condições de classificador, embedding e protótipo amostram."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2159
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2186
 msgid "Dynamic media sample ratio:"
 msgstr "Taxa de amostra de mídia dinâmica:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2162
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2189
 msgid ""
 "The share of sampled frames or pages that must match for such a condition to"
 " match the file."
@@ -7425,15 +7431,15 @@ msgstr ""
 "A proporção de quadros ou páginas amostrados que deve corresponder para que "
 "tal condição corresponda ao arquivo."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2165
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2192
 msgid "Dynamic media positive ratio:"
 msgstr "Razão positiva de mídia dinâmica:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2167
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2194
 msgid "Record per-node decisions"
 msgstr "Registrar decisões por nó"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2170
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2197
 msgid ""
 "Write each evaluated file's per-node match result and score into the run "
 "dump, for auditing or threshold calibration. Adds one record per file, held "
@@ -7444,16 +7450,16 @@ msgstr ""
 "Adiciona um registro por arquivo, mantido em memória até que a execução "
 "termine."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2186
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2213
 #: src/ui/compare/classifier_pipelines_tab_qt.py:189
 msgid "Nodes"
 msgstr "Nós"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2212
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2239
 msgid "Group Selected →"
 msgstr "Grupo selecionado →"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2214
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2241
 msgid ""
 "Convert the selected nodes into children of a new Group node (select 2 or "
 "more with Ctrl+click)"
@@ -7461,14 +7467,14 @@ msgstr ""
 "Converta os nós selecionados em filhos de um novo nó Grupo (selecione 2 ou "
 "mais com Ctrl+clique)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2221
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2629
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2641
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2685
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2248
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2664
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2676
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2720
 msgid "Fill from Map"
 msgstr "Preencher do mapa"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2223
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2250
 msgid ""
 "Append one Generate node per category-map entry. Each node checks that no "
 "derivative exists yet and that the target directory lacks this stem, then "
@@ -7480,85 +7486,85 @@ msgstr ""
 "stem, então gera com o sufixo da categoria. Defina o diretório de destino "
 "por nó após a geração."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2247
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2274
 msgid "Node Editor"
 msgstr "Editor de nós"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2253
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2280
 msgid "unique node name"
 msgstr "Nome de nó exclusivo"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2255
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2282
 msgid "Node name:"
 msgstr "Nome do nó:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2260
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2287
 msgid "Enabled:"
 msgstr "Ativado:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2269
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2296
 msgid "Condition type:"
 msgstr "Tipo de condição:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2312
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2339
 msgid "On match:"
 msgstr "Em caso de correspondência:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2313
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2340
 msgid "On no-match:"
 msgstr "Em caso de não correspondência:"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2323
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2350
 msgid "Flow Preview"
 msgstr "Visualização do fluxo"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2368
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2395
 msgid "Select output root"
 msgstr "Selecionar pasta de saída"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2466
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2501
 msgid "Toggle Enabled ({0} nodes)"
 msgstr "Alternar habilitado ({0} nós)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2468
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2503
 msgid "Disable Node"
 msgstr "Desativar nó"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2468
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2503
 msgid "Enable Node"
 msgstr "Ativar nó"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2472
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2507
 msgid "Run Node on Current Media"
 msgstr "Executar nó na mídia atual"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2534
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2569
 msgid "Run Node"
 msgstr "Executar Node"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2534
-#: src/ui/compare/classifier_pipelines_tab_qt.py:749
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2569
+#: src/ui/compare/classifier_pipelines_tab_qt.py:753
 msgid "No active media to run on."
 msgstr "Nenhuma mídia ativa para executar."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2554
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2589
 msgid "Node '{node}' on {file}: {result}{action}"
 msgstr "Nó '{node}' em {file}: {result}{action}"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2557
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2592
 msgid "match"
 msgstr "correspondência"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2557
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2592
 msgid "no match"
 msgstr "Sem correspondência"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2630
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2665
 msgid "The category map is empty. Add categories before generating nodes."
 msgstr ""
 "O mapa de categorias está vazio. Adicione categorias antes de gerar nós."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2642
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2677
 msgid ""
 "The following categories already have a matching Generate node and will be skipped: {cats}.\n"
 "\n"
@@ -7568,7 +7574,7 @@ msgstr ""
 "\n"
 "Adicionar nós para as categorias restantes?"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2686
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2721
 msgid ""
 "{count} node(s) added. Set the target directory on each BaseStemMatch sub-"
 "condition to the per-category output folder."
@@ -7576,31 +7582,31 @@ msgstr ""
 "{count} nó(s) adicionados. Defina o diretório de destino em cada subcondição"
 " BaseStemMatch para a pasta de saída por categoria."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:2858
-#: tests/ui/test_classifier_pipeline_editor_qt.py:1169
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2893
+#: tests/ui/test_classifier_pipeline_editor_qt.py:1205
 msgid "(preview unavailable)"
 msgstr "(visualização indisponível)"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3036
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3044
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3053
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3071
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3079
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3088
 msgid "Validation Error"
 msgstr "Erro de validação"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3036
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3071
 msgid "Pipeline name is required."
 msgstr "O nome do pipeline é obrigatório."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3045
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3054
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3080
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3089
 msgid "A pipeline named '{}' already exists."
 msgstr "Já existe um pipeline chamado '{}'."
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3102
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3138
 msgid "Validation Errors"
 msgstr "Erros de validação"
 
-#: src/ui/compare/classifier_pipeline_editor_qt.py:3112
+#: src/ui/compare/classifier_pipeline_editor_qt.py:3148
 msgid "Category Map Warnings"
 msgstr "Avisos do mapa de categorias"
 
@@ -7669,9 +7675,9 @@ msgid "Run on the currently displayed media item only"
 msgstr "Executar somente no item de mídia exibido atualmente"
 
 #: src/ui/compare/classifier_pipelines_tab_qt.py:248
-#: src/ui/compare/classifier_pipelines_tab_qt.py:849
-#: src/ui/compare/classifier_pipelines_tab_qt.py:858
-#: src/ui/compare/classifier_pipelines_tab_qt.py:877
+#: src/ui/compare/classifier_pipelines_tab_qt.py:867
+#: src/ui/compare/classifier_pipelines_tab_qt.py:876
+#: src/ui/compare/classifier_pipelines_tab_qt.py:895
 msgid "Rerun Last"
 msgstr "Reexecutar a última"
 
@@ -7775,18 +7781,18 @@ msgstr "Nenhum perfil selecionado ou perfil não encontrado."
 msgid "Seed category: {cat}{suffix}"
 msgstr "Categoria de semente: {cat}{suffix}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:528
+#: src/ui/compare/classifier_pipelines_tab_qt.py:532
 #: tests/ui/test_classifier_pipelines_tab_qt.py:836
 #: tests/ui/test_classifier_pipelines_tab_qt.py:845
 msgid "Last run on: {profile} (now switching to: {current})"
 msgstr "Última execução em: {profile} (alternando agora para: {current})"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:531
+#: src/ui/compare/classifier_pipelines_tab_qt.py:535
 #: tests/ui/test_classifier_pipelines_tab_qt.py:835
 msgid "Last run on: {profile}"
 msgstr "Última execução em: {profile}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:537
+#: src/ui/compare/classifier_pipelines_tab_qt.py:541
 msgid ""
 "Run pipeline '{name}' on profile '{profile}'?{details}\n"
 "\n"
@@ -7798,11 +7804,11 @@ msgstr ""
 "Diretórios:\n"
 "{dirs}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:543
+#: src/ui/compare/classifier_pipelines_tab_qt.py:547
 msgid "Run Pipeline on Profile"
 msgstr "Executar pipeline no perfil"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:568
+#: src/ui/compare/classifier_pipelines_tab_qt.py:572
 #: tests/ui/test_classifier_actions_tab_qt.py:208
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1176
 msgid ""
@@ -7812,7 +7818,7 @@ msgstr ""
 "Última execução deste pipeline nestes diretórios: {date} ({status}, perfil "
 "'{profile}')"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:570
+#: src/ui/compare/classifier_pipelines_tab_qt.py:574
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1187
 msgid ""
 "Last run of this pipeline on overlapping directories: {date} ({status}, "
@@ -7821,12 +7827,12 @@ msgstr ""
 "Última execução deste pipeline em diretórios sobrepostos: {date} ({status}, "
 "perfil '{profile}')"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:575
+#: src/ui/compare/classifier_pipelines_tab_qt.py:579
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1188
 msgid "  Overlap: {0} ↔ {1}"
 msgstr "  Sobreposição: {0} ↔ {1}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:577
+#: src/ui/compare/classifier_pipelines_tab_qt.py:581
 msgid ""
 "WARNING: pipeline '{name}' is running on overlapping directories (started "
 "{date})."
@@ -7834,7 +7840,7 @@ msgstr ""
 "AVISO: pipeline '{name}' está em execução em diretórios sobrepostos "
 "(iniciado {date})."
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:580
+#: src/ui/compare/classifier_pipelines_tab_qt.py:584
 msgid ""
 "The last run on these directories did not finish ({status}, {count} file(s) "
 "processed)."
@@ -7842,43 +7848,43 @@ msgstr ""
 "A última execução nesses diretórios não terminou ({status}, {count} "
 "arquivo(s) processado(s))."
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:596
+#: src/ui/compare/classifier_pipelines_tab_qt.py:600
 msgid "Resume the unfinished run, or start a new run from the beginning?"
 msgstr ""
 "Retomar a execução incompleta ou iniciar uma nova execução desde o início?"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:597
+#: src/ui/compare/classifier_pipelines_tab_qt.py:601
 #: src/ui/compare/pipeline_history_tab_qt.py:87
 msgid "Resume"
-msgstr "Currículo"
+msgstr "Retomar"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:597
+#: src/ui/compare/classifier_pipelines_tab_qt.py:601
 msgid "Start New Run"
 msgstr "Iniciar nova execução"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:606
+#: src/ui/compare/classifier_pipelines_tab_qt.py:610
 #: tests/ui/test_classifier_pipelines_tab_qt.py:1206
 msgid "Run Anyway"
 msgstr "Executar mesmo assim"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:616
-#: src/ui/compare/classifier_pipelines_tab_qt.py:619
-#: src/ui/compare/classifier_pipelines_tab_qt.py:638
+#: src/ui/compare/classifier_pipelines_tab_qt.py:620
+#: src/ui/compare/classifier_pipelines_tab_qt.py:623
+#: src/ui/compare/classifier_pipelines_tab_qt.py:642
 #: src/ui/compare/pipeline_history_tab_qt.py:259
 msgid "Resume Pipeline Run"
 msgstr "Retomar execução do pipeline"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:623
+#: src/ui/compare/classifier_pipelines_tab_qt.py:627
 msgid ""
 "The pipeline was edited since this run; the current definition will be used."
 msgstr ""
 "O pipeline foi editado desde esta execução; a definição atual será usada."
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:625
+#: src/ui/compare/classifier_pipelines_tab_qt.py:629
 msgid "Missing directories (skipped): {0}"
 msgstr "Diretórios ausentes (ignorados): {0}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:628
+#: src/ui/compare/classifier_pipelines_tab_qt.py:632
 msgid ""
 "Profile '{0}' has changed since this run; the directories recorded at that "
 "time are used."
@@ -7886,7 +7892,7 @@ msgstr ""
 "O perfil '{0}' foi alterado desde esta execução; os diretórios registrados "
 "na época são usados."
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:630
+#: src/ui/compare/classifier_pipelines_tab_qt.py:634
 msgid ""
 "Resume pipeline '{name}' from {date}? {count} file(s) already processed will be skipped.\n"
 "\n"
@@ -7898,8 +7904,8 @@ msgstr ""
 "Diretórios:\n"
 "{dirs}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:660
-#: src/ui/compare/classifier_pipelines_tab_qt.py:768
+#: src/ui/compare/classifier_pipelines_tab_qt.py:664
+#: src/ui/compare/classifier_pipelines_tab_qt.py:772
 #: tests/ui/test_classifier_pipelines_tab_qt.py:995
 msgid "Teikr Not Available"
 msgstr "Teikr não disponível"
@@ -7919,7 +7925,7 @@ msgstr ""
 "\n"
 "Continuar mesmo assim?"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:688
+#: src/ui/compare/classifier_pipelines_tab_qt.py:692
 msgid ""
 "This run cannot start:\n"
 "{0}"
@@ -7927,15 +7933,15 @@ msgstr ""
 "Esta execução não pode iniciar:\n"
 "{0}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:705
+#: src/ui/compare/classifier_pipelines_tab_qt.py:709
 msgid "Pipeline {0} failed: {1}"
 msgstr "Pipeline {0} falhou: {1}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:731
+#: src/ui/compare/classifier_pipelines_tab_qt.py:735
 msgid "Disabled nodes (will be skipped): {nodes}"
 msgstr "Nós desativados (serão ignorados): {nodes}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:756
+#: src/ui/compare/classifier_pipelines_tab_qt.py:760
 msgid ""
 "Run pipeline '{name}' on the current media?{details}\n"
 "\n"
@@ -7947,23 +7953,23 @@ msgstr ""
 "Mídia:\n"
 "  {path}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:759
+#: src/ui/compare/classifier_pipelines_tab_qt.py:763
 msgid "Run Pipeline on Current Media"
 msgstr "Executar pipeline na mídia atual"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:821
+#: src/ui/compare/classifier_pipelines_tab_qt.py:828
 msgid "Pipeline '{name}' on {file}: {action}"
 msgstr "Pipeline '{name}' em {file}: {action}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:827
+#: src/ui/compare/classifier_pipelines_tab_qt.py:845
 msgid "{n} generation request(s) queued"
 msgstr "{n} solicitação(ões) de geração na fila"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:850
+#: src/ui/compare/classifier_pipelines_tab_qt.py:868
 msgid "No previous run dump found for '{name}'."
 msgstr "Nenhum despejo de execução anterior encontrado para '{name}'."
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:859
+#: src/ui/compare/classifier_pipelines_tab_qt.py:877
 msgid ""
 "Could not load dump file:\n"
 "{err}"
@@ -7971,7 +7977,7 @@ msgstr ""
 "Não foi possível carregar o arquivo de despejo:\n"
 "{err}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:872
+#: src/ui/compare/classifier_pipelines_tab_qt.py:890
 msgid ""
 "Rerun last run of '{name}'?\n"
 "\n"
@@ -7985,7 +7991,7 @@ msgstr ""
 "Generates para redispatch: {n_gen}\n"
 "Scrambles para reexecutar: {n_scr}"
 
-#: src/ui/compare/classifier_pipelines_tab_qt.py:926
+#: src/ui/compare/classifier_pipelines_tab_qt.py:944
 msgid ""
 "Rerun complete for '{name}'.\n"
 "Generates dispatched: {n_gen}  Scrambles executed: {n_scr}"
@@ -8374,7 +8380,7 @@ msgstr "(conta para: {0})"
 #: src/ui/compare/hf_model_manager_window_qt.py:61
 #: src/ui/files/directory_notes_window_qt.py:524
 #: src/ui/files/directory_notes_window_qt.py:555
-#: src/ui/files/file_actions_window_qt.py:334
+#: src/ui/files/file_actions_window_qt.py:342
 #: tests/ui/test_hf_model_manager_window_detection.py:303
 msgid "... and {0} more"
 msgstr "... e {0} mais"
@@ -9162,7 +9168,7 @@ msgstr "Erro: {0}"
 
 #: src/ui/compare/pipeline_history_tab_qt.py:188
 msgid "Resumes run {0}"
-msgstr "Currículos executados {0}"
+msgstr "Retoma a execução {0}"
 
 #: src/ui/compare/pipeline_history_tab_qt.py:190
 msgid "Resumed by run {0}"
@@ -9761,7 +9767,7 @@ msgid "Remove Favorite"
 msgstr "Remover Favorito"
 
 #: src/ui/files/favorites_window_qt.py:253
-#: src/ui/files/file_actions_window_qt.py:527
+#: src/ui/files/file_actions_window_qt.py:552
 msgid "File not found: "
 msgstr "Arquivo não encontrado: "
 
@@ -9821,14 +9827,14 @@ msgstr "Adicione ações de Atalhos ou Recentes para começar."
 #: src/ui/files/file_action_sets_window_qt.py:329
 #: src/ui/files/file_action_sets_window_qt.py:336
 #: src/ui/files/file_action_sets_window_qt.py:363
-#: src/ui/files/file_actions_window_qt.py:106
-#: src/ui/files/file_actions_window_qt.py:433
+#: src/ui/files/file_actions_window_qt.py:114
+#: src/ui/files/file_actions_window_qt.py:441
 #: src/ui/files/marked_file_mover_qt.py:405 src/utils/constants.py:649
 msgid "Move"
 msgstr "Mover"
 
 #: src/ui/files/file_action_sets_window_qt.py:271
-#: src/ui/files/related_images_window_qt.py:75
+#: src/ui/files/related_images_window_qt.py:79
 msgid "(no directory)"
 msgstr "(nenhum diretório)"
 
@@ -9865,191 +9871,191 @@ msgstr "Erro ao definir conjuntos de ações de arquivo"
 msgid "Executed {0} action(s) on {1} file(s)."
 msgstr "{0} ação(ões) executada(s) em {1} arquivo(s)."
 
-#: src/ui/files/file_actions_window_qt.py:74
+#: src/ui/files/file_actions_window_qt.py:79
 msgid "File Actions"
 msgstr "Acções do Ficheiro"
 
-#: src/ui/files/file_actions_window_qt.py:96
+#: src/ui/files/file_actions_window_qt.py:104
 msgid "File Action History"
 msgstr "Histórico de Ação de Arquivo"
 
-#: src/ui/files/file_actions_window_qt.py:105
+#: src/ui/files/file_actions_window_qt.py:113
 msgid "All"
 msgstr "Todos"
 
-#: src/ui/files/file_actions_window_qt.py:109
-#: src/ui/files/file_actions_window_qt.py:431
+#: src/ui/files/file_actions_window_qt.py:117
+#: src/ui/files/file_actions_window_qt.py:439
 msgid "Image Op"
 msgstr "Op Imagem"
 
-#: src/ui/files/file_actions_window_qt.py:117
+#: src/ui/files/file_actions_window_qt.py:125
 msgid "Any"
 msgstr "Qualquer"
 
-#: src/ui/files/file_actions_window_qt.py:118
+#: src/ui/files/file_actions_window_qt.py:126
 msgid "User"
 msgstr "Usuário"
 
-#: src/ui/files/file_actions_window_qt.py:119
+#: src/ui/files/file_actions_window_qt.py:127
 msgid "Auto"
 msgstr "Auto"
 
-#: src/ui/files/file_actions_window_qt.py:125
+#: src/ui/files/file_actions_window_qt.py:133
 msgid "Search Media"
 msgstr "Pesquisar ficheiros"
 
-#: src/ui/files/file_actions_window_qt.py:130
+#: src/ui/files/file_actions_window_qt.py:138
 msgid "Open in New Window"
 msgstr "Abrir em nova janela"
 
-#: src/ui/files/file_actions_window_qt.py:136
+#: src/ui/files/file_actions_window_qt.py:144
 msgid "Search in New Window"
 msgstr "Pesquisar em nova janela"
 
-#: src/ui/files/file_actions_window_qt.py:142
+#: src/ui/files/file_actions_window_qt.py:150
 msgid "Clear History"
 msgstr "Limpar o Histórico"
 
-#: src/ui/files/file_actions_window_qt.py:209
+#: src/ui/files/file_actions_window_qt.py:217
 msgid "moves"
 msgstr "movimentos"
 
-#: src/ui/files/file_actions_window_qt.py:210
+#: src/ui/files/file_actions_window_qt.py:218
 msgid "copies"
 msgstr "cópias"
 
-#: src/ui/files/file_actions_window_qt.py:211
+#: src/ui/files/file_actions_window_qt.py:219
 msgid "deletes"
 msgstr "eliminações"
 
-#: src/ui/files/file_actions_window_qt.py:212
+#: src/ui/files/file_actions_window_qt.py:220
 msgid "image ops"
 msgstr "Operações de imagem"
 
-#: src/ui/files/file_actions_window_qt.py:215
+#: src/ui/files/file_actions_window_qt.py:223
 msgid "No {0} in history."
 msgstr "Nenhum {0} na história."
 
-#: src/ui/files/file_actions_window_qt.py:217
+#: src/ui/files/file_actions_window_qt.py:225
 msgid "No actions match the current filter."
 msgstr "Nenhuma ação corresponde ao filtro atual."
 
-#: src/ui/files/file_actions_window_qt.py:229
+#: src/ui/files/file_actions_window_qt.py:237
 msgid "Load More ({0} remaining)"
 msgstr "Carregar mais ({0} restante)"
 
-#: src/ui/files/file_actions_window_qt.py:253
-#: src/ui/files/file_actions_window_qt.py:262
+#: src/ui/files/file_actions_window_qt.py:261
+#: src/ui/files/file_actions_window_qt.py:270
 msgid "Deleted"
 msgstr "Excluído"
 
-#: src/ui/files/file_actions_window_qt.py:254
-#: src/ui/files/file_actions_window_qt.py:263
+#: src/ui/files/file_actions_window_qt.py:262
+#: src/ui/files/file_actions_window_qt.py:271
 msgid "Image Ops"
 msgstr "Operações de imagem"
 
-#: src/ui/files/file_actions_window_qt.py:255
+#: src/ui/files/file_actions_window_qt.py:263
 msgid "Total"
 msgstr "Total"
 
-#: src/ui/files/file_actions_window_qt.py:289
+#: src/ui/files/file_actions_window_qt.py:297
 msgid "Move Statistics"
 msgstr "Estatísticas de Movimentação"
 
-#: src/ui/files/file_actions_window_qt.py:290
+#: src/ui/files/file_actions_window_qt.py:298
 msgid "Copy Statistics"
 msgstr "Estatísticas de Cópia"
 
-#: src/ui/files/file_actions_window_qt.py:291
+#: src/ui/files/file_actions_window_qt.py:299
 msgid "Delete Statistics"
 msgstr "Estatísticas de Eliminação"
 
-#: src/ui/files/file_actions_window_qt.py:292
+#: src/ui/files/file_actions_window_qt.py:300
 msgid "Image Op Statistics"
 msgstr "Estatísticas de Operação de Imagem"
 
-#: src/ui/files/file_actions_window_qt.py:295
+#: src/ui/files/file_actions_window_qt.py:303
 msgid "Today's File Actions"
 msgstr "Ações do ficheiro de hoje"
 
-#: src/ui/files/file_actions_window_qt.py:299
+#: src/ui/files/file_actions_window_qt.py:307
 msgid "File Action Statistics"
 msgstr "Estatísticas de ações de ficheiros"
 
-#: src/ui/files/file_actions_window_qt.py:306
+#: src/ui/files/file_actions_window_qt.py:314
 msgid "All Time"
 msgstr "De todos os tempos"
 
-#: src/ui/files/file_actions_window_qt.py:306
+#: src/ui/files/file_actions_window_qt.py:314
 msgid "Today Only"
 msgstr "Apenas hoje"
 
-#: src/ui/files/file_actions_window_qt.py:312
+#: src/ui/files/file_actions_window_qt.py:320
 msgid "Target Directory"
 msgstr "Diretório de destino"
 
-#: src/ui/files/file_actions_window_qt.py:358 src/utils/constants.py:663
+#: src/ui/files/file_actions_window_qt.py:366 src/utils/constants.py:663
 msgid "Rotate"
 msgstr "Rotacionar"
 
-#: src/ui/files/file_actions_window_qt.py:359
+#: src/ui/files/file_actions_window_qt.py:367
 msgid "Enhance"
 msgstr "Melhorar"
 
-#: src/ui/files/file_actions_window_qt.py:360
+#: src/ui/files/file_actions_window_qt.py:368
 msgid "Flip"
 msgstr "Virar"
 
-#: src/ui/files/file_actions_window_qt.py:361
+#: src/ui/files/file_actions_window_qt.py:369
 msgid "Aspect Ratio"
 msgstr "Relação de aspecto"
 
-#: src/ui/files/file_actions_window_qt.py:363 src/utils/constants.py:661
+#: src/ui/files/file_actions_window_qt.py:371 src/utils/constants.py:661
 msgid "Scramble"
 msgstr "Scramble"
 
-#: src/ui/files/file_actions_window_qt.py:364
+#: src/ui/files/file_actions_window_qt.py:372
 msgid "Semi-Scramble"
 msgstr "Semi-Confusão"
 
-#: src/ui/files/file_actions_window_qt.py:366
+#: src/ui/files/file_actions_window_qt.py:374
 msgid "Random Modification"
 msgstr "Modificação aleatória"
 
-#: src/ui/files/file_actions_window_qt.py:373
+#: src/ui/files/file_actions_window_qt.py:381
 msgid "Smart Crop"
 msgstr "Corte inteligente"
 
-#: src/ui/files/file_actions_window_qt.py:374
+#: src/ui/files/file_actions_window_qt.py:382
 msgid "Strip Metadata"
 msgstr "Remover metadados"
 
-#: src/ui/files/file_actions_window_qt.py:418
+#: src/ui/files/file_actions_window_qt.py:426
 msgid " ({0} files)"
 msgstr " ({0} ficheiros)"
 
-#: src/ui/files/file_actions_window_qt.py:420
+#: src/ui/files/file_actions_window_qt.py:428
 msgid "(auto)"
 msgstr "(auto)"
 
-#: src/ui/files/file_actions_window_qt.py:443
-#: src/ui/files/file_actions_window_qt.py:489
+#: src/ui/files/file_actions_window_qt.py:451
+#: src/ui/files/file_actions_window_qt.py:501
 msgid "Undo"
 msgstr "Desfazer"
 
-#: src/ui/files/file_actions_window_qt.py:482
+#: src/ui/files/file_actions_window_qt.py:494
 msgid "Copy Filename"
 msgstr "Copiar nome"
 
-#: src/ui/files/file_actions_window_qt.py:538
+#: src/ui/files/file_actions_window_qt.py:563
 msgid "Error opening media: "
 msgstr "Erro ao abrir mídia: "
 
-#: src/ui/files/file_actions_window_qt.py:561
+#: src/ui/files/file_actions_window_qt.py:586
 msgid "Override Prevalidation?"
 msgstr "Substituir pré-validação?"
 
-#: src/ui/files/file_actions_window_qt.py:563
+#: src/ui/files/file_actions_window_qt.py:588
 msgid ""
 "This action was performed automatically by a prevalidation. Undoing it will create a prevalidation override for this file.\n"
 "\n"
@@ -10059,56 +10065,56 @@ msgstr ""
 "\n"
 "Prosseguir?"
 
-#: src/ui/files/file_actions_window_qt.py:576
+#: src/ui/files/file_actions_window_qt.py:601
 msgid "Image does not exist: "
 msgstr "A imagem não existe: "
 
-#: src/ui/files/file_actions_window_qt.py:578
-#: src/ui/files/file_actions_window_qt.py:597
+#: src/ui/files/file_actions_window_qt.py:603
+#: src/ui/files/file_actions_window_qt.py:622
 msgid "File Action Error"
 msgstr "Erro na Acção do Ficheiro"
 
-#: src/ui/files/file_actions_window_qt.py:595
+#: src/ui/files/file_actions_window_qt.py:620
 msgid "Images not found"
 msgstr "Imagens não encontradas"
 
-#: src/ui/files/file_actions_window_qt.py:642
+#: src/ui/files/file_actions_window_qt.py:667
 msgid "Copied filename: {0}"
 msgstr "Nome do arquivo copiado: {0}"
 
-#: src/ui/files/file_actions_window_qt.py:727
+#: src/ui/files/file_actions_window_qt.py:752
 msgid "moves only"
 msgstr "apenas movimentos"
 
-#: src/ui/files/file_actions_window_qt.py:728
+#: src/ui/files/file_actions_window_qt.py:753
 msgid "copies only"
 msgstr "apenas cópias"
 
-#: src/ui/files/file_actions_window_qt.py:729
+#: src/ui/files/file_actions_window_qt.py:754
 msgid "deletes only"
 msgstr "exclui apenas"
 
-#: src/ui/files/file_actions_window_qt.py:730
+#: src/ui/files/file_actions_window_qt.py:755
 msgid "image ops only"
 msgstr "Só ops de imagem"
 
-#: src/ui/files/file_actions_window_qt.py:734
+#: src/ui/files/file_actions_window_qt.py:759
 msgid "auto only"
 msgstr "somente auto"
 
-#: src/ui/files/file_actions_window_qt.py:734
+#: src/ui/files/file_actions_window_qt.py:759
 msgid "user only"
 msgstr "apenas usuário"
 
-#: src/ui/files/file_actions_window_qt.py:736
+#: src/ui/files/file_actions_window_qt.py:761
 msgid "Filter: {}"
 msgstr "Filtro: {}"
 
-#: src/ui/files/file_actions_window_qt.py:754
+#: src/ui/files/file_actions_window_qt.py:783
 msgid "Clear File Action History?"
 msgstr "Apagar histórico de ações do arquivo?"
 
-#: src/ui/files/file_actions_window_qt.py:756
+#: src/ui/files/file_actions_window_qt.py:785
 msgid ""
 "This will permanently clear the entire recorded file action history. This cannot be undone.\n"
 "\n"
@@ -10118,12 +10124,12 @@ msgstr ""
 "\n"
 "Deseja continuar?"
 
-#: src/ui/files/file_actions_window_qt.py:856
+#: src/ui/files/file_actions_window_qt.py:885
 msgid "No active media file to search with."
 msgstr "Nenhum arquivo de mídia ativo para pesquisar."
 
-#: src/ui/files/file_actions_window_qt.py:862
-#: src/ui/files/file_actions_window_qt.py:890
+#: src/ui/files/file_actions_window_qt.py:891
+#: src/ui/files/file_actions_window_qt.py:919
 msgid "No existing destination files found in action history."
 msgstr "Nenhum arquivo de destino existente encontrado no histórico de ações."
 
@@ -10438,7 +10444,7 @@ msgid "File Operation"
 msgstr "Operação de arquivo"
 
 #: src/ui/files/marked_file_mover_qt.py:130
-#: src/ui/files/recent_directory_window_qt.py:182
+#: src/ui/files/recent_directory_window_qt.py:183
 msgid "Invalid directory: {0}"
 msgstr "Pasta inválida: {0}"
 
@@ -10686,59 +10692,59 @@ msgstr ""
 "Se estiver ativado, as imagens manterão a sua qualidade e formato originais.\n"
 "Se estiver desactivada, as imagens serão comprimidas para reduzir o tamanho do PDF."
 
-#: src/ui/files/recent_directory_window_qt.py:107
+#: src/ui/files/recent_directory_window_qt.py:108
 msgid "Set Image Comparison Directory"
 msgstr "Configurar diretório de comparação de imagens"
 
-#: src/ui/files/recent_directory_window_qt.py:162
+#: src/ui/files/recent_directory_window_qt.py:163
 msgid "Set image comparison directory"
 msgstr "Definir diretório de comparação de imagens"
 
-#: src/ui/files/related_images_window_qt.py:51
+#: src/ui/files/related_images_window_qt.py:55
 msgid "Related Images"
 msgstr "Imagens relacionadas"
 
-#: src/ui/files/related_images_window_qt.py:65
+#: src/ui/files/related_images_window_qt.py:69
 msgid "Related Image Actions"
 msgstr "Ações de imagem relacionadas"
 
-#: src/ui/files/related_images_window_qt.py:76
+#: src/ui/files/related_images_window_qt.py:80
 msgid "Current media source: {0}"
 msgstr "Fonte de mídia atual: {0}"
 
-#: src/ui/files/related_images_window_qt.py:80
+#: src/ui/files/related_images_window_qt.py:84
 msgid ""
 "Actions in this window use the current media of the window that opened it."
 msgstr "As ações nesta janela utilizam o suporte atual da janela que a abriu."
 
-#: src/ui/files/related_images_window_qt.py:87
+#: src/ui/files/related_images_window_qt.py:91
 #: src/ui/image/media_details.py:1568
 msgid "View related image"
 msgstr "Ver imagem relacionada"
 
-#: src/ui/files/related_images_window_qt.py:89
+#: src/ui/files/related_images_window_qt.py:93
 msgid "Next downstream image in open window"
 msgstr "Próxima imagem a jusante na janela aberta"
 
-#: src/ui/files/related_images_window_qt.py:95
+#: src/ui/files/related_images_window_qt.py:99
 msgid "Mark all downstream files in current directory"
 msgstr "Marcar todos os arquivos a jusante no diretório atual"
 
-#: src/ui/files/related_images_window_qt.py:97
-#: tests/ui/test_related_images_window.py:75
+#: src/ui/files/related_images_window_qt.py:101
+#: tests/ui/test_related_images_window.py:77
 msgid "Mark files without a related image in current directory"
 msgstr "Marcar arquivos sem imagem relacionada no diretório atual"
 
-#: src/ui/files/related_images_window_qt.py:99
+#: src/ui/files/related_images_window_qt.py:103
 #: tests/ui/test_related_images_window.py:74
 msgid "Search all open windows for downstream images"
 msgstr "Pesquisar imagens downstream em todas as janelas abertas"
 
-#: src/ui/files/related_images_window_qt.py:120
+#: src/ui/files/related_images_window_qt.py:126
 msgid "Suffixes, e.g. edit, upscale"
 msgstr "Sufixos, ex. edit, upscale"
 
-#: src/ui/files/related_images_window_qt.py:122
+#: src/ui/files/related_images_window_qt.py:128
 msgid ""
 "Comma- or space-separated suffixes. Every image family in the current "
 "directory with at least one related image per suffix is marked in full: the "
@@ -10748,89 +10754,89 @@ msgstr ""
 "diretório atual que tenha ao menos uma imagem relacionada por sufixo é "
 "marcada completamente: a semente e todas as suas imagens relacionadas."
 
-#: src/ui/files/related_images_window_qt.py:135
+#: src/ui/files/related_images_window_qt.py:166
 msgid "Results"
 msgstr "Resultados"
 
-#: src/ui/files/related_images_window_qt.py:141
+#: src/ui/files/related_images_window_qt.py:172
 msgid "(no results yet)"
 msgstr "(ainda sem resultados)"
 
-#: src/ui/files/related_images_window_qt.py:165
-#: tests/ui/test_related_images_window.py:170
+#: src/ui/files/related_images_window_qt.py:206
+#: tests/ui/test_related_images_window.py:172
 msgid "cancelled"
 msgstr "cancelado"
 
-#: src/ui/files/related_images_window_qt.py:166
+#: src/ui/files/related_images_window_qt.py:207
 msgid "waiting"
 msgstr "Esperando"
 
-#: src/ui/files/related_images_window_qt.py:167
+#: src/ui/files/related_images_window_qt.py:208
 msgid "no media"
 msgstr "Sem mídia"
 
-#: src/ui/files/related_images_window_qt.py:168
+#: src/ui/files/related_images_window_qt.py:209
 msgid "no files"
 msgstr "Nenhum arquivo"
 
-#: src/ui/files/related_images_window_qt.py:169
+#: src/ui/files/related_images_window_qt.py:210
 msgid "too many files"
 msgstr "Muitos arquivos"
 
-#: src/ui/files/related_images_window_qt.py:180
-#: tests/ui/test_related_images_window.py:146
+#: src/ui/files/related_images_window_qt.py:221
+#: tests/ui/test_related_images_window.py:148
 msgid "metadata"
 msgstr "metadados"
 
-#: src/ui/files/related_images_window_qt.py:181
+#: src/ui/files/related_images_window_qt.py:222
 msgid "filename"
 msgstr "Nome do arquivo"
 
-#: src/ui/files/related_images_window_qt.py:182
-#: tests/ui/test_related_images_window.py:146
+#: src/ui/files/related_images_window_qt.py:223
+#: tests/ui/test_related_images_window.py:148
 msgid "name prefix"
 msgstr "prefixo de nome"
 
-#: src/ui/files/related_images_window_qt.py:203
+#: src/ui/files/related_images_window_qt.py:244
 msgid "source: {0}"
 msgstr "fonte: {0}"
 
-#: src/ui/files/related_images_window_qt.py:213
+#: src/ui/files/related_images_window_qt.py:254
 msgid "searched {0} director(ies)"
 msgstr "pesquisado {0} diretor(es)"
 
-#: src/ui/files/related_images_window_qt.py:215
+#: src/ui/files/related_images_window_qt.py:256
 msgid "in {0}"
 msgstr "em {0}"
 
-#: src/ui/files/related_images_window_qt.py:221
+#: src/ui/files/related_images_window_qt.py:262
 msgid "{0} of {1} file(s) scanned"
 msgstr "{0} de {1} arquivo(s) escaneado(s)"
 
-#: src/ui/files/related_images_window_qt.py:223
+#: src/ui/files/related_images_window_qt.py:264
 msgid "{0} file(s) scanned"
 msgstr "{0} arquivo(s) escaneado(s)"
 
-#: src/ui/files/related_images_window_qt.py:227
-#: tests/ui/test_related_images_window.py:158
+#: src/ui/files/related_images_window_qt.py:268
+#: tests/ui/test_related_images_window.py:160
 msgid "{0} of {1} in cycle"
 msgstr "{0} de {1} no ciclo"
 
-#: src/ui/files/related_images_window_qt.py:231
+#: src/ui/files/related_images_window_qt.py:272
 msgid "matched by: "
 msgstr "corresponde a: "
 
-#: src/ui/files/related_images_window_qt.py:236
-#: tests/ui/test_related_images_window.py:147
+#: src/ui/files/related_images_window_qt.py:277
+#: tests/ui/test_related_images_window.py:149
 msgid "from a cached scan"
 msgstr "de uma varredura em cache"
 
-#: src/ui/files/related_images_window_qt.py:243
+#: src/ui/files/related_images_window_qt.py:284
 msgid ", and {0} more"
 msgstr ", e {0} mais"
 
-#: src/ui/files/related_images_window_qt.py:248
-#: tests/ui/test_related_images_window.py:133
+#: src/ui/files/related_images_window_qt.py:289
+#: tests/ui/test_related_images_window.py:135
 msgid "{0} large unconfirmed director(ies) skipped"
 msgstr "{0} grandes diretores não confirmados ignorados"
 
@@ -11845,10 +11851,606 @@ msgstr "Shift"
 msgid "Alt"
 msgstr "Alt"
 
-#: src/compare/early_prevalidation.py:118
+#: src/compare/early_prevalidation.py:104
 msgid "Early prevalidation failed for {0}"
 msgstr "A prevalidação inicial falhou para {0}"
 
 #: src/ui/app_window/early_prevalidation_runner.py:191
 msgid "Early prevalidation callback failed."
 msgstr "A chamada de retorno da prévalidação inicial falhou."
+
+#: src/compare/pipeline_context.py:155
+msgid ""
+"No base stem could be determined for {0}; preferred source file lookup "
+"skipped."
+msgstr "Não foi possível determinar um nome base para {0}; a busca do arquivo de origem preferido foi ignorada."
+
+#: src/compare/pipeline_context.py:173
+msgid "Several preferred source files {0} ({1}); stem group skipped."
+msgstr "Vários arquivos de origem preferidos {0} ({1}); grupo de nome base ignorado."
+
+#: src/compare/pipeline_context.py:173
+msgid ""
+"Preferred source file {0} has a media type this pipeline does not apply to; "
+"stem group skipped."
+msgstr "O arquivo de origem preferido {0} tem um tipo de mídia ao qual este pipeline não se aplica; grupo de nome base ignorado."
+
+#: src/compare/classifier_pipeline_runner.py:658
+#: src/compare/classifier_pipeline_runner.py:834
+msgid "Preferred source"
+msgstr "Origem preferida"
+
+#: src/compare/classifier_pipeline_runner.py:478
+msgid "Preferred source file is category '{0}'; GENERATE skipped."
+msgstr "O arquivo de origem preferido é da categoria '{0}'; GENERATE ignorado."
+
+#: src/compare/classifier_pipeline.py:339
+#: tests/unit/test_pipeline_preferred_source.py:121
+msgid "preferred_target_category '{0}' is set but category_map is empty."
+msgstr "preferred_target_category '{0}' está definido, mas category_map está vazio."
+
+#: src/compare/classifier_pipeline.py:347
+#: tests/unit/test_pipeline_preferred_source.py:126
+msgid "preferred_target_category '{0}' must differ from seed_category."
+msgstr "preferred_target_category '{0}' deve ser diferente de seed_category."
+
+#: src/compare/classifier_pipeline.py:353
+#: tests/unit/test_pipeline_preferred_source.py:130
+msgid "preferred_target_category '{0}' requires dedupe_stem_groups."
+msgstr "preferred_target_category '{0}' requer dedupe_stem_groups."
+
+#: src/compare/classifier_pipeline.py:343
+#: tests/unit/test_pipeline_preferred_source.py:116
+msgid "preferred_target_category '{0}' is not a key in category_map."
+msgstr "preferred_target_category '{0}' não é uma chave de category_map."
+
+#: src/compare/pipeline_run_report.py:159
+#: tests/unit/test_pipeline_preferred_source.py:558
+msgid "{0} (seed: {1})"
+msgstr "{0} (semente: {1})"
+
+#: src/ui/compare/classifier_pipelines_tab_qt.py:521
+msgid "Preferred source category: {cat} ({suffix})"
+msgstr "Categoria de origem preferida: {cat} ({suffix})"
+
+#: src/ui/compare/classifier_pipelines_tab_qt.py:834
+msgid "Preferred source file evaluated in place of {0}"
+msgstr "Arquivo de origem preferido avaliado em lugar de {0}"
+
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2129
+msgid ""
+"Evaluate and generate from each stem group's file of this category instead "
+"of the seed. When that file is missing, it is generated from the seed, and "
+"the other unfilled categories from it. Requires stem group deduplication."
+msgstr "Avaliar e gerar a partir do arquivo desta categoria de cada grupo de nome base, em vez da semente. Se esse arquivo faltar, ele é gerado a partir da semente, e as demais categorias não preenchidas a partir dele. Requer a deduplicação de grupos de nome base."
+
+#: src/ui/compare/classifier_pipeline_editor_qt.py:2135
+msgid "Preferred source category:"
+msgstr "Categoria de origem preferida:"
+
+#: src/compare/pipeline_context.py:187
+msgid ""
+"No preferred source file {0} for {1}, and no seed in the working directory "
+"to generate it from; stem group skipped."
+msgstr "Nenhum arquivo de origem preferido {0} para {1} e nenhuma semente no diretório de trabalho para gerá-lo; grupo de nome base ignorado."
+
+#: src/compare/pipeline_context.py:197
+msgid ""
+"No preferred source file {0} for {1}, and seed {2} has a media type this "
+"pipeline does not apply to; stem group skipped."
+msgstr "Nenhum arquivo de origem preferido {0} para {1}, e a semente {2} tem um tipo de mídia ao qual este pipeline não se aplica; grupo de nome base ignorado."
+
+#: src/compare/classifier_pipeline_runner.py:802
+msgid ""
+"Seed {0} is not filed in any related-image directory; preferred source file "
+"{1} not generated, stem group skipped."
+msgstr "A semente {0} não está classificada em nenhum diretório de imagens relacionadas; arquivo de origem preferido {1} não gerado, grupo de nome base ignorado."
+
+#: src/compare/classifier_pipeline_runner.py:808
+msgid ""
+"No preferred source file {0}, and no enabled GENERATE node for category "
+"'{1}' to generate it; stem group skipped."
+msgstr "Nenhum arquivo de origem preferido {0} e nenhum nó GENERATE ativado para a categoria '{1}' que o gere; grupo de nome base ignorado."
+
+#: src/compare/classifier_pipeline_runner.py:812
+msgid ""
+"No preferred source file {0}, and category '{1}' is already filled for this "
+"stem group; stem group skipped."
+msgstr "Nenhum arquivo de origem preferido {0}, e a categoria '{1}' já está preenchida para este grupo de nome base; grupo de nome base ignorado."
+
+#: src/compare/classifier_pipeline_runner.py:835
+msgid ""
+"Preferred source file {0} missing; requested from seed {1}, then {2} from "
+"it."
+msgstr "Arquivo de origem preferido {0} ausente; solicitado a partir da semente {1} e, depois, {2} a partir dele."
+
+#: src/compare/classifier_pipeline_runner.py:838
+msgid "no other category"
+msgstr "nenhuma outra categoria"
+
+#: src/ui/compare/classifier_pipelines_tab_qt.py:840
+msgid "Preferred source file {0} missing; requested from the seed."
+msgstr "Arquivo de origem preferido {0} ausente; solicitado a partir da semente."
+
+#: src/compare/classifier_pipeline_batch.py:562
+msgid "Pipeline {0}: the post-mortem of the interrupted run is in {1}"
+msgstr "Pipeline {0}: a análise post-mortem da execução interrompida está em {1}"
+
+#: src/compare/classifier_pipeline_batch.py:568
+msgid "The pipeline run's post-mortem could not be logged."
+msgstr "Não foi possível registrar no log a análise post-mortem da execução do pipeline."
+
+#: src/compare/pipeline_post_mortem.py:249
+msgid ""
+"Post-mortem recording failed in {0}; the run continues, but its post-mortem "
+"may be incomplete."
+msgstr "Falha ao registrar o post-mortem em {0}; a execução continua, mas sua análise post-mortem pode estar incompleta."
+
+#: src/compare/pipeline_post_mortem.py:417
+msgid ""
+"Post-mortem: the pipeline's categories could not be read; the post-mortem "
+"will not list them."
+msgstr "Post-mortem: não foi possível ler as categorias do pipeline; a análise não as listará."
+
+#: src/compare/pipeline_post_mortem.py:741
+msgid "The pipeline run's post-mortem could not be built."
+msgstr "Não foi possível montar a análise post-mortem da execução do pipeline."
+
+#: src/compare/pipeline_post_mortem.py:1310
+msgid "run complete"
+msgstr "execução concluída"
+
+#: src/compare/pipeline_post_mortem.py:1311
+msgid "run stopped"
+msgstr "execução interrompida"
+
+#: src/compare/pipeline_post_mortem.py:1312
+msgid "run interrupted"
+msgstr "execução abortada"
+
+#: src/compare/pipeline_post_mortem.py:1318
+msgid "Error during evaluation"
+msgstr "Erro durante a avaliação"
+
+#: src/compare/pipeline_post_mortem.py:1319
+msgid "Skipped before evaluation"
+msgstr "Ignorado antes da avaliação"
+
+#: src/compare/pipeline_post_mortem.py:1320
+msgid "Not evaluated (media type)"
+msgstr "Não avaliado (tipo de mídia)"
+
+#: src/compare/pipeline_post_mortem.py:1321
+msgid "Preferred file missing, requested from seed"
+msgstr "Arquivo preferido ausente, solicitado a partir da semente"
+
+#: src/compare/pipeline_post_mortem.py:1322
+msgid "Evaluated"
+msgstr "Avaliado"
+
+#: src/compare/pipeline_post_mortem.py:1323
+msgid "Decided by the earlier run"
+msgstr "Decidido pela execução anterior"
+
+#: src/compare/pipeline_post_mortem.py:1324
+msgid "Not reached"
+msgstr "Não alcançado"
+
+#: src/compare/pipeline_post_mortem.py:1325
+msgid "Pipeline did not evaluate"
+msgstr "O pipeline não avaliou"
+
+#: src/compare/pipeline_post_mortem.py:1331
+msgid "no base stem"
+msgstr "sem nome base"
+
+#: src/compare/pipeline_post_mortem.py:1332
+msgid "preferred file of a media type the pipeline doesn't apply to"
+msgstr "arquivo preferido de um tipo de mídia ao qual o pipeline não se aplica"
+
+#: src/compare/pipeline_post_mortem.py:1333
+msgid "preferred file missing, no seed in the working directory"
+msgstr "arquivo preferido ausente, nenhuma semente no diretório de trabalho"
+
+#: src/compare/pipeline_post_mortem.py:1334
+msgid "preferred file missing, seed of a disallowed media type"
+msgstr "arquivo preferido ausente, semente de um tipo de mídia não permitido"
+
+#: src/compare/pipeline_post_mortem.py:1335
+msgid "preferred file missing, seed not filed"
+msgstr "arquivo preferido ausente, semente não classificada"
+
+#: src/compare/pipeline_post_mortem.py:1336
+msgid "preferred file missing, no enabled GENERATE node for it"
+msgstr "arquivo preferido ausente, nenhum nó GENERATE ativado para ele"
+
+#: src/compare/pipeline_post_mortem.py:1337
+msgid "preferred file missing, preferred category already filled"
+msgstr "arquivo preferido ausente, categoria preferida já preenchida"
+
+#: src/compare/pipeline_post_mortem.py:1338
+msgid "no seed and no related-image metadata"
+msgstr "sem semente e sem metadados de imagem relacionada"
+
+#: src/compare/pipeline_post_mortem.py:1339
+msgid "related-image source not found in the target directories"
+msgstr "origem da imagem relacionada não encontrada nos diretórios de destino"
+
+#: src/compare/pipeline_post_mortem.py:1340
+msgid "seed not filed in any related-image directory"
+msgstr "semente não classificada em nenhum diretório de imagens relacionadas"
+
+#: src/compare/pipeline_post_mortem.py:1341
+msgid "stem group not valid"
+msgstr "grupo de nome base inválido"
+
+#: src/compare/pipeline_post_mortem.py:1347
+msgid "absent"
+msgstr "ausente"
+
+#: src/compare/pipeline_post_mortem.py:1348
+msgid "in working dir"
+msgstr "no diretório de trabalho"
+
+#: src/compare/pipeline_post_mortem.py:1349
+msgid "several in working dir"
+msgstr "vários no diretório de trabalho"
+
+#: src/compare/pipeline_post_mortem.py:1350
+#: src/compare/pipeline_post_mortem.py:1380
+msgid "filed"
+msgstr "classificado"
+
+#: src/compare/pipeline_post_mortem.py:1351
+msgid "in working dir + filed"
+msgstr "no diretório de trabalho + classificado"
+
+#: src/compare/pipeline_post_mortem.py:1352
+msgid "unknown"
+msgstr "desconhecido"
+
+#: src/compare/pipeline_post_mortem.py:1353
+msgid "seed"
+msgstr "semente"
+
+#: src/compare/pipeline_post_mortem.py:1354
+#: src/compare/pipeline_post_mortem.py:1383
+msgid "no seed"
+msgstr "sem semente"
+
+#: src/compare/pipeline_post_mortem.py:1355
+msgid "present"
+msgstr "presente"
+
+#: src/compare/pipeline_post_mortem.py:1356
+msgid "several"
+msgstr "vários"
+
+#: src/compare/pipeline_post_mortem.py:1357
+msgid "media type not allowed"
+msgstr "tipo de mídia não permitido"
+
+#: src/compare/pipeline_post_mortem.py:1358
+msgid "present, but not under the expected name"
+msgstr "presente, mas não sob o nome esperado"
+
+#: src/compare/pipeline_post_mortem.py:1364
+msgid "requested although present"
+msgstr "solicitado embora presente"
+
+#: src/compare/pipeline_post_mortem.py:1365
+msgid "requested twice"
+msgstr "solicitado duas vezes"
+
+#: src/compare/pipeline_post_mortem.py:1366
+msgid "several decisions"
+msgstr "várias decisões"
+
+#: src/compare/pipeline_post_mortem.py:1367
+msgid "several seeds"
+msgstr "várias sementes"
+
+#: src/compare/pipeline_post_mortem.py:1368
+msgid "suspected seeds"
+msgstr "possíveis sementes"
+
+#: src/compare/pipeline_post_mortem.py:1369
+msgid "spans directories"
+msgstr "abrange vários diretórios"
+
+#: src/compare/pipeline_post_mortem.py:1370
+msgid "error"
+msgstr "erro"
+
+#: src/compare/pipeline_post_mortem.py:1371
+msgid "listing mismatch"
+msgstr "divergência na listagem"
+
+#: src/compare/pipeline_post_mortem.py:1372
+msgid "base stem case collision"
+msgstr "nomes base que diferem apenas em maiúsculas/minúsculas"
+
+#: src/compare/pipeline_post_mortem.py:1373
+msgid "cut short by an earlier node"
+msgstr "interrompido por um nó anterior"
+
+#: src/compare/pipeline_post_mortem.py:1374
+msgid "preferred file not under the expected name"
+msgstr "arquivo preferido sem o nome esperado"
+
+#: src/compare/pipeline_post_mortem.py:1380
+msgid "not filed"
+msgstr "não classificado"
+
+#: src/compare/pipeline_post_mortem.py:1380
+msgid "filing not checked"
+msgstr "classificação não verificada"
+
+#: src/compare/pipeline_post_mortem.py:1385
+msgid "several seeds, {0}"
+msgstr "várias sementes, {0}"
+
+#: src/compare/pipeline_post_mortem.py:1386
+msgid "seed, {0}"
+msgstr "semente, {0}"
+
+#: src/compare/pipeline_post_mortem.py:1406
+msgid "actions: {0}"
+msgstr "ações: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1407
+msgid "no actions"
+msgstr "nenhuma ação"
+
+#: src/compare/pipeline_post_mortem.py:1415
+msgid "no category present"
+msgstr "nenhuma categoria presente"
+
+#: src/compare/pipeline_post_mortem.py:1425
+msgid "Post-mortem — {0} — {1}"
+msgstr "Post-mortem — {0} — {1}"
+
+#: src/compare/pipeline_post_mortem.py:1427
+msgid ""
+"{0} stem groups · {1} files · {2} outcome buckets · {3} before-state buckets"
+msgstr "{0} grupos de nome base · {1} arquivos · {2} classes de resultado · {3} classes de estado anterior"
+
+#: src/compare/pipeline_post_mortem.py:1431
+msgid "Flagged groups: {0}"
+msgstr "Grupos marcados: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1434
+msgid "Stopped after: {0}"
+msgstr "Parado após: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1436
+msgid "Directories not scanned: {0}"
+msgstr "Diretórios não verificados: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1439
+msgid "Directories completed by run {0}: {1}"
+msgstr "Diretórios concluídos pela execução {0}: {1}"
+
+#: src/compare/pipeline_post_mortem.py:1443
+msgid "Pipeline facts"
+msgstr "Dados do pipeline"
+
+#: src/compare/pipeline_post_mortem.py:1444
+msgid "Seed category: {0} · preferred category: {1}"
+msgstr "Categoria de semente: {0} · categoria preferida: {1}"
+
+#: src/compare/pipeline_post_mortem.py:1448
+msgid "{0} (enabled)"
+msgstr "{0} (ativado)"
+
+#: src/compare/pipeline_post_mortem.py:1448
+msgid "{0} (disabled)"
+msgstr "{0} (desativado)"
+
+#: src/compare/pipeline_post_mortem.py:1452
+msgid "{0} checks {1} but generates {2}"
+msgstr "{0} verifica {1}, mas gera {2}"
+
+#: src/compare/pipeline_post_mortem.py:1457
+msgid "no GENERATE node"
+msgstr "nenhum nó GENERATE"
+
+#: src/compare/pipeline_post_mortem.py:1460
+msgid "GENERATE modifiers outside the category map: {0}"
+msgstr "Modificadores de GENERATE fora do mapa de categorias: {0}"
+
+#: src/compare/pipeline_post_mortem.py:1464
+#: tests/compare/test_pipeline_post_mortem.py:313
+msgid "Buckets"
+msgstr "Classes de resultado"
+
+#: src/compare/pipeline_post_mortem.py:1468
+msgid "{0} groups, {1} files, {2} before-states"
+msgstr "{0} grupos, {1} arquivos, {2} estados anteriores"
+
+#: src/compare/pipeline_post_mortem.py:1479
+msgid "Full post-mortem: the post_mortem block in {0}"
+msgstr "Pós-mortem completo: o bloco post_mortem em {0}"
+
+#: src/compare/pipeline_post_mortem.py:1481
+msgid ""
+"The run data could not be written, so the full post-mortem was not saved."
+msgstr "Não foi possível gravar os dados da execução, portanto a análise post-mortem completa não foi salva."
+
+#: src/compare/pipeline_post_mortem.py:1490
+msgid "{0} groups, {1} files"
+msgstr "{0} grupos, {1} arquivos"
+
+#: src/compare/pipeline_post_mortem.py:1500
+msgid "{0} groups"
+msgstr "{0} grupos"
+
+#: src/compare/pipeline_post_mortem.py:1502
+msgid "… {0} more before-states"
+msgstr "… mais {0} estados anteriores"
+
+#: src/compare/pipeline_post_mortem.py:1512
+msgid "(no base stem)"
+msgstr "(sem nome base)"
+
+#: src/compare/pipeline_post_mortem.py:1518
+msgid "… {0} more groups, see the post_mortem block in {1}"
+msgstr "… mais {0} grupos, consulte o bloco post_mortem em {1}"
+
+#: src/compare/pipeline_post_mortem.py:1519
+msgid "(run data not written)"
+msgstr "(dados da execução não gravados)"
+
+#: src/files/file_metadata_cache.py:118
+msgid "Failed to load the file metadata cache {0}: {1}"
+msgstr "Não foi possível carregar o cache de metadados de arquivos {0}: {1}"
+
+#: src/files/file_metadata_cache.py:121
+msgid "Ignoring a file metadata cache with an unknown format: {0}"
+msgstr ""
+"Ignorando um cache de metadados de arquivo com formato desconhecido: {0}"
+
+#: src/files/file_metadata_cache.py:141
+msgid "Skipping the file metadata cache store before load"
+msgstr "Gravação do cache de metadados de arquivos ignorada: ele ainda não foi carregado"
+
+#: src/files/file_metadata_cache.py:156
+msgid "Failed to store the file metadata cache {0}: {1}"
+msgstr "Não foi possível salvar o cache de metadados de arquivos {0}: {1}"
+
+#: src/ui/help_and_config_qt.py:171
+msgid "Mark the related image family of the current image"
+msgstr "Marcar a família de imagens relacionadas da imagem atual"
+
+#: src/ui/app_window/context_menu_builder.py:136
+#: tests/ui/test_context_menu_builder.py:70
+msgid "Redo image edit from suffix on this image"
+msgstr "Refazer a edição de imagem a partir do sufixo nesta imagem"
+
+#: src/ui/app_window/file_marks_controller.py:769
+#: tests/ui/test_related_images_window.py:558
+msgid "Mark families with a missing seed"
+msgstr "Marcar famílias sem semente"
+
+#: src/ui/app_window/file_marks_controller.py:771
+#: tests/ui/test_related_images_window.py:581
+#: tests/ui/test_related_images_window.py:622
+msgid "at least {0} images"
+msgstr "pelo menos {0} imagens"
+
+#: src/ui/app_window/file_marks_controller.py:773
+#: tests/ui/test_related_images_window.py:601
+#: tests/ui/test_related_images_window.py:623
+msgid "{0} to {1} images"
+msgstr "de {0} a {1} imagens"
+
+#: src/ui/app_window/file_marks_controller.py:775
+#: tests/ui/test_related_images_window.py:624
+msgid "Invalid image count range: {0}."
+msgstr "Intervalo de quantidade de imagens inválido: {0}."
+
+#: src/ui/app_window/file_marks_controller.py:793
+#: tests/ui/test_related_images_window.py:580
+#: tests/ui/test_related_images_window.py:600
+msgid ""
+"No image families with a missing seed and {0} found in the current "
+"directory."
+msgstr "Nenhuma família de imagens sem semente e com {0} encontrada no diretório atual."
+
+#: src/ui/app_window/file_marks_controller.py:808
+#: tests/ui/test_related_images_window.py:560
+msgid "{0} file(s) in {1} of {2} image families with a missing seed marked"
+msgstr "{0} arquivo(s) marcado(s) em {1} de {2} famílias de imagens sem semente"
+
+#: src/ui/app_window/file_marks_controller.py:822
+#: tests/ui/test_related_images_window.py:693
+msgid "Mark related image family"
+msgstr "Marcar família de imagens relacionadas"
+
+#: src/ui/app_window/file_marks_controller.py:840
+#: tests/ui/test_related_images_window.py:712
+msgid "The current image has no related images in the current directory."
+msgstr "A imagem atual não tem imagens relacionadas no diretório atual."
+
+#: src/ui/app_window/file_marks_controller.py:854
+msgid "{0} file(s) of the related image family marked"
+msgstr "{0} arquivo(s) da família de imagens relacionadas marcado(s)"
+
+#: src/ui/app_window/media_frame.py:999
+msgid ""
+"VLC stop() timed out for {0} — Matroska container likely missing Cues "
+"element; abandoning hung player and creating a fresh instance"
+msgstr "VLC stop() excedeu o tempo limite para {0} — provavelmente falta o elemento Cues no contêiner Matroska; abandonando o player travado e criando uma nova instância"
+
+#: src/ui/app_window/search_controller.py:693
+msgid "Not a valid image edit — no edit suffix found in the file name."
+msgstr "Não é uma edição de imagem válida — nenhum sufixo de edição encontrado no nome do arquivo."
+
+#: src/ui/app_window/vlc_video_embed.py:78
+msgid ""
+"Qt is running on Wayland: videos cannot be embedded in the window and the "
+"playback controls cannot be placed over the media. Start the app with "
+"QT_QPA_PLATFORM=xcb to use XWayland."
+msgstr ""
+"O Qt está em execução no Wayland: os vídeos não podem ser colocados na "
+"janela e os controles de reprodução não podem ser posicionados sobre o meio."
+" Inicie a aplicação com QT_QPA_PLATFORM=xcb para usar o XWayland."
+
+#: src/ui/app_window/vlc_video_embed.py:155
+msgid "Could not read the media frame position: {0}"
+msgstr "Não foi possível ler a posição do quadro de mídia: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:203
+msgid "Could not move the video window: {0}"
+msgstr "Não foi possível mover a janela do vídeo: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:233
+msgid "Could not set WS_CLIPCHILDREN on the video window: {0}"
+msgstr "Não foi possível definir WS_CLIPCHILDREN na janela de vídeo: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:632
+msgid "Rebuilding video output for the display the window was moved to"
+msgstr "Reconstruindo a saída de vídeo para a tela para a qual a janela foi movida"
+
+#: src/ui/app_window/vlc_video_embed.py:644
+msgid "Could not reopen video after a display change: {0}"
+msgstr "Não foi possível reabrir o vídeo após uma mudança de tela: {0}"
+
+#: src/ui/app_window/vlc_video_embed.py:656
+msgid "Failed to resume video after a display change"
+msgstr "Não foi possível retomar o vídeo após uma mudança de tela"
+
+#: src/ui/files/file_actions_window_qt.py:521
+msgid "Show {0} more ({1} hidden)"
+msgstr "Mostrar mais {0} ({1} ocultos)"
+
+#: src/ui/files/related_images_window_qt.py:105
+#: tests/ui/test_related_images_window.py:75
+msgid "Mark related image family of current image"
+msgstr "Marcar a família de imagens relacionadas da imagem atual"
+
+#: src/ui/files/related_images_window_qt.py:143
+msgid "Images without seed:"
+msgstr "Imagens sem semente:"
+
+#: src/ui/files/related_images_window_qt.py:148
+msgid "Minimum number of images in the family, not counting the missing seed."
+msgstr "Número mínimo de imagens na família, sem contar a semente ausente."
+
+#: src/ui/files/related_images_window_qt.py:149
+msgid "to"
+msgstr "a"
+
+#: src/ui/files/related_images_window_qt.py:154
+msgid "no limit"
+msgstr "sem limite"
+
+#: src/ui/files/related_images_window_qt.py:156
+msgid "Maximum number of images in the family, not counting the missing seed."
+msgstr "Número máximo de imagens na família, sem contar a semente ausente."
+
+#: src/ui/files/related_images_window_qt.py:157
+#: tests/ui/test_related_images_window.py:76
+#: tests/ui/test_related_images_window.py:639
+msgid "Mark families with a missing seed in current directory"
+msgstr "Marcar famílias sem semente no diretório atual"

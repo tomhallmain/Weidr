@@ -664,8 +664,8 @@ class ClassifierPipelinesTab(QWidget):
                     _("Teikr Not Available"),
                     _(
                         "This pipeline has GENERATE actions but Teikr is not "
-                        "reachable.\n\nGenerated images will not be produced unless SD "
-                        "Runner is started before the run completes.\n\nContinue anyway?"
+                        "reachable.\n\nGenerated images will not be produced unless Teikr "
+                        "is started before the run completes.\n\nContinue anyway?"
                     ),
                     kind="askokcancel",
                 ):
@@ -772,8 +772,8 @@ class ClassifierPipelinesTab(QWidget):
                     _("Teikr Not Available"),
                     _(
                         "This pipeline has GENERATE actions but Teikr is not "
-                        "reachable.\n\nGenerated images will not be produced unless SD "
-                        "Runner is started before the run completes.\n\nContinue anyway?"
+                        "reachable.\n\nGenerated images will not be produced unless Teikr "
+                        "is started before the run completes.\n\nContinue anyway?"
                     ),
                     kind="askokcancel",
                 ):

@@ -52,6 +52,11 @@ class FileActionsWindow(SmartWindow):
     # -- pagination -------------------------------------------------------
     INITIAL_PAGE_SIZE: int = 20
     PAGE_SIZE: int = 20
+    # File rows per multi-file action: each row is a label plus up to five
+    # buttons, so one large mark move would otherwise build thousands of
+    # widgets before the window can show.
+    INITIAL_FILE_ROWS_PER_ACTION: int = 20
+    FILE_ROWS_PAGE_SIZE: int = 100
 
     # -- layout -----------------------------------------------------------
     COL_0_WIDTH: int = 600
@@ -84,6 +89,9 @@ class FileActionsWindow(SmartWindow):
         self._filtered_history: list[FileAction] = FileAction.action_history[:]
         self._show_today_only: bool = False
         self._visible_count: int = self.INITIAL_PAGE_SIZE
+        # Keyed by id(): FileAction equality is (action, target), so distinct
+        # moves to the same directory would share a key.
+        self._visible_file_rows: dict[int, int] = {}
         self._action_type_filter: FileActionKind | None = None  # None means "all"
         self._initiator_filter: bool | None = None  # None = any, False = user, True = auto
 
@@ -458,7 +466,11 @@ class FileActionsWindow(SmartWindow):
             last_action = action
 
             # File rows
-            for filename in action.relevant_files:
+            relevant_files = action.relevant_files
+            shown_count = self._visible_file_rows.get(
+                id(action), self.INITIAL_FILE_ROWS_PER_ACTION
+            )
+            for filename in relevant_files[:shown_count]:
                 file_row = QHBoxLayout()
 
                 display_name = os.path.basename(filename)
@@ -502,6 +514,19 @@ class FileActionsWindow(SmartWindow):
 
                 if current_group_layout is not None:
                     current_group_layout.addLayout(file_row)
+
+            hidden_count = len(relevant_files) - shown_count
+            if hidden_count > 0 and current_group_layout is not None:
+                more_btn = QPushButton(
+                    _("Show {0} more ({1} hidden)").format(
+                        min(hidden_count, self.FILE_ROWS_PAGE_SIZE), hidden_count
+                    )
+                )
+                more_btn.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
+                more_btn.clicked.connect(
+                    lambda _=False, a=action, n=shown_count: self._show_more_file_rows(a, n)
+                )
+                current_group_layout.addWidget(more_btn, 0, Qt.AlignLeft)
 
     # ==================================================================
     # Actions
@@ -743,6 +768,10 @@ class FileActionsWindow(SmartWindow):
     # ==================================================================
     def _load_more(self) -> None:
         self._visible_count += self.PAGE_SIZE
+        self._rebuild_content()
+
+    def _show_more_file_rows(self, action: FileAction, shown_count: int) -> None:
+        self._visible_file_rows[id(action)] = shown_count + self.FILE_ROWS_PAGE_SIZE
         self._rebuild_content()
 
     def _clear_action_history(self) -> None:

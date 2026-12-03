@@ -3,7 +3,8 @@
 from datetime import datetime
 
 import pytest
-from PySide6.QtWidgets import QApplication, QComboBox, QLabel
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QPushButton
 
 from files.file_action import FileAction
 from ui.files.file_actions_window_qt import FileActionsWindow
@@ -328,3 +329,86 @@ class TestFileActionsWindowFilters:
         actions_win._clear_action_history()  # must not raise
 
         assert calls == []
+
+
+def _bulk_move(count: int, target: str = "/browse/bulk") -> FileAction:
+    return FileAction(
+        Utils.move_file,
+        target,
+        original_marks=[f"/browse/in/bulk_{i:04d}.png" for i in range(count)],
+        new_files=[f"{target}/bulk_{i:04d}.png" for i in range(count)],
+        auto=False,
+        timestamp=datetime(2025, 6, 1, 13, 0, 0),
+    )
+
+
+def _settle() -> None:
+    """Run the deleteLater() calls from the window's clear_layout()."""
+    QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    QApplication.processEvents()
+
+
+def _bulk_row_count(widget) -> int:
+    return sum(1 for t in _label_texts(widget) if t.startswith("bulk_"))
+
+
+def _show_more_buttons(widget) -> list[QPushButton]:
+    prefix = _tr("Show {0} more ({1} hidden)").split("{0}")[0]
+    return [b for b in widget.findChildren(QPushButton) if b.text().startswith(prefix)]
+
+
+class TestFileActionsWindowFileRowCap:
+    """A multi-file action shows a limited number of file rows so a large
+    mark move cannot stall opening the window."""
+
+    def test_large_move_shows_capped_rows_and_full_count(self, file_actions_window):
+        actions_win, _app_win = file_actions_window
+        total = 250
+        FileAction.action_history.insert(0, _bulk_move(total))
+        actions_win._refresh_filtered_history()
+        _settle()
+
+        cap = FileActionsWindow.INITIAL_FILE_ROWS_PER_ACTION
+        assert _bulk_row_count(actions_win) == cap
+        assert any(_tr(" ({0} files)").format(total) in t for t in _label_texts(actions_win))
+        buttons = _show_more_buttons(actions_win)
+        assert [b.text() for b in buttons] == [
+            _tr("Show {0} more ({1} hidden)").format(
+                FileActionsWindow.FILE_ROWS_PAGE_SIZE, total - cap
+            )
+        ]
+        # Single-file actions are unaffected.
+        assert any("copied.png" in t for t in _label_texts(actions_win))
+
+    def test_show_more_expands_until_all_rows_shown(self, file_actions_window):
+        actions_win, _app_win = file_actions_window
+        total = 250
+        FileAction.action_history.insert(0, _bulk_move(total))
+        actions_win._refresh_filtered_history()
+        _settle()
+
+        expected = FileActionsWindow.INITIAL_FILE_ROWS_PER_ACTION
+        while _show_more_buttons(actions_win):
+            _show_more_buttons(actions_win)[0].click()
+            _settle()
+            expected = min(total, expected + FileActionsWindow.FILE_ROWS_PAGE_SIZE)
+            assert _bulk_row_count(actions_win) == expected
+        assert _bulk_row_count(actions_win) == total
+
+    def test_expansion_is_per_action(self, file_actions_window):
+        """FileAction equality is (action, target); two moves to the same
+        directory still expand independently."""
+        actions_win, _app_win = file_actions_window
+        first, second = _bulk_move(50), _bulk_move(50)
+        FileAction.action_history.insert(0, first)
+        FileAction.action_history.insert(0, second)
+        actions_win._refresh_filtered_history()
+        _settle()
+
+        cap = FileActionsWindow.INITIAL_FILE_ROWS_PER_ACTION
+        assert _bulk_row_count(actions_win) == 2 * cap
+        _show_more_buttons(actions_win)[0].click()
+        _settle()
+
+        assert _bulk_row_count(actions_win) == 50 + cap
+        assert len(_show_more_buttons(actions_win)) == 1

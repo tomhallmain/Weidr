@@ -605,6 +605,9 @@ def _pyav_video_stats(path: str) -> Tuple[int, float, Optional[float]]:
         duration_s: Optional[float] = None
         if s.duration is not None:
             duration_s = float(s.duration * s.time_base)
+        elif container.duration is not None:
+            # Matroska/WebM record duration on the container only (AV_TIME_BASE units).
+            duration_s = float(container.duration) / av.time_base
         total = 0
         if getattr(s, "frames", None) not in (None, 0):
             total = int(s.frames)

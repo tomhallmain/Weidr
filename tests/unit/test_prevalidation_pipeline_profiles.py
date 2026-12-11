@@ -59,8 +59,8 @@ def test_copied_pipeline_uses_the_registered_profile(photos):
 
 
 def test_profile_renamed_in_place_stays_resolved(photos):
-    """update_profile renames the held object; profile_name stays stale until
-    an explicit save, and the held link must survive a rebuild meanwhile."""
+    """update_profile renames the held object and the change listener moves
+    profile_name with it, so the link survives a rebuild and a reload."""
     pipeline = _gate()
     ClassifierPipelines.pipelines = [pipeline]
     ClassifierPipelines._rebuild_type_cache()
@@ -69,7 +69,26 @@ def test_profile_renamed_in_place_stays_resolved(photos):
     ClassifierPipelines._rebuild_type_cache()
 
     assert pipeline.profile is photos
-    assert pipeline.profile_name == "Photos"
+    assert pipeline.profile_name == "Pictures"
+
+    ClassifierPipelines.load()  # what the Pipelines tab does on open
+    (loaded,) = ClassifierPipelines.get_prevalidation_pipelines()
+    assert loaded.profile is photos
+    assert loaded.profile_name == "Pictures"
+
+
+def test_stale_name_with_held_profile_follows_the_held_profile(photos):
+    """A held profile renamed without the listener (no holder update) still
+    wins over the stale name, and the name catches up."""
+    pipeline = _gate()
+    ClassifierPipelines.pipelines = [pipeline]
+    ClassifierPipelines._rebuild_type_cache()
+
+    photos.name = "Pictures"
+    ClassifierPipelines._rebuild_type_cache()
+
+    assert pipeline.profile is photos
+    assert pipeline.profile_name == "Pictures"
 
 
 def test_editor_change_to_another_profile_follows_profile_name(photos):
@@ -109,3 +128,61 @@ def test_unresolvable_name_with_nothing_held_stays_unresolved(photos):
     pipeline = PrevalidationPipeline(name="Gate", profile_name="Missing")
     ClassifierPipelines.add_pipeline(pipeline)
     assert pipeline.profile is None
+    assert pipeline.profile_name == "Missing"
+
+
+def test_unresolvable_name_matches_no_directory(photos):
+    """Fail closed: a pipeline naming a missing profile runs nowhere, where
+    an unscoped pipeline runs everywhere."""
+    scoped = PrevalidationPipeline(name="Scoped", profile_name="Missing")
+    unscoped = PrevalidationPipeline(name="Unscoped")
+    ClassifierPipelines.pipelines = [scoped, unscoped]
+    ClassifierPipelines._rebuild_type_cache()
+
+    applicable = ClassifierActionsManager.applicable_prevalidation_pipelines("/photos/a.jpg", "/photos")
+    assert scoped not in applicable
+    assert unscoped in applicable
+    assert ClassifierActionsManager.get_profile_scope_dirs(scoped) == set()
+
+
+def test_removed_profile_unbinds_and_fails_closed(photos):
+    pipeline = _gate()
+    ClassifierPipelines.pipelines = [pipeline]
+    ClassifierPipelines._rebuild_type_cache()
+
+    ClassifierActionsManager.remove_profile("Photos")
+
+    assert pipeline.profile is None
+    assert pipeline.profile_name == "Photos"
+    assert pipeline not in ClassifierActionsManager.applicable_prevalidation_pipelines("/photos/a.jpg", "/photos")
+    ClassifierPipelines._rebuild_type_cache()
+    assert pipeline.profile is None
+
+
+def test_removed_held_profile_without_name_fails_closed(photos):
+    """A link set with no profile_name must not turn global when its profile
+    is removed: the name is taken from the held profile."""
+    pipeline = PrevalidationPipeline(name="Gate")
+    pipeline.profile = photos
+    ClassifierPipelines.add_pipeline(pipeline)
+
+    DirectoryProfile.remove_profile(photos)
+
+    assert pipeline.profile is None
+    assert pipeline.profile_name == "Photos"
+    assert pipeline not in ClassifierActionsManager.applicable_prevalidation_pipelines("/videos/a.jpg", "/videos")
+
+
+def test_recreated_profile_rebinds(photos):
+    pipeline = _gate()
+    ClassifierPipelines.pipelines = [pipeline]
+    ClassifierPipelines._rebuild_type_cache()
+    ClassifierActionsManager.remove_profile("Photos")
+
+    recreated = DirectoryProfile("Photos", ["/new"])
+    DirectoryProfile.add_profile(recreated)
+
+    assert pipeline.profile is recreated
+    applicable = ClassifierActionsManager.applicable_prevalidation_pipelines
+    assert pipeline in applicable("/new/a.jpg", "/new")
+    assert pipeline not in applicable("/photos/a.jpg", "/photos")

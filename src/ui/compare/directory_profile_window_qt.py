@@ -228,18 +228,18 @@ class DirectoryProfileWindow(SmartDialog):
         if directory:
             directory = directory.strip()
             if os.path.isdir(directory):
-                if directory not in self._profile.directories:
+                if self._profile.index_of_directory(directory) < 0:
                     self._profile.directories.append(directory)
                     self._refresh_directory_list()
                 else:
-                    logger.warning(f"Directory {directory} already in profile")
+                    logger.warning(_("Directory {0} is already in the profile").format(directory))
             else:
-                logger.error(f"Invalid directory: {directory}")
+                logger.error(_("Invalid directory: {0}").format(directory))
 
     def _edit_directory(self) -> None:
         current = self._dir_list.currentItem()
         if current is None:
-            logger.warning("No directory selected for editing")
+            logger.warning(_("No directory selected for editing"))
             return
         idx = self._dir_list.currentRow()
         if idx >= len(self._profile.directories):
@@ -250,17 +250,15 @@ class DirectoryProfileWindow(SmartDialog):
         if new_directory:
             new_directory = new_directory.strip()
             if os.path.isdir(new_directory):
-                if (
-                    new_directory in self._profile.directories
-                    and self._profile.directories.index(new_directory) != idx
-                ):
-                    logger.warning(f"Directory {new_directory} already in profile")
+                existing_idx = self._profile.index_of_directory(new_directory)
+                if existing_idx >= 0 and existing_idx != idx:
+                    logger.warning(_("Directory {0} is already in the profile").format(new_directory))
                 else:
                     self._profile.directories[idx] = new_directory
                     self._refresh_directory_list()
                     self._dir_list.setCurrentRow(idx)
             else:
-                logger.error(f"Invalid directory: {new_directory}")
+                logger.error(_("Invalid directory: {0}").format(new_directory))
 
     def _remove_directory(self) -> None:
         rows = {self._dir_list.row(item) for item in self._dir_list.selectedItems()}
@@ -288,7 +286,7 @@ class DirectoryProfileWindow(SmartDialog):
     def _clear_all_directories(self) -> None:
         self._profile.directories.clear()
         self._refresh_directory_list()
-        logger.info("Cleared all directories from profile")
+        logger.info(_("Cleared all directories from the profile"))
 
     def _add_subdirectories(self) -> None:
         parent_dir = self._browse_directory(_("Select directory to add subdirectories from"))
@@ -296,7 +294,7 @@ class DirectoryProfileWindow(SmartDialog):
             return
         parent_dir = parent_dir.strip()
         if not os.path.isdir(parent_dir):
-            logger.error(f"Invalid directory: {parent_dir}")
+            logger.error(_("Invalid directory: {0}").format(parent_dir))
             return
 
         subdirs_added = 0
@@ -304,18 +302,18 @@ class DirectoryProfileWindow(SmartDialog):
             for item in os.listdir(parent_dir):
                 subdir_path = os.path.join(parent_dir, item)
                 if os.path.isdir(subdir_path):
-                    if subdir_path not in self._profile.directories:
+                    if self._profile.index_of_directory(subdir_path) < 0:
                         self._profile.directories.append(subdir_path)
                         subdirs_added += 1
                     else:
                         logger.debug(f"Subdirectory {subdir_path} already in profile")
             if subdirs_added > 0:
                 self._refresh_directory_list()
-                logger.info(f"Added {subdirs_added} subdirectories from {parent_dir}")
+                logger.info(_("Added {0} subdirectories from {1}").format(subdirs_added, parent_dir))
             else:
-                logger.info(f"No new subdirectories found in {parent_dir}")
+                logger.info(_("No new subdirectories found in {0}").format(parent_dir))
         except Exception as e:
-            logger.error(f"Error reading subdirectories from {parent_dir}: {e}")
+            logger.error(_("Error reading subdirectories from {0}: {1}").format(parent_dir, e))
 
     def _get_associated_prevalidations(self, profile_name: str) -> list[Prevalidation]:
         return [
@@ -511,23 +509,22 @@ class DirectoryProfileWindow(SmartDialog):
         name = self._name_edit.text().strip()
 
         if not name:
-            logger.error("Profile name is required")
+            logger.error(_("Profile name is required"))
             return
 
         # Duplicate-name check
         if not self._is_edit:
             if DirectoryProfile.get_profile_by_name(name) is not None:
-                logger.error(f"Profile with name {name} already exists")
+                logger.error(_("Profile with name {0} already exists").format(name))
                 return
         else:
             if name != self._original_name:
                 if DirectoryProfile.get_profile_by_name(name) is not None:
-                    logger.error(f"Profile with name {name} already exists")
+                    logger.error(_("Profile with name {0} already exists").format(name))
                     return
 
-        self._profile.name = name
-
         if not self._is_edit:
+            self._profile.name = name
             if not DirectoryProfile.add_profile(self._profile):
                 return
             if self._is_copy:
@@ -535,7 +532,12 @@ class DirectoryProfileWindow(SmartDialog):
                 # prevalidations so profile_name resolution succeeds.
                 self._copy_associated_prevalidations(self._profile.name)
         else:
-            DirectoryProfile.update_profile(self._original_name, self._profile)
+            # update_profile finds the profile by its old name and announces a
+            # rename, so the name must not be changed on the object first.
+            DirectoryProfile.update_profile(
+                self._original_name,
+                DirectoryProfile(name=name, directories=list(self._profile.directories)),
+            )
 
         self.close()
         self._refresh_callback()

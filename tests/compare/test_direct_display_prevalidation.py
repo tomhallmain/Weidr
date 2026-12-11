@@ -18,6 +18,7 @@ from compare.classifier_actions_manager import ClassifierActionsManager
 from compare.classifier_pipeline_runner import _dispatch_action
 from compare.compare_wrapper import CompareWrapper
 from compare.lookahead import Lookahead
+from files.directory_profile import DirectoryProfile
 from files.file_action import FileAction, _delete_file_sentinel
 from utils.config import config
 from utils.constants import ClassifierActionType, CompareMode
@@ -116,7 +117,7 @@ class TestDispatchActionDryRun:
 # ---------------------------------------------------------------------------
 
 def _stub_prevalidation(result_action, received: dict, profile=None,
-                        is_move=False, action_modifier=""):
+                        is_move=False, action_modifier="", profile_name=None):
     def run_on_media_path(media_path, callbacks, base_directory=None, dry_run=False):
         received.update(
             media_path=media_path, base_directory=base_directory, dry_run=dry_run
@@ -128,6 +129,7 @@ def _stub_prevalidation(result_action, received: dict, profile=None,
         is_active=True,
         can_run=True,
         profile=profile,
+        profile_name=profile_name if profile_name is not None else getattr(profile, "name", None),
         action_modifier=action_modifier,
         is_move_action=lambda: is_move,
         media_type_allowed=lambda p: True,
@@ -211,7 +213,7 @@ class TestAdviseMedia:
         """A profile-gated prevalidation only advises for requests originating
         from a window whose base_dir is in the profile's directories."""
         received: dict = {}
-        profile = SimpleNamespace(directories=["/profiled/dir"])
+        profile = DirectoryProfile(name="Profiled", directories=["/profiled/dir"])
         self._setup_manager(
             monkeypatch,
             [_stub_prevalidation(ClassifierActionType.MOVE, received, profile=profile)],

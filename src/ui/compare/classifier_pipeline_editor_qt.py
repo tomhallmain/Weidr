@@ -3105,6 +3105,9 @@ class ClassifierPipelineEditorDialog(SmartDialog):
             final.profile_name = (
                 profile_text if profile_text and profile_text != _("(no profiles)") else None
             )
+            # Resolved from profile_name when the list is rebuilt; a held
+            # object would otherwise outrank the choice made here.
+            final.profile = None
         else:
             if isinstance(self._pipeline, PrevalidationPipeline):
                 d = self._pipeline.to_dict()

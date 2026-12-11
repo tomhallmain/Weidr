@@ -898,39 +898,38 @@ class PrevalidationPipeline(ClassifierPipeline):
 
     # Runtime-only: populated by update_profile_instance(), never serialized
     profile: object = field(init=False, default=None)
+    _profile_missing_logged: bool = field(init=False, default=False)
 
     def __post_init__(self):
         super().__post_init__()
 
     def update_profile_instance(self, profile_name: Optional[str] = None) -> None:
-        from files.directory_profile import DirectoryProfile
         name = profile_name or self.profile_name
         self.profile_name = name
         self.profile = None
-        if name:
-            for p in DirectoryProfile.directory_profiles:
-                if p.name == name:
-                    self.profile = p
-                    break
+        self.resolve_profile()
 
     def resolve_profile(self) -> None:
         """Point ``profile`` at the registered DirectoryProfile named by
-        ``profile_name``, if there is one; otherwise keep the profile held.
+        ``profile_name``; failing that, keep a held profile that is still
+        registered (it can be set with no ``profile_name``).
 
-        A held profile is the live link (see
-        ClassifierActionsManager.get_profile_usage). It survives an in-place
-        rename, which leaves ``profile_name`` stale until the next explicit
-        save, and it can be set with no ``profile_name`` at all. So this never
-        clears a profile or rewrites ``profile_name``. It only fills in a
-        profile a load left unresolved, or follows a save that named a
-        different one.
+        Anything else leaves ``profile`` None with ``profile_name`` set (taken
+        from the held profile if there was none), which gating treats as
+        matching no directory, so a pipeline never widens to global scope.
         """
         from files.directory_profile import DirectoryProfile
-        if not self.profile_name:
-            return
-        registered = DirectoryProfile.get_profile_by_name(self.profile_name)
-        if registered is not None:
-            self.profile = registered
+        had_profile = self.profile is not None
+        self.profile, self.profile_name = DirectoryProfile.resolve_reference(
+            self.profile_name, self.profile
+        )
+        if self.profile is None and self.profile_name and (had_profile or not self._profile_missing_logged):
+            logger.error(_("Prevalidation pipeline {0} is scoped to directory profile {1}, which does not exist. "
+                           "It will not run until that profile exists again or the pipeline is saved "
+                           "with another profile.").format(self.name, self.profile_name))
+            self._profile_missing_logged = True
+        elif self.profile is not None:
+            self._profile_missing_logged = False
 
     def to_dict(self) -> dict:
         d = super().to_dict()
@@ -985,9 +984,8 @@ class ClassifierPipelines:
     def _rebuild_type_cache() -> None:
         """Re-sort the pipelines by kind, and resolve prevalidation pipelines'
         profiles. Every change to the pipeline list goes through here: load()
-        replaces the objects and editor saves swap them, and an unresolved
-        profile makes prevalidate_media treat a profile-scoped pipeline as
-        global."""
+        replaces the objects and editor saves swap them, and a pipeline whose
+        named profile is not resolved runs nowhere."""
         pv: list["PrevalidationPipeline"] = []
         ac: list[ClassifierPipeline] = []
         for p in ClassifierPipelines.pipelines:
@@ -995,7 +993,7 @@ class ClassifierPipelines:
                 try:
                     p.resolve_profile()
                 except Exception:
-                    logger.exception("Failed to resolve profile for pipeline %r", p.name)
+                    logger.exception(_("Failed to resolve the directory profile of pipeline {0}").format(p.name))
                 pv.append(p)
             else:
                 ac.append(p)

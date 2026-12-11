@@ -18,7 +18,12 @@ from typing import Dict, List, Optional
 from compare.action_callbacks import ActionCallbacks
 from compare.classifier_action import ClassifierAction, Prevalidation
 from compare.lookahead import Lookahead
-from files.directory_profile import DirectoryProfile
+from files.directory_profile import (
+    PROFILE_ADDED,
+    PROFILE_REMOVED,
+    PROFILE_RENAMED,
+    DirectoryProfile,
+)
 from lib.file_invalidation_cache import (
     DEFAULT_STALE_ENTRY_MAX_AGE_SECONDS,
     FileKeyedInvalidationCache,
@@ -301,12 +306,12 @@ class ClassifierActionsManager:
         ``update_profile_instance()``. Shared so both object kinds compute
         "which directories does this thing affect" the same way.
         """
-        if obj.profile is not None:
+        if obj.profile is not None and not obj.profile.removed:
             return set(obj.profile.directories)
         if obj.profile_name:
             prof = DirectoryProfile.get_profile_by_name(obj.profile_name)
-            if prof:
-                return set(prof.directories)
+            # A named profile that doesn't exist scopes the object to nothing.
+            return set(prof.directories) if prof else set()
         return None
 
     @staticmethod
@@ -535,8 +540,10 @@ class ClassifierActionsManager:
         Relevant behavior today:
 
         - **Directory profile:** If a prevalidation has a profile, it runs only when
-          ``base_dir`` is listed in ``profile.directories`` (exact path match).
-          Files under other folders are not skipped on that basis alone.
+          ``base_dir`` is listed in ``profile.directories`` (compared after
+          ``DirectoryProfile.normalize_directory``). Files under other folders
+          are not skipped on that basis alone. A prevalidation naming a profile
+          that does not exist runs nowhere (see ``profile_scope_allows``).
 
         - **MOVE/COPY into current dir:** MOVE and COPY prevalidations whose target
           (``action_modifier``) equals ``base_dir`` are skipped so files are not
@@ -666,11 +673,12 @@ class ClassifierActionsManager:
     def applicable_prevalidations(media_path: str, base_dir: Optional[str]) -> List['Prevalidation']:
         """Prevalidations that would run for *media_path* while browsing *base_dir*,
         in evaluation order (gating as described on :meth:`prevalidate_media`)."""
+        normalized_base_dir = DirectoryProfile.normalize_directory(base_dir)
         return [
             prevalidation for prevalidation in ClassifierActionsManager.prevalidations
             if prevalidation.is_active and prevalidation.can_run
             and not (prevalidation.is_move_action() and prevalidation.action_modifier == base_dir)
-            and (prevalidation.profile is None or base_dir in prevalidation.profile.directories)
+            and ClassifierActionsManager.profile_scope_allows(prevalidation, normalized_base_dir)
             and prevalidation.media_type_allowed(media_path)
         ]
 
@@ -678,12 +686,38 @@ class ClassifierActionsManager:
     def applicable_prevalidation_pipelines(media_path: str, base_dir: Optional[str]) -> list:
         """Prevalidation pipelines that would run for *media_path* while browsing *base_dir*."""
         from compare.classifier_pipeline import ClassifierPipelines
+        normalized_base_dir = DirectoryProfile.normalize_directory(base_dir)
         return [
             pipeline for pipeline in ClassifierPipelines.get_prevalidation_pipelines()
             if pipeline.is_active
-            and (pipeline.profile is None or base_dir in pipeline.profile.directories)
+            and ClassifierActionsManager.profile_scope_allows(pipeline, normalized_base_dir)
             and pipeline.media_type_allowed(media_path)
         ]
+
+    @staticmethod
+    def profile_scope_allows(obj, normalized_base_dir: Optional[str]) -> bool:
+        """Whether a Prevalidation or PrevalidationPipeline's profile scope
+        admits a window browsing *normalized_base_dir* (already passed through
+        DirectoryProfile.normalize_directory). Reads only the held profile:
+        DirectoryProfile change listeners keep it current.
+
+        No profile_name: global. A profile_name with no held profile (it
+        doesn't exist, or was removed): no directory at all.
+        """
+        if ClassifierActionsManager.profile_scope_unresolved(obj):
+            return False
+        if obj.profile is None:
+            return True
+        return obj.profile.contains_normalized_directory(normalized_base_dir)
+
+    @staticmethod
+    def profile_scope_unresolved(obj) -> bool:
+        """Whether *obj* names a profile it doesn't hold (missing or removed),
+        which scopes it to no directory."""
+        profile = obj.profile
+        if profile is None:
+            return bool(obj.profile_name)
+        return profile.removed
 
     @staticmethod
     def has_move_prevalidation_for_base_dir(base_dir: str) -> bool:
@@ -704,7 +738,9 @@ class ClassifierActionsManager:
             profile = prevalidation.profile
             if profile is None and prevalidation.profile_name:
                 profile = DirectoryProfile.get_profile_by_name(prevalidation.profile_name)
-            if profile is not None and base_dir not in profile.directories:
+                if profile is None:
+                    continue  # named profile missing: runs nowhere
+            if profile is not None and not profile.contains_directory(base_dir):
                 continue
             return True
         return False
@@ -727,7 +763,7 @@ class ClassifierActionsManager:
           advisory, and per-prevalidation profile directories and the
           MOVE-target == base_dir exclusion apply exactly as in
           prevalidate_media. With no *base_dir* available, all prevalidations
-          are considered.
+          are considered except those naming a profile that does not exist.
         - **No execution** — matches are evaluated with ``dry_run=True``; no
           file I/O, callbacks, FileAction history, or marks.
         - **No caching** — neither ``prevalidated_cache`` nor the file buckets
@@ -758,13 +794,16 @@ class ClassifierActionsManager:
             return None, None
 
         no_op_callbacks = ActionCallbacks()
+        normalized_base_dir = DirectoryProfile.normalize_directory(base_dir)
         for prevalidation in ClassifierActionsManager.prevalidations:
             if prevalidation.is_active and prevalidation.can_run:
                 if base_dir:
                     if prevalidation.is_move_action() and prevalidation.action_modifier == base_dir:
                         continue
-                    if prevalidation.profile is not None and base_dir not in prevalidation.profile.directories:
+                    if not ClassifierActionsManager.profile_scope_allows(prevalidation, normalized_base_dir):
                         continue
+                elif ClassifierActionsManager.profile_scope_unresolved(prevalidation):
+                    continue
                 if not prevalidation.media_type_allowed(media_path):
                     continue
                 try:
@@ -787,7 +826,10 @@ class ClassifierActionsManager:
             for pipeline in ClassifierPipelines.get_prevalidation_pipelines():
                 if not pipeline.is_active:
                     continue
-                if base_dir and pipeline.profile is not None and base_dir not in pipeline.profile.directories:
+                if base_dir:
+                    if not ClassifierActionsManager.profile_scope_allows(pipeline, normalized_base_dir):
+                        continue
+                elif ClassifierActionsManager.profile_scope_unresolved(pipeline):
                     continue
                 if not pipeline.media_type_allowed(media_path):
                     continue
@@ -907,13 +949,14 @@ class ClassifierActionsManager:
         warnings = []
 
         if usage['prevalidations']:
-            warnings.append(f"prevalidations: {', '.join(usage['prevalidations'])}")
+            warnings.append(_("prevalidations: {0}").format(", ".join(usage['prevalidations'])))
 
         if usage['pipelines']:
-            warnings.append(f"pipelines: {', '.join(usage['pipelines'])}")
+            warnings.append(_("pipelines: {0}").format(", ".join(usage['pipelines'])))
 
         if usage['classifier_actions']:
-            warnings.append(f"classifier actions (last used profile): {', '.join(usage['classifier_actions'])}")
+            warnings.append(_("classifier actions (last used profile): {0}").format(
+                ", ".join(usage['classifier_actions'])))
 
         return (len(warnings) == 0, warnings)
     
@@ -931,23 +974,86 @@ class ClassifierActionsManager:
         # Find the profile
         profile = DirectoryProfile.get_profile_by_name(profile_name)
         if profile is None:
-            logger.error(f"Profile {profile_name} not found")
+            logger.error(_("Profile {0} not found").format(profile_name))
             return False
         
         # Check if it can be removed
         can_remove, warnings = ClassifierActionsManager.can_remove_profile(profile_name)
         
         if warnings:
-            logger.warning(f"Profile {profile_name} is used by: {', '.join(warnings)}")
-            # Still allow removal, but warn the user
+            # Removal is allowed; references to the profile fail closed.
+            logger.warning(_("Profile {0} is used by: {1}").format(profile_name, "; ".join(warnings)))
         
-        # Remove from list
-        if profile in DirectoryProfile.directory_profiles:
-            DirectoryProfile.directory_profiles.remove(profile)
-        
-        logger.info(f"Removed profile: {profile_name}")
+        # Listeners (on_directory_profile_changed) unbind the references.
+        DirectoryProfile.remove_profile(profile)
         return True
     
+    @staticmethod
+    def on_directory_profile_changed(event: str, profile: DirectoryProfile, old_name: Optional[str] = None) -> None:
+        """Rebind the prevalidations and prevalidation pipelines that reference
+        *profile* after it was added, removed or renamed (a DirectoryProfile
+        change listener), so gating never has to look profiles up by name.
+
+        - renamed: references follow the object and take its new name.
+        - removed: references keep the name and drop the object, so they run
+          nowhere until a profile of that name exists again.
+        - added: references to that name bind to the new object.
+
+        Cached results for the directories whose gating changed are evicted.
+        """
+        from compare.classifier_pipeline import ClassifierPipelines, PrevalidationPipeline
+        holders = list(ClassifierActionsManager.prevalidations) + list(
+            ClassifierPipelines.get_prevalidation_pipelines()
+        )
+        changed = []
+        affected_dirs: set = set()
+        for obj in holders:
+            if event == PROFILE_RENAMED:
+                if obj.profile is profile or (old_name and obj.profile_name == old_name):
+                    obj.profile = profile
+                    obj.profile_name = profile.name
+                    changed.append(obj)
+            elif event == PROFILE_REMOVED:
+                if obj.profile is profile or (obj.profile is None and obj.profile_name == profile.name):
+                    obj.profile = None
+                    obj.profile_name = profile.name
+                    affected_dirs |= set(profile.directories)
+                    changed.append(obj)
+            elif event == PROFILE_ADDED:
+                if obj.profile_name == profile.name and obj.profile is not profile:
+                    if obj.profile is not None:
+                        affected_dirs |= set(obj.profile.directories)
+                    obj.profile = profile
+                    affected_dirs |= set(profile.directories)
+                    changed.append(obj)
+        # Profiles are part of the policy signature. Recomputing it keeps the
+        # disk cache's stored signature matching what the next start computes;
+        # a stale memo would make that start discard the whole disk cache.
+        set_signature_memo(None)
+        if not changed:
+            return
+
+        names = ", ".join(obj.name for obj in changed)
+        if event == PROFILE_REMOVED:
+            logger.warning(_("Directory profile {0} was removed. These prevalidations and pipelines are "
+                             "scoped to it and will not run until it exists again or they are saved with "
+                             "another profile: {1}").format(profile.name, names))
+        elif event == PROFILE_RENAMED:
+            logger.info(_("Directory profile {0} renamed to {1}; updated: {2}").format(
+                old_name, profile.name, names))
+        else:
+            logger.info(_("Directory profile {0} added; now applies to: {1}").format(profile.name, names))
+
+        if affected_dirs:
+            ClassifierActionsManager.invalidate_for_directories(affected_dirs)
+        if any(isinstance(obj, PrevalidationPipeline) for obj in changed):
+            # Pipelines are reloaded from storage (e.g. when the Pipelines tab
+            # opens), which would bring back a stale profile_name.
+            try:
+                ClassifierPipelines.store()
+            except Exception:
+                logger.exception(_("Could not store pipelines after a directory profile change."))
+
     @staticmethod
     def get_prevalidation_by_name(name: str) -> 'Prevalidation':
         """Get a prevalidation by name. Returns None if not found."""
@@ -1062,3 +1168,10 @@ class ClassifierActionsManager:
             classifier_action_dicts.append(classifier_action.to_dict())
         app_info_cache.set_meta("recent_classifier_actions", classifier_action_dicts)
 
+
+def _on_directory_profile_changed(event, profile, old_name=None) -> None:
+    # Looked up at call time so tests can patch the static method.
+    ClassifierActionsManager.on_directory_profile_changed(event, profile, old_name)
+
+
+DirectoryProfile.add_change_listener(_on_directory_profile_changed)

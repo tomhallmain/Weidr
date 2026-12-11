@@ -1,6 +1,7 @@
 """UI tests for FileActionsWindow (history list, filters, delete rows)."""
 
 from datetime import datetime
+import re
 
 import pytest
 from PySide6.QtCore import QEvent
@@ -353,8 +354,15 @@ def _bulk_row_count(widget) -> int:
 
 
 def _show_more_buttons(widget) -> list[QPushButton]:
-    prefix = _tr("Show {0} more ({1} hidden)").split("{0}")[0]
-    return [b for b in widget.findChildren(QPushButton) if b.text().startswith(prefix)]
+    # Match the whole translated template: a locale may put a placeholder
+    # first (de: "{0} weitere anzeigen ..."), leaving no literal prefix.
+    pattern = re.compile(
+        re.escape(_tr("Show {0} more ({1} hidden)"))
+        .replace(re.escape("{0}"), r"\d+")
+        .replace(re.escape("{1}"), r"\d+")
+        + r"\Z"
+    )
+    return [b for b in widget.findChildren(QPushButton) if pattern.match(b.text())]
 
 
 class TestFileActionsWindowFileRowCap:

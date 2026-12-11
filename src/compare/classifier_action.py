@@ -1790,42 +1790,59 @@ class Prevalidation(ClassifierAction):
 
     def update_profile_instance(self, profile_name=None, directory_path=None):
         """
-        Update the cached profile instance based on profile_name.
-        
+        Resolve the held profile from profile_name (see
+        DirectoryProfile.resolve_reference).
+
         Args:
-            profile_name: Optional profile name to set. If provided, updates self.profile_name first,
-                         then updates the cached profile instance. If None, uses existing self.profile_name.
-            auto_create: If True and profile doesn't exist, create it (for backward compatibility).
-            directory_path: Directory path to use when creating profile (required if auto_create=True).
+            profile_name: None keeps the current profile_name; "" clears it
+                (global scope); any other value selects that profile.
+            directory_path: When the named profile doesn't exist, create it
+                with this one directory (legacy run_on_folder data).
         """
         if profile_name is not None:
-            self.profile_name = profile_name
-        
-        if self.profile_name:
-            # Profile may be cached
-            self.profile = DirectoryProfile.get_profile_by_name(self.profile_name)
-            
-            if self.profile is None:
-                if directory_path:
-                    # Create DirectoryProfile for backward compatibility
-                    if not os.path.isdir(directory_path):
-                        logger.warning(f"Invalid directory in run_on_folder for prevalidation '{self.name}': {directory_path}. Skipping profile creation.")
-                        self.profile = None
-                        self.profile_name = None
-                        return
-                    
-                    # Use the directory path as the name to ensure uniqueness
-                    temp_profile = DirectoryProfile(name=self.profile_name, directories=[directory_path])
-                    # Add to profiles list so it can be reused by other prevalidations
-                    DirectoryProfile.directory_profiles.append(temp_profile)
-                    logger.info(f"Created temporary DirectoryProfile for backward compatibility: name='{self.profile_name}', prevalidation='{self.name}'")
-                    self.profile = temp_profile
-                else:
-                    # Profile not found and not creating
-                    logger.warning(f"Profile {self.profile_name} not found for prevalidation {self.name}")
-                    self.profile = None
-        else:
+            # An explicit choice replaces whatever was held.
+            self.profile_name = profile_name or None
             self.profile = None
+
+        if not self.profile_name and self.profile is None:
+            return
+
+        self.profile, self.profile_name = DirectoryProfile.resolve_reference(
+            self.profile_name, self.profile
+        )
+        if self.profile is not None:
+            return
+
+        if directory_path:
+            # Create DirectoryProfile for backward compatibility
+            if not os.path.isdir(directory_path):
+                logger.warning(_("Invalid directory in run_on_folder for prevalidation {0}: {1}. Skipping profile creation.").format(
+                    self.name, directory_path))
+                self.profile = None
+                self.profile_name = None
+                return
+
+            # Use the directory path as the name to ensure uniqueness
+            temp_profile = DirectoryProfile(name=self.profile_name, directories=[directory_path])
+            # Registered so it can be reused by other prevalidations
+            DirectoryProfile.add_profile(temp_profile)
+            logger.info(_("Created directory profile {0} for prevalidation {1} from its legacy run_on_folder setting").format(
+                self.profile_name, self.name))
+            self.profile = temp_profile
+        else:
+            # Fails closed: applicable_prevalidations() matches no directory
+            # for a named profile that does not resolve.
+            logger.error(_("Prevalidation {0} is scoped to directory profile {1}, which does not exist. "
+                           "It will not run until that profile exists again or the prevalidation "
+                           "is saved with another profile.").format(self.name, self.profile_name))
+
+    def is_profile_unresolved(self) -> bool:
+        """Scoped to a named profile that is not registered: runs nowhere."""
+        if not self.profile_name:
+            return False
+        if self.profile is not None:
+            return self.profile.removed
+        return DirectoryProfile.get_profile_by_name(self.profile_name) is None
 
     def run_on_image_path(
         self,
@@ -1957,7 +1974,10 @@ class Prevalidation(ClassifierAction):
     def __str__(self) -> str:
         # Use parent's __str__ implementation and append lookahead info
         out = super().__str__()
-        
+
+        if self.is_profile_unresolved():
+            out += " [" + _("profile not found: {0}").format(self.profile_name) + "]"
+
         if self.lookahead_names:
             out += " <" + _("lookaheads: {0}").format(", ".join(self.lookahead_names)) + ">"
         

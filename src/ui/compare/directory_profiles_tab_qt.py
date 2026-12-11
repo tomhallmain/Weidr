@@ -14,8 +14,9 @@ protocol is in place.
 Cache-invalidation policy — profile operations
 ----------------------------------------------
 Profile *added* or *copied*:
-    No eviction — a brand-new profile has no prevalidations or pipelines
-    linked to it so no files were ever cached under its scope.
+    No eviction here. Prevalidations or pipelines already naming a profile
+    of that name ran nowhere while it was missing; the profile change
+    listener binds them and evicts the new profile's directories.
 
 Profile *edited* (directories changed):
     Evict the symmetric difference of the profile's directory set
@@ -32,10 +33,12 @@ Profile *edited* (directories changed):
     them can have gone stale.
 
 Profile *removed*:
-    If prevalidations or pipelines referenced it their scope expands to
-    global (the profile filter no longer applies), meaning cached ``None``
-    results in previously unscoped directories may now be wrong → **full
-    eviction**.  If nothing referenced the profile, no eviction is needed.
+    Prevalidations and pipelines that referenced it keep its name and run
+    nowhere until a profile of that name exists again, so only results
+    cached under the removed profile's directories can be stale.
+    ``ClassifierActionsManager.on_directory_profile_changed`` (a
+    DirectoryProfile change listener) unbinds them and evicts exactly those
+    directories; nothing is evicted when nothing referenced the profile.
 
 ``_profile_linked_dirs`` returns the profile's directory set only when at
 least one prevalidation or prevalidation pipeline references the profile
@@ -52,6 +55,7 @@ from PySide6.QtWidgets import (
 
 from compare.classifier_actions_manager import ClassifierActionsManager
 from files.directory_profile import DirectoryProfile
+from lib.file_invalidation_cache import set_signature_memo
 from ui.app_style import AppStyle
 from utils.logging_setup import get_logger
 from utils.translations import _
@@ -176,6 +180,10 @@ class DirectoryProfilesTab(QWidget):
                     " edited (no prevalidation or pipeline references it)",
                     profile.name,
                 )
+            # The policy signature covers every profile, so recompute it even
+            # with nothing evicted: a stale memo stored to disk would make the
+            # next start discard the whole disk cache.
+            set_signature_memo(None)
             self._refresh_prof_listbox()
 
         DirectoryProfilesTab._profile_window = DirectoryProfileWindow(
@@ -211,24 +219,8 @@ class DirectoryProfilesTab(QWidget):
         if idx < 0 or idx >= len(DirectoryProfile.directory_profiles):
             return
         profile = DirectoryProfile.directory_profiles[idx]
-        # Check linkage *before* removal while prevalidations still reference it.
-        linked = self._profile_linked_dirs(profile)
+        # Unbinding and cache eviction happen in the profile change listener.
         ClassifierActionsManager.remove_profile(profile.name)
-        if linked:
-            # Linked prevalidations lose their profile scope and become global;
-            # cached None results in previously unscoped dirs are now stale.
-            logger.info(
-                "Prevalidation cache: full eviction — profile '%s' removed,"
-                " linked prevalidations become global-scoped",
-                profile.name,
-            )
-            ClassifierActionsManager.clear_prevalidation_result_cache()
-        else:
-            logger.info(
-                "Prevalidation cache: no eviction — profile '%s' removed"
-                " but no prevalidations were linked to it",
-                profile.name,
-            )
         self._refresh_prof_listbox()
 
     def _on_profile_added(self, *_args) -> None:

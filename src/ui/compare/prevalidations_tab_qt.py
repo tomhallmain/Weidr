@@ -193,8 +193,9 @@ class PrevalidationModifyWindow(ClassifierActionModifyWindow):
             item.text() for item in self._lookahead_list.selectedItems()
         ]
         selected_profile = self._profile_combo.currentText().strip()
-        profile_name = selected_profile if selected_profile else None
-        pv.update_profile_instance(profile_name=profile_name)
+        # "" is the blank option: an explicit "no profile". None would mean
+        # "keep the current profile".
+        pv.update_profile_instance(profile_name=selected_profile)
 
     def closeEvent(self, event) -> None:  # noqa: N802
         PrevalidationModifyWindow._pv_instance = None

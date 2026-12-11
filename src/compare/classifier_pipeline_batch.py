@@ -347,6 +347,7 @@ def run_pipeline_over_directories(
     from utils.constants import ClassifierActionType
 
     directories = list(directories)
+    still_in_profile = _profile_membership_check(profile_name, directories)
     ledger = StemGroupLedger(
         pipeline,
         run_id=run_control.run_id if run_control is not None else None,
@@ -433,6 +434,10 @@ def run_pipeline_over_directories(
             if run_control.is_directory_completed(directory):
                 ledger.directory_completed_earlier(directory)
                 continue
+        if not still_in_profile(directory):
+            _log_left_profile(pipeline, directory, profile_name)
+            ledger.directories_not_scanned([directory])
+            continue
         files = pipeline.sort_files_for_run(list(gather_files(directory)))
         ledger.directory_gathered(directory, files)
         files_by_directory[directory] = len(files)
@@ -441,6 +446,7 @@ def run_pipeline_over_directories(
         )
         if run_control is not None:
             run_control.directory_started(directory, len(files))
+        left_profile = False
         for image_path in files:
             if run_control is not None:
                 if run_control.is_cancelled():
@@ -449,6 +455,10 @@ def run_pipeline_over_directories(
                 if run_control.is_file_processed(image_path):
                     ledger.file_skipped_resumed(image_path)
                     continue
+            if not still_in_profile(directory):
+                _log_left_profile(pipeline, directory, profile_name)
+                left_profile = True
+                break
             ledger.file_started(image_path)
             try:
                 msg_snapshot = report.message_count()
@@ -484,6 +494,9 @@ def run_pipeline_over_directories(
         if cancelled:
             ledger.directories_not_scanned(directories[directory_index + 1:])
             break
+        if left_profile:
+            # Not marked finished: the rest of it was never evaluated.
+            continue
         if run_control is not None:
             run_control.directory_finished(directory)
 
@@ -546,6 +559,38 @@ def run_pipeline_over_directories(
         dump_path=dump_path_text,
         post_mortem=post_mortem_summary,
     )
+
+
+def _profile_membership_check(profile_name: Optional[str], directories: list) -> Callable[[str], bool]:
+    """``still_in_profile(directory)`` for a run started on *profile_name*.
+
+    The run's directories are fixed when it starts. A directory that was in
+    the profile then and has since been removed from it (or whose profile was
+    removed) must not be scanned any further. Directories that weren't in the
+    profile at the start, which a resumed run can hold after the user
+    confirmed using the recorded directories, are not checked. Reads the held
+    profile object only, so the per-file check is cheap.
+    """
+    from files.directory_profile import DirectoryProfile
+
+    profile = DirectoryProfile.get_profile_by_name(profile_name) if profile_name else None
+    if profile is None:
+        return lambda directory: True
+    watched = {d for d in directories if profile.contains_directory(d)}
+    if not watched:
+        return lambda directory: True
+
+    def still_in_profile(directory: str) -> bool:
+        if directory not in watched:
+            return True
+        return not profile.removed and profile.contains_directory(directory)
+
+    return still_in_profile
+
+
+def _log_left_profile(pipeline, directory: str, profile_name: Optional[str]) -> None:
+    logger.warning(_("Pipeline {0}: {1} is no longer in directory profile {2}; the rest of it is skipped.").format(
+        pipeline.name, directory, profile_name))
 
 
 def _log_post_mortem(pipeline, post_mortem: Optional[dict], dump_path: Optional[str],

@@ -15,6 +15,7 @@ from compare.classifier_action import Prevalidation
 from compare.classifier_actions_manager import ClassifierActionsManager
 from compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines, PrevalidationPipeline
 from files.directory_profile import DirectoryProfile
+from utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -225,7 +226,7 @@ class TestGetProfileUsage:
 
         can_remove, warnings = ClassifierActionsManager.can_remove_profile("pipeline_guard")
         assert can_remove is False
-        assert any("pipelines" in w for w in warnings)
+        assert _("pipelines: {0}").format("pp") in warnings
 
 
 # ---------------------------------------------------------------------------

@@ -172,32 +172,53 @@ class TestRemoveProfile:
         tab._prof_listbox.setCurrentRow(0)
 
         cleared = []
+        evicted = []
         monkeypatch.setattr(
             ClassifierActionsManager,
             "clear_prevalidation_result_cache",
             lambda: cleared.append(1),
         )
+        monkeypatch.setattr(
+            ClassifierActionsManager,
+            "invalidate_for_directories",
+            lambda dirs, **kw: evicted.append(set(dirs)),
+        )
         tab._remove_profile()
         assert cleared == []
+        assert evicted == []
         assert len(DirectoryProfile.directory_profiles) == 0
 
-    def test_remove_linked_profile_clears_full_cache(self, qtbot, monkeypatch):
+    def test_remove_linked_profile_evicts_only_its_directories(self, qtbot, monkeypatch):
+        """A linked prevalidation fails closed (runs nowhere) once its profile
+        is gone, so only results cached under that profile's directories can
+        be stale -- no full eviction."""
         p = _add_profile("linked", dirs=["/d"])
         pv = Prevalidation(name="pv")
         pv.profile_name = "linked"
+        pv.profile = p
         ClassifierActionsManager.prevalidations.append(pv)
 
         tab = _make_tab(qtbot)
         tab._prof_listbox.setCurrentRow(0)
 
         cleared = []
+        evicted = []
         monkeypatch.setattr(
             ClassifierActionsManager,
             "clear_prevalidation_result_cache",
             lambda: cleared.append(1),
         )
+        monkeypatch.setattr(
+            ClassifierActionsManager,
+            "invalidate_for_directories",
+            lambda dirs, **kw: evicted.append(set(dirs)),
+        )
         tab._remove_profile()
-        assert cleared == [1]
+        assert cleared == []
+        assert evicted == [{"/d"}]
+        assert pv.profile is None
+        assert pv.profile_name == "linked"
+        assert pv not in ClassifierActionsManager.applicable_prevalidations("/d/a.jpg", "/d")
 
     def test_remove_with_no_selection_is_noop(self, qtbot):
         _add_profile("p")
@@ -263,6 +284,24 @@ class TestEditProfileEvictionMessaging:
         _FakeProfileWindow.captured_callback()
 
         assert called == []
+
+    def test_unused_profile_edit_refreshes_the_signature_memo(self, qtbot, monkeypatch):
+        """Profiles are part of the policy signature; a stale memo stored to
+        disk would make the next start discard the whole disk cache."""
+        import ui.compare.directory_profile_window_qt as dpw_module
+        from lib.file_invalidation_cache import get_signature_memo, set_signature_memo
+
+        p = _add_profile("unused_memo", dirs=["/a", "/b"])
+        monkeypatch.setattr(dpw_module, "DirectoryProfileWindow", _FakeProfileWindow)
+        tab = _make_tab(qtbot)
+        tab._prof_listbox.setCurrentRow(0)
+
+        tab._edit_profile()
+        set_signature_memo("stale")
+        p.directories = ["/a"]
+        _FakeProfileWindow.captured_callback()
+
+        assert get_signature_memo() is None
 
     def test_linked_profile_edit_uses_dirs_diff(self, qtbot, monkeypatch):
         import ui.compare.directory_profile_window_qt as dpw_module

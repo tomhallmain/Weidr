@@ -1107,6 +1107,26 @@ class TestEditorSave:
         result = ClassifierPipelines.get_pipeline_by_name("pv_save_test")
         assert isinstance(result, PrevalidationPipeline)
 
+    def test_save_follows_the_profile_chosen_in_the_editor(self, qtbot, isolated_singletons):
+        from files.directory_profile import DirectoryProfile
+
+        first = DirectoryProfile("First", ["/first"])
+        second = DirectoryProfile("Second", ["/second"])
+        DirectoryProfile.add_profile(first)
+        DirectoryProfile.add_profile(second)
+        pipeline = PrevalidationPipeline(name="pv_rescope", profile_name="First")
+        pipeline.nodes = [_make_node("n1"), _make_node("n2")]
+        ClassifierPipelines.add_pipeline(pipeline)
+        assert pipeline.profile is first
+
+        dlg = _open_dialog(qtbot, pipeline)
+        dlg._profile_combo.setCurrentText("Second")
+        dlg._save()
+
+        result = ClassifierPipelines.get_pipeline_by_name("pv_rescope")
+        assert result.profile_name == "Second"
+        assert result.profile is second
+
     def test_save_general_type_is_base_class(self, qtbot, isolated_singletons):
         dlg = _open_dialog(qtbot)
         dlg._name_edit.setText("gen_save_test")

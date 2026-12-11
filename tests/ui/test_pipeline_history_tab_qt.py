@@ -108,7 +108,33 @@ def test_other_process_running_run_cannot_be_stopped_here(qtbot):
     tab = _make_tab(qtbot)
     _select(tab, foreign)
     assert not tab._stop_btn.isEnabled()
-    assert tab._table.item(0, 7).text() == _("Other process")
+    assert tab._table.item(0, 7).text() == _("{0} (other process)").format(_("This app"))
+
+
+@pytest.mark.parametrize("source", ["gui", "mcp"])
+def test_finished_run_from_an_earlier_session_shows_its_source(qtbot, source):
+    """Each process has its own owner token, so every earlier session's run
+    has a foreign owner; that alone must not change the Source column."""
+    from utils.translations import _
+    earlier = RunOwner(token="earlier-session", pid=1, create_time=None)
+    record = PipelineRunRecord.new("Earlier", ["/data/a"], profile_name="Prof",
+                                   source=source, owner=earlier)
+    pipeline_run_history.add_run(record)
+    pipeline_run_history.finish_run(record.run_id, RunStatus.COMPLETED,
+                                    counters=RunCheckpoint(files_evaluated=2))
+    tab = _make_tab(qtbot)
+    expected = _("MCP") if source == "mcp" else _("This app")
+    assert tab._table.item(0, 7).text() == expected
+
+
+def test_running_run_of_a_dead_process_shows_its_source(qtbot, monkeypatch):
+    import compare.pipeline_run_history as history_module
+    from utils.translations import _
+    monkeypatch.setattr(history_module, "_owner_alive", lambda owner, updated_at: False)
+    _seed("Orphan", status=RunStatus.RUNNING,
+          owner=RunOwner(token="gone", pid=1, create_time=None))
+    tab = _make_tab(qtbot)
+    assert tab._table.item(0, 7).text() == _("This app")
 
 
 def test_stop_asks_then_requests_stop(qtbot, alerts):

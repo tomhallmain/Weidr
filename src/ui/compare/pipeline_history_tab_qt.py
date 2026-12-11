@@ -168,9 +168,10 @@ class PipelineHistoryTab(QWidget):
 
     @staticmethod
     def _source_label(r: PipelineRunRecord) -> str:
-        if not pipeline_run_history.is_own(r):
-            return _("Other process")
-        return _("MCP") if r.source == "mcp" else _("This app")
+        source = _("MCP") if r.source == "mcp" else _("This app")
+        if pipeline_run_history.is_running_elsewhere(r):
+            return _("{0} (other process)").format(source)
+        return source
 
     def _details_text(self, r: PipelineRunRecord) -> str:
         lines = [_("Directories at run time:")]

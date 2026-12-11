@@ -382,6 +382,16 @@ class PipelineRunHistory:
     def is_own(self, record: PipelineRunRecord) -> bool:
         return record.owner.token == self._owner.token
 
+    def is_running_elsewhere(self, record: PipelineRunRecord) -> bool:
+        """Whether *record* is a run still in progress in another live process.
+        Every process gets a new owner token, so a run from an earlier session
+        is not this process's own either; only a live owner makes it foreign."""
+        return (
+            record.status is RunStatus.RUNNING
+            and not self.is_own(record)
+            and _owner_alive(record.owner, record.updated_at)
+        )
+
     # ------------------------------------------------------------------
     # Mutations
     # ------------------------------------------------------------------

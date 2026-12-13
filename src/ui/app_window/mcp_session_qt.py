@@ -55,6 +55,9 @@ class QtWindowMCPSession:
         found = self._actions.go_to_file(search_text=path)
         return self.get_current_file() if found else None
 
+    def file_filter_hiding(self, path: str) -> Optional[str]:
+        return self._actions.file_filter_hiding(path)
+
     def go_to_index(self, index: int) -> Optional[str]:
         # MediaNavigator.go_to_file_by_index alerts on both of these.
         if self._window.mode != Mode.BROWSE:

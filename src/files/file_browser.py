@@ -383,6 +383,68 @@ class FileBrowser:
         if filepath in files:
             self.file_cursor = files.index(filepath)
 
+    @staticmethod
+    def _path_key(path: str) -> str:
+        return os.path.normcase(os.path.normpath(os.path.abspath(path)))
+
+    def listed_path(self, path: str) -> Optional[str]:
+        """The entry of the file list that is the file *path*, whatever string
+        form either uses, or None when the file isn't listed."""
+        key = FileBrowser._path_key(path)
+        for f in self.get_files():
+            if FileBrowser._path_key(f) == key:
+                return f
+        return None
+
+    def filtered_out_path(self, search_text: str) -> Optional[str]:
+        """The existing file *search_text* names, when the file filter is the
+        only reason it is missing from the file list; otherwise None.
+
+        "Only reason" means the scan without the filter would list it: same
+        file-type rule, inside the directory (any depth when recursive, with
+        no symlinked directory on the way, as the scan doesn't follow them),
+        or in the explicit file list. None while an incremental load is
+        running, since the list is incomplete then.
+        """
+        if self.is_incremental_loading:
+            return None
+        inclusions, exclusions = FileBrowser._parse_filter(self.filter or "")
+        if not inclusions and not exclusions:
+            return None
+        directory = None if self.use_file_paths_json else self.directory
+        resolved = Utils.get_valid_file(directory, search_text)
+        if not resolved or not os.path.isfile(resolved) or os.path.islink(resolved):
+            return None
+        if not self._listed_without_filter(resolved):
+            return None
+        if self.listed_path(resolved) is not None:
+            return None
+        return resolved
+
+    def _listed_without_filter(self, path: str) -> bool:
+        allowed_extensions = config.file_types
+        if self.use_file_paths_json:
+            key = FileBrowser._path_key(path)
+            return any(
+                FileBrowser._path_key(f) == key
+                and any(f.lower().endswith(ext) for ext in allowed_extensions)
+                for f in self.load_file_paths_json()
+            )
+        if os.path.splitext(path)[1].lower() not in allowed_extensions:
+            return False
+        root = FileBrowser._path_key(self.directory)
+        parent = FileBrowser._path_key(os.path.dirname(os.path.abspath(path)))
+        if parent == root:
+            return True
+        if not self.recursive or not parent.startswith(root.rstrip(os.sep) + os.sep):
+            return False
+        current = os.path.dirname(os.path.abspath(path))
+        while FileBrowser._path_key(current) != root:
+            if os.path.islink(current):
+                return False
+            current = os.path.dirname(current)
+        return True
+
     def go_to_index(self, index: int) -> Optional[str]:
         """
         Go to file at the specified index (1-based).

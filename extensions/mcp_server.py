@@ -100,7 +100,9 @@ def tool_descriptors() -> list:
                 "Navigate to a file by name or path. Searches the current session first, "
                 "opens it directly if it's a valid path on disk. A file vetoed by a "
                 "prevalidation rule or the hidden list isn't shown: path stays the "
-                "current file."
+                "current file. A file that exists but is hidden by the window's file "
+                "filter isn't navigated to: the result has found false, filtered_out "
+                "true and the filter text."
             ),
         },
         {
@@ -576,6 +578,11 @@ class MCPServerExtension:
             path = arguments.get("path")
             if not path:
                 raise MCPToolError("go_to_file needs a path")
+            hiding_filter = session.file_filter_hiding(str(path))
+            if hiding_filter is not None:
+                # Navigation is left alone: the file exists, but only clearing
+                # the filter (a user decision) would list it.
+                return {"found": False, "path": None, "filtered_out": True, "filter": hiding_filter}
             found_path = session.go_to_file(str(path))
             return {"found": found_path is not None, "path": found_path}
         if tool_name == "go_to_index":

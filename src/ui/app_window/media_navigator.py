@@ -314,6 +314,7 @@ class MediaNavigator:
         retry_with_delay: int = 0,
         exact_match: bool = True,
         closest_sort_by: Optional[SortBy] = None,
+        prompt_if_filtered: bool = False,
     ) -> bool:
         """
         Navigate to a specific file by name or path.
@@ -321,6 +322,11 @@ class MediaNavigator:
         Searches the current window first, then other open windows. If the
         file is not found anywhere and ``search_text`` is a valid file path,
         opens it in a temporary canvas.
+
+        *prompt_if_filtered* (set for user requests from the Go To File
+        window): when ``search_text`` names an existing file that this
+        window's file filter alone hides, see _go_to_filtered_out_file. The
+        name-prefix, substring and closest fallbacks are not tried for it.
         """
         from ui.image.media_details import MediaDetails
         from ui.app_window.window_manager import WindowManager
@@ -337,6 +343,11 @@ class MediaNavigator:
             cursor_snapshot = self._snapshot_cursor(self._fb)
             if not self._fb.is_incremental_loading:
                 self._fb.refresh()
+            if prompt_if_filtered:
+                hidden = self._fb.filtered_out_path(original_search_text)
+                if hidden is not None:
+                    self._restore_cursor(self._fb, cursor_snapshot)
+                    return self._go_to_filtered_out_file(hidden)
             if config.debug:
                 logger.debug(f"Finding file in current window: {search_text}, closest sort by: {closest_sort_by}")
             media_path = self._fb.find(
@@ -439,6 +450,79 @@ class MediaNavigator:
             _('No file was found for the search text: "{0}"').format(search_text),
         )
         return False
+
+    def file_filter_hiding(self, search_text: str) -> Optional[str]:
+        """This window's file filter when it alone hides the existing file
+        *search_text* names, else None; the non-interactive counterpart of
+        go_to_file(prompt_if_filtered=True), for MCP. A hit on the current
+        list is confirmed against a fresh scan, so a file added since the
+        last refresh isn't reported as hidden."""
+        if self._app.mode != Mode.BROWSE and not self._app.search_ctrl.is_compare_running():
+            return None
+        if self._fb.filtered_out_path(search_text) is None:
+            return None
+        cursor_snapshot = self._snapshot_cursor(self._fb)
+        self._fb.refresh()
+        self._restore_cursor(self._fb, cursor_snapshot)
+        if self._fb.filtered_out_path(search_text) is None:
+            return None
+        return self._fb.filter
+
+    def _go_to_filtered_out_file(self, hidden: str) -> bool:
+        """Show *hidden*, an existing file this window's file filter excludes.
+
+        Another browsing window that lists the file shows it, as for any hit
+        there. Otherwise the user chooses: clear the filter and go to the
+        file here, open it in the temporary canvas, or cancel (returns False).
+        """
+        from PySide6.QtWidgets import QMessageBox
+        from ui.app_window.window_manager import WindowManager
+        from ui.image.media_details import MediaDetails
+
+        for window in WindowManager.get_open_windows():
+            if window.window_id == self._app.window_id or window.mode != Mode.BROWSE:
+                continue
+            browser = window.file_browser
+            cursor_snapshot = self._snapshot_cursor(browser)
+            if not browser.is_incremental_loading:
+                browser.refresh()
+            listed = browser.listed_path(hidden)
+            if listed is None:
+                self._restore_cursor(browser, cursor_snapshot)
+                continue
+            browser.go_to_file(listed)
+            if self._suppress_direct_display(listed, compare_manager=window.compare_manager):
+                self._restore_cursor(browser, cursor_snapshot)
+                return True
+            window.raise_()
+            window.activateWindow()
+            window.media_navigator.create_media(listed)
+            return True
+
+        choice = self._app.notification_ctrl.alert(
+            _("File hidden by filter"),
+            _('{0} is hidden by the current file filter "{1}".').format(
+                os.path.basename(hidden), self._fb.filter
+            ),
+            kind="askyesnocancel",
+            yes_text=_("Clear filter and go to it"),
+            no_text=_("Open in viewer window"),
+        )
+        if choice == QMessageBox.StandardButton.Yes:
+            self._app.sidebar_panel.clear_file_filter()
+            listed = self._fb.listed_path(hidden)
+            if listed is not None:
+                self._fb.go_to_file(listed)
+                if not self._suppress_direct_display(listed):
+                    self.create_media(listed)
+                return True
+        elif choice != QMessageBox.StandardButton.No:
+            return False
+        MediaDetails.open_temp_media_canvas(
+            master=self._app, media_path=hidden,
+            app_actions=self._app.app_actions, skip_get_window_check=True,
+        )
+        return True
 
     def go_to_file_by_index(self, index: int) -> bool:
         """Navigate to a file by its index (1-based) in the file browser."""

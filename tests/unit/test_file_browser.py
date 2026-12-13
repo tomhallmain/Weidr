@@ -182,6 +182,94 @@ class TestFileBrowserFilter:
         assert self._names(fb) == {"aaa.png", "zzz.png", "cats_file.png", "vacation_file.png", "cats_edit_file.png"}
 
 
+class TestFilteredOutPath:
+    """filtered_out_path: an existing file the filter alone keeps out of the list."""
+
+    def _browser(self, root, filter_text, recursive=False):
+        fb = FileBrowser(root, recursive=recursive)
+        fb.set_filter(filter_text)
+        fb.refresh()
+        return fb
+
+    def test_file_excluded_by_inclusion_filter(self, filter_tree):
+        fb = self._browser(filter_tree, "aaa")
+        target = os.path.join(filter_tree, "zzz.png")
+        assert fb.filtered_out_path(target) == target
+
+    def test_file_excluded_by_exclusion_filter(self, filter_tree):
+        fb = self._browser(filter_tree, "!*zzz*")
+        target = os.path.join(filter_tree, "zzz.png")
+        assert fb.filtered_out_path(target) == target
+
+    def test_name_relative_to_the_directory_resolves(self, filter_tree):
+        fb = self._browser(filter_tree, "aaa")
+        assert fb.filtered_out_path("zzz.png") is not None
+
+    def test_listed_file_is_not_filtered_out(self, filter_tree):
+        fb = self._browser(filter_tree, "aaa")
+        assert fb.filtered_out_path(os.path.join(filter_tree, "aaa.png")) is None
+
+    def test_listed_file_in_another_string_form_is_not_filtered_out(self, filter_tree):
+        fb = self._browser(filter_tree, "aaa")
+        other_form = os.path.join(filter_tree, "cats", "..", "aaa.png")
+        assert fb.filtered_out_path(other_form) is None
+
+    def test_no_filter_means_nothing_is_filtered_out(self, filter_tree):
+        fb = self._browser(filter_tree, None)
+        _make_png(os.path.join(filter_tree, "new.png"))  # on disk, not yet listed
+        assert fb.filtered_out_path(os.path.join(filter_tree, "new.png")) is None
+
+    def test_whitespace_only_filter_counts_as_none(self, filter_tree):
+        fb = self._browser(filter_tree, " ; ")
+        _make_png(os.path.join(filter_tree, "new.png"))
+        assert fb.filtered_out_path(os.path.join(filter_tree, "new.png")) is None
+
+    def test_missing_file_is_not_filtered_out(self, filter_tree):
+        fb = self._browser(filter_tree, "aaa")
+        assert fb.filtered_out_path(os.path.join(filter_tree, "nope.png")) is None
+
+    def test_disallowed_file_type_is_not_filtered_out(self, filter_tree):
+        (Image.new("RGB", (4, 4))).save(os.path.join(filter_tree, "photo.jpg"), format="JPEG")
+        fb = self._browser(filter_tree, "aaa")
+        assert fb.filtered_out_path(os.path.join(filter_tree, "photo.jpg")) is None
+
+    def test_subdirectory_file_needs_recursive_browsing(self, filter_tree):
+        target = os.path.join(filter_tree, "vacation", "vacation_file.png")
+        assert self._browser(filter_tree, "aaa").filtered_out_path(target) is None
+        assert self._browser(filter_tree, "cats", recursive=True).filtered_out_path(target) == target
+
+    def test_file_outside_the_directory_is_not_filtered_out(self, filter_tree, tmp_path_factory):
+        outside = tmp_path_factory.mktemp("outside")
+        target = os.path.join(str(outside), "zzz.png")
+        _make_png(target)
+        fb = self._browser(filter_tree, "aaa", recursive=True)
+        assert fb.filtered_out_path(target) is None
+
+    def test_none_while_an_incremental_load_runs(self, filter_tree):
+        fb = self._browser(filter_tree, "aaa")
+        fb.is_incremental_loading = True
+        try:
+            assert fb.filtered_out_path(os.path.join(filter_tree, "zzz.png")) is None
+        finally:
+            fb.is_incremental_loading = False
+
+    def test_explicit_file_list(self, filter_tree):
+        aaa = os.path.join(filter_tree, "aaa.png")
+        zzz = os.path.join(filter_tree, "zzz.png")
+        fb = FileBrowser(filter_tree)
+        fb.set_filter("aaa")
+        fb.enable_explicit_file_list([aaa])
+        assert fb.filtered_out_path(zzz) is None  # not in the list at all
+        fb.enable_explicit_file_list([aaa, zzz])
+        assert fb.filtered_out_path(zzz) == zzz
+
+    def test_listed_path_matches_any_string_form(self, filter_tree):
+        fb = self._browser(filter_tree, None)
+        listed = fb.listed_path(os.path.join(filter_tree, "cats", "..", "aaa.png"))
+        assert listed in fb.get_files()
+        assert os.path.basename(listed) == "aaa.png"
+
+
 class TestIsInvalidFileFilter:
     """Tests for the multi-pattern filter logic in Utils.is_invalid_file().
 

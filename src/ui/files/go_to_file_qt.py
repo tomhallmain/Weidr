@@ -394,6 +394,7 @@ class GoToFile(SmartDialog):
             search_text=search_text,
             exact_match=False,
             closest_sort_by=closest_sort_by,
+            prompt_if_filtered=True,
         )
         self.close()
 

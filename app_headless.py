@@ -259,6 +259,11 @@ class HeadlessMCPSession:
         found = self._file_browser.find(search_text=path, exact_match=True)
         return self._land_unless_suppressed(found, previous)
 
+    def file_filter_hiding(self, path: str) -> Optional[str]:
+        if self._file_browser.filtered_out_path(path) is None:
+            return None
+        return self._file_browser.filter
+
     def go_to_index(self, index: int) -> Optional[str]:
         previous = self.get_current_file()
         try:

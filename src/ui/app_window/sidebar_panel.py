@@ -582,6 +582,12 @@ class SidebarPanel(QWidget):
         self._app.file_browser.set_filter(pattern if pattern else None)
         self._app.refresh(file_check=False)
 
+    def clear_file_filter(self) -> None:
+        """Clear the file filter entry and apply it, as if the user had
+        emptied the entry and pressed Return."""
+        self.file_filter_entry.clear()
+        self._on_set_file_filter()
+
     def _on_toggle_recursive(self, state: int) -> None:
         """Handle recursive checkbox toggle."""
         is_recursive = state == Qt.CheckState.Checked.value

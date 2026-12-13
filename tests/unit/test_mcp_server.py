@@ -42,6 +42,7 @@ class _FakeSession:
         self.file_groups = {}
         self.files_matched = []
         self.compare_settings = {"threshold": None, "data_filter": None}
+        self.hidden_by_filter = {}
         self.calls = []
 
     def get_current_file(self):
@@ -66,6 +67,9 @@ class _FakeSession:
             return None
         self.current_file = path
         return path
+
+    def file_filter_hiding(self, path):
+        return self.hidden_by_filter.get(path)
 
     def go_to_index(self, index):
         self.calls.append(("go_to_index", index))
@@ -365,6 +369,14 @@ class TestDispatch:
         ext, _ = _extension()
         result = ext.dispatch("go_to_file", {"path": "missing.png"})
         assert result == {"found": False, "path": None}
+
+    def test_go_to_file_hidden_by_filter_reports_it_and_stays(self):
+        ext, session = _extension()
+        session.hidden_by_filter["/base/x.png"] = "2025"
+        result = ext.dispatch("go_to_file", {"path": "/base/x.png"})
+        assert result == {"found": False, "path": None, "filtered_out": True, "filter": "2025"}
+        assert ("go_to_file", "/base/x.png") not in session.calls
+        assert session.current_file == "/base/a.png"
 
     def test_go_to_file_requires_path(self):
         ext, _ = _extension()

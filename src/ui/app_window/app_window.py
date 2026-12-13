@@ -643,6 +643,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             "apply_compare_settings": ts(self.window_launcher.apply_compare_settings),
             # File navigation
             "go_to_file": ts(self.media_navigator.go_to_file),
+            "file_filter_hiding": ts(self.media_navigator.file_filter_hiding),
             "go_to_file_by_index": ts(self.media_navigator.go_to_file_by_index),
             "set_base_dir": ts(self.set_base_dir),
             "get_base_dir": self.get_base_dir,

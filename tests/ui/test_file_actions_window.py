@@ -420,3 +420,37 @@ class TestFileActionsWindowFileRowCap:
 
         assert _bulk_row_count(actions_win) == 50 + cap
         assert len(_show_more_buttons(actions_win)) == 1
+
+
+class TestFileActionsWindowExport:
+    def _export_button(self, actions_win):
+        return next(b for b in actions_win.findChildren(QPushButton)
+                    if b.text() == _tr("Export CSV"))
+
+    def test_export_writes_the_history_to_the_chosen_file(
+        self, file_actions_window, monkeypatch, tmp_path
+    ):
+        actions_win, _app_win = file_actions_window
+        path = tmp_path / "history.csv"
+        monkeypatch.setattr(
+            "ui.files.file_actions_window_qt.QFileDialog.getSaveFileName",
+            lambda *a, **k: (str(path), ""),
+        )
+        self._export_button(actions_win).click()
+        lines = path.read_text(encoding="utf-8").strip().splitlines()
+        assert lines[0] == ",".join(FileAction.EXPORT_COLUMNS)
+        assert len(lines) == 1 + len(FileAction.action_history)
+
+    def test_cancelled_dialog_writes_nothing(
+        self, file_actions_window, monkeypatch
+    ):
+        actions_win, _app_win = file_actions_window
+        exported = []
+        monkeypatch.setattr(
+            "ui.files.file_actions_window_qt.QFileDialog.getSaveFileName",
+            lambda *a, **k: ("", ""),
+        )
+        monkeypatch.setattr(FileAction, "export_history_csv",
+                            staticmethod(lambda path: exported.append(path) or 0))
+        self._export_button(actions_win).click()
+        assert exported == []

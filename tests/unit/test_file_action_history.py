@@ -132,3 +132,74 @@ class TestFileActionHistoryQueries:
         target_dir = next(iter(stats))
         assert stats[target_dir]["deleted"] == 1
         assert stats[target_dir]["moved"] == 0
+
+
+class TestExportHistoryCsv:
+    def _rows(self, path):
+        import csv
+        with open(path, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    def test_one_row_per_file_oldest_first(self, tmp_path):
+        older = _move_entry("/data/out")
+        newer = _copy_entry("/data/copy_dest")
+        FileAction.action_history.extend([newer, older])  # history is newest first
+
+        path = tmp_path / "history.csv"
+        assert FileAction.export_history_csv(str(path)) == 2
+
+        rows = self._rows(path)
+        assert [r["kind"] for r in rows] == ["move", "copy"]
+        assert rows[0] == {
+            "timestamp": "2025-06-01T12:00:00",
+            "kind": "move",
+            "action": "move_file",
+            "auto": "False",
+            "target": "/data/out",
+            "source": "/data/in/photo.jpg",
+            "destination": "/data/out/photo.jpg",
+        }
+
+    def test_multi_file_action_pairs_by_position(self, tmp_path):
+        FileAction.action_history.append(FileAction(
+            Utils.move_file, "/out", original_marks=["/in/a.jpg", "/in/b.jpg"],
+            new_files=["/out/a.jpg", "/out/b.jpg"], auto=True))
+        path = tmp_path / "history.csv"
+        FileAction.export_history_csv(str(path))
+        rows = self._rows(path)
+        assert [(r["source"], r["destination"]) for r in rows] == [
+            ("/in/a.jpg", "/out/a.jpg"), ("/in/b.jpg", "/out/b.jpg")]
+        assert all(r["auto"] == "True" for r in rows)
+        assert all(r["timestamp"] for r in rows)
+
+    def test_unequal_lists_keep_every_path(self, tmp_path):
+        FileAction.action_history.append(FileAction(
+            Utils.move_file, "/out", original_marks=["/in/a.jpg", "/in/b.jpg"],
+            new_files=["/out/a.jpg"]))
+        path = tmp_path / "history.csv"
+        assert FileAction.export_history_csv(str(path)) == 2
+        assert [(r["source"], r["destination"]) for r in self._rows(path)] == [
+            ("/in/a.jpg", "/out/a.jpg"), ("/in/b.jpg", "")]
+
+    def test_delete_with_and_without_trash_path(self, tmp_path):
+        FileAction.add_delete_action("/in/gone.jpg")
+        FileAction.add_delete_action("/in/kept.jpg", rest_path="/trash/kept.jpg")
+        path = tmp_path / "history.csv"
+        FileAction.export_history_csv(str(path))
+        rows = self._rows(path)
+        assert [(r["kind"], r["source"], r["destination"]) for r in rows] == [
+            ("delete", "/in/gone.jpg", ""), ("delete", "/in/kept.jpg", "/trash/kept.jpg")]
+
+    def test_single_source_pairs_with_each_result(self, tmp_path):
+        FileAction.action_history.append(FileAction(
+            Utils.copy_file, "/out", original_marks=["/in/a.jpg"],
+            new_files=["/out/a_1.jpg", "/out/a_2.jpg"]))
+        path = tmp_path / "history.csv"
+        FileAction.export_history_csv(str(path))
+        assert [(r["source"], r["destination"]) for r in self._rows(path)] == [
+            ("/in/a.jpg", "/out/a_1.jpg"), ("/in/a.jpg", "/out/a_2.jpg")]
+
+    def test_empty_history_writes_only_the_header(self, tmp_path):
+        path = tmp_path / "history.csv"
+        assert FileAction.export_history_csv(str(path)) == 0
+        assert path.read_text(encoding="utf-8").strip() == ",".join(FileAction.EXPORT_COLUMNS)

@@ -1,4 +1,6 @@
+import csv
 from datetime import datetime, timedelta
+from itertools import zip_longest
 import os
 from typing import Optional
 
@@ -286,6 +288,39 @@ class FileAction():
         target = os.path.dirname(os.path.abspath(source))
         new_action = FileAction(op, target, [source], new_files, auto=False)
         FileAction.update_history(new_action)
+
+    EXPORT_COLUMNS = ["timestamp", "kind", "action", "auto", "target", "source", "destination"]
+
+    @staticmethod
+    def export_history_csv(path: str) -> int:
+        """
+        Write the action history to a CSV file, oldest first, one row per file.
+        A source is paired with the result at the same position, or with every
+        result when there is one source (an image op's outputs). Rows are what
+        was recorded, unchecked against the files on disk. Returns the number
+        of rows written.
+        """
+        rows = 0
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(FileAction.EXPORT_COLUMNS)
+            for action in reversed(FileAction.action_history):
+                if len(action.original_marks) == 1:
+                    pairs = [(action.original_marks[0], dest) for dest in action.new_files or [""]]
+                else:
+                    pairs = zip_longest(action.original_marks, action.new_files, fillvalue="")
+                for source, destination in pairs:
+                    writer.writerow([
+                        action.timestamp.isoformat() if action.timestamp else "",
+                        action.action_kind().value,
+                        FileAction.convert_action_to_text(action.action) or "",
+                        action.auto,
+                        action.target,
+                        source,
+                        destination,
+                    ])
+                    rows += 1
+        return rows
 
     @staticmethod
     def get_action_statistics(today_only=False, kind: 'FileActionKind | None' = None, auto: 'bool | None' = False):

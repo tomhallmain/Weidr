@@ -18,7 +18,7 @@ from typing import Callable, Optional
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QApplication, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
@@ -146,6 +146,10 @@ class FileActionsWindow(SmartWindow):
             lambda _checked=False: self._open_search_in_new_window()
         )
         header.addWidget(search_window_btn)
+
+        export_btn = QPushButton(_("Export CSV"))
+        export_btn.clicked.connect(lambda _checked=False: self._export_history())
+        header.addWidget(export_btn)
 
         clear_btn = QPushButton(_("Clear History"))
         clear_btn.clicked.connect(self._clear_action_history)
@@ -773,6 +777,29 @@ class FileActionsWindow(SmartWindow):
     def _show_more_file_rows(self, action: FileAction, shown_count: int) -> None:
         self._visible_file_rows[id(action)] = shown_count + self.FILE_ROWS_PAGE_SIZE
         self._rebuild_content()
+
+    def _export_history(self) -> None:
+        """Write the whole action history to a CSV file the user picks."""
+        _app_master, app_actions = self._active_context()
+        if not FileAction.action_history:
+            app_actions.toast(_("No file actions to export."))
+            return
+        path, _filter = QFileDialog.getSaveFileName(
+            self,
+            _("Export File Action History"),
+            "file_action_history.csv",
+            _("CSV files (*.csv);;All files (*)"),
+        )
+        if not path:
+            return
+        try:
+            rows = FileAction.export_history_csv(path)
+        except OSError as e:
+            app_actions.alert(_("Export Error"),
+                              _("Failed to export file action history: {0}").format(e),
+                              kind="error", master=self)
+            return
+        app_actions.toast(_("Exported {0} rows to {1}").format(rows, path))
 
     def _clear_action_history(self) -> None:
         if not FileAction.action_history:

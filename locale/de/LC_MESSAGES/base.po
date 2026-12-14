@@ -5401,7 +5401,7 @@ msgstr "Öffne den Ordner mit der aktuellen Datei im Systemdateimanager."
 
 #: src/ui/app_window/sidebar_panel.py:365
 msgid "Copy media path"
-msgstr "Kopieren Sie den Medienpfad"
+msgstr "Medienpfad kopieren"
 
 #: src/ui/app_window/sidebar_panel.py:370
 msgid "Copy the full file path of the current media file to the clipboard."

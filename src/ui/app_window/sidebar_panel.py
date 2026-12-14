@@ -11,7 +11,8 @@ from datetime import datetime
 
 from typing import TYPE_CHECKING, Callable
 
-from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -37,6 +38,76 @@ from utils.translations import _
 if TYPE_CHECKING:
     from ui.app_window.app_window import AppWindow
 logger = get_logger("sidebar_panel")
+
+
+class _ElidedLabel(QLabel):
+    """Multi-line label that shortens each line in the middle to fit its width.
+    The full text stays available through full_text() and the tooltip."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._full_text = ""
+        # Ignored: a long name must not widen the sidebar column.
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+
+    def full_text(self) -> str:
+        return self._full_text
+
+    def set_full_text(self, text: str) -> None:
+        self._full_text = text or ""
+        self.setToolTip(self._full_text)
+        self._elide()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._elide()
+
+    def _elide(self) -> None:
+        metrics = self.fontMetrics()
+        width = max(0, self.contentsRect().width())
+        self.setText("\n".join(
+            metrics.elidedText(line, Qt.TextElideMode.ElideMiddle, width)
+            for line in self._full_text.split("\n")) if self._full_text else "")
+
+
+class _CopyIconButton(QPushButton):
+    """Small square button drawing a page (copy filename) or a folder holding a
+    page (copy full path) in the current text colour, so it follows the theme."""
+
+    SIZE = 22
+
+    def __init__(self, kind: str, parent=None):
+        super().__init__("", parent)
+        self._kind = kind
+        self.setFixedSize(self.SIZE, self.SIZE)
+        self.setStyleSheet("padding: 0px;")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pen = QPen(self.palette().color(self.foregroundRole()), 1.2)
+        painter.setPen(pen)
+        s = self.SIZE
+        if self._kind == "path":
+            # Folder outline with a tab, a page inside.
+            painter.drawPolygon(QPolygonF([
+                QPointF(4, 7), QPointF(9, 7), QPointF(10.5, 8.5), QPointF(s - 4, 8.5),
+                QPointF(s - 4, s - 5), QPointF(4, s - 5)]))
+            painter.drawRect(QRectF(8, 11, 6, 5))
+        else:
+            # Page with a folded corner and two text lines.
+            left, top, right, bottom, fold = 6.5, 4.5, s - 6.5, s - 4.5, 4
+            painter.drawPolygon(QPolygonF([
+                QPointF(left, top), QPointF(right - fold, top), QPointF(right, top + fold),
+                QPointF(right, bottom), QPointF(left, bottom)]))
+            painter.drawLine(QPointF(right - fold, top), QPointF(right - fold, top + fold))
+            painter.drawLine(QPointF(right - fold, top + fold), QPointF(right, top + fold))
+            painter.drawLine(QPointF(left + 2, top + 8), QPointF(right - 2, top + 8))
+            painter.drawLine(QPointF(left + 2, top + 11), QPointF(right - 2, top + 11))
+        painter.end()
 
 
 class SidebarPanel(QWidget):
@@ -82,6 +153,25 @@ class SidebarPanel(QWidget):
         self.label_state = QLabel(_("Set a directory to run comparison."), self)
         self.label_state.setWordWrap(True)
         self._scroll.add_widget(self.label_state)
+
+        # -- Current media name + copy buttons (inline row) ----------------
+        media_row = QWidget(self)
+        media_row_layout = QHBoxLayout(media_row)
+        media_row_layout.setContentsMargins(0, 4, 0, 0)
+        media_row_layout.setSpacing(2)
+        self.label_current_media_name = _ElidedLabel(media_row)
+        media_row_layout.addWidget(self.label_current_media_name, 1)
+        self.copy_image_basename_btn = _CopyIconButton("name", media_row)
+        self.copy_image_basename_btn.clicked.connect(
+            lambda: self._app.file_ops_ctrl.copy_media_basename())
+        create_tooltip(self.copy_image_basename_btn, _("Copy media basename"))
+        self.copy_image_path_btn = _CopyIconButton("path", media_row)
+        self.copy_image_path_btn.clicked.connect(
+            lambda: self._app.file_ops_ctrl.copy_media_path())
+        create_tooltip(self.copy_image_path_btn, _("Copy media path"))
+        for btn in (self.copy_image_basename_btn, self.copy_image_path_btn):
+            media_row_layout.addWidget(btn, 0, Qt.AlignmentFlag.AlignTop)
+        self._scroll.add_widget(media_row)
         self._add_spacer()
 
         # ========== Settings UI ===========================================
@@ -366,22 +456,6 @@ class SidebarPanel(QWidget):
             self.open_media_location_btn,
             _("Open the folder containing the current file in the system file manager."),
         )
-        self.copy_image_path_btn = self._make_button(
-            _("Copy media path"),
-            lambda: self._app.file_ops_ctrl.copy_media_path(),
-        )
-        create_tooltip(
-            self.copy_image_path_btn,
-            _("Copy the full file path of the current media file to the clipboard."),
-        )
-        self.copy_image_basename_btn = self._make_button(
-            _("Copy media basename"),
-            lambda: self._app.file_ops_ctrl.copy_media_basename(),
-        )
-        create_tooltip(
-            self.copy_image_basename_btn,
-            _("Copy the filename (without directory path) of the current file to the clipboard."),
-        )
         self.delete_image_btn = self._make_button(
             _("---- DELETE ----"),
             lambda: self._app.file_ops_ctrl.delete_media(),
@@ -391,20 +465,6 @@ class SidebarPanel(QWidget):
             _("Permanently delete the current media file from disk."),
         )
         self._add_spacer()
-
-        # Current image name label (at the bottom)
-        self.label_current_media_name = QLabel("", self)
-        self.label_current_media_name.setWordWrap(True)
-        self.label_current_media_name.setAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
-        )
-        self.label_current_media_name.setSizePolicy(
-            QSizePolicy.Policy.Preferred,
-            QSizePolicy.Policy.Preferred,
-        )
-        self.label_current_media_name.setMinimumWidth(0)
-        self._scroll.add_widget(self.label_current_media_name)
-        self._scroll.viewport().installEventFilter(self)
 
         # -- Mode-specific button container --------------------------------
         self._mode_button_container = QVBoxLayout()
@@ -639,33 +699,10 @@ class SidebarPanel(QWidget):
         """Update the base directory entry widget."""
         self.set_base_dir_box.setText(base_dir)
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        if watched is self._scroll.viewport() and event.type() == QEvent.Type.Resize:
-            self._sync_current_media_label_max_width()
-        return super().eventFilter(watched, event)
-
-    def resizeEvent(self, event) -> None:
-        super().resizeEvent(event)
-        self._sync_current_media_label_max_width()
-
-    def _sync_current_media_label_max_width(self) -> None:
-        """
-        Clamp the filename label to the scroll viewport so unbroken long names
-        (hashes, URLs) cannot widen the sidebar column and clip centered buttons.
-        """
-        vp = self._scroll.viewport()
-        if vp is None:
-            return
-        # Layout margins (4×2) + room for vertical scrollbar when shown
-        margin = 24
-        w = max(48, vp.width() - margin)
-        self.label_current_media_name.setMaximumWidth(w)
-
     def update_current_media_label(self, text: str) -> None:
-        """Update the current image name label."""
-        self.label_current_media_name.setText(text)
-        self.label_current_media_name.setToolTip(text if text else "")
-        self._sync_current_media_label_max_width()
+        """Update the current media name label: relative folder, filename and any
+        extra line, each shortened to fit; the tooltip holds the full text."""
+        self.label_current_media_name.set_full_text(text)
 
     def update_state_label(self, text: str) -> None:
         """Update the file state label (e.g. '5 / 120')."""

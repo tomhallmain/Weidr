@@ -5168,7 +5168,7 @@ msgstr "システム ファイル マネージャーで、現在のファイル�
 
 #: src/ui/app_window/sidebar_panel.py:365
 msgid "Copy media path"
-msgstr "メディアパスのコピー"
+msgstr "メディアパスをコピー"
 
 #: src/ui/app_window/sidebar_panel.py:370
 msgid "Copy the full file path of the current media file to the clipboard."
@@ -5176,7 +5176,7 @@ msgstr "現在のメディアファイルの完全なファイルパスをクリ
 
 #: src/ui/app_window/sidebar_panel.py:373
 msgid "Copy media basename"
-msgstr "メディアのベース名をコピーする"
+msgstr "メディアのベース名をコピー"
 
 #: src/ui/app_window/sidebar_panel.py:378
 msgid ""

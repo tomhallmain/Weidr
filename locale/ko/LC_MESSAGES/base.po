@@ -5190,7 +5190,7 @@ msgstr "현재 미디어 파일의 전체 파일 경로를 클립보드에 복�
 
 #: src/ui/app_window/sidebar_panel.py:373
 msgid "Copy media basename"
-msgstr "미디어 기본 이름을 복사하십시오"
+msgstr "미디어 기본 이름 복사"
 
 #: src/ui/app_window/sidebar_panel.py:378
 msgid ""

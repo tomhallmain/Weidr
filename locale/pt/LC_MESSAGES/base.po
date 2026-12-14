@@ -5371,7 +5371,7 @@ msgstr "Copie o caminho completo do arquivo de mídia atual para o clipboard."
 
 #: src/ui/app_window/sidebar_panel.py:373
 msgid "Copy media basename"
-msgstr "Copie o nome base da mídia"
+msgstr "Copiar nome base da mídia"
 
 #: src/ui/app_window/sidebar_panel.py:378
 msgid ""

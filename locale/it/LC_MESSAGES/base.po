@@ -5392,7 +5392,7 @@ msgstr ""
 
 #: src/ui/app_window/sidebar_panel.py:365
 msgid "Copy media path"
-msgstr "Copiare il percorso del file multimediale"
+msgstr "Copia percorso del file multimediale"
 
 #: src/ui/app_window/sidebar_panel.py:370
 msgid "Copy the full file path of the current media file to the clipboard."
@@ -5401,7 +5401,7 @@ msgstr ""
 
 #: src/ui/app_window/sidebar_panel.py:373
 msgid "Copy media basename"
-msgstr "Copia nome base multimediale"
+msgstr "Copia nome base del file multimediale"
 
 #: src/ui/app_window/sidebar_panel.py:378
 msgid ""

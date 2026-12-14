@@ -5342,7 +5342,7 @@ msgstr "Скопируйте полный путь файла текущего �
 
 #: src/ui/app_window/sidebar_panel.py:373
 msgid "Copy media basename"
-msgstr "Скопируйте базовое имя файла"
+msgstr "Скопировать базовое имя файла"
 
 #: src/ui/app_window/sidebar_panel.py:378
 msgid ""

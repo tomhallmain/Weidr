@@ -138,7 +138,7 @@ class TestShortcutRegistration:
     def test_ctrl_shift_combos_present(self, window):
         km = window.key_binding_mgr
         for key in ["Ctrl+Shift+G", "Ctrl+Shift+N", "Ctrl+Shift+C",
-                    "Ctrl+Shift+D", "Ctrl+Return"]:
+                    "Ctrl+Shift+D", "Ctrl+Shift+F", "Ctrl+Return"]:
             assert _has_shortcut(km, key), f"{key!r} not registered"
 
     def test_interactive_crop_and_box_shortcuts_present(self, window):

@@ -58,7 +58,10 @@ class FileListDialog(SmartDialog):
         if current is not None:
             self._draft.load(current.list_path, path_column=current.path_column,
                              list_sort=self._fb.list_sort or ListSort(),
-                             row_filter=(current.filter_column, current.filter_value))
+                             row_filter=(current.filter_column, current.filter_value),
+                             folder_swap=(
+                                 (current.folder_swap.from_column, current.folder_swap.to_column)
+                                 if current.folder_swap is not None else (None, None)))
             self._file_combo.setEditText(current.list_path)
         self._refresh_controls()
 
@@ -139,7 +142,24 @@ class FileListDialog(SmartDialog):
         filter_row.addWidget(self._filter_value_combo, 1)
         grid.addLayout(filter_row, 4, 1, 1, 2)
 
-        grid.addWidget(lbl(_("Open in:")), 5, 0)
+        grid.addWidget(lbl(_("Move between folders:")), 5, 0)
+        swap_row = QHBoxLayout()
+        self._swap_from_combo = QComboBox()
+        self._swap_from_combo.currentIndexChanged.connect(lambda _i: self._on_folder_swap_changed())
+        swap_row.addWidget(self._swap_from_combo, 1)
+        swap_row.addWidget(lbl("\u2192"))
+        self._swap_to_combo = QComboBox()
+        self._swap_to_combo.currentIndexChanged.connect(lambda _i: self._on_folder_swap_changed())
+        swap_row.addWidget(self._swap_to_combo, 1)
+        swap_tip = _("Two columns naming folders. Ctrl+Shift+F, or Move there in the media "
+                     "details, moves the current file from the folder in its path named in "
+                     "the first column to the folder named in the second, keeping the "
+                     "folders below it: data/A/CONVERTED to data/B/CONVERTED.")
+        self._swap_from_combo.setToolTip(swap_tip)
+        self._swap_to_combo.setToolTip(swap_tip)
+        grid.addLayout(swap_row, 5, 1, 1, 2)
+
+        grid.addWidget(lbl(_("Open in:")), 6, 0)
         open_in = QHBoxLayout()
         self._this_window_radio = QRadioButton(_("This window"))
         self._new_window_radio = QRadioButton(_("A new window"))
@@ -153,7 +173,7 @@ class FileListDialog(SmartDialog):
         open_in.addWidget(self._this_window_radio)
         open_in.addWidget(self._new_window_radio)
         open_in.addStretch()
-        grid.addLayout(open_in, 5, 1, 1, 2)
+        grid.addLayout(open_in, 6, 1, 1, 2)
         grid.setColumnStretch(1, 1)
         outer.addLayout(grid)
 
@@ -222,6 +242,22 @@ class FileListDialog(SmartDialog):
         self._draft.set_filter(self._draft.row_filter[0], self._filter_value_combo.itemData(index))
         self._refresh_controls()
 
+    def _on_folder_swap_changed(self) -> None:
+        if self._updating:
+            return
+        self._draft.set_folder_swap(self._swap_from_combo.currentData(),
+                                    self._swap_to_combo.currentData())
+
+    def _fill_folder_swap_controls(self) -> None:
+        swap = self._draft.folder_swap
+        for combo, selected in ((self._swap_from_combo, swap.from_column if swap else None),
+                                (self._swap_to_combo, swap.to_column if swap else None)):
+            combo.clear()
+            combo.addItem(_("(off)"), None)
+            for column in self._draft.columns:
+                combo.addItem(column, column)
+            combo.setCurrentIndex(max(combo.findData(selected), 0))
+
     def _fill_filter_controls(self) -> None:
         draft = self._draft
         self._filter_column_combo.clear()
@@ -262,6 +298,7 @@ class FileListDialog(SmartDialog):
             self._sort_combo.setCurrentIndex(max(sort_index, 0))
             self._descending_check.setChecked(draft.list_sort.descending)
             self._fill_filter_controls()
+            self._fill_folder_swap_controls()
 
             self._summary_label.setText(draft.summary())
             has_missing = bool(draft.file_list and draft.file_list.missing)
@@ -275,6 +312,8 @@ class FileListDialog(SmartDialog):
                 radio.setEnabled(list_mode and not self._new_window_only)
             self._column_combo.setEnabled(list_mode and draft.is_tabular)
             self._filter_column_combo.setEnabled(list_mode and draft.is_tabular)
+            for combo in (self._swap_from_combo, self._swap_to_combo):
+                combo.setEnabled(list_mode and draft.is_tabular)
             self._filter_value_combo.setEnabled(
                 list_mode and draft.is_tabular and draft.row_filter is not None)
         finally:

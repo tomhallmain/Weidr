@@ -137,6 +137,19 @@ def default_path_column(table: Table, list_dir: str, sample_size: int = 20) -> O
     return table.columns[0]
 
 
+@dataclass(frozen=True)
+class FolderSwap:
+    """
+    Two record columns naming folders: moving a listed file swaps the folder
+    in its path named by from_column's value for the one named by to_column's
+    value, keeping the folders below it. With from_column a given label and
+    to_column a predicted one, data/A/CONVERTED/x.png with A -> B moves to
+    data/B/CONVERTED.
+    """
+    from_column: str
+    to_column: str
+
+
 @dataclass
 class FileList:
     """The files of a list to browse, in list order, with their records."""
@@ -156,6 +169,8 @@ class FileList:
     # filter_value), if any.
     filter_column: Optional[str] = None
     filter_value: Optional[str] = None
+    # Set after loading (FileListDraft, reopen_list); not part of the load.
+    folder_swap: Optional[FolderSwap] = None
 
     @property
     def has_records(self) -> bool:
@@ -357,6 +372,72 @@ def order_paths(file_list: FileList, list_sort: ListSort) -> List[str]:
     if list_sort.column is None:
         return list(reversed(file_list.paths)) if list_sort.descending else list(file_list.paths)
     return order_by_column(file_list, list_sort.column, list_sort.descending)
+
+
+@dataclass(frozen=True)
+class FolderSwapPlan:
+    """Where plan_folder_swap would move a file: target_dir, or refusal (translated)."""
+    target_dir: Optional[str] = None
+    refusal: Optional[str] = None
+
+
+def _split_dir(directory: str) -> Tuple[str, List[str]]:
+    """(root, folder names below it) of an absolute, normalized directory."""
+    parts: List[str] = []
+    while True:
+        head, tail = os.path.split(directory)
+        if not tail:
+            return head, list(reversed(parts))
+        parts.append(tail)
+        directory = head
+
+
+def _is_folder_name(value: str) -> bool:
+    separators = {os.sep, "/"} | ({os.altsep} if os.altsep else set())
+    return value not in (".", "..") and not any(s in value for s in separators)
+
+
+def plan_folder_swap(file_list: FileList, path: str) -> FolderSwapPlan:
+    """
+    The folder file_list.folder_swap moves path to. Refused when no swap is
+    set, path has no record, either value is empty or not a folder name, the
+    values are the same, the from value names no folder in the path or more
+    than one, or the target folder doesn't exist. Folder names compare as the
+    platform compares paths (case-insensitively on Windows).
+    """
+    swap = file_list.folder_swap
+    if swap is None:
+        return FolderSwapPlan(refusal=_("No folder columns are set for this list."))
+    record = file_list.record_for(path)
+    if record is None:
+        return FolderSwapPlan(refusal=_("{0} has no row in the file list.").format(path))
+    values = []
+    for column in (swap.from_column, swap.to_column):
+        value = record.get(column, "").strip()
+        if not value:
+            return FolderSwapPlan(refusal=_("The row has no value in column {0}.").format(column))
+        if not _is_folder_name(value):
+            return FolderSwapPlan(refusal=_("{0} in column {1} is not a folder name.").format(
+                value, column))
+        values.append(value)
+    from_value, to_value = values
+    if os.path.normcase(from_value) == os.path.normcase(to_value):
+        return FolderSwapPlan(refusal=_("Columns {0} and {1} both name the folder {2}.").format(
+            swap.from_column, swap.to_column, from_value))
+    root, folders = _split_dir(os.path.dirname(os.path.normpath(os.path.abspath(path))))
+    matches = [i for i, folder in enumerate(folders)
+               if os.path.normcase(folder) == os.path.normcase(from_value)]
+    if not matches:
+        return FolderSwapPlan(refusal=_("No folder named {0} in the path of {1}.").format(
+            from_value, path))
+    if len(matches) > 1:
+        return FolderSwapPlan(refusal=_("More than one folder named {0} in the path of {1}.").format(
+            from_value, path))
+    folders[matches[0]] = to_value
+    target_dir = os.path.join(root, *folders)
+    if not os.path.isdir(target_dir):
+        return FolderSwapPlan(refusal=_("The folder {0} does not exist.").format(target_dir))
+    return FolderSwapPlan(target_dir=target_dir)
 
 
 CURRENT_PATH_COLUMN = "current_path"

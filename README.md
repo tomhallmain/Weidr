@@ -135,9 +135,10 @@ Each list opened from the dialog is saved with its path column, filter and sort 
 - **Path column**: for a CSV/TSV, the column holding the paths to browse, shown with sample values. The first column whose values are mostly existing files is chosen by default.
 - **Only rows where**: optionally browse only the rows with one value in a column, e.g. `true_label = cat`; each value shows how many rows have it.
 - **Sort**: list order, or any column (numbers compare as numbers, text in natural order), ascending or descending. While the list is open, the same choices appear in the sidebar's sort menu after the usual sorts.
+- **Move between folders**: optionally two columns naming folders, e.g. `true_label` → `predicted_label`. **Ctrl+Shift+F**, or **Move there** under the row in the media details, moves the current file from the folder in its path named in the first column to the folder named in the second, keeping the folders below it: `data/A/CONVERTED/x.png` with `A` → `B` goes to `data/B/CONVERTED/`. The move is refused, with the reason, when the path has no folder with the first value or more than one, or the target folder doesn't exist. It is a marks move that leaves your marks alone: the file keeps its place and row in the list, and Ctrl+Z moves it back.
 - **Open in**: this window or a new one. A window keeps its directory for everything but browsing; turning list mode off, or choosing a directory, returns to it.
 
-The dialog reports how many rows were found, missing (the missing paths can be copied), duplicated, empty or of an unsupported type. The path column, sort and filter are remembered for each list file and header row.
+The dialog reports how many rows were found, missing (the missing paths can be copied), duplicated, empty or of an unsupported type. The path column, sort, filter and folder columns are remembered for each list file and header row.
 
 For a file from a CSV/TSV list, the media details window shows its row: every column with its value, and buttons to copy, open, or open the folder of values that are existing files. Moving marked files (and undoing the move) keeps them in the list with their row, and the details note where a moved file was listed. **Export list…** writes the files currently browsed to a new CSV: a `current_path` column followed by the list's columns. The list file itself is never modified.
 

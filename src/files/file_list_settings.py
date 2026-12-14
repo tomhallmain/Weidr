@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from files.file_list_source import (
     FileList,
     FileListError,
+    FolderSwap,
     ListSort,
     Table,
     build_file_list,
@@ -105,7 +106,8 @@ def load_list_settings(list_path: str, columns: List[str], cache=None) -> Dict[s
 
 def remember_list(list_path: str, columns: List[str], path_column: Optional[str],
                   list_sort: Optional[ListSort], cache=None,
-                  row_filter: Optional[Tuple[str, str]] = None) -> None:
+                  row_filter: Optional[Tuple[str, str]] = None,
+                  folder_swap: Optional[FolderSwap] = None) -> None:
     """Move list_path to the front of the recent lists and store its settings."""
     cache = _cache(cache)
     key = path_key(list_path)
@@ -120,8 +122,23 @@ def remember_list(list_path: str, columns: List[str], path_column: Optional[str]
         "descending": sort.descending,
         "filter_column": row_filter[0] if row_filter else None,
         "filter_value": row_filter[1] if row_filter else None,
+        **_folder_swap_entry(folder_swap),
     }
     cache.set_meta(LIST_SETTINGS_KEY, stored)
+
+
+def _folder_swap_entry(folder_swap: Optional[FolderSwap]) -> Dict[str, Optional[str]]:
+    return {"folder_swap_from": folder_swap.from_column if folder_swap else None,
+            "folder_swap_to": folder_swap.to_column if folder_swap else None}
+
+
+def folder_swap_from(entry: Dict[str, Any], columns: List[str]) -> Optional[FolderSwap]:
+    """The FolderSwap stored in entry (remember_list or list_state), or None
+    when none is stored or either column is no longer in columns."""
+    from_column, to_column = entry.get("folder_swap_from"), entry.get("folder_swap_to")
+    if from_column in columns and to_column in columns and from_column != to_column:
+        return FolderSwap(from_column, to_column)
+    return None
 
 
 # ----------------------------------------------------------------------
@@ -138,6 +155,7 @@ def list_state(file_list: FileList, list_sort: Optional[ListSort]) -> Dict[str, 
         "filter_value": file_list.filter_value,
         "list_sort": None if list_sort is None else {
             "column": list_sort.column, "descending": list_sort.descending},
+        **_folder_swap_entry(file_list.folder_swap),
     }
 
 
@@ -165,6 +183,7 @@ def reopen_list(state: Dict[str, Any], allowed_extensions
     if not file_list.paths:
         logger.warning(_("Could not reopen the file list {0}: no files to browse.").format(list_path))
         return None
+    file_list.folder_swap = folder_swap_from(state, file_list.columns)
     sort = state.get("list_sort")
     list_sort = None
     if isinstance(sort, dict):
@@ -225,6 +244,9 @@ def describe_setup(state: Dict[str, Any]) -> str:
             parts.append(_("sorted by {0}").format(sort["column"]))
     elif sort.get("descending"):
         parts.append(_("list order reversed"))
+    if state.get("folder_swap_from") and state.get("folder_swap_to"):
+        parts.append(_("moves from folder {0} to {1}").format(
+            state["folder_swap_from"], state["folder_swap_to"]))
     return " — ".join(parts)
 
 
@@ -239,7 +261,7 @@ def open_saved_setup(state: Dict[str, Any], allowed_extensions, cache=None
     row_filter = ((file_list.filter_column, file_list.filter_value)
                   if file_list.filter_column is not None else None)
     remember_list(file_list.list_path, file_list.columns, file_list.path_column,
-                  list_sort, cache, row_filter=row_filter)
+                  list_sort, cache, row_filter=row_filter, folder_swap=file_list.folder_swap)
     # Reopening can drop a sort column the list no longer has, so the setup
     # saved now can differ from state.
     remove_setup(state, cache)
@@ -266,6 +288,8 @@ class FileListDraft:
         self.list_sort: ListSort = ListSort()
         # (column, value): only rows with that value in that column; None for all rows.
         self.row_filter: Optional[Tuple[str, str]] = None
+        # Set on each file_list built (FileList.folder_swap).
+        self.folder_swap: Optional[FolderSwap] = None
         self.error: Optional[str] = None
 
     @property
@@ -285,17 +309,20 @@ class FileListDraft:
 
     def load(self, list_path: str, path_column: Optional[str] = None,
              list_sort: Optional[ListSort] = None,
-             row_filter: Optional[Tuple[Optional[str], Optional[str]]] = None) -> bool:
+             row_filter: Optional[Tuple[Optional[str], Optional[str]]] = None,
+             folder_swap: Optional[Tuple[Optional[str], Optional[str]]] = None) -> bool:
         """
-        Read list_path. Without path_column / list_sort / row_filter, the
-        settings remembered for this file and header are used, else the
-        defaults; row_filter=(None, None) means no filter. False, with error
-        set, when the file can't be read.
+        Read list_path. Without path_column / list_sort / row_filter /
+        folder_swap, the settings remembered for this file and header are
+        used, else the defaults; row_filter=(None, None) means no filter and
+        folder_swap=(None, None) no folder columns. False, with error set,
+        when the file can't be read.
         """
         self.list_path = list_path
         self.table = None
         self.file_list = None
         self.row_filter = None
+        self.folder_swap = None
         self.error = None
         if not list_path or not os.path.isfile(list_path):
             self.error = _("The list file {0} does not exist.").format(list_path)
@@ -318,8 +345,15 @@ class FileListDraft:
             filter_column, filter_value = row_filter
             if filter_column in self.columns and filter_value is not None:
                 self.row_filter = (filter_column, filter_value)
+            if folder_swap is None:
+                self.folder_swap = folder_swap_from(remembered, self.columns)
+            else:
+                self.folder_swap = folder_swap_from(
+                    {"folder_swap_from": folder_swap[0], "folder_swap_to": folder_swap[1]},
+                    self.columns)
             self.file_list = build_file_list(list_path, self._allowed, path_column=path_column,
                                              table=self.table, **self._filter_args())
+            self.file_list.folder_swap = self.folder_swap
         except FileListError as e:
             self.error = str(e)
             self.file_list = None
@@ -337,6 +371,7 @@ class FileListDraft:
         try:
             self.file_list = build_file_list(self.list_path, self._allowed, path_column=path_column,
                                              table=self.table, **self._filter_args())
+            self.file_list.folder_swap = self.folder_swap
             self.error = None
         except FileListError as e:
             self.error = str(e)
@@ -362,6 +397,14 @@ class FileListDraft:
         if self.table is None or column not in self.columns:
             return []
         return distinct_values(self.table, column)
+
+    def set_folder_swap(self, from_column: Optional[str], to_column: Optional[str]) -> None:
+        """Folder columns for moving files (FolderSwap); None when either
+        column is None or unknown, or both are the same."""
+        self.folder_swap = folder_swap_from(
+            {"folder_swap_from": from_column, "folder_swap_to": to_column}, self.columns)
+        if self.file_list is not None:
+            self.file_list.folder_swap = self.folder_swap
 
     def set_sort(self, column: Optional[str], descending: bool) -> None:
         if column is not None and column not in self.columns:
@@ -392,5 +435,6 @@ class FileListDraft:
         if self.list_path is None or self.file_list is None:
             return
         remember_list(self.list_path, self.columns, self.file_list.path_column,
-                      self.list_sort, self._cache, row_filter=self.row_filter)
+                      self.list_sort, self._cache, row_filter=self.row_filter,
+                      folder_swap=self.folder_swap)
         save_setup(list_state(self.file_list, self.list_sort), self._cache)

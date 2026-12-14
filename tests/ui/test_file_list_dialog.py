@@ -8,8 +8,10 @@ import os
 import pytest
 from PySide6.QtWidgets import QDialog, QLabel, QPushButton
 
+from files.file_action import FileAction
 from files.file_list_settings import describe_setup, list_state, save_setup, saved_setups
-from files.file_list_source import ListSort, build_file_list
+from files.file_list_source import FolderSwap, ListSort, build_file_list
+from files.marked_files import MarkedFiles
 from tests.ui.app_window_fixtures import _teardown_app_window, make_png
 from ui.app_window.window_manager import WindowManager
 from ui.files.file_list_dialog_qt import FileListDialog
@@ -631,6 +633,7 @@ class TestSessionAndMasonry:
             "list_path": listed["csv"], "path_column": "path",
             "filter_column": None, "filter_value": None,
             "list_sort": {"column": "score", "descending": True},
+            "folder_swap_from": None, "folder_swap_to": None,
             "secondary": False, "base_dir": media_dir,
         }]
 
@@ -654,3 +657,73 @@ class TestSessionAndMasonry:
         assert [t.toolTip() for t in win.masonry_browser._tiles] == \
             [t.filepath for t in win.masonry_browser._tiles]
 
+
+@pytest.fixture
+def labelled(tmp_path):
+    """data/{A,B}/CONVERTED with x.png under A, and a CSV giving x.png
+    true_label A and predicted_label B."""
+    data = tmp_path / "labelled" / "data"
+    for label in ("A", "B"):
+        (data / label / "CONVERTED").mkdir(parents=True)
+    x = str(data / "A" / "CONVERTED" / "x.png")
+    make_png(x)
+    csv_path = tmp_path / "lists" / "labels.csv"
+    csv_path.parent.mkdir(exist_ok=True)
+    csv_path.write_text(f"path,true_label,predicted_label\n{x},A,B\n",
+                        encoding="utf-8", newline="")
+    return {"csv": str(csv_path), "x": x,
+            "target": str(data / "B" / "CONVERTED")}
+
+
+@pytest.fixture
+def _marks_state():
+    saved = (MarkedFiles.file_marks[:], MarkedFiles.previous_marks[:],
+             MarkedFiles.previous_action, MarkedFiles.last_set_target_dir,
+             FileAction.action_history[:])
+    yield
+    (MarkedFiles.file_marks, MarkedFiles.previous_marks, MarkedFiles.previous_action,
+     MarkedFiles.last_set_target_dir, FileAction.action_history) = saved
+
+
+class TestFolderSwap:
+    def test_dialog_sets_the_folder_columns(self, window_with_dir, labelled, qtbot):
+        win, _media_dir = window_with_dir
+        dialog = _dialog(win, qtbot)
+        _choose(dialog, labelled["csv"])
+        assert dialog._swap_from_combo.isEnabled()
+        dialog._swap_from_combo.setCurrentIndex(dialog._swap_from_combo.findData("true_label"))
+        dialog._swap_to_combo.setCurrentIndex(dialog._swap_to_combo.findData("predicted_label"))
+        dialog._apply()
+
+        assert win.file_browser.file_list.folder_swap == FolderSwap("true_label", "predicted_label")
+
+        reopened = _dialog(win, qtbot)
+        assert reopened._swap_from_combo.currentData() == "true_label"
+        assert reopened._swap_to_combo.currentData() == "predicted_label"
+
+    def test_moves_the_file_to_the_predicted_folder(
+        self, window_with_dir, labelled, qtbot, bypass_password, _marks_state
+    ):
+        win, _media_dir = window_with_dir
+        file_list = build_file_list(labelled["csv"], config.file_types)
+        file_list.folder_swap = FolderSwap("true_label", "predicted_label")
+        win.open_file_list(file_list)
+
+        win.file_marks_ctrl.move_to_record_folder(media_path=labelled["x"])
+
+        moved = os.path.join(labelled["target"], "x.png")
+        assert os.path.isfile(moved) and not os.path.exists(labelled["x"])
+        assert win.file_browser.get_files() == [moved]
+        assert win.file_browser.file_list.moved_from_path(moved) == labelled["x"]
+
+    def test_refusal_is_a_warning(self, window_with_dir, labelled, qtbot, bypass_password,
+                                  _marks_state, monkeypatch):
+        win, _media_dir = window_with_dir
+        win.open_file_list(build_file_list(labelled["csv"], config.file_types))
+        warnings = []
+        monkeypatch.setattr(win.app_actions, "warn", lambda msg, *a, **kw: warnings.append(msg))
+
+        win.file_marks_ctrl.move_to_record_folder(media_path=labelled["x"])
+
+        assert warnings == [_("No folder columns are set for this list.")]
+        assert os.path.isfile(labelled["x"])

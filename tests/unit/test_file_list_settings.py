@@ -29,7 +29,7 @@ from files.file_list_settings import (
     saved_open_lists,
     saved_setups,
 )
-from files.file_list_source import ListSort, build_file_list
+from files.file_list_source import FolderSwap, ListSort, build_file_list
 from utils.translations import _
 
 EXTS = (".png",)
@@ -129,7 +129,8 @@ class TestRememberedSettings:
 
         assert load_list_settings(path, ["path", "score"], cache) == {
             "path_column": "path", "sort_column": "score", "descending": True,
-            "filter_column": None, "filter_value": None}
+            "filter_column": None, "filter_value": None,
+            "folder_swap_from": None, "folder_swap_to": None}
         assert load_list_settings(path, ["path", "other"], cache) == {}
 
     def test_uses_the_app_info_cache_by_default(self, tmp_path):
@@ -239,7 +240,8 @@ class TestFileListDraft:
         assert recent_lists(cache) == [lists["csv"]]
         assert load_list_settings(lists["csv"], draft.columns, cache) == {
             "path_column": "alt", "sort_column": "score", "descending": True,
-            "filter_column": None, "filter_value": None}
+            "filter_column": None, "filter_value": None,
+            "folder_swap_from": None, "folder_swap_to": None}
 
 
 class TestRowFilter:
@@ -461,3 +463,69 @@ class TestOpenSavedSetup:
         save_setup(state, cache)
         assert open_saved_setup(state, EXTS, cache) is None
         assert saved_setups(cache) == [state]
+
+
+class TestFolderSwap:
+    """The list's folder columns (FolderSwap): set in the draft, remembered per
+    list, and kept in list_state for reopening."""
+
+    def test_set_on_the_draft_and_its_list(self, lists):
+        draft = FileListDraft(EXTS, cache=_FakeCache())
+        draft.load(lists["csv"])
+        assert draft.folder_swap is None and draft.file_list.folder_swap is None
+
+        draft.set_folder_swap("alt", "score")
+
+        assert draft.folder_swap == FolderSwap("alt", "score")
+        assert draft.file_list.folder_swap == FolderSwap("alt", "score")
+
+    def test_kept_when_the_list_is_rebuilt(self, lists):
+        draft = FileListDraft(EXTS, cache=_FakeCache())
+        draft.load(lists["csv"])
+        draft.set_folder_swap("alt", "score")
+        draft.set_filter("score", "2")
+        assert draft.file_list.folder_swap == FolderSwap("alt", "score")
+
+    @pytest.mark.parametrize("from_column, to_column", [
+        (None, "score"), ("alt", None), ("alt", "alt"), ("alt", "gone")])
+    def test_incomplete_or_unknown_columns_mean_none(self, lists, from_column, to_column):
+        draft = FileListDraft(EXTS, cache=_FakeCache())
+        draft.load(lists["csv"])
+        draft.set_folder_swap(from_column, to_column)
+        assert draft.folder_swap is None and draft.file_list.folder_swap is None
+
+    def test_remembered_for_the_list(self, lists):
+        cache = _FakeCache()
+        draft = FileListDraft(EXTS, cache=cache)
+        draft.load(lists["csv"])
+        draft.set_folder_swap("alt", "score")
+        draft.remember()
+
+        again = FileListDraft(EXTS, cache=cache)
+        again.load(lists["csv"])
+        assert again.file_list.folder_swap == FolderSwap("alt", "score")
+
+    def test_explicit_none_overrides_remembered(self, lists):
+        cache = _FakeCache()
+        remember_list(lists["csv"], ["path", "alt", "score"], "path", None, cache,
+                      folder_swap=FolderSwap("alt", "score"))
+        draft = FileListDraft(EXTS, cache=cache)
+        draft.load(lists["csv"], folder_swap=(None, None))
+        assert draft.folder_swap is None
+
+    def test_reopen_round_trip(self, lists):
+        fl = build_file_list(lists["csv"], EXTS)
+        fl.folder_swap = FolderSwap("alt", "score")
+        reopened, _sort = reopen_list(list_state(fl, None), EXTS)
+        assert reopened.folder_swap == FolderSwap("alt", "score")
+
+    def test_reopen_without_one(self, lists):
+        reopened, _sort = reopen_list(list_state(build_file_list(lists["csv"], EXTS), None), EXTS)
+        assert reopened.folder_swap is None
+
+    def test_described_in_the_setup(self, lists):
+        fl = build_file_list(lists["csv"], EXTS, path_column="path")
+        fl.folder_swap = FolderSwap("alt", "score")
+        assert describe_setup(list_state(fl, None)) == " — ".join([
+            "list.csv", _("column {0}").format("path"),
+            _("moves from folder {0} to {1}").format("alt", "score")])

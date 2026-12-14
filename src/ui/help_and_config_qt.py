@@ -181,6 +181,7 @@ class HelpAndConfig(SmartDialog):
             "Ctrl+Shift+E": _("Run third-most-recent marks action"),
             "Ctrl+T": _("Run permanent marks action"),
             "Ctrl+Shift+T": _("Run file action set"),
+            "Ctrl+Shift+F": _("Move to the folder named by the file list row"),
             "Ctrl+Z": _("Undo previous marks changes"),
             "Ctrl+X": _("Undo last marked files move"),
             "Ctrl+Shift+I": _("Create interpolation GIF from marked files"),

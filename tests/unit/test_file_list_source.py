@@ -11,6 +11,7 @@ from files.file_browser import FileBrowser
 from files.file_list_source import (
     FileList,
     FileListError,
+    FolderSwap,
     ListSort,
     build_file_list,
     column_previews,
@@ -20,6 +21,7 @@ from files.file_list_source import (
     order_by_column,
     order_paths,
     path_key,
+    plan_folder_swap,
     read_table,
     record_fields,
     record_tooltip,
@@ -371,3 +373,81 @@ class TestRecordTooltip:
         assert record_tooltip(fl, path, max_fields=2).split("\n") == [path, "a: 1", "b: 2", "\u2026"]
         assert record_tooltip(fl, str(media / "b.jpg")) == str(media / "b.jpg")
 
+
+class TestPlanFolderSwap:
+    @pytest.fixture
+    def tree(self, tmp_path):
+        """models/data/{A,B}/CONVERTED, with x.jpg under A; a list naming it with
+        true_label A and predicted_label B."""
+        data = tmp_path / "models" / "data"
+        for label in ("A", "B"):
+            (data / label / "CONVERTED").mkdir(parents=True)
+        x = data / "A" / "CONVERTED" / "x.jpg"
+        x.write_bytes(b"")
+        return {"data": data, "x": str(x), "tmp": tmp_path}
+
+    def _list(self, tree, true_label="A", predicted="B", swap=("true_label", "predicted_label")):
+        csv_path = tree["tmp"] / "list.csv"
+        _write(csv_path, f"path,true_label,predicted_label\n{tree['x']},{true_label},{predicted}\n")
+        file_list = build_file_list(str(csv_path), EXTS)
+        file_list.folder_swap = FolderSwap(*swap) if swap else None
+        return file_list
+
+    def test_swaps_the_folder_keeping_the_ones_below(self, tree):
+        plan = plan_folder_swap(self._list(tree), tree["x"])
+        assert plan.refusal is None
+        assert plan.target_dir == str(tree["data"] / "B" / "CONVERTED")
+
+    def test_value_is_stripped(self, tree):
+        plan = plan_folder_swap(self._list(tree, true_label=" A ", predicted="B "), tree["x"])
+        assert plan.target_dir == str(tree["data"] / "B" / "CONVERTED")
+
+    def test_without_folder_columns(self, tree):
+        plan = plan_folder_swap(self._list(tree, swap=None), tree["x"])
+        assert plan.target_dir is None
+        assert plan.refusal == _("No folder columns are set for this list.")
+
+    def test_file_without_a_row(self, tree):
+        other = tree["data"] / "A" / "y.jpg"
+        other.write_bytes(b"")
+        plan = plan_folder_swap(self._list(tree), str(other))
+        assert plan.refusal == _("{0} has no row in the file list.").format(str(other))
+
+    def test_empty_value(self, tree):
+        plan = plan_folder_swap(self._list(tree, predicted=""), tree["x"])
+        assert plan.refusal == _("The row has no value in column {0}.").format("predicted_label")
+
+    @pytest.mark.parametrize("value", ["..", "B/C", "B" + os.sep + "C"])
+    def test_value_that_is_not_a_folder_name(self, tree, value):
+        plan = plan_folder_swap(self._list(tree, predicted=value), tree["x"])
+        assert plan.refusal == _("{0} in column {1} is not a folder name.").format(
+            value, "predicted_label")
+
+    def test_same_values(self, tree):
+        plan = plan_folder_swap(self._list(tree, predicted="A"), tree["x"])
+        assert plan.refusal == _("Columns {0} and {1} both name the folder {2}.").format(
+            "true_label", "predicted_label", "A")
+
+    def test_no_folder_with_the_from_value(self, tree):
+        plan = plan_folder_swap(self._list(tree, true_label="C"), tree["x"])
+        assert plan.refusal == _("No folder named {0} in the path of {1}.").format("C", tree["x"])
+
+    def test_the_file_name_is_not_a_folder(self, tree):
+        plan = plan_folder_swap(self._list(tree, true_label="x.jpg"), tree["x"])
+        assert plan.refusal == _("No folder named {0} in the path of {1}.").format(
+            "x.jpg", tree["x"])
+
+    def test_more_than_one_folder_with_the_from_value(self, tree):
+        nested = tree["data"] / "A" / "A"
+        nested.mkdir()
+        x = nested / "x.jpg"
+        x.write_bytes(b"")
+        tree["x"] = str(x)
+        plan = plan_folder_swap(self._list(tree), tree["x"])
+        assert plan.refusal == _("More than one folder named {0} in the path of {1}.").format(
+            "A", tree["x"])
+
+    def test_missing_target_folder(self, tree):
+        plan = plan_folder_swap(self._list(tree, predicted="D"), tree["x"])
+        target = str(tree["data"] / "D" / "CONVERTED")
+        assert plan.refusal == _("The folder {0} does not exist.").format(target)

@@ -588,7 +588,8 @@ class MediaDetails(SmartWindow):
             self._record_moved_label = label(_("Moved from {0}").format(moved_from), 1, 1)
             first_row = 2
 
-        for r, field in enumerate(record_fields(file_list, self._media_path), start=first_row):
+        fields = record_fields(file_list, self._media_path)
+        for r, field in enumerate(fields, start=first_row):
             label(field.column, r, 0, header=True)
             shown = truncate_details_label_text(
                 field.value, MediaDetails._RECORD_VALUE_MAX_CHARS,
@@ -605,6 +606,34 @@ class MediaDetails(SmartWindow):
                 stack.addWidget(value_label)
                 stack.addWidget(self._record_path_buttons(field.file_path))
                 self._record_grid.addWidget(cell, r, 1)
+
+        if file_list.folder_swap is not None:
+            r = first_row + len(fields)
+            label(_("Move to folder"), r, 0, header=True)
+            self._record_grid.addWidget(self._folder_swap_cell(file_list, label), r, 1)
+
+    def _folder_swap_cell(self, file_list, label) -> QWidget:
+        """The folder the list's folder columns move this file to, with a
+        button to move it there, or why it can't move."""
+        from files.file_list_source import plan_folder_swap
+
+        plan = plan_folder_swap(file_list, self._media_path)
+        cell = QWidget()
+        stack = QVBoxLayout(cell)
+        stack.setContentsMargins(0, 0, 0, 0)
+        stack.setSpacing(2)
+        stack.addWidget(label(plan.refusal or plan.target_dir, 0, 0, add=False))
+        if plan.target_dir is not None:
+            button = QPushButton(_("Move there"))
+            path = self._media_path
+
+            def move() -> None:
+                button.setEnabled(False)
+                self._app_actions.move_to_record_folder(media_path=path)
+
+            button.clicked.connect(move)
+            stack.addWidget(button, 0, Qt.AlignmentFlag.AlignLeft)
+        return cell
 
     def _record_path_buttons(self, path: str) -> QWidget:
         box = QWidget()

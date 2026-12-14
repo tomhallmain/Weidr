@@ -583,6 +583,34 @@ class MarkedFiles():
             MarkedFiles.is_performing_action = False
 
     @staticmethod
+    def move_file_keeping_marks(app_actions, path: str, target_dir: str,
+                                current_media: Optional[str] = None) -> bool:
+        """
+        Move one file to target_dir as a marks transfer (undoable, logged, and
+        followed by an open file list), leaving the marks and the last target
+        directory as they were: a transfer otherwise clears every mark. True
+        when the file moved.
+        """
+        if MarkedFiles.is_performing_action:
+            # Warns and returns; the marks belong to the running transfer.
+            MarkedFiles.move_marks_to_dir_static(app_actions, target_dir=target_dir, files=[path])
+            return False
+        kept = [m for m in MarkedFiles.file_marks if not MarkedFiles._paths_match(m, path)]
+        cursor = MarkedFiles.mark_cursor
+        last_target = MarkedFiles.last_set_target_dir
+        action_before = MarkedFiles.previous_action
+        try:
+            MarkedFiles.move_marks_to_dir_static(
+                app_actions, target_dir=target_dir, files=[path], single_image=True,
+                current_media=current_media)
+        finally:
+            MarkedFiles.file_marks[:] = kept
+            MarkedFiles.mark_cursor = min(cursor, len(kept) - 1)
+            MarkedFiles.last_set_target_dir = last_target
+        return (MarkedFiles.previous_action is not action_before
+                and path in MarkedFiles.previous_marks)
+
+    @staticmethod
     def _move_marks_to_dir_impl(
         app_actions,
         target_dir,

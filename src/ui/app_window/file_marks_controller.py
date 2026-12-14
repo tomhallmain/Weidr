@@ -352,6 +352,29 @@ class FileMarksController:
             raise Exception(exception_text)
 
     @require_password(ProtectedActions.RUN_FILE_ACTIONS)
+    def move_to_record_folder(self, event=None, media_path: Optional[str] = None) -> None:
+        """Move the current (or given) file to the folder its file list row
+        names through the list's folder columns (FolderSwap). Marks are kept;
+        Ctrl+Z moves the file back."""
+        from files.file_list_source import plan_folder_swap
+
+        app_actions = self._app.app_actions
+        file_list = self._app.file_browser.file_list
+        if file_list is None:
+            app_actions.warn(_("No file list is open."))
+            return
+        current_media = self._nav.get_active_media_filepath()
+        path = media_path or current_media
+        if not path:
+            return
+        plan = plan_folder_swap(file_list, path)
+        if plan.refusal:
+            app_actions.warn(plan.refusal)
+            return
+        MarkedFiles.move_file_keeping_marks(
+            app_actions, path, plan.target_dir, current_media=current_media)
+
+    @require_password(ProtectedActions.RUN_FILE_ACTIONS)
     def revert_last_marks_change(self, event=None) -> None:
         """Undo the last marks change."""
         if not config.use_file_paths_json:

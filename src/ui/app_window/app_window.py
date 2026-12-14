@@ -667,6 +667,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             # Window launchers
             "get_media_details": ts(self.window_launcher.open_media_details),
             "open_move_marks_window": ts(self.file_marks_ctrl.open_move_marks_window),
+            "move_to_record_folder": ts(self.file_marks_ctrl.move_to_record_folder),
             "open_password_admin_window": ts(self.window_launcher.open_password_admin_window),
             "open_file_action_sets_window": ts(self.window_launcher.open_file_action_sets_window),
             # Search / compare

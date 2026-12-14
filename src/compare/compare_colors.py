@@ -243,6 +243,8 @@ class CompareColors(BaseCompare):
         self._reset_run_accumulators()
 
         counter = 0
+        # Stacked once after the loop: growing the array per file copies it each time.
+        rows = []
 
         for f in self.files:
             if self.is_cancelled():
@@ -286,9 +288,12 @@ class CompareColors(BaseCompare):
                 self.compare_data.has_new_file_data = True
 
             counter += 1
-            self._file_colors = np.vstack((self._file_colors, [colors]))
+            rows.append(colors)
             self.compare_data.files_found.append(f)
             self._handle_progress(counter, self.max_files_processed_even)
+
+        if rows:
+            self._file_colors = np.concatenate((self._file_colors, np.stack(rows)))
 
         # Save image file data
         self.compare_data.save_data(self.args.overwrite, verbose=self.verbose)

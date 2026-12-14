@@ -140,6 +140,8 @@ class CompareColorHistogram(BaseCompare):
         self._reset_run_accumulators()
 
         counter = 0
+        # Stacked once after the loop: growing the array per file copies it each time.
+        rows = []
         for f in self.files:
             if self.is_cancelled():
                 self.raise_cancellation_exception()
@@ -158,9 +160,12 @@ class CompareColorHistogram(BaseCompare):
                 self.compare_data.has_new_file_data = True
 
             counter += 1
-            self._file_histograms = np.vstack((self._file_histograms, [hist]))
+            rows.append(hist)
             self.compare_data.files_found.append(f)
             self._handle_progress(counter, self.max_files_processed_even)
+
+        if rows:
+            self._file_histograms = np.concatenate((self._file_histograms, np.stack(rows)))
 
         self.compare_data.save_data(self.args.overwrite, verbose=self.verbose)
 

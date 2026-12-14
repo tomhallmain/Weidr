@@ -4,7 +4,7 @@ Clone this repository and ensure Python 3 and the required packages are installe
 
 Run `python app_qt.py` to start the PySide6 (Qt) UI.
 
-You can also run comparison from the command line. The compare logic lives in the `compare` package. From the project root:
+You can also run comparison from the command line. The compare logic lives in the `compare` package under `src/`. From the `src` folder:
 
 ```
 python -m compare.compare_embeddings_clip --dir /path/to/media
@@ -76,7 +76,7 @@ Once you're confident the new identifier is working, run `python scripts/purge_l
 | `enable_svgs` | Include `.svg` |
 | `enable_html` | Include `.html` and `.htm` |
 
-You can change extension lists in `config.json` or the **type configuration** window (`Ctrl+J`). Defaults match `configs/config_example.json`.
+You can change extension lists in `config.json` or the **type configuration** window (`Ctrl+V`). Defaults match `configs/config_example.json`.
 
 ### Supported file types (defaults)
 
@@ -115,7 +115,7 @@ If the `sd_prompt_reader_loc` config setting is pointing to your local copy of [
 
 `tag_suggestions_file` should point to a JSON list that provides suggested tags for images for easy access in adding tags, if desired.
 
-`file_path_json_path` should be set to the path for the file path JSON, if setting `use_file_path_json` is set to true.
+`use_file_paths_json` and `file_paths_json_path` make the main window browse a JSON array of paths at startup. In this mode removed files are written back to that JSON file. Prefer the File List dialog (README, "File Lists"), which leaves the list file unchanged; this setting is planned for removal.
 
 `text_embedding_search_presets_exclusive` enables the search results returned by preset search texts to be exclusive of eachother to more accurately categorize. Note that since some text embeddings have a much stronger signal than others clustering on those searches can occur.
 
@@ -169,6 +169,18 @@ There are two ways to capture a seed, both via the right-click context menu on a
 Each seed records the embedding architecture (e.g. CLIP, SigLIP) it was captured with. In the library window, select a seed and click **Search** or **Add to Negative Search** to run a standalone search using that seed's vector as a positive or negative input (this replaces whatever search was previously active, rather than combining with it). If the active compare mode's architecture doesn't match the seed's, the search is refused with a warning instead of silently producing meaningless results — switch compare mode first.
 
 Seeds can be renamed, tagged, deprecated (hidden from use but kept for reference), or deleted from the library window, and the list can be filtered by tag.
+
+---
+
+## Thumbnail Grid
+
+`Ctrl+Shift+G` switches between the single media view and a grid of thumbnails, when browsing and in compare results. The grid shows 200 at a time; `PgUp` / `PgDn` change page. Clicking a thumbnail returns to the single view on that file.
+
+---
+
+## Compare Settings Window
+
+Open with **Compare Settings** in the sidebar or `Ctrl+Shift+C`. A compare can run up to 10 instances (e.g. CLIP plus color matching), each with its own settings, combined by **AND** (a file must match every instance), **OR** (any instance) or **WEIGHTED** (scores weighted per instance). Filters set here are applied to the files before comparison. **Recent Analyses** reloads an earlier setup; **Reset to Default** returns to a single CLIP instance with no filters.
 
 ---
 
@@ -230,3 +242,15 @@ The top section shows all actions in the pool as cards. Click a card to select o
 **Execute** runs all selected actions against the current marks (auto-marking the active file if nothing is marked). Copies run before any move. Frequent selections can be saved as named presets and loaded by clicking a preset card.
 
 Press **Ctrl+Shift+T** in any app window to execute the current set on the active file without opening the window.
+
+---
+
+## Interceptor Rules
+
+**Interceptor rules** in the sidebar's file actions section opens an ordered list of rules checked whenever marked files are moved or copied to a target directory. A rule matches on target directory (optionally including its subdirectories), text contained in the filename, media type, and move, copy or both. A matching rule either **blocks** the transfer, with a warning, or **transforms** the file first (convert to JPG, or improve image). Only the first matching rule applies, so order matters. If a transform fails, the file is transferred unchanged.
+
+---
+
+## Auto-sort Confirmation
+
+`Ctrl+Shift+K` opens the media most recently moved by an automatic sort (classifier actions, prevalidations, pipelines). **Auto-sort confirmation** in the sidebar takes a comma-separated list of categories, matched case-insensitively against the destination folder's name; media sorted into one of them asks for confirmation before it is shown.

@@ -305,6 +305,8 @@ class BaseCompareEmbedding(BaseCompare):
         self._reset_run_accumulators()
 
         counter = 0
+        # Stacked once after the loop: growing the array per file copies it each time.
+        rows = []
 
         for f in self.files:
             # Check for cancellation during data gathering
@@ -345,9 +347,12 @@ class BaseCompareEmbedding(BaseCompare):
                 continue
 
             counter += 1
-            self._file_embeddings = np.vstack((self._file_embeddings, [embedding]))
+            rows.append(embedding)
             self.compare_data.files_found.append(f)
             self._handle_progress(counter, self.max_files_processed_even)
+
+        if rows:
+            self._file_embeddings = np.concatenate((self._file_embeddings, np.stack(rows)))
 
         # Save image file data
         self.compare_data.save_data(self.args.overwrite, verbose=self.verbose)

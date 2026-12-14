@@ -493,9 +493,10 @@ class SidebarPanel(QWidget):
                 _("View ungrouped files"),
                 self._app.compare_manager.enter_complement_mode,
             )
+            self._add_location_filter_button()
 
         elif mode == Mode.DUPLICATES:
-            pass  # no extra buttons currently
+            self._add_location_filter_button()
 
         elif mode == Mode.GROUP_COMPLEMENT:
             self.add_button(
@@ -505,6 +506,19 @@ class SidebarPanel(QWidget):
             )
 
         self._app.has_added_buttons_for_mode[mode] = True
+
+    def _add_location_filter_button(self) -> None:
+        if "location_filter_btn" not in self._dynamic_buttons:
+            self.add_button(
+                "location_filter_btn",
+                _("Location filter…"),
+                self.open_location_filter_dialog,
+            )
+
+    def open_location_filter_dialog(self) -> None:
+        """Open the dialog that narrows group results to groups spanning locations."""
+        from ui.compare.group_location_filter_dialog_qt import GroupLocationFilterDialog
+        GroupLocationFilterDialog(self._app, self._app.compare_manager).exec()
 
     def remove_all_mode_buttons(self) -> None:
         """Remove all dynamically-added mode buttons and reset flags."""
@@ -523,7 +537,8 @@ class SidebarPanel(QWidget):
 
     def remove_group_mode_buttons(self) -> None:
         """Remove buttons specific to group/duplicates mode."""
-        for name in ("prev_group_btn", "next_group_btn", "random_purge_btn", "view_ungrouped_btn"):
+        for name in ("prev_group_btn", "next_group_btn", "random_purge_btn", "view_ungrouped_btn",
+                     "location_filter_btn"):
             self.destroy_button(name)
         self._app.has_added_buttons_for_mode[Mode.GROUP] = False
         self._app.has_added_buttons_for_mode[Mode.DUPLICATES] = False

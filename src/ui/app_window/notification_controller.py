@@ -398,9 +398,11 @@ class NotificationController:
             if group_number is None:
                 self._app.sidebar_panel.update_state_label("")
             else:
+                # Groups shown, which the location filter can make fewer
+                # than all groups in file_groups.
                 args = (
                     group_number + 1,
-                    len(self._app.compare_manager.file_groups),
+                    len(self._app.compare_manager.group_indexes),
                     size,
                 )
                 label_text = _("GROUP_DETAILS").format(*args) + suffix

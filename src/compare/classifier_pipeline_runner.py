@@ -439,7 +439,7 @@ def run_pipeline_with_context(
         if not node.enabled:
             if config.debug:
                 logger.debug("Pipeline %r: node %r disabled — skipped", pipeline.name, node.name)
-            if report:
+            if report and config.debug:
                 report.add(
                     "INFO",
                     node.name,

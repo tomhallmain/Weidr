@@ -23,6 +23,11 @@ from compare.compare_embeddings_audio_clap import CompareEmbeddingAudioClap
 from compare.compare_prompts import ComparePrompts
 from compare.compare_prompts_exact import ComparePromptsExact
 from compare.compare_size import CompareSize
+from compare.group_locations import (
+    LocationFilter, LocationPreview, format_location_counts, load_location_filter,
+    location_counts, location_key, preview_locations, save_location_filter,
+    spans_locations,
+)
 from compare.compare_models import CompareModels
 from compare.classifier_actions_manager import ClassifierActionsManager, prevalidation_action_skips
 from files.marked_files import MarkedFiles
@@ -62,6 +67,8 @@ class RemovalUndoSnapshot:
         self.file_groups = deepcopy(wrapper.file_groups)
         self.files_matched = list(wrapper.files_matched)
         self.group_indexes = list(wrapper.group_indexes)
+        self.all_group_indexes = list(wrapper._all_group_indexes)
+        self.location_filter_active = wrapper._location_filter_active
         self.current_group_index = wrapper.current_group_index
         self.current_supergroup_index = wrapper.current_supergroup_index
         self.match_index = wrapper.match_index
@@ -108,6 +115,12 @@ class CompareWrapper:
         self.current_supergroup_index = 0
         self.match_index = 0
         self.group_indexes = []
+        # Every group of the current result in display order. group_indexes is
+        # this list narrowed to groups spanning locations while the location
+        # filter is active, and equal to it otherwise.
+        self._all_group_indexes = []
+        self.location_filter = LocationFilter()
+        self._location_filter_active = False
         self.max_group_index = 0
         self.hidden_media = []
         self.label_suffix = ""  # appended to every group label (e.g. " (composite)")
@@ -485,17 +498,23 @@ class CompareWrapper:
             self._app_actions.warn(_("All groups already have only one file."))
             return
 
+        message = _(
+            "This will permanently delete {delete_count} of {total_count} files "
+            "across {group_count} groups, keeping one random file per group.\n\n"
+            "This action cannot be undone. Continue?"
+        ).format(
+            delete_count=files_to_delete,
+            total_count=files_in_groups,
+            group_count=group_count,
+        )
+        hidden_group_count = len(self.file_groups) - len(self.group_indexes)
+        if self._location_filter_active and hidden_group_count > 0:
+            message = _(
+                "The location filter is hiding {0} of these groups; they are purged too."
+            ).format(hidden_group_count) + "\n\n" + message
         ok = self._app_actions.alert(
             _("Random Purge"),
-            _(
-                "This will permanently delete {delete_count} of {total_count} files "
-                "across {group_count} groups, keeping one random file per group.\n\n"
-                "This action cannot be undone. Continue?"
-            ).format(
-                delete_count=files_to_delete,
-                total_count=files_in_groups,
-                group_count=group_count,
-            ),
+            message,
             kind="askokcancel",
         )
         if not ok:
@@ -555,6 +574,8 @@ class CompareWrapper:
         self.file_groups = {}
         self.files_grouped = {}
         self.group_indexes = []
+        self._all_group_indexes = []
+        self._location_filter_active = False
         self.files_matched = []
         self.match_index = 0
         self.current_group_index = 0
@@ -599,19 +620,20 @@ class CompareWrapper:
             self._app_actions.toast(_("No Groups Found"))
             return False
 
+        if self._drop_stale_location_groups():
+            self._app_actions.refresh_masonry()
         actual_group_index = self.actual_group_index()
         self.current_group = self.file_groups[actual_group_index]
         self.match_index = start_match_index
-        self.files_matched = []
-
-        for f in sorted(self.current_group, key=lambda f: self.current_group[f]):
-            self.files_matched.append(f)
+        self.files_matched = self._sorted_group_files(self.current_group)
         return True
 
     def _display_current_match(self) -> None:
         actual_group_index = self.actual_group_index()
         self._app_actions._set_label_state(group_number=self.current_group_index, size=len(self.files_matched),
-                                            suffix=self.label_suffix + self._supergroup_label_suffix(actual_group_index))
+                                            suffix=(self.label_suffix
+                                                    + self._supergroup_label_suffix(actual_group_index)
+                                                    + self._location_label_suffix(actual_group_index)))
         self._request_repaint()
         self._app_actions.create_media(self.current_match())
 
@@ -772,6 +794,154 @@ class CompareWrapper:
                 return _(" | Supergroup {0}/{1}").format(i + 1, len(supergroups))
         return ""
 
+    # ------------------------------------------------------------------
+    # Location filter: narrows group_indexes to groups whose files sit in
+    # two or more locations under the compare's base directory.
+    # file_groups keeps every group, so the filter never recomputes anything.
+    # ------------------------------------------------------------------
+    def _location_base_dir(self) -> Optional[str]:
+        return getattr(self._compare, "base_dir", None)
+
+    def _group_spans_locations(self, group_index) -> bool:
+        group = self.file_groups.get(group_index)
+        return group is not None and spans_locations(
+            group, self._location_base_dir(), self.location_filter)
+
+    def is_location_filter_active(self) -> bool:
+        '''True while group_indexes is narrowed to groups spanning locations.'''
+        return self._location_filter_active
+
+    def _set_group_order(self, group_order) -> None:
+        '''Set the display order of every group; group_indexes follows from it.'''
+        self._all_group_indexes = list(group_order)
+        self._apply_location_view()
+
+    def _apply_location_view(self) -> None:
+        '''
+        Rebuild group_indexes from _all_group_indexes under location_filter.
+        When no group spans locations, every group is shown and the filter
+        stays inactive, so a non-empty result always has a group to display.
+        '''
+        groups = [g for g in self._all_group_indexes if g in self.file_groups]
+        self._all_group_indexes = groups
+        self.group_indexes = list(groups)
+        self._location_filter_active = False
+        if not self.location_filter.enabled or not groups or not self._location_base_dir():
+            return
+        spanning = [g for g in groups if self._group_spans_locations(g)]
+        if spanning:
+            self.group_indexes = spanning
+            self._location_filter_active = True
+        else:
+            self._app_actions.toast(
+                _("No groups span more than one location at {0}; showing all groups.").format(
+                    self.location_filter.describe_levels()))
+
+    def _show_all_groups(self) -> None:
+        '''Show every group, after the last group spanning locations is gone.'''
+        self.group_indexes = [g for g in self._all_group_indexes if g in self.file_groups]
+        self._all_group_indexes = list(self.group_indexes)
+        self._location_filter_active = False
+        self.current_group_index = 0
+        self._app_actions.toast(_("No groups spanning locations remain; showing all groups."))
+
+    def _drop_stale_location_groups(self) -> bool:
+        '''
+        While the location filter is active, drop groups that stopped spanning
+        locations after files were moved or deleted. The group at
+        current_group_index stays even then, so the group being browsed
+        doesn't disappear; it goes once navigation moves the cursor off it.
+        Returns True when any group was dropped.
+        '''
+        if not self._location_filter_active:
+            return False
+        kept = []
+        new_current = 0
+        for position, group_index in enumerate(self.group_indexes):
+            if position == self.current_group_index and group_index in self.file_groups:
+                new_current = len(kept)
+                kept.append(group_index)
+            elif self._group_spans_locations(group_index):
+                kept.append(group_index)
+        if len(kept) == len(self.group_indexes):
+            return False
+        if not kept:
+            self._show_all_groups()
+            return True
+        self.group_indexes = kept
+        self.current_group_index = new_current
+        return True
+
+    def _location_label_suffix(self, actual_group_index: int) -> str:
+        '''The group's locations with file counts, and how many groups are
+        shown of all groups, while the location filter is active.'''
+        if not self._location_filter_active:
+            return ""
+        group = self.file_groups.get(actual_group_index, {})
+        counts = location_counts(group, self._location_base_dir(), self.location_filter)
+        return "\n" + format_location_counts(counts, self.location_filter) + "\n" + _(
+            "{0} of {1} groups span locations").format(
+                len(self.group_indexes), len(self._all_group_indexes))
+
+    def preview_location_filter(self, location_filter: LocationFilter) -> LocationPreview:
+        '''What location_filter would find in the current group results.'''
+        groups = [self.file_groups[g] for g in self._all_group_indexes if g in self.file_groups]
+        return preview_locations(groups, self._location_base_dir() or "", location_filter)
+
+    def set_location_filter(self, location_filter: LocationFilter) -> None:
+        '''
+        Apply location_filter to the current group results and remember it
+        for the compare's base directory. The group and file on screen stay
+        current when they are still shown.
+        '''
+        self.location_filter = location_filter
+        save_location_filter(self._location_base_dir(), location_filter)
+        if not self._all_group_indexes:
+            return
+        current_group = current_file = None
+        if 0 <= self.current_group_index < len(self.group_indexes):
+            current_group = self.group_indexes[self.current_group_index]
+            if 0 <= self.match_index < len(self.files_matched):
+                current_file = self.files_matched[self.match_index]
+        self._apply_location_view()
+        self.current_group_index = (self.group_indexes.index(current_group)
+                                    if current_group in self.group_indexes else 0)
+        if self._in_group_complement_mode():
+            # files_matched is the complement list; return_to_group_mode()
+            # loads the group from the rebuilt view.
+            return
+        if not self._load_current_group():
+            return
+        if current_file in self.files_matched:
+            self.match_index = self.files_matched.index(current_file)
+        self._display_current_match()
+        self._app_actions.refresh_masonry()
+
+    def remove_file_from_hidden_groups(self, filepath: str) -> bool:
+        '''
+        Remove a moved or deleted file from a group hidden by the location
+        filter, as _update_groups_for_removed_file does for shown groups
+        (which it finds through group_indexes): a group left with one file is
+        deleted. Returns True when the file was in a hidden group.
+        '''
+        shown = set(self.group_indexes)
+        group_index = next((g for g, group in self.file_groups.items()
+                            if g not in shown and filepath in group), None)
+        if group_index is None:
+            return False
+        group = self.file_groups[group_index]
+        self.files_grouped = {
+            k: v for k, v in self.files_grouped.items() if v[0] != group_index}
+        if len(group) < 3:
+            del self.file_groups[group_index]
+            compare_result = getattr(self._compare, "compare_result", None)
+            if compare_result is not None:
+                compare_result.prune_stale_supergroups(
+                    active_group_indexes=set(self.file_groups.keys()))
+        else:
+            del group[filepath]
+        return True
+
     def page_down(self, half_length=False):
         paging_length = self._get_paging_length(half_length=half_length)
         test_cursor = self.match_index + paging_length
@@ -831,6 +1001,8 @@ class CompareWrapper:
         self.current_group = None
         self.max_group_index = 0
         self.group_indexes = []
+        self._all_group_indexes = []
+        self._location_filter_active = False
         self.files_matched = []
         self.match_index = 0
         self.search_media_path = args.search_media_path
@@ -963,9 +1135,11 @@ class CompareWrapper:
             self._app_actions.refresh_masonry()
             return
 
-        self.group_indexes = self._compare.compare_result.build_sorted_group_indexes(
+        self.location_filter = load_location_filter(self._compare.base_dir)
+        group_order = self._compare.compare_result.build_sorted_group_indexes(
             self.file_groups, reverse=(config.compare_group_sort == Sort.DESC)
         )
+        self.group_indexes = list(group_order)
         self._compare.compare_result.applied_group_sort = config.compare_group_sort
         self.max_group_index = max(self.file_groups.keys())
         self._app_actions._add_buttons_for_mode()
@@ -973,7 +1147,7 @@ class CompareWrapper:
 
         if args.find_duplicates:
             self.file_groups = {}
-            self.group_indexes = []
+            self._set_group_order([])
             duplicates = self._compare.get_probable_duplicates()
             if len(duplicates) == 0:
                 self.has_media_matches = False
@@ -991,12 +1165,13 @@ class CompareWrapper:
                     file1: 0,
                     file2: 0
                 }
-                self.group_indexes.append(duplicate_group_count)
                 duplicate_group_count += 1
+            self._set_group_order(range(duplicate_group_count))
             self.max_group_index = duplicate_group_count
             self.set_current_group()
             self._app_actions.refresh_masonry()
         else:
+            self._set_group_order(group_order)
             has_found_stranded_group_members = False
 
             while len(self.file_groups[self.actual_group_index()]) == 1:
@@ -1071,11 +1246,17 @@ class CompareWrapper:
                 self.match_index = 0
                 self.files_matched = []
                 self.group_indexes = []
+                self._all_group_indexes = []
+                self._location_filter_active = False
                 self._app_actions.set_mode(Mode.BROWSE)
                 self._app_actions._set_label_state(_("Set a directory to run comparison."))
                 self._app_actions.show_next_media()
                 return
-            elif group_index == len(self.file_groups):
+            elif not self.group_indexes:
+                # The last group shown went; the rest were hidden by the
+                # location filter.
+                self._show_all_groups()
+            elif group_index == len(self.group_indexes):
                 self.current_group_index = 0
 
             if set_group:
@@ -1168,6 +1349,8 @@ class CompareWrapper:
         self.file_groups = snap.file_groups
         self.files_matched = snap.files_matched
         self.group_indexes = snap.group_indexes
+        self._all_group_indexes = snap.all_group_indexes
+        self._location_filter_active = snap.location_filter_active
         self.current_group_index = snap.current_group_index
         self.current_supergroup_index = snap.current_supergroup_index
         self.match_index = snap.match_index
@@ -1289,7 +1472,19 @@ class CompareWrapper:
         return group_map
 
     def _get_sorted_file_matches(self, group, app_mode):
+        return self._sorted_group_files(group, app_mode)
+
+    def _sorted_group_files(self, group, app_mode=None) -> list:
+        '''
+        A group's files in display order. Both _load_current_group (the
+        current group's files_matched) and _get_file_group_map (removal and
+        masonry positions) order through here, so a file's position means the
+        same in both.
+        '''
         if app_mode == Mode.SEARCH and self.compare_mode.is_embedding():
             return sorted(group, key=lambda f: group[f], reverse=True)
-        else:
-            return sorted(group, key=lambda f: group[f])
+        if self._location_filter_active:
+            base_dir = self._location_base_dir()
+            return sorted(group, key=lambda f: (
+                location_key(f, base_dir, self.location_filter), group[f]))
+        return sorted(group, key=lambda f: group[f])

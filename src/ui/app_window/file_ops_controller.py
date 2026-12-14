@@ -685,7 +685,10 @@ class FileOpsController:
                     show_next_media=show_next_media,
                 )
             except KeyError:
-                pass
+                # The file map covers only the groups shown; a group hidden
+                # by the location filter still has to lose the file.
+                if self._app.mode in (Mode.GROUP, Mode.DUPLICATES):
+                    self._cm.remove_file_from_hidden_groups(filepath)
             self._cm._sync_result_after_deletion(filepath)
 
     # ==================================================================

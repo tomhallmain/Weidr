@@ -78,7 +78,7 @@ class TeikrClient:
                     (self._host, self._port),
                     authkey=str.encode(config.teikr_client_password),
                 )
-                logger.info("Started Teikr Client")
+                logger.debug("Started Teikr Client")
                 return
             except ConnectionRefusedError as e:
                 last_error = e
@@ -112,7 +112,7 @@ class TeikrClient:
             self._conn.send(TeikrClient.COMMAND_CLOSE_CONNECTION)
             self._conn.close()
             self._conn = None
-            logger.info("Closed Teikr Client")
+            logger.debug("Closed Teikr Client")
         except Exception as e:
             logger.error(f"Failed to close Teikr Client: {e}")
             raise e

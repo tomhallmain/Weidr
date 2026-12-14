@@ -8,6 +8,7 @@ from compare.compare_args import CompareArgs
 from compare.compare_color_histogram import CompareColorHistogram
 from compare.compare_models import CompareModels
 from compare.base_compare import CompareCancelled
+from compare.group_locations import LocationFilter, LocationPreview
 from lib.sleep_prevention import WakeLevel, hold_wake
 from utils.config import config
 from utils.constants import CompareMode, Mode
@@ -847,6 +848,34 @@ class CompareManager:
                 app_mode, group_index, match_index, set_group, show_next_media
             )
     
+    def remove_file_from_hidden_groups(self, filepath: str) -> bool:
+        """Remove a file from a group hidden by the location filter (delegated to primary wrapper)."""
+        if self._primary_wrapper() is not None:
+            return self._primary_wrapper().remove_file_from_hidden_groups(filepath)
+        return False
+
+    # ========== Location filter (delegated to primary wrapper) ==========
+
+    def get_location_filter(self) -> Optional[LocationFilter]:
+        """The primary wrapper's location filter, or None without one."""
+        if self._primary_wrapper() is not None:
+            return self._primary_wrapper().location_filter
+        return None
+
+    def set_location_filter(self, location_filter: LocationFilter) -> None:
+        if self._primary_wrapper() is not None:
+            self._primary_wrapper().set_location_filter(location_filter)
+
+    def preview_location_filter(self, location_filter: LocationFilter) -> Optional[LocationPreview]:
+        if self._primary_wrapper() is not None:
+            return self._primary_wrapper().preview_location_filter(location_filter)
+        return None
+
+    def is_location_filter_active(self) -> bool:
+        if self._primary_wrapper() is not None:
+            return self._primary_wrapper().is_location_filter_active()
+        return False
+
     def update_compare_for_readded_file(self, readded_file: str):
         """Update compare for readded file (delegated to all wrappers)."""
         for wrapper in self._wrappers.values():
@@ -1294,7 +1323,7 @@ class CompareManager:
                 wrapper.has_media_matches = False
                 wrapper.file_groups = {}
                 wrapper.files_grouped = {}
-                wrapper.group_indexes = []
+                wrapper._set_group_order([])
                 self._app_actions._set_label_state(_("No matching groups found"))
                 self._app_actions.alert(
                     _("No Match Found"),
@@ -1304,7 +1333,7 @@ class CompareManager:
 
             wrapper.file_groups = filtered_groups
             wrapper.files_grouped = deepcopy(filtered_groups)
-            wrapper.group_indexes = list(range(len(filtered_groups)))
+            wrapper._set_group_order(range(len(filtered_groups)))
             wrapper.max_group_index = max(filtered_groups.keys())
             wrapper.current_group_index = 0
             wrapper.has_media_matches = True

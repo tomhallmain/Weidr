@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from files.file_list_source import ListSort
 from lib.aware_entry_qt import AwareEntry
 from lib.loading_spinner_qt import LoadingSpinnerBadge
 from lib.scroll_frame_qt import ScrollFrame
@@ -137,6 +138,10 @@ class SidebarPanel(QWidget):
         self.sort_by_choice = QComboBox(self)
         for text in SortBy.members():
             self.sort_by_choice.addItem(text)
+        # Items after these are the open file list's own sorts (sync_list_sort_choices).
+        # They aren't SortBy members: SortBy also feeds the per-directory saved sort,
+        # Go To File and the classifier pipeline editor, where list sorts don't apply.
+        self._sort_by_member_count = self.sort_by_choice.count()
         self.sort_by_choice.setCurrentText(config.sort_by.get_text())
         self.sort_by_choice.currentTextChanged.connect(self._on_sort_by_changed)
         sort_row_layout.addWidget(self.sort_by_choice, 3)
@@ -566,6 +571,9 @@ class SidebarPanel(QWidget):
     # ==================================================================
     def _on_sort_by_changed(self, text: str) -> None:
         """Handle sort-by dropdown change."""
+        if self.sort_by_choice.currentIndex() >= self._sort_by_member_count:
+            self._apply_list_sort_choice(self.sort_by_choice.currentIndex())
+            return
         try:
             new_sort_by = SortBy.get(text)
             self._app.file_browser.set_sort_by(new_sort_by)
@@ -578,6 +586,10 @@ class SidebarPanel(QWidget):
 
     def _on_sort_changed(self, text: str) -> None:
         """Handle sort-direction dropdown change."""
+        list_sort = self._app.file_browser.list_sort
+        if list_sort is not None:
+            self._set_list_sort(ListSort(list_sort.column, text == Sort.DESC.get_text()))
+            return
         try:
             sort = Sort.DESC if text == Sort.DESC.get_text() else Sort.ASC
             self._app.file_browser.set_sort(sort)
@@ -658,6 +670,59 @@ class SidebarPanel(QWidget):
     def update_state_label(self, text: str) -> None:
         """Update the file state label (e.g. '5 / 120')."""
         self.label_state.setText(text)
+
+    def sync_list_sort_choices(self) -> None:
+        """
+        While a list opened from the File List dialog is open, offer its sorts
+        (list order, then each column) after the file attribute sorts, and show
+        the list sort when it orders the files. Without one, remove them.
+        """
+        fb = self._app.file_browser
+        combo = self.sort_by_choice
+        if fb.file_list is None and combo.count() == self._sort_by_member_count:
+            return
+        combo.blockSignals(True)
+        self.sort_direction_choice.blockSignals(True)
+        try:
+            while combo.count() > self._sort_by_member_count:
+                combo.removeItem(combo.count() - 1)
+            if fb.file_list is not None:
+                combo.addItem(_("List order"))
+                for column in fb.file_list.columns:
+                    combo.addItem(_("List column: {0}").format(column))
+            list_sort = fb.list_sort
+            if list_sort is not None:
+                offset = 0 if list_sort.column is None else \
+                    1 + fb.file_list.columns.index(list_sort.column)
+                combo.setCurrentIndex(self._sort_by_member_count + offset)
+                direction = Sort.DESC if list_sort.descending else Sort.ASC
+                self.sort_direction_choice.setCurrentText(direction.get_text())
+                self.sort_direction_choice.setEnabled(True)
+            else:
+                combo.setCurrentText(fb.get_sort_by().get_text())
+                self.sort_direction_choice.setCurrentText(fb.sort.get_text())
+                self.sort_direction_choice.setEnabled(fb.get_sort_by() != SortBy.RANDOMIZE)
+        finally:
+            combo.blockSignals(False)
+            self.sort_direction_choice.blockSignals(False)
+
+    def _apply_list_sort_choice(self, index: int) -> None:
+        file_list = self._app.file_browser.file_list
+        if file_list is None:
+            return
+        offset = index - self._sort_by_member_count
+        column = None if offset == 0 else file_list.columns[offset - 1]
+        descending = self.sort_direction_choice.currentText() == Sort.DESC.get_text()
+        self.sort_direction_choice.setEnabled(True)
+        self._set_list_sort(ListSort(column, descending))
+
+    def _set_list_sort(self, list_sort: ListSort) -> None:
+        try:
+            self._app.file_browser.set_list_sort(list_sort)
+            if self._app.mode == Mode.BROWSE:
+                self._app.media_navigator.show_next_media()
+        except Exception as e:
+            logger.error(f"Error changing list sort: {e}")
 
     def set_sort_by_value(self, text: str) -> None:
         """Programmatically set the sort-by combo without triggering the signal."""

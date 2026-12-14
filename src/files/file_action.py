@@ -297,8 +297,10 @@ class FileAction():
         Write the action history to a CSV file, oldest first, one row per file.
         A source is paired with the result at the same position, or with every
         result when there is one source (an image op's outputs). Rows are what
-        was recorded, unchecked against the files on disk. Returns the number
-        of rows written.
+        was recorded, unchecked against the files on disk: a mark move where
+        some files failed stores every source but only the successful results,
+        so positions can pair a source with another file's result, and undone
+        moves stay in the history. Returns the number of rows written.
         """
         rows = 0
         with open(path, "w", newline="", encoding="utf-8") as f:

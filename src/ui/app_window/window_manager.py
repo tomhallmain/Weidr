@@ -167,6 +167,8 @@ class WindowManager:
         do_search: bool = False,
         master: Optional[AppWindow] = None,
         file_list: list[str] = [],
+        loaded_file_list=None,
+        list_sort=None,
     ) -> None:
         """
         Open a new secondary AppWindow.
@@ -187,6 +189,10 @@ class WindowManager:
         window, including while a ``do_search`` compare is still running. It
         also becomes the compare's search corpus if ``do_search`` triggers a
         search (see ``AppWindow.__init__`` / ``SearchController.set_search``).
+
+        ``loaded_file_list`` (a ``FileList`` from the File List dialog, with
+        its ``list_sort``) opens a new window browsing that list, with its
+        records; use it with ``base_dir=None``.
         """
         from ui.app_window.app_window import AppWindow
 
@@ -217,6 +223,8 @@ class WindowManager:
             do_search=do_search,
             window_id=new_id,
             file_list=file_list or None,
+            loaded_file_list=loaded_file_list,
+            list_sort=list_sort,
         )
         # Staggered positioning: offset from the last secondary window
         cls._position_secondary(window)

@@ -17,7 +17,7 @@ than triggering AppWindow's file-navigation handler.
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Callable, Optional
 
 from PySide6.QtCore import Qt, QObject, QRunnable, QSize, Signal, QThreadPool, QTimer
 from PySide6.QtGui import QImage, QImageReader, QPixmap
@@ -191,7 +191,8 @@ class MasonryTile(QFrame):
         f"background-color: {AppStyle.BG_COLOR}; border-radius: 4px; }}"
     )
 
-    def __init__(self, filepath: str, tile_width: int, parent: Optional[QWidget] = None) -> None:
+    def __init__(self, filepath: str, tile_width: int, parent: Optional[QWidget] = None,
+                 tooltip: Optional[str] = None) -> None:
         super().__init__(parent)
         self._filepath = filepath
         self._tile_width = tile_width
@@ -200,7 +201,7 @@ class MasonryTile(QFrame):
         self.setFixedWidth(tile_width)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setStyleSheet(self._INACTIVE_STYLE)
-        self.setToolTip(filepath)
+        self.setToolTip(tooltip or filepath)
 
         inner = QVBoxLayout(self)
         inner.setContentsMargins(3, 3, 3, 3)
@@ -312,6 +313,8 @@ class MasonryBrowser(QWidget):
         # shown in the grid at any time.
         self._all_files: list[str] = []
         self._page: int = 0
+        # Optional filepath -> tile tooltip; tiles show the path without it.
+        self.tooltip_for: Optional[Callable[[str], str]] = None
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -478,7 +481,9 @@ class MasonryBrowser(QWidget):
 
             for filepath in page_files:
                 col_idx = self._col_heights.index(min(self._col_heights))
-                tile = MasonryTile(filepath, tile_width, parent=self._col_widgets[col_idx])
+                tooltip = self.tooltip_for(filepath) if self.tooltip_for is not None else None
+                tile = MasonryTile(filepath, tile_width, parent=self._col_widgets[col_idx],
+                                   tooltip=tooltip)
                 tile.activated.connect(self.tile_activated)
                 self._col_layouts[col_idx].addWidget(tile)
                 self._tiles.append(tile)

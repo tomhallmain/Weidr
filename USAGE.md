@@ -172,6 +172,12 @@ Seeds can be renamed, tagged, deprecated (hidden from use but kept for reference
 
 ---
 
+## Location Filter (group compares)
+
+In GROUP or DUPLICATES mode, **Location filter…** in the sidebar narrows the results to groups whose files sit in two or more locations, e.g. the same image filed under two class folders. A file's location is its folders at a range of levels under the compare's base directory, level 1 being the base directory's subfolders: for `<base>/A/B/f.jpg`, levels 1–1 give `A` and 1–2 give `A/B`. The dialog previews the locations and how many groups span them. The setting is kept per base directory. When no group spans, every group is shown. A group that stops spanning while you fix it stays until you move on to another group.
+
+---
+
 ## Key and Mouse Bindings
 
 While the UI elements support normal usage in most cases, there are many bindings that enable extended functionality, mostly to minimize UI content unrelated to image viewers.
@@ -210,6 +216,8 @@ This window helps with efficient filing of file marks.
 The file actions window displays a certain number of completed actions, as defined in the config JSON. Similar to the move marks window, typing will add to a text filter that filters the actions by the target directory basenames.
 
 On this window the previous file action media can be viewed and reversed or the action can be modified if desired.
+
+**Export CSV** writes the whole history, oldest first, one row per file: `timestamp, kind, action, auto, target, source, destination`. Rows are what was recorded, not checked against the disk: undone moves stay listed, and a move where some files failed can pair a source with the wrong destination. Only the last `file_actions_history_max` actions are kept.
 
 ---
 

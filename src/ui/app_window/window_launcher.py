@@ -405,10 +405,11 @@ class WindowLauncher:
             else:
                 index_text = ""
 
+        file_list = self._app.file_browser.file_list
         existing = app_actions.media_details_window()
         if existing is not None and not existing.has_closed:
             if existing.do_refresh:
-                existing.update_media_details(media_path, index_text)
+                existing.update_media_details(media_path, index_text, file_list=file_list)
             if manually_keyed:
                 existing.focus()
             else:
@@ -419,7 +420,7 @@ class WindowLauncher:
                 details_win = MediaDetails(
                     self._app, media_path, index_text,
                     app_actions, do_refresh=not preset_media_path,
-                    take_focus=manually_keyed,
+                    take_focus=manually_keyed, file_list=file_list,
                 )
                 details_win.show()
                 app_actions.set_media_details_window(details_win)

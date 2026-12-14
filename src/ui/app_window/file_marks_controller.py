@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Optional
 from PySide6.QtWidgets import QApplication
 
 from files.file_action import FileAction
+from files.file_browser import FileBrowser
 from files.related_image import (
     get_downstream_related_images,
     get_downstream_files_for_sources,
@@ -935,4 +936,5 @@ class FileMarksController:
 
         MarkedFiles.file_marks[0] = new_path
         self._app.notification_ctrl.toast(_("Renamed to {0}").format(new_basename))
-        self._app.app_actions.refresh(removed_files=[marked_path])
+        with FileBrowser.noting_moves([(marked_path, new_path)]):
+            self._app.app_actions.refresh(removed_files=[marked_path])

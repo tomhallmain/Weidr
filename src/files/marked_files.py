@@ -3,6 +3,7 @@ import sys
 from typing import Tuple, Optional, Callable
 
 from files.file_action import FileAction
+from files.file_browser import FileBrowser
 from files.file_interceptor_rules_manager import FileInterceptorRulesManager
 from image.frame_cache import FrameCache
 from image.image_ops import ImageOps
@@ -522,7 +523,8 @@ class MarkedFiles():
         app_actions.title_notify(message, base_message=target_name, action_type=action_type)
 
         if is_moving:
-            app_actions.refresh(removed_files=list(MarkedFiles.previous_marks))
+            with FileBrowser.noting_moves(MarkedFiles._moved_pairs(action)):
+                app_actions.refresh(removed_files=list(MarkedFiles.previous_marks))
         else:
             app_actions.refresh()
         app_actions.refocus()
@@ -784,7 +786,8 @@ class MarkedFiles():
         if len(MarkedFiles.previous_marks) > 0:
             MarkedFiles.last_set_target_dir = target_dir
             if is_moving:
-                app_actions.refresh(removed_files=list(MarkedFiles.previous_marks))
+                with FileBrowser.noting_moves(MarkedFiles._moved_pairs(action)):
+                    app_actions.refresh(removed_files=list(MarkedFiles.previous_marks))
                 # This move may itself be the undo of an earlier move-out (e.g.
                 # the file actions window's Undo moves files back to their
                 # original directory); restore compare state if it returned the
@@ -811,6 +814,12 @@ class MarkedFiles():
                     MarkedFiles.file_marks.append(marked_file)
         if MarkedFiles.mark_cursor >= len(MarkedFiles.file_marks):
             MarkedFiles.mark_cursor = max(-1, len(MarkedFiles.file_marks) - 1)
+
+    @staticmethod
+    def _moved_pairs(action) -> list:
+        """(source, new path) for the files this transfer moved: previous_marks
+        and action.new_files are appended together, so they pair by index."""
+        return list(zip(MarkedFiles.previous_marks, action.new_files))
 
     @staticmethod
     def undo_move_marks(app_actions, get_destination_dir_callback=None):
@@ -853,12 +862,14 @@ class MarkedFiles():
         logger.warning(f"Undoing action: {action_part1} {len(pairs)} files from directory:\n{target_dir}")
         exceptions = {}
         destinations = set()
+        moved_back = []
         for source, new_file in pairs:
             try:
                 if is_moving_back:
                     destination = destination_dir or os.path.dirname(source)
                     Utils.move_file(new_file, destination, overwrite_existing=config.move_marks_overwrite_existing_file)
                     destinations.add(destination)
+                    moved_back.append((new_file, os.path.join(destination, os.path.basename(new_file))))
                     logger.info(f"Moved back file from {target_dir} to {destination}: {os.path.basename(new_file)}")
                 else:
                     os.remove(new_file)
@@ -887,7 +898,8 @@ class MarkedFiles():
         if exceptions:
             action_part3 = "move" if is_moving_back else "copy"
             raise Exception(f"Failed to {action_part3} some files: {exceptions}")
-        app_actions.refresh()
+        with FileBrowser.noting_moves(moved_back):
+            app_actions.refresh()
         if is_moving_back:
             # Files are back in their original directory; if they were part of
             # an active compare result, restore its pre-move state as well.

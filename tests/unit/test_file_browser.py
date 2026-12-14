@@ -8,9 +8,11 @@ import pytest
 from PIL import Image
 
 from files.file_browser import FileBrowser
+from files.file_list_source import ListSort, build_file_list
 from files.sortable_file import SortableFile
 from utils.config import config
 from utils.constants import Sort, SortBy
+from utils.translations import _
 from utils.utils import Utils
 
 
@@ -596,6 +598,175 @@ class TestExplicitFileList:
         sorted_files = fb._get_sorted_files_for_sort_type(fb.get_files(), SortBy.CREATION_TIME)
 
         assert {sf.full_file_path for sf in sorted_files} == {a, b}
+
+
+class TestDialogFileList:
+    """FileBrowser.enable_file_list(): a loaded FileList (the File List
+    dialog's lists) with records, its own sort and a way back out."""
+
+    @pytest.fixture
+    def listed(self, tmp_path):
+        """A directory with x.png and y.png, and a CSV listing three other PNGs
+        in non-alphabetical order with a numeric score column."""
+        base = tmp_path / "base"
+        base.mkdir()
+        _make_png(base / "x.png")
+        _make_png(base / "y.png")
+        data = tmp_path / "data"
+        data.mkdir()
+        for name in ("b.png", "c.png", "a.png"):
+            _make_png(data / name)
+        csv_path = tmp_path / "list.csv"
+        csv_path.write_text(
+            "path,score\n"
+            f"{data / 'b.png'},2\n{data / 'c.png'},10\n{data / 'a.png'},1\n",
+            encoding="utf-8", newline="")
+        file_list = build_file_list(str(csv_path), (".png",))
+        return str(base), file_list
+
+    @staticmethod
+    def _names(files):
+        return [os.path.basename(f) for f in files]
+
+    def test_browses_in_list_order_with_records(self, listed):
+        base, file_list = listed
+        fb = FileBrowser(base, sort_by=SortBy.NAME)
+        fb.set_directory(base)
+
+        files = fb.enable_file_list(file_list)
+
+        assert self._names(files) == ["b.png", "c.png", "a.png"]
+        assert fb.file_list is file_list
+        assert fb.list_sort == ListSort()
+        assert fb.record_for(files[1]) == {"path": files[1], "score": "10"}
+        assert fb.get_index_details() == _("FILE_BROWSER_INDEX_DETAILS").format(
+            fb.file_cursor + 1, 3, _("list order"), Sort.ASC.get_text())
+
+    def test_column_sort_and_reverse_list_order(self, listed):
+        base, file_list = listed
+        fb = FileBrowser(base)
+
+        files = fb.enable_file_list(file_list, ListSort(column="score", descending=True))
+        assert self._names(files) == ["c.png", "b.png", "a.png"]
+
+        files = fb.set_list_sort(ListSort(descending=True))
+        assert self._names(files) == ["a.png", "c.png", "b.png"]
+
+    def test_list_sort_none_sorts_by_sort_by(self, listed):
+        base, file_list = listed
+        fb = FileBrowser(base, sort_by=SortBy.NAME)
+
+        files = fb.enable_file_list(file_list, list_sort=None)
+
+        assert self._names(files) == ["a.png", "b.png", "c.png"]
+        assert fb.get_index_details() == _("FILE_BROWSER_INDEX_DETAILS").format(
+            fb.file_cursor + 1, 3, SortBy.NAME.get_text(), fb.sort.get_text())
+
+    @pytest.mark.parametrize("change", ["sort_by", "sort"])
+    def test_sidebar_sort_replaces_the_list_sort(self, listed, change):
+        base, file_list = listed
+        fb = FileBrowser(base, sort_by=SortBy.NAME)
+        fb.enable_file_list(file_list)
+
+        if change == "sort_by":
+            fb.set_sort_by(SortBy.NAME)
+        else:
+            fb.set_sort(Sort.ASC)
+        fb.refresh()
+
+        assert fb.list_sort is None
+        assert fb.file_list is file_list
+        assert self._names(fb.get_files()) == ["a.png", "b.png", "c.png"]
+
+    def test_disable_returns_to_the_directory_at_the_previous_file(self, listed):
+        base, file_list = listed
+        fb = FileBrowser(base, sort_by=SortBy.NAME)
+        fb.set_directory(base)
+        fb.go_to_file(os.path.join(base, "y.png"))
+        fb.enable_file_list(file_list)
+        fb.next_file()
+
+        files = fb.disable_file_list()
+
+        assert self._names(files) == ["x.png", "y.png"]
+        assert os.path.basename(fb.current_file()) == "y.png"
+        assert fb.use_file_paths_json is False
+        assert fb.file_list is None and fb.list_sort is None
+        assert fb.record_for(files[0]) is None
+
+    def test_disable_restores_an_earlier_explicit_list(self, listed, tmp_path):
+        """A "Search in New Window" window that opens a dialog list returns to
+        its own list on leaving it."""
+        base, file_list = listed
+        own = str(tmp_path / "own.png")
+        _make_png(own)
+        fb = FileBrowser(directory=".")
+        fb.enable_explicit_file_list([own])
+        fb.enable_file_list(file_list)
+
+        assert fb.disable_file_list() == [own]
+        assert fb.use_file_paths_json is True
+
+    def test_replacing_a_list_keeps_the_state_from_before_the_first(self, listed, tmp_path):
+        base, file_list = listed
+        other_csv = tmp_path / "other.csv"
+        other_csv.write_text(f"path\n{file_list.paths[0]}\n", encoding="utf-8", newline="")
+        other = build_file_list(str(other_csv), (".png",))
+        fb = FileBrowser(base, sort_by=SortBy.NAME)
+        fb.set_directory(base)
+        fb.enable_file_list(file_list)
+
+        assert fb.enable_file_list(other) == other.paths
+        assert self._names(fb.disable_file_list()) == ["x.png", "y.png"]
+
+    def test_disable_without_a_dialog_list_changes_nothing(self, tmp_path):
+        only = str(tmp_path / "only.png")
+        _make_png(only)
+        fb = FileBrowser(directory=".")
+        fb.enable_explicit_file_list([only])
+
+        assert fb.disable_file_list() == [only]
+        assert fb.use_file_paths_json is True
+
+    def test_set_directory_leaves_a_dialog_list(self, listed):
+        base, file_list = listed
+        fb = FileBrowser(base, sort_by=SortBy.NAME)
+        fb.enable_file_list(file_list)
+
+        files = fb.set_directory(base)
+
+        assert self._names(files) == ["x.png", "y.png"]
+        assert fb.file_list is None
+        assert fb.use_file_paths_json is False
+
+    def test_set_directory_keeps_an_explicit_list(self, listed, tmp_path):
+        """Lists not opened through enable_file_list keep today's behaviour."""
+        base, _file_list = listed
+        only = str(tmp_path / "only.png")
+        _make_png(only)
+        fb = FileBrowser(directory=".")
+        fb.enable_explicit_file_list([only])
+
+        assert fb.set_directory(base) == [only]
+
+    def test_removed_file_leaves_the_list_and_others_keep_records(self, listed):
+        base, file_list = listed
+        fb = FileBrowser(base)
+        files = fb.enable_file_list(file_list)
+
+        remaining = fb.refresh(removed_files=[files[0]])
+
+        assert self._names(remaining) == ["c.png", "a.png"]
+        assert fb.record_for(remaining[0])["score"] == "10"
+
+    def test_closest_sort_lookup_uses_sort_by_not_the_list_sort(self, listed):
+        base, file_list = listed
+        fb = FileBrowser(base, sort_by=SortBy.NAME)
+        fb.enable_file_list(file_list)
+
+        sorted_files = fb._get_sorted_files_for_sort_type(fb.get_files(), SortBy.NAME)
+
+        assert self._names(sf.full_file_path for sf in sorted_files) == ["a.png", "b.png", "c.png"]
 
 
 def _png_entries(directory):

@@ -22,7 +22,7 @@ from PIL import Image
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QComboBox, QGridLayout, QLabel, QLineEdit,
+    QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QScrollArea, QVBoxLayout, QWidget, QDialog,
     QDialogButtonBox,
 )
@@ -97,6 +97,30 @@ def truncate_details_label_text(
     return out
 
 
+class _ColumnAlignedBox(QWidget):
+    """
+    A two-column grid whose first column keeps the width of another grid's
+    first column, so its rows line up with that grid's rows. The width is
+    copied on each resize: the other grid's first column is as wide as its
+    widest item (action buttons included), known only once it is laid out.
+    """
+
+    def __init__(self, outer_grid: QGridLayout) -> None:
+        super().__init__()
+        self._outer_grid = outer_grid
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 6, 0, 6)
+        self.grid.setHorizontalSpacing(outer_grid.horizontalSpacing())
+        self.grid.setVerticalSpacing(outer_grid.verticalSpacing())
+        self.grid.setColumnStretch(1, 1)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        width = self._outer_grid.cellRect(0, 0).width()
+        if width > 0 and width != self.grid.columnMinimumWidth(0):
+            self.grid.setColumnMinimumWidth(0, width)
+
+
 # ── MediaDetails ──────────────────────────────────────────────────────
 
 
@@ -149,6 +173,7 @@ class MediaDetails(SmartWindow):
         app_actions,
         do_refresh: bool = True,
         take_focus: bool = True,
+        file_list=None,
     ) -> None:
         super().__init__(
             persistent_parent=None,
@@ -159,6 +184,8 @@ class MediaDetails(SmartWindow):
         )
         self._parent_ref = parent
         self._media_path = media_path
+        # The window's open FileList (files.file_list_source), for the record section.
+        self._file_list = file_list
         self._image_path = FrameCache.get_image_path(media_path)
         self._temp_path = (
             self._image_path
@@ -319,6 +346,7 @@ class MediaDetails(SmartWindow):
         content = QWidget()
         grid = QGridLayout(content)
         grid.setSpacing(6)
+        self._info_grid = grid
 
         row = 0
 
@@ -416,6 +444,14 @@ class MediaDetails(SmartWindow):
         self._lbl_loras = _value(", ".join(loras), row)
         row += 1
 
+        # -- File list record (hidden without one) ---------------------
+        # Its own grid, rebuilt per file, aligned with this one's columns.
+        self._record_box = _ColumnAlignedBox(grid)
+        self._record_grid = self._record_box.grid
+        grid.addWidget(self._record_box, row, 0, 1, 2)
+        row += 1
+        self._fill_record_section()
+
         # -- Action buttons (two columns) --------------------------
         _btn(_("Copy Prompt"), self.copy_prompt, row, 0)
         _btn(_("Copy Prompt No BREAK"), self.copy_prompt_no_break, row, 1)
@@ -503,6 +539,91 @@ class MediaDetails(SmartWindow):
         grid.setRowStretch(row, 1)
 
         self._scroll_area.setWidget(content)
+
+    # -- File list record ------------------------------------------
+
+    _RECORD_VALUE_MAX_CHARS = 500
+    _RECORD_VALUE_MAX_LINES = 6
+
+    def _fill_record_section(self) -> None:
+        """Show the current file's row from the window's file list: the list
+        name and path column, then every other column as a header / value row.
+        Values naming an existing file get copy / open / open folder buttons
+        under the value."""
+        from files.file_list_source import record_fields
+
+        while self._record_grid.count():
+            widget = self._record_grid.takeAt(0).widget()
+            if widget is not None:
+                widget.hide()
+                widget.deleteLater()
+        self._record_labels: dict[str, QLabel] = {}
+        self._record_moved_label = None
+
+        file_list = self._file_list
+        has_record = file_list is not None and file_list.record_for(self._media_path) is not None
+        self._record_box.setVisible(has_record)
+        if not has_record:
+            return
+
+        def label(text: str, r: int, c: int, header: bool = False, add: bool = True) -> QLabel:
+            lbl = QLabel(text)
+            lbl.setWordWrap(True)
+            lbl.setStyleSheet(f"color: {AppStyle.FG_COLOR}; background: {AppStyle.BG_COLOR};")
+            lbl.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+            if header:
+                lbl.setMaximumWidth(MediaDetails.COL_0_WIDTH)
+            else:
+                lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            if add:
+                self._record_grid.addWidget(lbl, r, c)
+            return lbl
+
+        label(_("File list record"), 0, 0, header=True)
+        source = os.path.basename(file_list.list_path)
+        label(_("{0}, column {1}").format(source, file_list.path_column), 0, 1)
+        first_row = 1
+        moved_from = file_list.moved_from_path(self._media_path)
+        if moved_from:
+            self._record_moved_label = label(_("Moved from {0}").format(moved_from), 1, 1)
+            first_row = 2
+
+        for r, field in enumerate(record_fields(file_list, self._media_path), start=first_row):
+            label(field.column, r, 0, header=True)
+            shown = truncate_details_label_text(
+                field.value, MediaDetails._RECORD_VALUE_MAX_CHARS,
+                MediaDetails._RECORD_VALUE_MAX_LINES)
+            value_label = label(shown, r, 1, add=field.file_path is None)
+            if shown != field.value:
+                value_label.setToolTip(field.value)
+            self._record_labels[field.column] = value_label
+            if field.file_path is not None:
+                cell = QWidget()
+                stack = QVBoxLayout(cell)
+                stack.setContentsMargins(0, 0, 0, 0)
+                stack.setSpacing(2)
+                stack.addWidget(value_label)
+                stack.addWidget(self._record_path_buttons(field.file_path))
+                self._record_grid.addWidget(cell, r, 1)
+
+    def _record_path_buttons(self, path: str) -> QWidget:
+        box = QWidget()
+        row = QHBoxLayout(box)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        for text, action in (
+            (_("Copy"), lambda: self._copy_record_path(path)),
+            (_("Open"), lambda: Utils.open_file_location(path)),
+            (_("Folder"), lambda: Utils.open_file_location(os.path.dirname(path))),
+        ):
+            button = QPushButton(text)
+            button.clicked.connect(action)
+            row.addWidget(button)
+        return box
+
+    def _copy_record_path(self, path: str) -> None:
+        QGuiApplication.clipboard().setText(path)
+        self._app_actions.toast(_("Copied {0}").format(path))
 
     # -- Shortcuts -------------------------------------------------
 
@@ -725,9 +846,10 @@ class MediaDetails(SmartWindow):
         file_size = get_readable_file_size(stat_path)
         return mod_time, file_size
 
-    def update_media_details(self, media_path: str, index_text: str) -> None:
+    def update_media_details(self, media_path: str, index_text: str, file_list=None) -> None:
         """Refresh all displayed fields for new media."""
         self._media_path = media_path
+        self._file_list = file_list
         self._image_path = FrameCache.get_image_path(media_path)
         self._temp_path = (
             self._image_path
@@ -831,6 +953,7 @@ class MediaDetails(SmartWindow):
             self._lbl_models.setText(", ".join(models))
             self._lbl_loras.setText(", ".join(loras))
             self._lbl_related_image.setText(related_image_text)
+            self._fill_record_section()
 
         # Refresh open metadata viewer
         if MediaDetails.metadata_viewer_window is not None:

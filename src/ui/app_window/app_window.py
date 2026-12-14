@@ -144,6 +144,8 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         do_search: bool = False,
         window_id: int = 0,
         file_list: Optional[List[str]] = None,
+        loaded_file_list=None,
+        list_sort=None,
     ):
         super().__init__(restore_geometry=(window_id == 0))
 
@@ -290,6 +292,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         self.media_frame.speed_requested.connect(self.set_media_playback_rate)
 
         self.masonry_browser = MasonryBrowser(parent=self)
+        self.masonry_browser.tooltip_for = self._masonry_tooltip
         self._media_stack.addWidget(self.masonry_browser)  # index 1 — ViewMode.MASONRY
         self.masonry_browser.tile_activated.connect(self._on_masonry_tile_activated)
 
@@ -433,6 +436,12 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
                     self.media_navigator.show_next_media()
             QTimer.singleShot(0, _activate_file_list)
 
+        # A list opened from the File List dialog into a new window: a
+        # files.file_list_source.FileList, with its ListSort.
+        if loaded_file_list is not None:
+            QTimer.singleShot(
+                0, lambda fl=loaded_file_list, ls=list_sort: self.open_file_list(fl, ls))
+
         # Handle initial media_path / do_search
         if media_path is not None:
             if do_search:
@@ -491,9 +500,35 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             return
         cached_dirs = self._pending_restore_dirs
         self._pending_restore_dirs = None
+        # Lists open at the last store come back with their windows: the main
+        # window's here, a secondary's passed to the window restored for its
+        # directory, and list windows without a directory reopened as new ones.
+        from files.file_list_settings import reopen_list, saved_open_lists
+        saved_lists = saved_open_lists()
+        main_state = next((s for s in saved_lists if not s.get("secondary")), None)
+        if main_state is not None:
+            reopened = reopen_list(main_state, config.file_types)
+            if reopened is not None:
+                self.open_file_list(*reopened)
+        secondary_states = [s for s in saved_lists if s.get("secondary")]
+
+        def _list_kwargs(state) -> dict:
+            reopened = reopen_list(state, config.file_types) if state is not None else None
+            if reopened is None:
+                return {}
+            return {"loaded_file_list": reopened[0], "list_sort": reopened[1]}
+
         # logger.info(f"Restoring {len(cached_dirs)} secondary window(s) from last session: {cached_dirs}")
         for _dir in cached_dirs:
-            WindowManager.add_secondary_window(_dir)
+            state = next((s for s in secondary_states if s.get("base_dir") == _dir), None)
+            if state is not None:
+                secondary_states.remove(state)
+            WindowManager.add_secondary_window(_dir, **_list_kwargs(state))
+        for state in secondary_states:
+            if state.get("base_dir") is None:
+                kwargs = _list_kwargs(state)
+                if kwargs:
+                    WindowManager.add_secondary_window(None, **kwargs)
         # Re-focus the primary after all secondaries have been opened
         QTimer.singleShot(50, self._refocus_primary)
 
@@ -962,6 +997,8 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             self.file_browser.set_directory_with_preferred_file(
                 new_dir, preferred_file=preferred_initial_file
             )
+            # Setting the directory leaves a File List dialog list; drop its sorts.
+            self.sidebar_panel.sync_list_sort_choices()
             self._start_incremental_status_updates()
         except Exception:
             self._stop_base_dir_load_spinner_if_active()
@@ -1007,6 +1044,43 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         # after navigating via the base-directory entry field.
         if QApplication.focusWidget() is self.sidebar_panel.set_base_dir_box:
             self.refocus()
+
+    def open_file_list(self, file_list, list_sort=None) -> None:
+        """Browse a FileList from the File List dialog, from its first file.
+        The window keeps its base directory for everything but browsing."""
+        from files.file_list_source import ListSort
+
+        self.file_browser.enable_file_list(
+            file_list, list_sort if list_sort is not None else ListSort())
+        self._show_browser_files()
+
+    def close_file_list(self) -> None:
+        """Leave a list opened by open_file_list(), back at the file that
+        was current before it opened."""
+        if self.file_browser.file_list is None:
+            return
+        self.file_browser.disable_file_list()
+        self._show_browser_files(self.file_browser.current_file())
+
+    def _masonry_tooltip(self, path: str) -> str:
+        """A thumbnail's tooltip: its path, with its row while a File List
+        dialog list is open."""
+        from files.file_list_source import record_tooltip
+
+        file_list = self.file_browser.file_list
+        return path if file_list is None else record_tooltip(file_list, path)
+
+    def _show_browser_files(self, current_file: Optional[str] = None) -> None:
+        self.sidebar_panel.sync_list_sort_choices()
+        self.set_mode(Mode.BROWSE)
+        # Only a file in this window's files: go_to_file otherwise searches
+        # other windows and can open the file in a temporary canvas.
+        in_files = current_file is not None and current_file in self.file_browser.get_files()
+        if not (in_files and self.media_navigator.go_to_file(search_text=current_file)):
+            self.media_navigator.show_next_media()
+        self.notification_ctrl.set_label_state()
+        self._refresh_masonry_if_active()
+        self._sync_media_empty_directory_message()
 
     def warn_if_prevalidations_hide_subdirectory_media(self) -> None:
         """Warn once per directory when recursive browsing is on, the directory

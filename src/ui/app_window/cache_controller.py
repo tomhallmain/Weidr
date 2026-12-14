@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING, Optional
 
+from files.file_list_settings import OPEN_LISTS_KEY, list_state
+from files.file_list_source import FileList
 from ui.app_window.qt_scheduler import QtScheduler
 from utils.app_info_cache import app_info_cache
 from utils.config import config
@@ -113,7 +115,10 @@ class CacheController:
             if not self._app.is_secondary():
                 app_info_cache.set_meta("base_dir", base_dir)
 
-            if self._app.media_path and self._app.media_path != "":
+            # A list opened in this window holds files from anywhere; its
+            # current file isn't a cursor for the base directory.
+            browsing_list = isinstance(getattr(self._fb, "file_list", None), FileList)
+            if self._app.media_path and self._app.media_path != "" and not browsing_list:
                 cursor_media_path = self._app.media_path
                 if os.path.dirname(cursor_media_path) != base_dir:
                     resolved_media_path = FrameCache.get_media_path_for_cached(cursor_media_path)
@@ -134,9 +139,19 @@ class CacheController:
             #     (w.window_id, w.is_secondary(), w.base_dir) for w in WindowManager.get_open_windows()
             # ]
             secondary_base_dirs = []
+            open_lists = []
             for win in WindowManager.get_open_windows():
-                if win.is_secondary() and win.base_dir not in secondary_base_dirs:
+                file_list = getattr(win.file_browser, "file_list", None)
+                has_list = isinstance(file_list, FileList)
+                if has_list:
+                    open_lists.append(dict(
+                        list_state(file_list, win.file_browser.list_sort),
+                        secondary=win.is_secondary(), base_dir=win.base_dir))
+                # A list window without a directory is reopened from open_lists.
+                if (win.is_secondary() and win.base_dir not in secondary_base_dirs
+                        and not (has_list and win.base_dir is None)):
                     secondary_base_dirs.append(win.base_dir)
+            app_info_cache.set_meta(OPEN_LISTS_KEY, open_lists)
             # logger.info(
             #     f"store_info_cache(store_window_state=True) on window id={self._app.window_id} "
             #     f"(is_secondary={self._app.is_secondary()}): registered windows={open_windows_snapshot} "

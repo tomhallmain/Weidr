@@ -370,3 +370,84 @@ class TestEditingButtonsVisibleForGif:
 
         assert _("Rotate Image Left") in texts
         assert _("Crop Image (Smart Detect)") in texts
+
+
+class TestFileListRecordSection:
+    """The "File list record" section: shown for a file with a record in the
+    window's open file list, hidden otherwise."""
+
+    @pytest.fixture
+    def list_window(self, window_with_dir, tmp_path, bypass_password, mock_media_metadata):
+        from files.file_list_source import build_file_list
+        from utils.config import config
+
+        app_win, media_dir = window_with_dir
+        folder = tmp_path / "listed"
+        folder.mkdir()
+        listed = str(folder / "x.png")
+        other = str(folder / "other.png")
+        for path in (listed, other):
+            Image.new("RGB", (10, 10)).save(path, format="PNG")
+        long_note = "word " * 400
+        csv_path = tmp_path / "list.csv"
+        csv_path.write_text(
+            f"path,label,source,note\n{listed},cat,listed/other.png,{long_note}\n",
+            encoding="utf-8", newline="")
+        app_win.open_file_list(build_file_list(str(csv_path), config.file_types))
+        yield app_win, media_dir, listed, other, long_note
+        _close_media_details(app_win)
+
+    def test_shows_the_record(self, list_window, qtbot):
+        app_win, _media_dir, listed, other, long_note = list_window
+        details = _open_details_for(app_win, qtbot, listed)
+
+        assert details._record_box.isVisibleTo(details)
+        assert list(details._record_labels) == ["label", "source", "note"]
+        assert details._record_labels["label"].text() == "cat"
+        assert details._record_labels["source"].text() == "listed/other.png"
+        note = details._record_labels["note"]
+        assert note.text() != long_note and note.toolTip() == long_note
+        assert {_("Copy"), _("Open"), _("Folder")} <= _button_texts(details)
+        # Two columns, the first as wide as the info grid's, so rows line up.
+        assert details._record_grid.columnCount() == 2
+        qtbot.waitUntil(
+            lambda: 0 < details._info_grid.cellRect(0, 0).width()
+            == details._record_grid.columnMinimumWidth(0),
+            timeout=2000,
+        )
+
+    def test_copy_puts_the_resolved_path_on_the_clipboard(self, list_window, qtbot):
+        app_win, _media_dir, listed, other, _note = list_window
+        details = _open_details_for(app_win, qtbot, listed)
+
+        details._copy_record_path(other)
+
+        assert QApplication.clipboard().text() == other
+
+    def test_hidden_for_a_file_without_a_record(self, list_window, qtbot):
+        app_win, media_dir, listed, _other, _note = list_window
+        details = _open_details_for(app_win, qtbot, listed)
+
+        details.update_media_details(os.path.join(media_dir, "img01.png"), "",
+                                     file_list=app_win.file_browser.file_list)
+
+        assert not details._record_box.isVisibleTo(details)
+        assert details._record_labels == {}
+
+    def test_notes_where_a_moved_file_was_listed(self, list_window, tmp_path, qtbot):
+        from files.file_browser import FileBrowser
+
+        app_win, _media_dir, listed, _other, _note = list_window
+        moved = str(tmp_path / "moved.png")
+        os.replace(listed, moved)
+        with FileBrowser.noting_moves([(listed, moved)]):
+            app_win.file_browser.refresh(removed_files=[listed])
+
+        details = _open_details_for(app_win, qtbot, moved)
+
+        assert details._record_labels["label"].text() == "cat"
+        assert details._record_moved_label.text() == _("Moved from {0}").format(listed)
+
+    def test_hidden_without_a_list(self, media_details_window):
+        details, _app_win, _media_path, _media_dir = media_details_window
+        assert not details._record_box.isVisibleTo(details)

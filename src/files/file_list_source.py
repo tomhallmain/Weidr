@@ -1,0 +1,391 @@
+"""
+File lists loaded from a JSON array of paths or a CSV/TSV table, for browsing
+a list of files in place of a directory.
+
+A CSV/TSV list keeps each listed file's row (its record), so the other columns
+stay available while browsing: the column the paths came from is chosen by
+the user, and any column can order the list.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import math
+import os
+import re
+from dataclasses import dataclass, field
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+from utils.translations import _
+
+
+TABULAR_EXTENSIONS = (".csv", ".tsv", ".tab")
+_DELIMITER_CANDIDATES = ",;\t|"
+
+
+class FileListError(ValueError):
+    """A list file that can't be read as a file list; the message is translated."""
+
+
+def path_key(path: str) -> str:
+    """Comparison form of a path; the same normalization as FileBrowser._path_key."""
+    return os.path.normcase(os.path.normpath(os.path.abspath(path)))
+
+
+def is_tabular(list_path: str) -> bool:
+    return os.path.splitext(list_path)[1].lower() in TABULAR_EXTENSIONS
+
+
+@dataclass
+class Table:
+    columns: List[str]
+    rows: List[Dict[str, str]]
+
+
+def read_table(list_path: str) -> Table:
+    """Read a CSV/TSV file whose first row is the header. UTF-8 with or without
+    BOM; quoted fields may hold delimiters and newlines. The delimiter is a tab
+    for .tsv/.tab, otherwise the candidate appearing most often in the header
+    line (comma when none does). Repeated
+    column names get a numeric suffix; short rows are padded with ""."""
+    try:
+        with open(list_path, "r", encoding="utf-8-sig", newline="") as f:
+            header_line = f.readline()
+            f.seek(0)
+            reader = csv.reader(f, delimiter=_delimiter_for(list_path, header_line))
+            header = next(reader, None)
+            if not header:
+                raise FileListError(_("The list file {0} is empty.").format(list_path))
+            columns = _unique_columns(header)
+            rows = []
+            for values in reader:
+                if not any(v.strip() for v in values):
+                    continue
+                values = list(values[:len(columns)]) + [""] * (len(columns) - len(values))
+                rows.append(dict(zip(columns, values)))
+    except UnicodeDecodeError:
+        raise FileListError(_("The list file {0} is not UTF-8 text.").format(list_path))
+    except csv.Error as e:
+        raise FileListError(_("The list file {0} could not be read: {1}").format(list_path, e))
+    return Table(columns=columns, rows=rows)
+
+
+def _delimiter_for(list_path: str, header_line: str) -> str:
+    if os.path.splitext(list_path)[1].lower() in (".tsv", ".tab"):
+        return "\t"
+    counts = {d: header_line.count(d) for d in _DELIMITER_CANDIDATES}
+    best = max(counts, key=counts.get)
+    return best if counts[best] else ","
+
+
+def _unique_columns(header: Sequence[str]) -> List[str]:
+    columns: List[str] = []
+    for name in header:
+        name = name.strip()
+        candidate, n = name, 2
+        while candidate in columns:
+            candidate = f"{name} ({n})"
+            n += 1
+        columns.append(candidate)
+    return columns
+
+
+def read_json_list(list_path: str) -> List[str]:
+    """Read a JSON array of path strings."""
+    try:
+        with open(list_path, "r", encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise FileListError(_("The list file {0} could not be read: {1}").format(list_path, e))
+    if not isinstance(data, list) or not all(isinstance(p, str) for p in data):
+        raise FileListError(_("The list file {0} is not a JSON array of paths.").format(list_path))
+    return data
+
+
+def resolve_path(value: str, list_dir: str) -> str:
+    """Absolute, normalized form of a listed path; relative paths are taken
+    against the list file's folder."""
+    value = value.strip()
+    if not os.path.isabs(value):
+        value = os.path.join(list_dir, value)
+    return os.path.normpath(os.path.abspath(value))
+
+
+def column_previews(table: Table, limit: int = 3) -> Dict[str, List[str]]:
+    """The first few non-empty values of each column."""
+    previews: Dict[str, List[str]] = {c: [] for c in table.columns}
+    for row in table.rows:
+        for column, values in previews.items():
+            if len(values) < limit and row[column].strip():
+                values.append(row[column])
+        if all(len(v) >= limit for v in previews.values()):
+            break
+    return previews
+
+
+def default_path_column(table: Table, list_dir: str, sample_size: int = 20) -> Optional[str]:
+    """The first column in which most sampled non-empty values are existing
+    files, otherwise the first column."""
+    if not table.columns:
+        return None
+    sample = table.rows[:sample_size]
+    for column in table.columns:
+        values = [row[column] for row in sample if row[column].strip()]
+        existing = sum(1 for v in values if os.path.isfile(resolve_path(v, list_dir)))
+        if values and existing * 2 > len(values):
+            return column
+    return table.columns[0]
+
+
+@dataclass
+class FileList:
+    """The files of a list to browse, in list order, with their records."""
+    list_path: str
+    columns: List[str] = field(default_factory=list)
+    path_column: Optional[str] = None
+    paths: List[str] = field(default_factory=list)
+    records: Dict[str, Dict[str, str]] = field(default_factory=dict)
+    row_count: int = 0
+    empty_count: int = 0
+    duplicate_count: int = 0
+    unsupported: List[str] = field(default_factory=list)
+    missing: List[str] = field(default_factory=list)
+    # path_key of a moved file's current path -> the path the list gave it.
+    moved_from: Dict[str, str] = field(default_factory=dict)
+    # The row filter it was built with (only rows whose filter_column equals
+    # filter_value), if any.
+    filter_column: Optional[str] = None
+    filter_value: Optional[str] = None
+
+    @property
+    def has_records(self) -> bool:
+        return bool(self.columns)
+
+    def record_for(self, path: str) -> Optional[Dict[str, str]]:
+        return self.records.get(path_key(path))
+
+    def moved_from_path(self, path: str) -> Optional[str]:
+        """The listed path of a file that has since been moved to path."""
+        return self.moved_from.get(path_key(path))
+
+    def rename_paths(self, moves: Dict[str, str]) -> List[Tuple[str, str]]:
+        """
+        Follow moved files: moves maps path_key(old path) -> new path. Each
+        listed entry found keeps its position and record under the new path.
+        Returns the (old, new) pairs applied.
+        """
+        applied = []
+        for i, old in enumerate(self.paths):
+            old_key = path_key(old)
+            new = moves.get(old_key)
+            if new is None:
+                continue
+            new_key = path_key(new)
+            self.paths[i] = new
+            if old_key in self.records:
+                self.records[new_key] = self.records.pop(old_key)
+            original = self.moved_from.pop(old_key, old)
+            if path_key(original) != new_key:
+                self.moved_from[new_key] = original
+            applied.append((old, new))
+        return applied
+
+    def list_positions(self) -> Dict[str, int]:
+        """path_key -> position in list order."""
+        return {path_key(p): i for i, p in enumerate(self.paths)}
+
+    def summary(self) -> str:
+        return _("{0} rows: {1} files found, {2} missing, {3} duplicates, "
+                 "{4} empty, {5} of an unsupported type").format(
+            self.row_count, len(self.paths), len(self.missing), self.duplicate_count,
+            self.empty_count, len(self.unsupported))
+
+
+def build_file_list(list_path: str, allowed_extensions: Iterable[str],
+                    path_column: Optional[str] = None, table: Optional[Table] = None,
+                    filter_column: Optional[str] = None,
+                    filter_value: Optional[str] = None) -> FileList:
+    """
+    Load a list file into the files to browse. For a CSV/TSV list, paths come
+    from path_column (default: default_path_column) and each file keeps its
+    row; a table already read can be passed to avoid reading it again. With
+    filter_column, only rows whose value there equals filter_value are used.
+    Rows are skipped, and counted, when the path cell is empty, the path
+    repeats an earlier row's file, its type isn't in allowed_extensions, or
+    the file doesn't exist.
+    """
+    list_dir = os.path.dirname(os.path.abspath(list_path))
+    allowed = tuple(e.lower() for e in allowed_extensions)
+    result = FileList(list_path=list_path)
+
+    if is_tabular(list_path):
+        table = table if table is not None else read_table(list_path)
+        column = path_column or default_path_column(table, list_dir)
+        if column not in table.columns:
+            raise FileListError(_("The list file has no column {0}.").format(column))
+        result.columns = list(table.columns)
+        result.path_column = column
+        if filter_column is not None:
+            if filter_column not in table.columns:
+                raise FileListError(_("The list file has no column {0}.").format(filter_column))
+            result.filter_column = filter_column
+            result.filter_value = filter_value
+        rows: List[Tuple[str, Optional[Dict[str, str]]]] = [
+            (row[column], row) for row in table.rows
+            if filter_column is None or row.get(filter_column) == filter_value]
+    else:
+        rows = [(p, None) for p in read_json_list(list_path)]
+
+    seen = set()
+    result.row_count = len(rows)
+    for value, row in rows:
+        if not value.strip():
+            result.empty_count += 1
+            continue
+        path = resolve_path(value, list_dir)
+        key = path_key(path)
+        if key in seen:
+            result.duplicate_count += 1
+            continue
+        seen.add(key)
+        if not path.lower().endswith(allowed):
+            result.unsupported.append(path)
+        elif not os.path.isfile(path):
+            result.missing.append(path)
+        else:
+            result.paths.append(path)
+            if row is not None:
+                result.records[key] = row
+    return result
+
+
+def _natural_key(text: str) -> tuple:
+    return tuple((0, int(part), "") if part.isdigit() else (1, 0, part)
+                 for part in re.split(r"(\d+)", text.casefold()) if part)
+
+
+def _number(value: str) -> Optional[float]:
+    try:
+        number = float(value)
+    except ValueError:
+        return None
+    return number if math.isfinite(number) else None
+
+
+def order_by_column(file_list: FileList, column: str, descending: bool = False) -> List[str]:
+    """
+    The list's paths ordered by a record column. Values compare as numbers
+    when every non-empty value in the column is one, otherwise as text in
+    natural order (img2 before img10). Files with an empty value come last in
+    either direction; ties keep list order.
+    """
+    valued, empty = [], []
+    for path in file_list.paths:
+        record = file_list.record_for(path) or {}
+        value = record.get(column, "").strip()
+        (valued if value else empty).append((path, value))
+    numbers = [_number(v) for _p, v in valued]
+    if all(n is not None for n in numbers):
+        keyed = [(n, p) for n, (p, _v) in zip(numbers, valued)]
+    else:
+        keyed = [(_natural_key(v), p) for p, v in valued]
+    keyed.sort(key=lambda item: item[0], reverse=descending)
+    return [p for _k, p in keyed] + [p for p, _v in empty]
+
+
+@dataclass(frozen=True)
+class RecordField:
+    """One column of a file's record, for display. file_path is set when the
+    value names an existing file (resolved like the list's paths)."""
+    column: str
+    value: str
+    file_path: Optional[str] = None
+
+
+def record_fields(file_list: FileList, path: str) -> List[RecordField]:
+    """The record's columns other than the path column, in list order; empty
+    when path has no record."""
+    record = file_list.record_for(path)
+    if record is None:
+        return []
+    list_dir = os.path.dirname(os.path.abspath(file_list.list_path))
+    fields = []
+    for column in file_list.columns:
+        if column == file_list.path_column:
+            continue
+        value = record.get(column, "")
+        file_path = None
+        if value.strip():
+            candidate = resolve_path(value, list_dir)
+            if os.path.isfile(candidate):
+                file_path = candidate
+        fields.append(RecordField(column, value, file_path))
+    return fields
+
+
+def record_tooltip(file_list: FileList, path: str, max_fields: int = 15,
+                   max_value_chars: int = 120) -> str:
+    """path, then up to max_fields "column: value" lines from its record
+    (values shortened to max_value_chars); just path without a record."""
+    lines = [path]
+    fields = record_fields(file_list, path)
+    for field in fields[:max_fields]:
+        value = " ".join(field.value.split())
+        if len(value) > max_value_chars:
+            value = value[:max_value_chars - 1].rstrip() + "\u2026"
+        lines.append(f"{field.column}: {value}")
+    if len(fields) > max_fields:
+        lines.append("\u2026")
+    return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class ListSort:
+    """How a list is ordered while browsed: list order (column None) or by a
+    record column, either way ascending or descending."""
+    column: Optional[str] = None
+    descending: bool = False
+
+    def describe(self) -> str:
+        if self.column is None:
+            return _("list order")
+        return _("column {0}").format(self.column)
+
+
+def order_paths(file_list: FileList, list_sort: ListSort) -> List[str]:
+    """The list's paths in list_sort's order."""
+    if list_sort.column is None:
+        return list(reversed(file_list.paths)) if list_sort.descending else list(file_list.paths)
+    return order_by_column(file_list, list_sort.column, list_sort.descending)
+
+
+CURRENT_PATH_COLUMN = "current_path"
+
+
+def export_file_list(file_list: FileList, paths: Sequence[str], out_path: str) -> int:
+    """
+    Write paths (the files browsed now, in browsing order) to a CSV: a
+    current_path column, then the list's own columns from each file's record
+    (empty for a file without one). A list column already named current_path
+    keeps its name; the added column gets a numeric suffix. Returns the row count.
+    """
+    current = CURRENT_PATH_COLUMN
+    n = 2
+    while current in file_list.columns:
+        current = f"{CURRENT_PATH_COLUMN} ({n})"
+        n += 1
+    with open(out_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([current] + list(file_list.columns))
+        for path in paths:
+            record = file_list.record_for(path) or {}
+            writer.writerow([path] + [record.get(c, "") for c in file_list.columns])
+    return len(paths)
+
+
+def distinct_values(table: Table, column: str) -> List[Tuple[str, int]]:
+    """A column's distinct values with their row counts, most rows first."""
+    counts: Dict[str, int] = {}
+    for row in table.rows:
+        counts[row[column]] = counts.get(row[column], 0) + 1
+    return sorted(counts.items(), key=lambda item: (-item[1], _natural_key(item[0])))

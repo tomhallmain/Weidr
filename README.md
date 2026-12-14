@@ -89,7 +89,7 @@ The UI can be used as a media file browser. The following features are available
     <li>Revert and modify historical file action changes</li>
     <li>Quickly find directories via recent directory picker window</li>
     <li>Stores session info about seen directories (useful for directories with many media files)</li>
-    <li>Can be set up to run on user-defined list of files in place of a directory</li>
+    <li>Browse a list of files from a CSV, TSV or JSON file in place of a directory, with each file's row shown in the media details window (see <a href="#file-lists">File Lists</a>)</li>
     <li><a href="https://github.com/tomhallmain/Teikr" target="_blank">Teikr</a> integration for image generation</li>
     <li><a href="https://github.com/tomhallmain/refacdir" target="_blank">refacdir</a> intgration for file operations</li>
     <li>Find related images and prompts from embedded Stable Diffusion workflows</li>
@@ -124,6 +124,22 @@ You can mark any media file (image, video, etc.) as a favorite and access all fa
 ### Directory Notes
 
 The Directory Notes feature allows you to maintain persistent notes and marked files for individual directories. You can add notes to specific files, mark files for later reference, and export or import your notes and marked files as text or JSON files. This is separate from the runtime marked files used for moving files, making it useful for long-term organization and documentation of your media collections.
+
+### File Lists
+
+A window can browse a list of files, wherever they are, in place of a directory: for example a CSV of a model's misclassified images. Open the Recent Directories window and choose **File List…** to see what the window is browsing and to turn list mode on or off.
+
+- **List file**: a CSV or TSV whose first row is the header, or a JSON array of paths. Relative paths are taken from the list file's folder. Recently used lists are offered again.
+- **Path column**: for a CSV/TSV, the column holding the paths to browse, shown with sample values. The first column whose values are mostly existing files is chosen by default.
+- **Only rows where**: optionally browse only the rows with one value in a column, e.g. `true_label = cat`; each value shows how many rows have it.
+- **Sort**: list order, or any column (numbers compare as numbers, text in natural order), ascending or descending. While the list is open, the same choices appear in the sidebar's sort menu after the usual sorts.
+- **Open in**: this window or a new one. A window keeps its directory for everything but browsing; turning list mode off, or choosing a directory, returns to it.
+
+The dialog reports how many rows were found, missing (the missing paths can be copied), duplicated, empty or of an unsupported type. The path column, sort and filter are remembered for each list file and header row.
+
+For a file from a CSV/TSV list, the media details window shows its row: every column with its value, and buttons to copy, open, or open the folder of values that are existing files. Moving marked files (and undoing the move) keeps them in the list with their row, and the details note where a moved file was listed. **Export list…** writes the files currently browsed to a new CSV: a `current_path` column followed by the list's columns. The list file itself is never modified.
+
+In the thumbnail grid, hovering over a file shows its row. Lists open when Weidr closes are reopened at the next start, with their path column, filter and sort; a file moved while the list was open comes back as missing, since the list file still names its old path (export the list to keep the new paths).
 
 ---
 

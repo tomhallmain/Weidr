@@ -6,8 +6,10 @@ from random import choice, randint, shuffle
 import re
 import threading
 from time import sleep
-from typing import Dict, List, Optional, Tuple
+from contextlib import contextmanager
+from typing import Dict, Iterable, List, Optional, Tuple
 
+from files.file_list_source import FileList, ListSort, order_paths, path_key
 from files.sortable_file import SortableFile
 from utils.config import config
 from utils.constants import Sort, SortBy, Direction
@@ -69,6 +71,31 @@ def count_matching_files(directory: str, recursive: bool = False) -> int:
 
 class FileBrowser:
     have_confirmed_directories: List[str] = []
+    # Files a move just relocated, path_key(old) -> new path; set only for the
+    # refresh that follows a marks move or its undo (noting_moves).
+    _noted_moves: Dict[str, str] = {}
+
+    @classmethod
+    @contextmanager
+    def noting_moves(cls, pairs: Iterable[Tuple[str, str]]):
+        """
+        While active, a refresh of a browser with a list opened by
+        enable_file_list() follows these (old, new) moves: the entry keeps its
+        place and record under the new path instead of leaving the list.
+
+        Only moves that set this are followed: marks transfers and their undo
+        (MarkedFiles) and renaming a marked file. A file moved any other way
+        (classifier actions, file action sets, directory operations) leaves the
+        list like a deleted one. Only the browser refreshed while the note is set
+        follows the move; other windows showing the same list don't. Lists set
+        any other way (enable_explicit_file_list, the JSON config list) drop
+        moved files.
+        """
+        cls._noted_moves = {path_key(old): new for old, new in pairs}
+        try:
+            yield
+        finally:
+            cls._noted_moves = {}
 
     def __init__(self, directory: str = ".", recursive: bool = False,
                  filter: Optional[str] = None, sort_by: SortBy = SortBy.NAME,
@@ -103,6 +130,13 @@ class FileBrowser:
         )
         # The list set by enable_explicit_file_list(); read in place of the JSON file.
         self._explicit_files: Optional[List[str]] = None
+        # A list opened with enable_file_list() (the File List dialog), with its
+        # records and its own sort. None for directory browsing and for lists
+        # set any other way; everything that depends on it checks it first.
+        self._file_list: Optional[FileList] = None
+        self._list_sort: Optional[ListSort] = None
+        # Browsing state from before enable_file_list(), restored on leaving.
+        self._pre_list_state: Optional[dict] = None
         self._preferred_initial_file: Optional[str] = None
         self.is_incremental_loading = False
         self._incremental_thread: Optional[threading.Thread] = None
@@ -180,6 +214,8 @@ class FileBrowser:
 
     def refresh(self, refresh_cursor: bool = True, file_check: bool = False,
                 removed_files: List[str] = [], direction: Direction = Direction.FORWARD) -> List[str]:
+        if self._file_list is not None and FileBrowser._noted_moves:
+            self._follow_noted_moves()
         if self.use_file_paths_json:
             self.update_json_for_removed_files(removed_files)
         if refresh_cursor:
@@ -226,6 +262,7 @@ class FileBrowser:
         return files
 
     def set_directory(self, directory: str) -> List[str]:
+        self._leave_file_list(recompute_incremental=False)
         self.directory = directory
         self._update_drive_characteristics()
         self.checking_files = True
@@ -239,6 +276,7 @@ class FileBrowser:
     def set_directory_with_preferred_file(
         self, directory: str, preferred_file: Optional[str] = None
     ) -> List[str]:
+        self._leave_file_list(recompute_incremental=False)
         self.directory = directory
         self._update_drive_characteristics()
         self.checking_files = True
@@ -253,6 +291,9 @@ class FileBrowser:
         return self.sort_by
 
     def set_sort_by(self, sort_by: SortBy) -> List[str]:
+        # A file attribute sort, or its direction (set_sort), replaces an open
+        # list's sort; set_list_sort changes the list sort.
+        self._list_sort = None
         self.sort_by = sort_by
         if self.sort_by == SortBy.RANDOMIZE:
             self.sort = Sort.RANDOM
@@ -260,6 +301,7 @@ class FileBrowser:
         return self.get_files()
 
     def set_sort(self, sort: Sort) -> List[str]:
+        self._list_sort = None
         self.sort = sort
         return self.get_files()
 
@@ -329,6 +371,15 @@ class FileBrowser:
             logger.error("Failed to load file paths JSON from %s: %s", self.file_paths_json_path, e)
             raise
 
+    def _follow_noted_moves(self) -> None:
+        """Rename the open list's entries for files moved to an existing new path."""
+        moves = {k: new for k, new in FileBrowser._noted_moves.items() if os.path.isfile(new)}
+        applied = self._file_list.rename_paths(moves)
+        if not applied or self._explicit_files is None:
+            return
+        renamed = {path_key(old): new for old, new in applied}
+        self._explicit_files = [renamed.get(path_key(f), f) for f in self._explicit_files]
+
     def update_json_for_removed_files(self, removed_file_paths: List[str] = []) -> None:
         if len(removed_file_paths) == 0:
             return
@@ -374,8 +425,85 @@ class FileBrowser:
         self._incremental_refresh_armed = self._use_incremental_on_full_refresh
         return self.refresh()
 
+    @property
+    def file_list(self) -> Optional[FileList]:
+        """The list opened with enable_file_list(), if one is open."""
+        return self._file_list
+
+    @property
+    def list_sort(self) -> Optional[ListSort]:
+        """The open list's sort; None when sort_by orders the list instead."""
+        return self._list_sort
+
+    def enable_file_list(self, file_list: FileList,
+                         list_sort: Optional[ListSort] = ListSort()) -> List[str]:
+        """
+        Browse a loaded FileList (the File List dialog's lists), keeping its
+        records. list_sort orders the files (default: list order); None sorts
+        them by sort_by like any other files. Replacing an open list keeps the
+        state saved when the first one opened, so leaving returns to that.
+        """
+        if self._file_list is None:
+            self._pre_list_state = {
+                "use_file_paths_json": self.use_file_paths_json,
+                "explicit_files": (None if self._explicit_files is None
+                                   else list(self._explicit_files)),
+                "current_file": self.current_file(),
+            }
+        self._file_list = file_list
+        self._list_sort = list_sort
+        return self.enable_explicit_file_list(file_list.paths)
+
+    def disable_file_list(self) -> List[str]:
+        """
+        Leave a list opened with enable_file_list(): browse as before it
+        opened, at the file that was current then if it's still there. Does
+        nothing for lists set any other way.
+        """
+        if self._file_list is None:
+            return self.get_files()
+        previous_file = (self._pre_list_state or {}).get("current_file")
+        self._leave_file_list()
+        files = self.refresh()
+        if previous_file in files:
+            self.go_to_file(previous_file)
+        return files
+
+    def _leave_file_list(self, recompute_incremental: bool = True) -> None:
+        """Restore the state saved by enable_file_list(), without refreshing."""
+        if self._file_list is None:
+            return
+        state = self._pre_list_state or {}
+        self.use_file_paths_json = state.get("use_file_paths_json", config.use_file_paths_json)
+        self._explicit_files = state.get("explicit_files")
+        self._file_list = None
+        self._list_sort = None
+        self._pre_list_state = None
+        self._files_cache = {}
+        self.checking_files = True
+        if recompute_incremental:
+            self._recompute_incremental_decision()
+            self._incremental_refresh_armed = self._use_incremental_on_full_refresh
+
+    def set_list_sort(self, list_sort: Optional[ListSort]) -> List[str]:
+        """Change the open list's sort (None: sort by sort_by)."""
+        if self._file_list is None:
+            return self.get_files()
+        self._list_sort = list_sort
+        return self.refresh()
+
+    def record_for(self, path: str) -> Optional[Dict[str, str]]:
+        """The open list's record for path, if it has one."""
+        if self._file_list is None:
+            return None
+        return self._file_list.record_for(path)
+
     def get_index_details(self):
         files = self.get_files()
+        if self._file_list is not None and self._list_sort is not None:
+            direction = Sort.DESC if self._list_sort.descending else Sort.ASC
+            return _("FILE_BROWSER_INDEX_DETAILS").format(
+                self.file_cursor+1, len(files), self._list_sort.describe(), direction.get_text())
         return _("FILE_BROWSER_INDEX_DETAILS").format(self.file_cursor+1, len(files), self.sort_by.get_text(), self.sort.get_text())
 
     def go_to_file(self, filepath: str) -> None:
@@ -1080,7 +1208,9 @@ class FileBrowser:
         return files
 
     def get_sorted_files(self, sortable_files: List[SortableFile], return_sortable_files: bool = False):
-        if self.sort == Sort.RANDOM:
+        if self._file_list is not None and self._list_sort is not None:
+            sortable_files = self._sorted_by_list(sortable_files)
+        elif self.sort == Sort.RANDOM:
             sortable_files = list(sortable_files)
             shuffle(sortable_files)  # TODO technically should be caching the random sort state somehow
         else:
@@ -1134,6 +1264,26 @@ class FileBrowser:
             # Extract the file path only
             filepaths = [sf.full_file_path for sf in sortable_files]
             return filepaths
+
+    def _sorted_by_list(self, sortable_files: List[SortableFile]) -> List[SortableFile]:
+        """sortable_files in the open list's sort order. Files gathered from
+        the list carry the list's own path strings; path_key covers any other
+        form, and a file not in the list goes last."""
+        order = order_paths(self._file_list, self._list_sort)
+        positions = {p: i for i, p in enumerate(order)}
+        key_positions = None
+        end = len(order)
+
+        def position(sf: SortableFile) -> int:
+            nonlocal key_positions
+            found = positions.get(sf.full_file_path)
+            if found is not None:
+                return found
+            if key_positions is None:
+                key_positions = {path_key(p): i for i, p in enumerate(order)}
+            return key_positions.get(path_key(sf.full_file_path), end)
+
+        return sorted(sortable_files, key=position)
 
     def _gather_files(self, files: Optional[List[str]] = None) -> None:
         allowed_extensions = config.file_types

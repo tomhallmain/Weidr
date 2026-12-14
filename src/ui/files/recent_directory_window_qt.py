@@ -82,6 +82,7 @@ class RecentDirectoryWindow(DirectoryPickerDialog):
     ) -> None:
         self._is_gui = is_gui
         self._app_actions = app_actions
+        self._app_master = app_master
         # base_dir is None when the window has no directory loaded yet.
         self._base_dir = os.path.normpath(base_dir) if base_dir else "."
         self._run_compare_media = run_compare_media
@@ -149,6 +150,26 @@ class RecentDirectoryWindow(DirectoryPickerDialog):
             )
 
         RecentDirectories.last_set_directory = _dir
+
+    def _sets_this_windows_directory(self) -> bool:
+        """True when opened to set app_master's own directory (not to pick
+        one for a callback or a new window)."""
+        return self._downstream_callback is None and self._run_compare_media is None
+
+    def _add_extra_action_buttons(self, layout: QHBoxLayout) -> None:
+        if not self._sets_this_windows_directory():
+            return
+        file_list_btn = QPushButton(_("File List…"))
+        file_list_btn.setFocusPolicy(Qt.NoFocus)
+        file_list_btn.clicked.connect(self._open_file_list_dialog)
+        layout.addWidget(file_list_btn)
+
+    def _open_file_list_dialog(self) -> None:
+        from ui.files.file_list_dialog_qt import FileListDialog
+
+        app_window = self._app_master
+        self.close()
+        FileListDialog(app_window, app_window).exec()
 
     def _add_directory(self, directory: str) -> None:
         RecentDirectories.set_recent_directory(os.path.normpath(directory))

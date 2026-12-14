@@ -127,7 +127,9 @@ The Directory Notes feature allows you to maintain persistent notes and marked f
 
 ### File Lists
 
-A window can browse a list of files, wherever they are, in place of a directory: for example a CSV of a model's misclassified images. Open the Recent Directories window and choose **File List…** to see what the window is browsing and to turn list mode on or off.
+A window can browse a list of files, wherever they are, in place of a directory: for example a CSV of a model's misclassified images. Open the Recent Directories window and choose **File List…** to see what the window is browsing and to turn list mode on or off. The same button in the picker for a new window opens a list in a new window.
+
+Each list opened from the dialog is saved with its path column, filter and sort (the 20 most recent). They appear under **Saved file lists** at the bottom of the Recent Directories window, where **Open** reopens one as it was set up, in this window or, from the new-window picker, in a new one.
 
 - **List file**: a CSV or TSV whose first row is the header, or a JSON array of paths. Relative paths are taken from the list file's folder. Recently used lists are offered again.
 - **Path column**: for a CSV/TSV, the column holding the paths to browse, shown with sample values. The first column whose values are mostly existing files is chosen by default.

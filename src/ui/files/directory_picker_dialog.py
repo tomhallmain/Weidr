@@ -8,6 +8,7 @@ Provides:
   - Up / Down arrow rolling of the list
   - Browse-for-directory button
   - Clear-all button
+  - Optional "Saved file lists" section below the directories
   - Escape / Return keybindings
   - Automatic geometry sizing
 
@@ -30,6 +31,8 @@ from PySide6.QtWidgets import (
 
 from lib.fast_directory_picker_qt import get_existing_directory
 from lib.multi_display_qt import SmartDialog
+from lib.qt_alert import qt_alert
+from files.file_list_settings import describe_setup
 from ui.app_style import AppStyle
 from utils.translations import _
 
@@ -79,6 +82,9 @@ class DirectoryPickerDialog(SmartDialog):
         ``_title``       -- window title (default: "Select Directory")
         ``_browse_title`` -- file-dialog title
         ``_extra_action_buttons`` -- add more buttons to the action bar
+        ``_get_saved_lists`` and the other saved-list hooks -- offer saved
+            file list setups (``files.file_list_settings.list_state`` entries)
+            in a section that is hidden while there are none
     """
 
     # ------------------------------------------------------------------
@@ -108,6 +114,7 @@ class DirectoryPickerDialog(SmartDialog):
 
         self._filter_text = ""
         self._filtered_dirs: list[str] = list(self._get_all_directories())
+        self._filtered_lists: list[dict] = list(self._get_saved_lists())
 
         # --- layout ---
         outer = QVBoxLayout(self)
@@ -166,6 +173,8 @@ class DirectoryPickerDialog(SmartDialog):
         outer.addWidget(scroll, 1)
 
         self._build_rows()
+        outer.addWidget(self._build_lists_section())
+        self._build_list_rows()
 
         # Keybindings
         QShortcut(QKeySequence(Qt.Key_Escape), self).activated.connect(self.close)
@@ -219,6 +228,20 @@ class DirectoryPickerDialog(SmartDialog):
         """Override when the popup should use a different directory source."""
         return list(self._get_all_directories())
 
+    def _get_saved_lists(self) -> list[dict]:
+        """Saved file list setups to offer, newest first; none by default."""
+        return []
+
+    def _on_saved_list_selected(self, state: dict) -> bool:
+        """Open a saved list setup; True when it opened."""
+        return False
+
+    def _remove_saved_list(self, state: dict) -> None:
+        """Remove one saved list setup."""
+
+    def _clear_saved_lists(self) -> None:
+        """Remove every saved list setup."""
+
     # ------------------------------------------------------------------
     # Row building
     # ------------------------------------------------------------------
@@ -254,6 +277,69 @@ class DirectoryPickerDialog(SmartDialog):
     def _rebuild(self) -> None:
         self._clear_rows()
         self._build_rows()
+
+    def _build_lists_section(self) -> QWidget:
+        self._lists_section = QWidget()
+        layout = QVBoxLayout(self._lists_section)
+        layout.setContentsMargins(0, 6, 0, 0)
+
+        header = QHBoxLayout()
+        title = QLabel(_("Saved file lists"))
+        title.setStyleSheet(f"color: {AppStyle.FG_COLOR}; font-weight: bold;")
+        header.addWidget(title)
+        header.addStretch()
+        clear_lists_btn = QPushButton(_("Clear lists"))
+        clear_lists_btn.setFocusPolicy(Qt.NoFocus)
+        clear_lists_btn.clicked.connect(self._on_clear_lists_clicked)
+        header.addWidget(clear_lists_btn)
+        layout.addLayout(header)
+
+        lists_scroll = QScrollArea()
+        lists_scroll.setWidgetResizable(True)
+        lists_scroll.setFocusPolicy(Qt.NoFocus)
+        lists_scroll.setMaximumHeight(200)
+        lists_scroll.setStyleSheet(
+            f"QScrollArea {{ background: {AppStyle.BG_COLOR}; border: none; }}"
+        )
+        self._lists_viewport = QWidget()
+        self._lists_viewport.setFocusPolicy(Qt.NoFocus)
+        self._lists_viewport.setStyleSheet(f"background: {AppStyle.BG_COLOR};")
+        self._lists_grid = QGridLayout(self._lists_viewport)
+        self._lists_grid.setAlignment(Qt.AlignTop)
+        self._lists_grid.setColumnStretch(0, 8)
+        self._lists_grid.setColumnStretch(1, 1)
+        self._lists_grid.setColumnStretch(2, 1)
+        lists_scroll.setWidget(self._lists_viewport)
+        layout.addWidget(lists_scroll)
+        return self._lists_section
+
+    def _build_list_rows(self) -> None:
+        while self._lists_grid.count():
+            w = self._lists_grid.takeAt(0).widget()
+            if w is not None:
+                w.deleteLater()
+        for i, state in enumerate(self._filtered_lists):
+            lbl = QLabel(describe_setup(state))
+            lbl.setToolTip(state["list_path"])
+            lbl.setStyleSheet(
+                f"color: {AppStyle.FG_COLOR}; background: {AppStyle.BG_COLOR};"
+            )
+            self._lists_grid.addWidget(lbl, i, 0, Qt.AlignLeft | Qt.AlignVCenter)
+
+            open_btn = QPushButton(_("Open"))
+            open_btn.setFocusPolicy(Qt.NoFocus)
+            open_btn.clicked.connect(
+                lambda _c=False, s=state: self._open_saved_list_and_close(s)
+            )
+            self._lists_grid.addWidget(open_btn, i, 1)
+
+            remove_btn = QPushButton(_("Clear"))
+            remove_btn.setFocusPolicy(Qt.NoFocus)
+            remove_btn.clicked.connect(
+                lambda _c=False, s=state: self._remove_saved_list_and_refresh(s)
+            )
+            self._lists_grid.addWidget(remove_btn, i, 2)
+        self._lists_section.setVisible(bool(self._filtered_lists))
 
     # ------------------------------------------------------------------
     # Filter-by-typing (4-pass ranked matching, shared by both windows)
@@ -297,8 +383,11 @@ class DirectoryPickerDialog(SmartDialog):
     def _apply_filter(self) -> None:
         all_dirs = self._get_all_directories()
 
+        all_lists = self._get_saved_lists()
+
         if not self._filter_text.strip():
             self._filtered_dirs = list(all_dirs)
+            self._filtered_lists = list(all_lists)
             self._filter_label.setVisible(False)
         else:
             ft = self._filter_text.lower()
@@ -326,10 +415,15 @@ class DirectoryPickerDialog(SmartDialog):
                         result.append(d)
 
             self._filtered_dirs = result
+            self._filtered_lists = [
+                s for s in all_lists
+                if ft in os.path.basename(s["list_path"]).lower()
+            ]
             self._filter_label.setText(_("Filter: ") + self._filter_text)
             self._filter_label.setVisible(True)
 
         self._rebuild()
+        self._build_list_rows()
 
     # ------------------------------------------------------------------
     # Actions
@@ -341,6 +435,32 @@ class DirectoryPickerDialog(SmartDialog):
     def _on_return(self) -> None:
         if self._filtered_dirs:
             self._select_and_close(self._filtered_dirs[0])
+        elif self._filtered_lists:
+            self._open_saved_list_and_close(self._filtered_lists[0])
+
+    def _open_saved_list_and_close(self, state: dict) -> None:
+        if self._on_saved_list_selected(state):
+            self.close()
+
+    def _remove_saved_list_and_refresh(self, state: dict) -> None:
+        self._remove_saved_list(state)
+        self._apply_filter()
+
+    def _on_clear_lists_clicked(self) -> None:
+        count = len(self._get_saved_lists())
+        if count == 0:
+            return
+        confirmed = qt_alert(
+            self,
+            _("Clear All Saved File Lists?"),
+            _("Remove all {0} saved file lists? This cannot be undone.").format(count),
+            kind="askyesno",
+            default_no=True,
+        )
+        if not confirmed:
+            return
+        self._clear_saved_lists()
+        self._apply_filter()
 
     def _remove_and_refresh(self, directory: str) -> None:
         self._remove_directory(directory)
@@ -360,6 +480,8 @@ class DirectoryPickerDialog(SmartDialog):
             self._filter_text = ""
             self._filter_label.setVisible(False)
             self._rebuild()
+            self._filtered_lists = list(self._get_saved_lists())
+            self._build_list_rows()
 
     def _add_dirs_from_parent(self) -> None:
         parent_dir = get_existing_directory(
@@ -385,13 +507,29 @@ class DirectoryPickerDialog(SmartDialog):
         self._filter_text = ""
         self._filter_label.setVisible(False)
         self._rebuild()
+        self._filtered_lists = list(self._get_saved_lists())
+        self._build_list_rows()
 
     def _on_clear_clicked(self) -> None:
+        count = len(self._get_all_directories())
+        if count == 0:
+            return
+        confirmed = qt_alert(
+            self,
+            _("Clear All Directories?"),
+            _("Remove all {0} directories from this list? This cannot be undone.").format(count),
+            kind="askyesno",
+            default_no=True,
+        )
+        if not confirmed:
+            return
         self._clear_directories()
         self._filtered_dirs = []
         self._filter_text = ""
         self._filter_label.setVisible(False)
         self._rebuild()
+        self._filtered_lists = list(self._get_saved_lists())
+        self._build_list_rows()
 
     @staticmethod
     def _used_initial_letters(directories: list[str]) -> set[str]:

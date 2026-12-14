@@ -697,7 +697,14 @@ class SidebarPanel(QWidget):
 
     def update_base_dir_display(self, base_dir: str) -> None:
         """Update the base directory entry widget."""
+        self.set_base_dir_box.setPlaceholderText(_("Enter base directory..."))
         self.set_base_dir_box.setText(base_dir)
+
+    def show_list_in_base_dir_display(self, list_name: str) -> None:
+        """While a list is browsed: an empty entry naming the list, so Enter
+        opens the directory picker and typing a directory leaves the list."""
+        self.set_base_dir_box.setText("")
+        self.set_base_dir_box.setPlaceholderText(_("Browsing list {0}").format(list_name))
 
     def update_current_media_label(self, text: str) -> None:
         """Update the current media name label: relative folder, filename and any

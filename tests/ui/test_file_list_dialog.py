@@ -6,8 +6,9 @@ from __future__ import annotations
 import os
 
 import pytest
-from PySide6.QtWidgets import QDialog, QPushButton
+from PySide6.QtWidgets import QDialog, QLabel, QPushButton
 
+from files.file_list_settings import describe_setup, list_state, save_setup, saved_setups
 from files.file_list_source import ListSort, build_file_list
 from tests.ui.app_window_fixtures import _teardown_app_window, make_png
 from ui.app_window.window_manager import WindowManager
@@ -58,8 +59,34 @@ class TestRecentDirectoriesButton:
         qtbot.addWidget(picker)
         assert _("File List…") in _button_texts(picker)
 
+    def test_shown_when_picking_a_new_windows_directory(self, window_with_dir, qtbot):
+        win, media_dir = window_with_dir
+        picker = RecentDirectoryWindow(win, True, win.app_actions, base_dir=media_dir,
+                                       run_compare_media="")
+        qtbot.addWidget(picker)
+        assert _("File List…") in _button_texts(picker)
+
+    @pytest.mark.parametrize("kwargs, new_window_only", [
+        ({}, False),
+        ({"run_compare_media": ""}, True),
+    ])
+    def test_opens_the_dialog_for_the_pickers_target(
+        self, window_with_dir, qtbot, monkeypatch, kwargs, new_window_only
+    ):
+        win, media_dir = window_with_dir
+        opened = []
+        monkeypatch.setattr(FileListDialog, "exec", lambda self: opened.append(self) or 0)
+        picker = RecentDirectoryWindow(win, True, win.app_actions, base_dir=media_dir, **kwargs)
+        qtbot.addWidget(picker)
+
+        picker._open_file_list_dialog()
+
+        assert len(opened) == 1
+        qtbot.addWidget(opened[0])
+        assert opened[0]._new_window_only is new_window_only
+
     @pytest.mark.parametrize("kwargs", [
-        {"run_compare_media": ""},
+        {"run_compare_media": "query.png"},
         {"extra_callback_args": (lambda **kw: None, [])},
     ])
     def test_hidden_for_other_pickers(self, window_with_dir, qtbot, kwargs):
@@ -213,6 +240,293 @@ class TestOpenInNewWindow:
             assert win.get_base_dir() == media_dir
         finally:
             _teardown_app_window(new_window)
+
+
+class TestNewWindowOnly:
+    def _dialog(self, win, qtbot) -> FileListDialog:
+        dialog = FileListDialog(win, win, new_window_only=True)
+        qtbot.addWidget(dialog)
+        return dialog
+
+    def test_list_mode_and_new_window_are_fixed(self, window_with_dir, qtbot):
+        win, _media_dir = window_with_dir
+        dialog = self._dialog(win, qtbot)
+
+        assert dialog._mode_check.isChecked() and not dialog._mode_check.isEnabled()
+        assert dialog._new_window_radio.isChecked()
+        assert not dialog._new_window_radio.isEnabled()
+        assert not dialog._this_window_radio.isEnabled()
+        assert dialog._state_label.isHidden()
+        assert dialog._export_btn.isHidden()
+
+    def test_starts_empty_when_this_window_browses_a_list(self, window_with_dir, listed, qtbot):
+        win, _media_dir = window_with_dir
+        win.open_file_list(build_file_list(listed["csv"], config.file_types))
+
+        dialog = self._dialog(win, qtbot)
+
+        assert dialog._draft.file_list is None
+        assert dialog._file_combo.currentText() == ""
+
+    def test_apply_opens_a_new_window_and_leaves_this_one(self, window_with_dir, listed, qtbot):
+        win, media_dir = window_with_dir
+        dialog = self._dialog(win, qtbot)
+        dialog._file_combo.setEditText(listed["csv"])
+        dialog._load_file()
+
+        ids_before = set(WindowManager._secondary_toplevels.keys())
+        dialog._apply()
+        new_ids = set(WindowManager._secondary_toplevels.keys()) - ids_before
+
+        assert len(new_ids) == 1
+        new_window = WindowManager._secondary_toplevels[new_ids.pop()]
+        try:
+            qtbot.waitUntil(lambda: new_window.file_browser.file_list is not None, timeout=2000)
+            assert new_window.file_browser.get_files() == [listed["z"], listed["y"]]
+            assert win.file_browser.file_list is None
+            assert win.get_base_dir() == media_dir
+        finally:
+            _teardown_app_window(new_window)
+
+
+class TestSavedListsInPicker:
+    @pytest.fixture
+    def saved(self, listed):
+        state = list_state(build_file_list(listed["csv"], config.file_types), ListSort())
+        save_setup(state)
+        return state
+
+    def _picker(self, win, qtbot, **kwargs) -> RecentDirectoryWindow:
+        picker = RecentDirectoryWindow(win, True, win.app_actions,
+                                       base_dir=win.get_base_dir(), **kwargs)
+        qtbot.addWidget(picker)
+        return picker
+
+    def test_hidden_without_saved_lists(self, window_with_dir, qtbot):
+        win, _media_dir = window_with_dir
+        assert self._picker(win, qtbot)._lists_section.isHidden()
+
+    def test_shown_with_a_saved_list(self, window_with_dir, saved, qtbot):
+        win, _media_dir = window_with_dir
+        picker = self._picker(win, qtbot)
+        assert not picker._lists_section.isHidden()
+        assert picker._filtered_lists == [saved]
+        assert describe_setup(saved) in [lbl.text() for lbl in
+                                         picker._lists_viewport.findChildren(QLabel)]
+
+    @pytest.mark.parametrize("kwargs", [
+        {"run_compare_media": "query.png"},
+        {"extra_callback_args": (lambda **kw: None, [])},
+    ])
+    def test_not_offered_to_pickers_that_need_a_directory(
+        self, window_with_dir, saved, qtbot, kwargs
+    ):
+        win, _media_dir = window_with_dir
+        assert self._picker(win, qtbot, **kwargs)._lists_section.isHidden()
+
+    def test_a_filter_with_no_matching_list_hides_the_section(
+        self, window_with_dir, saved, qtbot
+    ):
+        win, _media_dir = window_with_dir
+        picker = self._picker(win, qtbot)
+        picker._filter_text = "nomatch"
+        picker._apply_filter()
+        assert picker._lists_section.isHidden()
+        picker._filter_text = "lis"
+        picker._apply_filter()
+        assert picker._filtered_lists == [saved]
+
+    def test_opens_in_this_window(self, window_with_dir, listed, saved, qtbot):
+        win, media_dir = window_with_dir
+        picker = self._picker(win, qtbot)
+
+        picker._open_saved_list_and_close(saved)
+
+        assert win.file_browser.get_files() == [listed["z"], listed["y"]]
+        assert win.get_base_dir() == media_dir
+
+    def test_opens_in_a_new_window_from_the_new_window_picker(
+        self, window_with_dir, listed, saved, qtbot
+    ):
+        win, media_dir = window_with_dir
+        picker = self._picker(win, qtbot, run_compare_media="")
+
+        ids_before = set(WindowManager._secondary_toplevels.keys())
+        picker._open_saved_list_and_close(saved)
+        new_ids = set(WindowManager._secondary_toplevels.keys()) - ids_before
+
+        assert len(new_ids) == 1
+        new_window = WindowManager._secondary_toplevels[new_ids.pop()]
+        try:
+            qtbot.waitUntil(lambda: new_window.file_browser.file_list is not None, timeout=2000)
+            assert new_window.file_browser.get_files() == [listed["z"], listed["y"]]
+            assert win.file_browser.file_list is None
+            assert win.get_base_dir() == media_dir
+        finally:
+            _teardown_app_window(new_window)
+
+    def test_a_list_that_no_longer_loads_is_reported_and_kept(
+        self, window_with_dir, listed, saved, qtbot, monkeypatch
+    ):
+        win, _media_dir = window_with_dir
+        toasts = []
+        monkeypatch.setattr(win.app_actions, "toast", lambda msg, *a, **k: toasts.append(msg))
+        picker = self._picker(win, qtbot)
+        os.remove(listed["csv"])
+
+        # False keeps the picker open.
+        assert picker._on_saved_list_selected(saved) is False
+
+        assert toasts == [_("Could not open the file list {0}.").format(saved["list_path"])]
+        assert win.file_browser.file_list is None
+        assert saved_setups() == [saved]
+
+    def test_remove_one(self, window_with_dir, saved, qtbot):
+        win, _media_dir = window_with_dir
+        picker = self._picker(win, qtbot)
+        picker._remove_saved_list_and_refresh(saved)
+        assert saved_setups() == []
+        assert picker._lists_section.isHidden()
+
+    @pytest.mark.parametrize("answer", [False, True])
+    def test_clear_all_asks_first(self, window_with_dir, saved, qtbot, monkeypatch, answer):
+        win, _media_dir = window_with_dir
+        calls = []
+        monkeypatch.setattr("ui.files.directory_picker_dialog.qt_alert",
+                            lambda *a, **kw: calls.append(kw) or answer)
+        picker = self._picker(win, qtbot)
+        clear_btn, = [b for b in picker.findChildren(QPushButton)
+                      if b.text() == _("Clear lists")]
+
+        clear_btn.click()
+
+        assert len(calls) == 1 and calls[0]["default_no"] is True
+        assert saved_setups() == ([] if answer else [saved])
+        assert picker._lists_section.isHidden() is answer
+
+    def test_applying_the_dialog_saves_the_setup(self, window_with_dir, listed, qtbot):
+        win, _media_dir = window_with_dir
+        dialog = _dialog(win, qtbot)
+        _choose(dialog, listed["csv"])
+        dialog._apply()
+
+        assert self._picker(win, qtbot)._filtered_lists == [
+            list_state(win.file_browser.file_list, win.file_browser.list_sort)]
+
+
+class TestListModeScope:
+    """A list opened in a window with a directory: the directory stays the
+    window's base_dir, but rules scoped to it must not reach the list's files,
+    and the title and base directory entry name the list."""
+
+    def test_directory_move_rule_does_not_move_list_files_while_browsing(
+        self, window_with_dir, listed, tmp_path, qtbot, monkeypatch
+    ):
+        """A window opened on a directory with a profile-scoped MOVE
+        prevalidation, then given a list of files from elsewhere: browsing the
+        list must not move them. The classifier match and the move itself are
+        stubbed; scope gating, the prevalidation and navigation are real."""
+        from compare.classifier_action import Prevalidation
+        from compare.classifier_actions_manager import ClassifierActionsManager
+        from compare.classifier_pipeline import ClassifierPipelines
+        from compare.lookahead import Lookahead
+        from files.directory_profile import DirectoryProfile
+        from lib.file_invalidation_cache import invalidate_policy_caches
+        from utils.constants import ClassifierActionType
+
+        win, media_dir = window_with_dir
+        target_dir = tmp_path / "sorted"
+        target_dir.mkdir()
+
+        move_rule = Prevalidation(name="Move from profiled dir", action=ClassifierActionType.MOVE,
+                                  action_modifier=str(target_dir), use_embedding=False)
+        move_rule.profile_name = "Profiled"
+        move_rule.profile = DirectoryProfile(name="Profiled", directories=[media_dir])
+
+        monkeypatch.setattr(Prevalidation, "_evaluate_image_path_match_for_mode",
+                            lambda self, image_path, lookahead_eval_cache=None: (True, None))
+        moved = []
+        monkeypatch.setattr(
+            Prevalidation, "run_action",
+            lambda self, image_path, callbacks, base_directory=None, resolved_category=None: (
+                moved.append(image_path) or self.action),
+        )
+        monkeypatch.setattr(ClassifierActionsManager, "_prevalidations_initialized", True)
+        monkeypatch.setattr(ClassifierActionsManager, "prevalidations", [move_rule])
+        monkeypatch.setattr(ClassifierActionsManager, "directories_to_exclude", [])
+        monkeypatch.setattr(ClassifierActionsManager, "user_prevalidation_overrides", set())
+        monkeypatch.setattr(ClassifierActionsManager, "prevalidated_cache", {})
+        monkeypatch.setattr(Lookahead, "lookaheads", [])
+        monkeypatch.setattr(ClassifierPipelines, "get_prevalidation_pipelines",
+                            staticmethod(lambda: []))
+        invalidate_policy_caches()
+        win.compare_manager.set_prevalidations_running(True)
+
+        # The rule applies to the window's own directory.
+        in_dir = os.path.join(media_dir, "img01.png")
+        assert win.compare_manager.skip_media(in_dir) is True
+        assert moved == [in_dir]
+        moved.clear()
+
+        # Open a list in the same window and browse through it.
+        def _shown_without_moves(path):
+            assert moved == [], f"the directory's MOVE rule ran on list files: {moved}"
+            assert win.media_path == path
+
+        win.open_file_list(build_file_list(listed["csv"], config.file_types))
+        qtbot.waitUntil(lambda: _shown_without_moves(listed["z"]), timeout=2000)
+        win.media_navigator.show_next_media()
+        qtbot.waitUntil(lambda: _shown_without_moves(listed["y"]), timeout=2000)
+
+        assert os.path.isfile(listed["z"]) and os.path.isfile(listed["y"])
+        assert win.get_base_dir() == media_dir
+
+    def test_prevalidation_sees_no_directory_while_the_list_is_open(
+        self, window_with_dir, listed, qtbot, monkeypatch
+    ):
+        from compare.classifier_actions_manager import ClassifierActionsManager
+
+        win, media_dir = window_with_dir
+        seen = []
+
+        def _fake_prevalidate(media_path, get_base_dir_func, callbacks, force=False, early=False):
+            seen.append(get_base_dir_func())
+            return None
+
+        monkeypatch.setattr(ClassifierActionsManager, "prevalidate_media",
+                            staticmethod(_fake_prevalidate))
+        win.compare_manager.set_prevalidations_running(True)
+
+        win.open_file_list(build_file_list(listed["csv"], config.file_types))
+        seen.clear()
+        win.compare_manager.skip_media(listed["y"])
+        assert seen == [None]
+        assert win.get_base_dir() == media_dir
+
+        win.close_file_list()
+        seen.clear()
+        win.compare_manager.skip_media(os.path.join(media_dir, "img01.png"))
+        assert seen == [media_dir]
+
+    def test_title_and_entry_name_the_list_then_the_directory_again(
+        self, window_with_dir, listed, qtbot
+    ):
+        from utils.utils import Utils
+
+        win, media_dir = window_with_dir
+        entry = win.sidebar_panel.set_base_dir_box
+
+        win.open_file_list(build_file_list(listed["csv"], config.file_types))
+        assert win.base_title == _(" Weidr - Media Handler ") + "- " + \
+            _("List: {0}").format("list.csv")
+        assert entry.text() == ""
+        assert entry.placeholderText() == _("Browsing list {0}").format("list.csv")
+
+        win.close_file_list()
+        assert win.base_title == _(" Weidr - Media Handler ") + "- " + \
+            Utils.get_relative_dirpath(media_dir, levels=2)
+        assert entry.text() == media_dir
+        assert entry.placeholderText() == _("Enter base directory...")
 
 
 class TestExportList:

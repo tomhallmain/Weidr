@@ -222,7 +222,8 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         # Without the Qt responsiveness adapter the compare wrappers do no UI
         # yielding, and long loops (e.g. random purge) would freeze the window.
         self.compare_manager = CompareManager(
-            master=self, responsiveness=QtResponsiveness()
+            master=self, responsiveness=QtResponsiveness(),
+            get_base_dir=self.get_prevalidation_base_dir,
         )
         self.file_check_config = FileCheckConfig(self.window_id)
         self.slideshow_config = SlideshowConfig(self.window_id)
@@ -862,6 +863,15 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
     def get_base_dir(self) -> str:
         return self.base_dir
 
+    def get_prevalidation_base_dir(self) -> Optional[str]:
+        """The directory prevalidation scopes rules to. None while a list from
+        the File List dialog is open: its files come from anywhere, so rules
+        scoped to this window's directory (through a directory profile, or
+        a MOVE target equal to it) must not act on them."""
+        if self.file_browser.file_list is not None:
+            return None
+        return self.base_dir
+
     def get_search_dir(self) -> str:
         """Return the search directory, falling back to base_dir."""
         return self.get_base_dir() if self.search_dir is None else self.search_dir
@@ -1052,6 +1062,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
 
         self.file_browser.enable_file_list(
             file_list, list_sort if list_sort is not None else ListSort())
+        self._sync_browsing_target_display()
         self._show_browser_files()
 
     def close_file_list(self) -> None:
@@ -1060,7 +1071,19 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         if self.file_browser.file_list is None:
             return
         self.file_browser.disable_file_list()
+        self._sync_browsing_target_display()
         self._show_browser_files(self.file_browser.current_file())
+
+    def _sync_browsing_target_display(self) -> None:
+        """Title and base directory entry name the open list, or the base
+        directory when no list is open."""
+        self.setWindowTitle(self.get_title_from_base_dir(overwrite=True))
+        file_list = self.file_browser.file_list
+        if file_list is not None:
+            self.sidebar_panel.show_list_in_base_dir_display(
+                os.path.basename(file_list.list_path))
+        else:
+            self.sidebar_panel.update_base_dir_display(self.base_dir or "")
 
     def _masonry_tooltip(self, path: str) -> str:
         """A thumbnail's tooltip: its path, with its row while a File List
@@ -1188,8 +1211,12 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
     def get_title_from_base_dir(self, overwrite: bool = False) -> str:
         """Generate the window title from the current base directory."""
         if overwrite:
-            relative_dirpath = Utils.get_relative_dirpath(self.base_dir, levels=2)
-            self.base_title = _(" Weidr - Media Handler ") + "- " + relative_dirpath
+            file_list = self.file_browser.file_list
+            if file_list is not None:
+                location = _("List: {0}").format(os.path.basename(file_list.list_path))
+            else:
+                location = Utils.get_relative_dirpath(self.base_dir, levels=2)
+            self.base_title = _(" Weidr - Media Handler ") + "- " + location
         title = self.base_title
         if self.is_prevalidations_suppressed():
             title += _(" [PV DISABLED]")

@@ -31,9 +31,12 @@ from utils.translations import _
 
 class FileListDialog(SmartDialog):
     """Acts on app_window: its file_browser, base directory,
-    open_file_list() and close_file_list()."""
+    open_file_list() and close_file_list().
 
-    def __init__(self, parent: QWidget, app_window) -> None:
+    With new_window_only, the dialog only opens a list in a new window:
+    app_window's own browsing state is neither shown nor changeable."""
+
+    def __init__(self, parent: QWidget, app_window, new_window_only: bool = False) -> None:
         super().__init__(
             parent=parent,
             position_parent=parent,
@@ -42,6 +45,7 @@ class FileListDialog(SmartDialog):
             center=True,
         )
         self._app = app_window
+        self._new_window_only = new_window_only
         self._fb = app_window.file_browser
         self._base_dir: Optional[str] = app_window.get_base_dir()
         self._draft = FileListDraft(config.file_types)
@@ -49,7 +53,8 @@ class FileListDialog(SmartDialog):
         self._build_ui()
         QShortcut(QKeySequence(Qt.Key_Escape), self).activated.connect(self.reject)
 
-        current = self._fb.file_list
+        # A new window starts from no list; app_window's list is its own.
+        current = None if new_window_only else self._fb.file_list
         if current is not None:
             self._draft.load(current.list_path, path_column=current.path_column,
                              list_sort=self._fb.list_sort or ListSort(),
@@ -76,16 +81,21 @@ class FileListDialog(SmartDialog):
 
         browsing_list = self._fb.file_list is not None or self._fb.use_file_paths_json
         self._mode_check = QCheckBox(_("Browse a file list"))
-        self._mode_check.setChecked(browsing_list)
+        self._mode_check.setChecked(browsing_list or self._new_window_only)
         # Turning list mode off is only possible for a list opened here, in a
         # window with a directory to return to.
-        self._mode_check.setEnabled(not browsing_list or can_leave_list(self._fb, self._base_dir))
+        self._mode_check.setEnabled(not self._new_window_only and (
+            not browsing_list or can_leave_list(self._fb, self._base_dir)))
         self._mode_check.toggled.connect(lambda _checked: self._refresh_controls())
         outer.addWidget(self._mode_check)
 
         self._note_label = lbl(leave_list_note(self._fb, self._base_dir))
         self._note_label.setVisible(bool(self._note_label.text()))
         outer.addWidget(self._note_label)
+
+        if self._new_window_only:
+            self._state_label.setVisible(False)
+            self._note_label.setVisible(False)
 
         grid = QGridLayout()
         grid.setSpacing(8)
@@ -133,7 +143,10 @@ class FileListDialog(SmartDialog):
         open_in = QHBoxLayout()
         self._this_window_radio = QRadioButton(_("This window"))
         self._new_window_radio = QRadioButton(_("A new window"))
-        self._this_window_radio.setChecked(True)
+        if self._new_window_only:
+            self._new_window_radio.setChecked(True)
+        else:
+            self._this_window_radio.setChecked(True)
         group = QButtonGroup(self)
         group.addButton(self._this_window_radio)
         group.addButton(self._new_window_radio)
@@ -156,6 +169,7 @@ class FileListDialog(SmartDialog):
         self._export_btn.setToolTip(_("Write the files browsed now, with their records, to a CSV file."))
         self._export_btn.setEnabled(self._fb.file_list is not None)
         self._export_btn.clicked.connect(self._export_list)
+        self._export_btn.setVisible(not self._new_window_only)
         buttons.addWidget(self._export_btn)
         buttons.addStretch()
         self._apply_btn = QPushButton(_("Apply"))
@@ -255,9 +269,10 @@ class FileListDialog(SmartDialog):
 
             list_mode = self._mode_check.isChecked()
             for widget in (self._file_combo, self._browse_btn, self._sort_combo,
-                           self._descending_check, self._this_window_radio,
-                           self._new_window_radio):
+                           self._descending_check):
                 widget.setEnabled(list_mode)
+            for radio in (self._this_window_radio, self._new_window_radio):
+                radio.setEnabled(list_mode and not self._new_window_only)
             self._column_combo.setEnabled(list_mode and draft.is_tabular)
             self._filter_column_combo.setEnabled(list_mode and draft.is_tabular)
             self._filter_value_combo.setEnabled(

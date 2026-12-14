@@ -10,16 +10,24 @@ from PIL import Image
 from files.file_browser import FileBrowser
 from files.file_list_settings import (
     MAX_RECENT_LISTS,
+    MAX_SAVED_SETUPS,
+    SAVED_SETUPS_KEY,
     FileListDraft,
     can_leave_list,
+    clear_setups,
+    describe_setup,
     describe_browser_state,
     leave_list_note,
     list_state,
     load_list_settings,
     recent_lists,
+    open_saved_setup,
     remember_list,
+    remove_setup,
     reopen_list,
+    save_setup,
     saved_open_lists,
+    saved_setups,
 )
 from files.file_list_source import ListSort, build_file_list
 from utils.translations import _
@@ -338,3 +346,118 @@ class TestReopenList:
         cache.meta[OPEN_LISTS_KEY] = [{"list_path": "x"}, "junk", None]
         assert saved_open_lists(cache) == [{"list_path": "x"}]
 
+
+
+def _state(list_path, path_column=None, filter_column=None, filter_value=None,
+           sort_column=None, descending=False):
+    return {"list_path": list_path, "path_column": path_column,
+            "filter_column": filter_column, "filter_value": filter_value,
+            "list_sort": {"column": sort_column, "descending": descending}}
+
+
+class TestSavedSetups:
+    def test_newest_first_and_the_same_setup_is_not_repeated(self, tmp_path):
+        cache = _FakeCache()
+        a = _state(str(tmp_path / "a.csv"), "path")
+        b = _state(str(tmp_path / "b.csv"), "path")
+        save_setup(a, cache)
+        save_setup(b, cache)
+        save_setup(dict(a), cache)
+        assert saved_setups(cache) == [a, b]
+
+    def test_one_file_with_different_filters_is_two_setups(self, tmp_path):
+        cache = _FakeCache()
+        path = str(tmp_path / "a.csv")
+        cats = _state(path, "path", "label", "cat")
+        dogs = _state(path, "path", "label", "dog")
+        save_setup(cats, cache)
+        save_setup(dogs, cache)
+        assert saved_setups(cache) == [dogs, cats]
+
+    def test_sort_none_and_list_order_are_the_same_setup(self, tmp_path):
+        cache = _FakeCache()
+        path = str(tmp_path / "a.csv")
+        save_setup(dict(_state(path), list_sort=None), cache)
+        save_setup(_state(path), cache)
+        assert len(saved_setups(cache)) == 1
+
+    def test_capped(self, tmp_path):
+        cache = _FakeCache()
+        for i in range(MAX_SAVED_SETUPS + 3):
+            save_setup(_state(str(tmp_path / f"l{i}.csv")), cache)
+        stored = saved_setups(cache)
+        assert len(stored) == MAX_SAVED_SETUPS
+        assert stored[0]["list_path"] == str(tmp_path / f"l{MAX_SAVED_SETUPS + 2}.csv")
+
+    def test_remove_and_clear(self, tmp_path):
+        cache = _FakeCache()
+        a = _state(str(tmp_path / "a.csv"))
+        b = _state(str(tmp_path / "b.csv"))
+        save_setup(a, cache)
+        save_setup(b, cache)
+        remove_setup(dict(a), cache)
+        assert saved_setups(cache) == [b]
+        clear_setups(cache)
+        assert saved_setups(cache) == []
+
+    def test_malformed_entries_are_skipped(self):
+        cache = _FakeCache()
+        cache.meta[SAVED_SETUPS_KEY] = [{"list_path": "x"}, {"list_path": 3}, "junk", None]
+        assert saved_setups(cache) == [{"list_path": "x"}]
+
+    def test_draft_remember_saves_the_setup(self, lists):
+        cache = _FakeCache()
+        draft = FileListDraft(EXTS, cache=cache)
+        draft.load(lists["csv"])
+        draft.set_path_column("alt")
+        draft.set_sort("score", True)
+        draft.remember()
+        assert saved_setups(cache) == [list_state(draft.file_list, ListSort("score", True))]
+
+    def test_describe(self):
+        assert describe_setup(_state("/x/list.json")) == "list.json"
+        assert describe_setup(_state("/x/l.csv", "path", "label", "cat", "score", True)) == \
+            " — ".join([
+                "l.csv",
+                _("column {0}").format("path"),
+                _("rows where {0} = {1}").format("label", "cat"),
+                _("sorted by {0}, descending").format("score"),
+            ])
+        assert describe_setup(_state("/x/l.csv", descending=True)) == \
+            "l.csv — " + _("list order reversed")
+
+
+class TestOpenSavedSetup:
+    def test_opens_it_and_moves_it_first(self, lists):
+        cache = _FakeCache()
+        fl = build_file_list(lists["csv"], EXTS, path_column="path",
+                             filter_column="score", filter_value="2")
+        state = list_state(fl, ListSort("score", True))
+        save_setup(state, cache)
+        other = list_state(build_file_list(lists["json"], EXTS), ListSort())
+        save_setup(other, cache)
+
+        file_list, list_sort = open_saved_setup(state, EXTS, cache)
+
+        assert file_list.paths == [lists["b"]]
+        assert list_sort == ListSort("score", True)
+        assert saved_setups(cache) == [state, other]
+        assert recent_lists(cache)[0] == lists["csv"]
+
+    def test_a_dropped_sort_column_replaces_the_old_entry(self, lists):
+        cache = _FakeCache()
+        state = list_state(build_file_list(lists["csv"], EXTS), ListSort("gone", True))
+        save_setup(state, cache)
+
+        open_saved_setup(state, EXTS, cache)
+
+        stored = saved_setups(cache)
+        assert len(stored) == 1
+        assert stored[0]["list_sort"] == {"column": None, "descending": True}
+
+    def test_a_list_that_no_longer_loads_is_none_and_kept(self, lists, tmp_path):
+        cache = _FakeCache()
+        state = _state(str(tmp_path / "gone.csv"))
+        save_setup(state, cache)
+        assert open_saved_setup(state, EXTS, cache) is None
+        assert saved_setups(cache) == [state]

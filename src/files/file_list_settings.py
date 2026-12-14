@@ -29,7 +29,11 @@ RECENT_LISTS_KEY = "file_list_recent"
 LIST_SETTINGS_KEY = "file_list_settings"
 # The lists open in each window when the session was last stored, to reopen at startup.
 OPEN_LISTS_KEY = "open_file_lists"
+# Every list setup opened from the dialog (list_state() entries), newest
+# first, offered for reopening as-is in the Recent Directories window.
+SAVED_SETUPS_KEY = "file_list_saved_setups"
 MAX_RECENT_LISTS = 10
+MAX_SAVED_SETUPS = 20
 
 
 def _cache(cache):
@@ -167,6 +171,79 @@ def reopen_list(state: Dict[str, Any], allowed_extensions
         column = sort.get("column")
         list_sort = ListSort(column if column in file_list.columns else None,
                              bool(sort.get("descending", False)))
+    return file_list, list_sort
+
+
+# ----------------------------------------------------------------------
+# Saved list setups
+# ----------------------------------------------------------------------
+def _setup_identity(state: Dict[str, Any]) -> Tuple:
+    """Two setups are the same when they open the same files in the same order."""
+    sort = state.get("list_sort") or {}
+    return (path_key(state["list_path"]), state.get("path_column"),
+            state.get("filter_column"), state.get("filter_value"),
+            sort.get("column"), bool(sort.get("descending", False)))
+
+
+def saved_setups(cache=None) -> List[Dict[str, Any]]:
+    stored = _cache(cache).get_meta(SAVED_SETUPS_KEY, default_val=[]) or []
+    return [entry for entry in stored
+            if isinstance(entry, dict) and isinstance(entry.get("list_path"), str)]
+
+
+def save_setup(state: Dict[str, Any], cache=None) -> None:
+    """Put state (a list_state() entry) first in the saved setups, keeping at
+    most MAX_SAVED_SETUPS."""
+    identity = _setup_identity(state)
+    others = [s for s in saved_setups(cache) if _setup_identity(s) != identity]
+    _cache(cache).set_meta(SAVED_SETUPS_KEY, ([dict(state)] + others)[:MAX_SAVED_SETUPS])
+
+
+def remove_setup(state: Dict[str, Any], cache=None) -> None:
+    identity = _setup_identity(state)
+    _cache(cache).set_meta(
+        SAVED_SETUPS_KEY, [s for s in saved_setups(cache) if _setup_identity(s) != identity])
+
+
+def clear_setups(cache=None) -> None:
+    _cache(cache).set_meta(SAVED_SETUPS_KEY, [])
+
+
+def describe_setup(state: Dict[str, Any]) -> str:
+    """One line naming the list file and whatever narrows or orders it."""
+    parts = [os.path.basename(state["list_path"])]
+    if state.get("path_column"):
+        parts.append(_("column {0}").format(state["path_column"]))
+    if state.get("filter_column") is not None:
+        parts.append(_("rows where {0} = {1}").format(
+            state["filter_column"], state.get("filter_value")))
+    sort = state.get("list_sort") or {}
+    if sort.get("column") is not None:
+        if sort.get("descending"):
+            parts.append(_("sorted by {0}, descending").format(sort["column"]))
+        else:
+            parts.append(_("sorted by {0}").format(sort["column"]))
+    elif sort.get("descending"):
+        parts.append(_("list order reversed"))
+    return " — ".join(parts)
+
+
+def open_saved_setup(state: Dict[str, Any], allowed_extensions, cache=None
+                     ) -> Optional[Tuple[FileList, Optional[ListSort]]]:
+    """Load a saved setup and record it as the newest saved setup and recent
+    list, or None (logged) when it no longer loads."""
+    loaded = reopen_list(state, allowed_extensions)
+    if loaded is None:
+        return None
+    file_list, list_sort = loaded
+    row_filter = ((file_list.filter_column, file_list.filter_value)
+                  if file_list.filter_column is not None else None)
+    remember_list(file_list.list_path, file_list.columns, file_list.path_column,
+                  list_sort, cache, row_filter=row_filter)
+    # Reopening can drop a sort column the list no longer has, so the setup
+    # saved now can differ from state.
+    remove_setup(state, cache)
+    save_setup(list_state(file_list, list_sort), cache)
     return file_list, list_sort
 
 
@@ -316,3 +393,4 @@ class FileListDraft:
             return
         remember_list(self.list_path, self.columns, self.file_list.path_column,
                       self.list_sort, self._cache, row_filter=self.row_filter)
+        save_setup(list_state(self.file_list, self.list_sort), self._cache)

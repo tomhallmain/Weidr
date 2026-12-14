@@ -14,10 +14,14 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
+from files.file_list_settings import (
+    clear_setups, open_saved_setup, remove_setup, saved_setups,
+)
 from files.recent_directories import RecentDirectories
 from lib.fast_directory_picker_qt import get_existing_directory
 from ui.files.directory_picker_dialog import DirectoryPickerDialog
 from utils.app_actions import AppActions
+from utils.config import config
 from utils.translations import _
 from utils.logging_setup import get_logger
 
@@ -156,8 +160,17 @@ class RecentDirectoryWindow(DirectoryPickerDialog):
         one for a callback or a new window)."""
         return self._downstream_callback is None and self._run_compare_media is None
 
+    def _opens_plain_new_window(self) -> bool:
+        """True when opened to pick the directory of a new window that runs
+        no search."""
+        return self._downstream_callback is None and self._run_compare_media == ""
+
+    def _offers_file_lists(self) -> bool:
+        # A search or a callback needs a directory, so a list can't stand in.
+        return self._sets_this_windows_directory() or self._opens_plain_new_window()
+
     def _add_extra_action_buttons(self, layout: QHBoxLayout) -> None:
-        if not self._sets_this_windows_directory():
+        if not self._offers_file_lists():
             return
         file_list_btn = QPushButton(_("File List…"))
         file_list_btn.setFocusPolicy(Qt.NoFocus)
@@ -168,8 +181,33 @@ class RecentDirectoryWindow(DirectoryPickerDialog):
         from ui.files.file_list_dialog_qt import FileListDialog
 
         app_window = self._app_master
+        new_window_only = self._opens_plain_new_window()
         self.close()
-        FileListDialog(app_window, app_window).exec()
+        FileListDialog(app_window, app_window, new_window_only=new_window_only).exec()
+
+    def _get_saved_lists(self) -> list[dict]:
+        return saved_setups() if self._offers_file_lists() else []
+
+    def _on_saved_list_selected(self, state: dict) -> bool:
+        loaded = open_saved_setup(state, config.file_types)
+        if loaded is None:
+            self._app_actions.toast(
+                _("Could not open the file list {0}.").format(state["list_path"]))
+            return False
+        file_list, list_sort = loaded
+        if self._opens_plain_new_window():
+            from ui.app_window.window_manager import WindowManager
+            WindowManager.add_secondary_window(
+                base_dir=None, loaded_file_list=file_list, list_sort=list_sort)
+        else:
+            self._app_master.open_file_list(file_list, list_sort)
+        return True
+
+    def _remove_saved_list(self, state: dict) -> None:
+        remove_setup(state)
+
+    def _clear_saved_lists(self) -> None:
+        clear_setups()
 
     def _add_directory(self, directory: str) -> None:
         RecentDirectories.set_recent_directory(os.path.normpath(directory))

@@ -114,6 +114,24 @@ class Config:
         "gimp_locale":                         None,
         "sd_prompt_reader_loc":                None,
         "chromium_exe_loc":                    None,
+        # LLM
+        "llm_enabled":                         bool,
+        "llm_backend":                         str,
+        "llm_base_url":                        str,
+        "llm_api_key":                         str,
+        "llm_model_name":                      str,
+        "llm_classifier_model":                str,
+        "llm_chat_model":                      str,
+        "llm_supports_vision":                 str,
+        "llm_supports_video":                  str,
+        "llm_thinking_model":                  str,
+        "llm_timeout_seconds":                 float,
+        "llm_classifier_timeout_seconds":      float,
+        "llm_image_max_dim":                   int,
+        "llm_max_concurrent_requests":         int,
+        "llm_use_streaming":                   bool,
+        "llm_stream_redundancy":               bool,
+        "llm_track_prompts_and_responses":     bool,
     }
 
     @staticmethod
@@ -341,6 +359,31 @@ class Config:
         # see extensions/mcp_server.py's MCPServerExtension.refuses_to_start().
         self.mcp_server_port = 0
         self.mcp_server_token = ""
+        # Local LLM server (Basalt, Ollama, llama.cpp, ...). Empty URL and model
+        # fall back to the backend's default URL and the server's first model;
+        # the per-purpose models fall back to llm_model_name.
+        self.llm_enabled = False
+        self.llm_backend = "openai_compatible"
+        self.llm_base_url = ""
+        self.llm_api_key = ""
+        self.llm_model_name = ""
+        self.llm_classifier_model = ""
+        self.llm_chat_model = ""
+        # "auto", "true" or "false".
+        self.llm_supports_vision = "auto"
+        self.llm_supports_video = "auto"
+        self.llm_thinking_model = "auto"
+        self.llm_timeout_seconds = 180.0
+        # Short, because a prevalidation waits on it before the slide shows.
+        self.llm_classifier_timeout_seconds = 30.0
+        self.llm_image_max_dim = 1536
+        # Requests sent to the server at once; match the server's own limit
+        # (Basalt: --max-running, default 1).
+        self.llm_max_concurrent_requests = 1
+        self.llm_use_streaming = False
+        self.llm_stream_redundancy = False
+        self.llm_thinking_budget_chars = None
+        self.llm_track_prompts_and_responses = False
         self.gimp_exe_loc = "gimp-2.10"
         # Unset by default: GIMP inherits Weidr's own resolved locale (self.locale /
         # os.environ["LANG"]) unless a GIMP-specific locale is explicitly configured.
@@ -509,6 +552,24 @@ class Config:
                 ("slideshow_early_prevalidation", bool),
                 ("slideshow_early_prevalidation_max_candidates", int),
                 ("slideshow_early_prevalidation_start_delay_seconds", float),
+                ("llm_enabled", bool),
+                ("llm_backend", str),
+                ("llm_base_url", str),
+                ("llm_api_key", str),
+                ("llm_model_name", str),
+                ("llm_classifier_model", str),
+                ("llm_chat_model", str),
+                ("llm_supports_vision", str),
+                ("llm_supports_video", str),
+                ("llm_thinking_model", str),
+                ("llm_timeout_seconds", float),
+                ("llm_classifier_timeout_seconds", float),
+                ("llm_image_max_dim", int),
+                ("llm_max_concurrent_requests", int),
+                ("llm_use_streaming", bool),
+                ("llm_stream_redundancy", bool),
+                ("llm_thinking_budget_chars", int),
+                ("llm_track_prompts_and_responses", bool),
             ):
                 if name in self.dict:
                     self.set_values(value_type, name)

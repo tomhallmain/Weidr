@@ -100,6 +100,7 @@ class PipelineRunControl:
         self._progress_sink = progress_sink
         self._cancel = threading.Event()
         self._cancel_reason: Optional[str] = None
+        self._cancel_listeners: List[Callable[[], None]] = []
         self._lock = threading.Lock()
 
         self._completed: List[str] = list(seed.completed_directories) if seed else []
@@ -131,7 +132,19 @@ class PipelineRunControl:
         with self._lock:
             if self._cancel_reason is None:
                 self._cancel_reason = reason
+            listeners = list(self._cancel_listeners)
         self._cancel.set()
+        for listener in listeners:
+            listener()
+
+    def add_cancel_listener(self, listener: Callable[[], None]) -> None:
+        """Call *listener* on request_cancel(), or now if already cancelled:
+        e.g. to cancel a request in flight for the current file."""
+        with self._lock:
+            if not self._cancel.is_set():
+                self._cancel_listeners.append(listener)
+                return
+        listener()
 
     def is_cancelled(self) -> bool:
         return self._cancel.is_set()

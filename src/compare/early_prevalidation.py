@@ -1,13 +1,15 @@
 """Early prevalidation: during a slideshow, prevalidate the upcoming slide while
 the current one is still on screen, so advancing does not wait on it.
 
-Only dynamic media (video, GIF, paged documents: frame sampling) with an
-applicable prevalidation is evaluated. Static images are left to the normal
-prevalidation on arrival, model checks included. The walk ends at the first
+Evaluated ahead are dynamic media (video, GIF, paged documents: frame
+sampling) with an applicable prevalidation, and any file with an applicable
+prevalidation that asks the LLM, static images included. Other static images
+are left to the normal prevalidation on arrival. The walk ends at the first
 other candidate or the first candidate that would be shown. Results reach the
-normal prevalidation on arrival through its own caches and the file system (a
-moved or deleted file is gone); ``prevalidate_media(early=True)`` leaves COPY,
-NOTIFY and prevalidation pipelines to that arrival pass.
+normal prevalidation on arrival through its own caches, the LLM answer cache
+and the file system (a moved or deleted file is gone);
+``prevalidate_media(early=True)`` leaves COPY, NOTIFY and prevalidation
+pipelines to that arrival pass.
 """
 
 from __future__ import annotations
@@ -42,17 +44,19 @@ class EarlyRunResult:
 
 def is_costly_candidate(media_path: str, base_dir: Optional[str]) -> bool:
     """Whether to prevalidate *media_path* ahead of time while browsing
-    *base_dir*: dynamic media with an applicable prevalidation. Reads only
-    the path and the rule configuration, never the file."""
+    *base_dir*: dynamic media with an applicable prevalidation, or any media
+    with an applicable rule that asks the LLM. Reads only the path and the
+    rule configuration, never the file."""
     if is_audio_for_display(media_path):
         return False
     if base_dir in ClassifierActionsManager.directories_to_exclude:
         return False
     if media_path in ClassifierActionsManager.user_prevalidation_overrides:
         return False
-    if not ClassifierActionsManager.is_dynamic_prevalidation_media(media_path):
-        return False
-    return bool(ClassifierActionsManager.applicable_prevalidations(media_path, base_dir))
+    prevalidations = ClassifierActionsManager.applicable_prevalidations(media_path, base_dir)
+    if ClassifierActionsManager.is_dynamic_prevalidation_media(media_path):
+        return bool(prevalidations)
+    return any(pv.use_llm_question for pv in prevalidations)
 
 
 def upcoming_candidates(files: Sequence[str], current_index: int, max_candidates: int) -> List[str]:

@@ -1,0 +1,88 @@
+"""Tests for extensions/llm/yes_no.py."""
+
+import math
+
+import pytest
+
+from extensions.llm.types import TokenLogprob
+from extensions.llm.yes_no import YesNo, parse_yes_no
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Yes", True),
+        ("no.", False),
+        ("TRUE", True),
+        ("**Yes**, it is.", True),
+        ("Nein, das ist kein Hund.", False),
+        ("Oui", True),
+        ("Sí", True),
+        ('{"answer": true}', True),
+        ('{"answer": "no"}', False),
+        ('```json\n{"Answer": "Yes"}\n```', True),
+        ('{"verdict": false}', False),
+        ('{"answer": "no"} yes', False),
+        ("<think>Maybe yes... no wait</think>No", False),
+        ("The answer is yes.", True),
+        ("Yes and no", True),
+        ("It is hard to say: yes or no", None),
+        ("I cannot tell.", None),
+        (
+            "The picture shows a field at dusk and there is no obvious subject "
+            "that would settle the question either way",
+            None,
+        ),
+        ("<think>yes</think>", None),
+        ("", None),
+    ],
+)
+def test_parse_yes_no(text, expected):
+    result = parse_yes_no(text)
+    assert result.answer is expected
+    assert result.raw == text
+
+
+def test_confidence_from_top_logprobs():
+    token = TokenLogprob(
+        "Yes",
+        math.log(0.7),
+        top=[("Yes", math.log(0.7)), ("No", math.log(0.2)), ("Maybe", math.log(0.1))],
+    )
+    result = parse_yes_no("Yes", [token])
+    assert result.answer is True
+    assert result.confidence == pytest.approx(0.7 / 0.9)
+
+
+def test_confidence_without_alternatives_uses_the_token():
+    result = parse_yes_no("No", [TokenLogprob(" no", math.log(0.8))])
+    assert result.confidence == pytest.approx(1.0)
+
+
+def test_confidence_skips_inline_reasoning_tokens():
+    tokens = [TokenLogprob(t, math.log(0.99)) for t in ("<", "think", ">", "No", "</", "think", ">")]
+    tokens.append(
+        TokenLogprob("Yes", math.log(0.6), top=[("Yes", math.log(0.6)), ("No", math.log(0.4))])
+    )
+    result = parse_yes_no("<think>No</think>Yes", tokens)
+    assert result.answer is True
+    assert result.confidence == pytest.approx(0.6)
+
+
+def test_no_confidence_without_logprobs():
+    assert parse_yes_no("Yes").confidence is None
+
+
+@pytest.mark.parametrize(
+    "result, expected, min_confidence, meets",
+    [
+        (YesNo(True, 0.9), True, 0.8, True),
+        (YesNo(True, 0.9), True, 0.95, False),
+        (YesNo(True, 0.9), False, None, False),
+        (YesNo(True, None), True, 0.99, True),
+        (YesNo(None), True, None, False),
+        (YesNo(False, 0.7), False, None, True),
+    ],
+)
+def test_meets(result, expected, min_confidence, meets):
+    assert result.meets(expected, min_confidence) is meets

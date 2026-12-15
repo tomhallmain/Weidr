@@ -29,6 +29,7 @@ from compare.classifier_pipeline_conditions import (
     FilenameContainsCondition,
     GroupChildResultCondition,
     GroupCondition,
+    LLMQuestionCondition,
     LookaheadCondition,
     MediaTypeCondition,
     NodeResultCondition,
@@ -87,6 +88,13 @@ def _condition_from_dict(d: dict):
         return FilenameContainsCondition(
             patterns=d.get("patterns", []),
             case_sensitive=d.get("case_sensitive", False),
+        )
+    if ct == "llm_question":
+        return LLMQuestionCondition(
+            question=d.get("question", ""),
+            trigger_on=d.get("trigger_on", "yes"),
+            min_confidence=d.get("min_confidence"),
+            model=d.get("model", ""),
         )
     if ct == "always":
         return AlwaysCondition()

@@ -38,6 +38,7 @@ from compare.classifier_pipeline import (
     CompositeCondition,
     EmbeddingCondition,
     GroupCondition,
+    LLMQuestionCondition,
     GroupChildResultCondition,
     LookaheadCondition,
     FilenameContainsCondition,
@@ -74,6 +75,7 @@ _CONDITION_ENTRIES = [
     ("prototype",           _("Prototype")),
     ("prompt",              _("Prompt")),
     ("filename_contains",   _("Filename Contains")),
+    ("llm_question",        _("LLM Question")),
     ("related_image",       _("Related Image Exists")),
     ("base_stem_match",     _("Base Stem Match")),
     ("unknown_suffix",      _("Unknown Suffix Guard")),
@@ -807,6 +809,63 @@ class _FilenameContainsPanel(QWidget):
         )
 
 
+class _LLMQuestionPanel(QWidget):
+    condition_type = "llm_question"
+
+    def __init__(self, on_changed: Callable = None, parent=None):
+        super().__init__(parent)
+        self._on_changed = on_changed or (lambda: None)
+        form = QFormLayout(self)
+        form.setContentsMargins(0, 4, 0, 4)
+        form.setSpacing(4)
+
+        self._question = QPlainTextEdit()
+        self._question.setPlaceholderText(_("e.g. Is there a cat in this image?"))
+        self._question.setFixedHeight(60)
+        self._question.textChanged.connect(self._on_changed)
+        form.addRow(_("Question:"), self._question)
+
+        self._trigger_on = QComboBox()
+        self._trigger_on.addItem(_("Yes"), "yes")
+        self._trigger_on.addItem(_("No"), "no")
+        self._trigger_on.currentIndexChanged.connect(self._on_changed)
+        form.addRow(_("Match when the answer is:"), self._trigger_on)
+
+        # 0 shows as "(none)": no minimum.
+        self._min_confidence = QDoubleSpinBox()
+        self._min_confidence.setRange(0.0, 1.0)
+        self._min_confidence.setSingleStep(0.05)
+        self._min_confidence.setDecimals(2)
+        self._min_confidence.setSpecialValueText(_("(none)"))
+        self._min_confidence.setToolTip(
+            _("Only used when the server reports token probabilities.")
+        )
+        self._min_confidence.valueChanged.connect(self._on_changed)
+        form.addRow(_("Min confidence:"), self._min_confidence)
+
+        self._model = QLineEdit()
+        self._model.setPlaceholderText(_("(classifier model from the LLM settings)"))
+        self._model.textChanged.connect(self._on_changed)
+        form.addRow(_("Model:"), self._model)
+
+    def load(self, condition) -> None:
+        if not isinstance(condition, LLMQuestionCondition):
+            condition = LLMQuestionCondition()
+        self._question.setPlainText(condition.question)
+        self._trigger_on.setCurrentIndex(0 if condition.trigger_on == "yes" else 1)
+        self._min_confidence.setValue(condition.min_confidence or 0.0)
+        self._model.setText(condition.model)
+
+    def get_condition(self) -> LLMQuestionCondition:
+        confidence = self._min_confidence.value()
+        return LLMQuestionCondition(
+            question=self._question.toPlainText(),
+            trigger_on=self._trigger_on.currentData() or "yes",
+            min_confidence=confidence if confidence > 0 else None,
+            model=self._model.text(),
+        )
+
+
 class _RelatedImagePanel(QWidget):
     condition_type = "related_image"
 
@@ -1378,6 +1437,7 @@ class _SubCondRow(QWidget):
             _PrototypePanel(on_changed=self._on_changed),
             _PromptPanel(on_changed=self._on_changed),
             _FilenameContainsPanel(on_changed=self._on_changed),
+            _LLMQuestionPanel(on_changed=self._on_changed),
             _RelatedImagePanel(on_changed=self._on_changed),
             _BaseStemMatchPanel(on_changed=self._on_changed),
             _UnknownSuffixPanel(on_changed=self._on_changed),
@@ -1613,6 +1673,7 @@ class _GroupPanel(QWidget):
             _PrototypePanel(on_changed=changed_cb),
             _PromptPanel(on_changed=changed_cb),
             _FilenameContainsPanel(on_changed=changed_cb),
+            _LLMQuestionPanel(on_changed=changed_cb),
             _RelatedImagePanel(on_changed=changed_cb),
             _BaseStemMatchPanel(on_changed=changed_cb),
             _UnknownSuffixPanel(on_changed=changed_cb),
@@ -2303,6 +2364,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         self._prototype_panel           = _PrototypePanel(on_changed=changed_cb)
         self._prompt_panel              = _PromptPanel(on_changed=changed_cb)
         self._filename_contains_panel   = _FilenameContainsPanel(on_changed=changed_cb)
+        self._llm_question_panel        = _LLMQuestionPanel(on_changed=changed_cb)
         self._related_image_panel       = _RelatedImagePanel(on_changed=changed_cb)
         self._base_stem_match_panel     = _BaseStemMatchPanel(on_changed=changed_cb)
         self._unknown_suffix_panel      = _UnknownSuffixPanel(on_changed=changed_cb)
@@ -2318,7 +2380,8 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         self._cond_panels = [
             self._embedding_panel, self._classifier_rank_panel,
             self._prototype_panel, self._prompt_panel,
-            self._filename_contains_panel, self._related_image_panel,
+            self._filename_contains_panel, self._llm_question_panel,
+            self._related_image_panel,
             self._base_stem_match_panel,
             self._unknown_suffix_panel,
             self._lookahead_panel, self._node_result_panel,

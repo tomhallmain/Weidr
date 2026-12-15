@@ -17,6 +17,7 @@ from compare.dynamic_media_sampling import count_sample_matches, evaluate_dynami
 from compare.compare_embeddings_clip import CompareEmbeddingClip
 from compare.embedding_prototype import EmbeddingPrototype
 from compare.lookahead import Lookahead
+from extensions.llm.yes_no import normalize_expected, normalize_min_confidence
 from files.directory_profile import DirectoryProfile
 from files.file_action import FileAction
 from image.audio_classifier_manager import audio_classifier_manager
@@ -47,9 +48,10 @@ logger = get_logger("classifier_action")
 @dataclass
 class TriggerDetail:
     """What caused find_first_trigger_slot() to return a positive result."""
-    trigger_type: str                              # "image_classifier", "embedding", "prompt", "prototype", "filename"
+    trigger_type: str                              # "image_classifier", "embedding", "prompt", "prototype", "filename", "llm_question"
     category: Optional[str] = None                # matched category (image classifier only)
     top_predictions: Optional[list] = None        # [(category, score), ...] ranked highest first
+    llm_answer: Optional[str] = None              # the model's reply, shortened (LLM question only)
 
 
 @dataclass
@@ -156,6 +158,14 @@ class ClassifierAction:
     base_stem_match_require_match: bool = True
     validation_combine_mode: ValidationCombineMode = field(default=ValidationCombineMode.OR)
     applies_to_media_types: Optional[list] = None
+    # Yes/no question put to the configured LLM about the image; the rule
+    # matches when the answer is llm_trigger_on ("yes" or "no") with at
+    # least llm_min_confidence, where the server reports token probabilities.
+    use_llm_question: bool = False
+    llm_question: str = ""
+    llm_trigger_on: str = "yes"
+    llm_min_confidence: Optional[float] = None
+    llm_model: str = ""
     can_run: bool = True
     initialization_error: Optional[str] = None
 
@@ -170,6 +180,10 @@ class ClassifierAction:
     _blocked_run_logged: bool = field(init=False, default=False)
     _model_strategy_sig: Optional[tuple] = field(init=False, default=None)
     _model_strategy_positives: Optional[frozenset] = field(init=False, default=None)
+    _llm_error_logged: bool = field(init=False, default=False)
+    _llm_unclear_logged: bool = field(init=False, default=False)
+    # Set while a media sweep runs; cancel_run() cancels it.
+    _run_cancel: object = field(init=False, default=None, repr=False)
 
     def __post_init__(self):
         # Backward compat: if text_embedding_threshold is None, fall back to threshold
@@ -205,12 +219,19 @@ class ClassifierAction:
                 for mt in self.applies_to_media_types
             ]
             self.applies_to_media_types = coerced if coerced else None
+        self.use_llm_question = bool(self.use_llm_question)
+        self.llm_question = (self.llm_question or "").strip()
+        self.llm_model = (self.llm_model or "").strip()
+        self.llm_trigger_on = normalize_expected(self.llm_trigger_on)
+        self.llm_min_confidence = normalize_min_confidence(self.llm_min_confidence)
 
     def mark_runtime_valid(self) -> None:
         """Call after validate() succeeds (e.g. user saved in the editor) to clear load-time failure state."""
         self.can_run = True
         self.initialization_error = None
         self._blocked_run_logged = False
+        self._llm_error_logged = False
+        self._llm_unclear_logged = False
         self._invalidate_model_strategy_cache()
 
     def _invalidate_model_strategy_cache(self) -> None:
@@ -359,6 +380,30 @@ class ClassifierAction:
             return False
         found = bool(find_files_by_base_stem(dirs, base_stem, use_cache=True))
         return found if self.base_stem_match_require_match else not found
+
+    def _check_llm_question(self, image_path: str, _detail_out: Optional[list] = None) -> bool:
+        """Ask the LLM question about *image_path*. No answer (LLM off,
+        unreachable, unreadable reply) counts as no match, so a rule never
+        acts on a failed call."""
+        from compare.llm_question import ask_about_media
+
+        outcome = ask_about_media(image_path, self.llm_question, model=self.llm_model)
+        if outcome.answer is None:
+            if not self._llm_error_logged:
+                logger.warning(_("The LLM question of \"{0}\" got no answer: {1}").format(
+                    self.name, outcome.error))
+                self._llm_error_logged = True
+            return False
+        if outcome.answer.answer is None:
+            if not self._llm_unclear_logged:
+                logger.warning(_("The LLM answer for \"{0}\" was neither yes nor no: {1}").format(
+                    self.name, outcome.answer.raw[:200]))
+                self._llm_unclear_logged = True
+            return False
+        matched = outcome.answer.meets(self.llm_trigger_on == "yes", self.llm_min_confidence)
+        if matched and _detail_out is not None:
+            _detail_out[0] = TriggerDetail(trigger_type="llm_question", llm_answer=outcome.answer.raw[:200])
+        return matched
 
     def _check_lookaheads(self, image_path, lookahead_eval_cache=None):
         """Check if any lookahead prevalidations are triggered. Returns True if any lookahead passes."""
@@ -566,6 +611,20 @@ class ClassifierAction:
         # Start batch validation and action execution in a separate thread
         start_thread(batch_validation_worker, use_asyncio=False)
 
+    @property
+    def is_running(self) -> bool:
+        """Whether a media sweep of this action is running (see cancel_run)."""
+        return self._run_cancel is not None
+
+    def cancel_run(self) -> bool:
+        """Stop a running media sweep after the current file; an LLM request
+        in flight for it is cancelled. False if no sweep is running."""
+        token = self._run_cancel
+        if token is None:
+            return False
+        token.cancel()
+        return True
+
     def _invoke_on_complete(
         self,
         on_complete,
@@ -573,6 +632,8 @@ class ClassifierAction:
         files_checked: int,
         outcomes: int,
         errors: int,
+        llm_calls: int = 0,
+        cancelled: bool = False,
     ) -> None:
         """Build and dispatch the job-summary dict every run path finishes with.
         moves/copies/deletes are derived from self.action, since a single
@@ -592,6 +653,8 @@ class ClassifierAction:
                 "copies": copies,
                 "deletes": deletes,
                 "errors": errors,
+                "llm_calls": llm_calls,
+                "cancelled": cancelled,
             })
         except Exception:
             logger.exception("Error in classifier action completion callback for %r", self.name)
@@ -629,8 +692,8 @@ class ClassifierAction:
                 only that layer knows a directory's cached sort preference.
             on_complete: Optional callback invoked once from the background thread
                 when the job finishes, with a summary dict (action_name,
-                files_checked, outcomes, moves, copies, deletes, errors) — e.g. to
-                show a completion toast.
+                files_checked, outcomes, moves, copies, deletes, errors,
+                llm_calls, cancelled) — e.g. to show a completion toast.
         """
         if not self.is_active:
             logger.info(f"Classifier action {self.name} is disabled, skipping")
@@ -643,6 +706,9 @@ class ClassifierAction:
                     self.initialization_error or _("unknown error"),
                 )
                 self._blocked_run_logged = True
+            return
+        if self.is_running:
+            logger.warning(_("Classifier action {0} is already running").format(self.name))
             return
 
         # Store the last used profile or directory path
@@ -684,6 +750,7 @@ class ClassifierAction:
             or self.use_prompts
             or self.use_filename_contains
             or self.use_base_stem_match
+            or self.use_llm_question
         )
 
     def _run_media_paths_sweep(
@@ -698,33 +765,50 @@ class ClassifierAction:
 
         base_directory must be the top-level directory the file was gathered
         under, not its own immediate parent — see run()'s docstring."""
+        from compare.llm_question import cancel_scope, track_llm_calls
+        from extensions.llm import CancelToken
+
+        token = CancelToken()
+        self._run_cancel = token
+
         def sweep_worker():
             outcomes = 0
             errors = 0
             files_checked = 0
+            tracker = None
             try:
                 total = len(media_paths)
                 if callbacks.notify_callback:
                     callbacks.notify_callback(_("Evaluating {0} files...").format(total))
-                for media_path, base_directory in media_paths:
-                    files_checked += 1
-                    try:
-                        result = self.run_on_media_path(
-                            media_path, callbacks, base_directory=base_directory
-                        )
-                        if result is not None:
-                            outcomes += 1
-                    except Exception as e:
-                        errors += 1
-                        logger.error(f"Error running action on {media_path}: {e}")
+                with cancel_scope(token), track_llm_calls() as tracker:
+                    for media_path, base_directory in media_paths:
+                        if token.is_cancelled:
+                            break
+                        files_checked += 1
+                        try:
+                            result = self.run_on_media_path(
+                                media_path, callbacks, base_directory=base_directory
+                            )
+                            if result is not None:
+                                outcomes += 1
+                        except Exception as e:
+                            errors += 1
+                            logger.error(f"Error running action on {media_path}: {e}")
             except Exception as e:
                 logger.error(f"Error in classifier action media sweep: {e}")
             finally:
+                if self._run_cancel is token:
+                    self._run_cancel = None
+                if token.is_cancelled:
+                    logger.info(_("Classifier action {0} was cancelled after {1} files").format(
+                        self.name, files_checked))
                 self._invoke_on_complete(
                     on_complete,
                     files_checked=files_checked,
                     outcomes=outcomes,
                     errors=errors,
+                    llm_calls=tracker.model_calls if tracker is not None else 0,
+                    cancelled=token.is_cancelled,
                 )
 
         start_thread(sweep_worker, use_asyncio=False)
@@ -804,6 +888,11 @@ class ClassifierAction:
             if self._check_base_stem_match(image_path):
                 if _detail_out is not None:
                     _detail_out[0] = TriggerDetail(trigger_type="base_stem_match")
+                return True, None
+
+        # Last: a model call costs the most, and any earlier match saves it.
+        if self.use_llm_question:
+            if self._check_llm_question(image_path, _detail_out):
                 return True, None
 
         # No validation type passed
@@ -916,6 +1005,12 @@ class ClassifierAction:
                 return False, None
             if _detail_out is not None:
                 _detail_out[0] = TriggerDetail(trigger_type="base_stem_match")
+
+        # Last, so a cheaper type that fails saves the model call.
+        if self.use_llm_question:
+            any_type_enabled = True
+            if not self._check_llm_question(image_path, _detail_out):
+                return False, None
 
         if not any_type_enabled:
             # No validation type enabled -- mirror the OR method's "no
@@ -1448,15 +1543,24 @@ class ClassifierAction:
             or self.use_pseudostatic_dynamic_media
             or self.use_filename_contains
             or self.use_base_stem_match
+            or self.use_llm_question
         ):
             raise Exception(
                 "At least one validation type (embedding, image classifier, prompts, "
                 "prompts blacklist, prototype, pseudo-static dynamic media, filename contains, "
-                "or base stem match) must be enabled."
+                "base stem match or LLM question) must be enabled."
             )
 
         if self.use_filename_contains and not self.filename_contains_patterns:
             raise Exception("At least one filename pattern must be set when using filename contains validation.")
+
+        if self.use_llm_question:
+            if not self.llm_question.strip():
+                raise Exception(_("A question must be set when using LLM question validation."))
+            if self.applies_to_media_types is not None and all(
+                mt == CompareMediaType.AUDIO for mt in self.applies_to_media_types
+            ):
+                raise Exception(_("LLM question validation cannot be used for audio."))
         
         # Validate prototype settings if enabled
         if self.use_prototype:
@@ -1600,7 +1704,22 @@ class ClassifierAction:
                 if self.applies_to_media_types is not None
                 else None
             ),
+            **self._llm_question_dict(),
             }
+
+    def _llm_question_dict(self) -> dict:
+        # Written only once a question is in use: to_dict() feeds the
+        # prevalidation cache signature, and rules saved without these keys
+        # keep their cached results.
+        if not (self.use_llm_question or self.llm_question):
+            return {}
+        return {
+            "use_llm_question": self.use_llm_question,
+            "llm_question": self.llm_question,
+            "llm_trigger_on": self.llm_trigger_on,
+            "llm_min_confidence": self.llm_min_confidence,
+            "llm_model": self.llm_model,
+        }
 
     @staticmethod
     def from_dict(d):
@@ -1735,6 +1854,8 @@ class ClassifierAction:
             validation_types.append(_("prototype"))
         if self.use_pseudostatic_dynamic_media:
             validation_types.append(_("pseudo-static dynamic media"))
+        if self.use_llm_question:
+            validation_types.append(_("LLM question"))
 
         if validation_types:
             # Build the description parts

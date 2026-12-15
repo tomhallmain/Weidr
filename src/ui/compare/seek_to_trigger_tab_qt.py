@@ -686,6 +686,9 @@ def _format_trigger_detail(detail: Optional[TriggerDetail]) -> str:
         inner = "  ".join(parts) if parts else ""
         label = _("Trigger: audio classifier") if detail.trigger_type == "audio_classifier" else _("Trigger: image classifier")
         return label + (f" — {inner}" if inner else "")
+    if detail.trigger_type == "llm_question":
+        label = _("Trigger: LLM question")
+        return label + (f" — {detail.llm_answer}" if detail.llm_answer else "")
     labels = {
         "embedding": _("Trigger: text embedding"),
         "prompt": _("Trigger: prompt match"),

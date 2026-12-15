@@ -44,6 +44,7 @@ from compare.classifier_pipeline_conditions import (  # noqa: F401
     FilenameContainsCondition,
     GroupChildResultCondition,
     GroupCondition,
+    LLMQuestionCondition,
     LookaheadCondition,
     MediaTypeCondition,
     NodeCondition,
@@ -53,6 +54,7 @@ from compare.classifier_pipeline_conditions import (  # noqa: F401
     RelatedImageCondition,
     VarianceFromOriginalCondition,
     UnknownSuffixCondition,
+    iter_conditions,
 )
 from compare import example_pipelines
 from compare.classifier_pipeline_nodes import (  # noqa: F401
@@ -179,6 +181,13 @@ class ClassifierPipeline:
             return True
         from utils.media_utils import get_media_type_for_path
         return get_media_type_for_path(path) in self.applies_to_media_types
+
+    def uses_llm_question(self) -> bool:
+        return any(
+            isinstance(condition, LLMQuestionCondition)
+            for node in self.nodes
+            for condition in iter_conditions(node.condition)
+        )
 
     def __eq__(self, other):
         return isinstance(other, ClassifierPipeline) and self.name == other.name
@@ -450,6 +459,10 @@ class ClassifierPipeline:
                 errors.append(
                     _("Node {0}: FilenameContainsCondition has no patterns.").format(node_name)
                 )
+
+        elif isinstance(condition, LLMQuestionCondition):
+            if not condition.question:
+                errors.append(_("Node {0}: LLM question is empty.").format(node_name))
 
         elif isinstance(condition, MediaTypeCondition):
             if not condition.media_types:

@@ -830,6 +830,8 @@ class ClassifierPipelinesTab(QWidget):
                     file=os.path.basename(evaluated_path),
                     action=result.value if isinstance(result, ClassifierActionType) else _("(no action)"),
                 )
+                if outcome.unanswered:
+                    summary += "\n" + _("An LLM question got no answer, so no action was taken.")
                 if context is not None and context.substituted:
                     summary += "\n" + _("Preferred source file evaluated in place of {0}").format(
                         os.path.basename(media_path)

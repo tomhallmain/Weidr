@@ -415,6 +415,11 @@ def run_pipeline_over_directories(
     # None disables the stem-group gate entirely (every file evaluated).
     processed_stems = set() if pipeline.dedupe_stem_groups else None
     cancelled = False
+    from compare.llm_question import cancel_scope
+    from extensions.llm import CancelToken
+    llm_cancel = CancelToken()
+    if run_control is not None:
+        run_control.add_cancel_listener(llm_cancel.cancel)
 
     if run_control is not None:
         total, errors, actions, files_by_directory = run_control.seed_counters()
@@ -462,11 +467,18 @@ def run_pipeline_over_directories(
             ledger.file_started(image_path)
             try:
                 msg_snapshot = report.message_count()
-                outcome = run_pipeline_with_context(
-                    pipeline, image_path, callbacks,
-                    base_directory=directory, report=report,
-                    processed_stems=processed_stems,
-                )
+                with cancel_scope(llm_cancel):
+                    outcome = run_pipeline_with_context(
+                        pipeline, image_path, callbacks,
+                        base_directory=directory, report=report,
+                        processed_stems=processed_stems,
+                    )
+                if outcome.unanswered and llm_cancel.is_cancelled:
+                    # Interrupted by the cancel: not marked processed, so a
+                    # resumed run evaluates it again.
+                    ledger.file_finished(image_path)
+                    cancelled = True
+                    break
                 result = outcome.action
                 total += 1
                 key = result.value if isinstance(result, ClassifierActionType) else "(no action)"

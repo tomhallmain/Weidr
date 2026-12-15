@@ -132,7 +132,7 @@ def _detail_dict(detail: Optional[TriggerDetail]) -> Optional[dict]:
     if detail is None:
         return None
     ranked = detail.top_predictions
-    return {
+    out = {
         "trigger_type": detail.trigger_type,
         "category": detail.category,
         # Scores can be numpy floats, which JSON can't encode.
@@ -141,3 +141,6 @@ def _detail_dict(detail: Optional[TriggerDetail]) -> Optional[dict]:
             if ranked is not None else None
         ),
     }
+    if detail.llm_answer is not None:
+        out["llm_answer"] = detail.llm_answer
+    return out

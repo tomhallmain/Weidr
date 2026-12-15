@@ -23,6 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import ClassVar, Optional
 
+from extensions.llm.yes_no import normalize_expected, normalize_min_confidence
 from utils.constants import CompareMediaType
 from utils.translations import _
 
@@ -274,6 +275,44 @@ class FilenameContainsCondition:
         terms = ", ".join(self.patterns) if self.patterns else _("(none)")
         cs = _("case-sensitive") if self.case_sensitive else _("case-insensitive")
         return _("FilenameContains") + f"([{terms}], {cs})"
+
+
+@dataclass
+class LLMQuestionCondition:
+    """Asks the classifier LLM a yes/no question about the image. Matches
+    when the answer is *trigger_on* with at least *min_confidence*, where the
+    server reports token probabilities; no answer never matches."""
+    condition_type: ClassVar[str] = "llm_question"
+
+    question: str = ""
+    trigger_on: str = "yes"
+    min_confidence: Optional[float] = None
+    model: str = ""
+
+    def __post_init__(self):
+        self.question = (self.question or "").strip()
+        self.trigger_on = normalize_expected(self.trigger_on)
+        self.min_confidence = normalize_min_confidence(self.min_confidence)
+        self.model = (self.model or "").strip()
+
+    def to_dict(self) -> dict:
+        return {
+            "condition_type": self.condition_type,
+            "question": self.question,
+            "trigger_on": self.trigger_on,
+            "min_confidence": self.min_confidence,
+            "model": self.model,
+        }
+
+    def _short_question(self) -> str:
+        return self.question if len(self.question) <= 40 else self.question[:39] + "…"
+
+    def summary(self) -> str:
+        return f"LLMQuestion({self._short_question()!r} → {self.trigger_on})"
+
+    def display_summary(self) -> str:
+        answer = _("yes") if self.trigger_on == "yes" else _("no")
+        return _("LLM Question") + f"({self._short_question()} → {answer})"
 
 
 @dataclass
@@ -706,6 +745,7 @@ NodeCondition = (
     | PrototypeCondition
     | PromptCondition
     | FilenameContainsCondition
+    | LLMQuestionCondition
     | AlwaysCondition
     | MediaTypeCondition
     | LookaheadCondition
@@ -718,3 +758,15 @@ NodeCondition = (
     | GroupCondition
     | GroupChildResultCondition
 )
+
+
+def iter_conditions(condition):
+    """*condition* and every condition nested in it, through composites and
+    the child nodes of groups."""
+    yield condition
+    if isinstance(condition, CompositeCondition):
+        for sub in condition.sub_conditions:
+            yield from iter_conditions(sub)
+    elif isinstance(condition, GroupCondition):
+        for child in condition.nodes:
+            yield from iter_conditions(child.condition)

@@ -491,6 +491,12 @@ class MediaDetails(SmartWindow):
             _btn(_("Run OCR"), lambda: self.run_ocr(), row, 1)
         row += 1
 
+        chat_btn = _btn(_("Chat About This Media"), self.open_media_chat, row, 0)
+        if not config.llm_enabled:
+            chat_btn.setEnabled(False)
+            chat_btn.setToolTip(_("Enable the LLM in the configuration (LLM tab) to chat about media."))
+        row += 1
+
         if self.media_type.supports_raster_image_details():
             _btn(_("Color Diversity Score"), lambda: self.show_color_diversity_score(), row, 0)
             _btn(_("Hue Breadth Score"), lambda: self.show_hue_breadth_score(), row, 1)
@@ -681,6 +687,7 @@ class MediaDetails(SmartWindow):
         sc("Shift+K", lambda: self.convert_to_jpg())
         sc("Shift+D", lambda: self.show_metadata())
         sc("Shift+O", lambda: self.run_ocr())
+        sc("Shift+T", self.open_media_chat)
         sc("Shift+I", self.run_image_generation)
         sc("Shift+Y", self.run_redo_prompt)
 
@@ -1608,6 +1615,16 @@ class MediaDetails(SmartWindow):
             MediaDetails.metadata_viewer_window.show()
         else:
             mvw.update_metadata(metadata_text, path_for_title)
+
+    # ── Media chat ───────────────────────────────────────────────
+
+    def open_media_chat(self) -> None:
+        """Open the chat window of this window's AppWindow, about the shown media."""
+        if not config.llm_enabled:
+            self._app_actions.toast(_("Enable the LLM in the configuration (LLM tab) to chat about media."))
+            return
+        from ui.image.media_chat_window_qt import MediaChatWindow
+        MediaChatWindow.open_for(self._parent_ref, self._app_actions, self._media_path)
 
     # ── OCR ──────────────────────────────────────────────────────
 

@@ -65,6 +65,10 @@ DISPLAYED_PREVALIDATION_ACTIONS = frozenset({
 })
 
 
+# Marks that _evaluate_prevalidations ran to the end (None is a valid early result).
+_NO_EARLY_RESULT = object()
+
+
 def prevalidation_action_skips(action: Optional[ClassifierActionType]) -> bool:
     """Whether a prevalidation result means the file is not shown."""
     return action is not None and action not in DISPLAYED_PREVALIDATION_ACTIONS
@@ -119,6 +123,14 @@ class ClassifierActionsManager:
             "profiles": [p.to_dict() for p in DirectoryProfile.directory_profiles],
             "lookaheads": [la.to_dict() for la in Lookahead.lookaheads],
         }
+        # Only when a rule asks the LLM, so a configuration change elsewhere
+        # leaves the cached results of everyone else alone.
+        if any(
+            a.use_llm_question
+            for a in (*ClassifierActionsManager.prevalidations, *ClassifierActionsManager.classifier_actions)
+        ) or any(p.uses_llm_question() for p in ClassifierPipelines.get_prevalidation_pipelines()):
+            from utils.llm_config import llm_cache_signature
+            payload["llm"] = llm_cache_signature()
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
 
     @staticmethod
@@ -612,6 +624,41 @@ class ClassifierActionsManager:
                 ClassifierActionsManager.prevalidated_cache[media_path] = cached_action
                 return cached_action
 
+        from compare.llm_question import track_llm_calls
+
+        with track_llm_calls() as llm_tracker:
+            prevalidation_action, matched_prevalidation, early_result = (
+                ClassifierActionsManager._evaluate_prevalidations(media_path, base_dir, callbacks, early)
+            )
+        if early_result is not _NO_EARLY_RESULT:
+            return early_result
+
+        # A rule whose LLM question went unanswered may match on the next
+        # pass, so neither outcome is cached then.
+        if (
+            llm_tracker.unanswered == 0
+            and ClassifierActionsManager._should_persist_prevalidation_cache(
+                prevalidation_action, matched_prevalidation, media_path
+            )
+        ):
+            ClassifierActionsManager.prevalidated_cache[media_path] = prevalidation_action
+            pv_sig = ClassifierActionsManager.get_prevalidation_signature()
+            bucket.set((media_path,), prevalidation_action, pv_sig)
+        else:
+            # Non-cacheable action (MOVE, COPY, DELETE) was triggered, or an
+            # LLM question went unanswered -- evict both caches so a stale
+            # session-cache entry cannot shadow the cleared bucket on the
+            # next evaluation of this path.
+            ClassifierActionsManager.prevalidated_cache.pop(media_path, None)
+            bucket.clear()
+        return prevalidation_action
+
+    @staticmethod
+    def _evaluate_prevalidations(media_path, base_dir, callbacks: ActionCallbacks, early: bool):
+        """Run the applicable prevalidations, then pipelines if none matched.
+
+        Returns (action, matched prevalidation, early result); the early
+        result is _NO_EARLY_RESULT unless early mode returns before caching."""
         prevalidation_action = None
         matched_prevalidation: Optional[Prevalidation] = None
         for prevalidation in ClassifierActionsManager.applicable_prevalidations(media_path, base_dir):
@@ -624,13 +671,13 @@ class ClassifierActionsManager:
             )
             if prevalidation_action is not None:
                 if deferred:
-                    return prevalidation_action
+                    return prevalidation_action, None, prevalidation_action
                 matched_prevalidation = prevalidation
                 break
 
         if prevalidation_action is None and early:
             if ClassifierActionsManager.applicable_prevalidation_pipelines(media_path, base_dir):
-                return None
+                return None, None, None
         elif prevalidation_action is None:
             try:
                 from compare.classifier_pipeline_runner import run_pipeline
@@ -647,19 +694,7 @@ class ClassifierActionsManager:
             except Exception:
                 logger.exception("Error running classifier pipelines for %s", media_path)
 
-        if ClassifierActionsManager._should_persist_prevalidation_cache(
-            prevalidation_action, matched_prevalidation, media_path
-        ):
-            ClassifierActionsManager.prevalidated_cache[media_path] = prevalidation_action
-            pv_sig = ClassifierActionsManager.get_prevalidation_signature()
-            bucket.set((media_path,), prevalidation_action, pv_sig)
-        else:
-            # Non-cacheable action (MOVE, COPY, DELETE) was triggered — evict both
-            # caches so a stale session-cache entry cannot shadow the cleared bucket
-            # on the next evaluation of this path.
-            ClassifierActionsManager.prevalidated_cache.pop(media_path, None)
-            bucket.clear()
-        return prevalidation_action
+        return prevalidation_action, matched_prevalidation, _NO_EARLY_RESULT
 
     @staticmethod
     def peek_session_cached_result(media_path: str) -> tuple[bool, Optional[ClassifierActionType]]:

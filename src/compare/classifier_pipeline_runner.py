@@ -34,6 +34,7 @@ from compare.classifier_pipeline import (
     FilenameContainsCondition,
     GroupCondition,
     GroupChildResultCondition,
+    LLMQuestionCondition,
     LookaheadCondition,
     MediaTypeCondition,
     NodeOutcome,
@@ -490,6 +491,8 @@ def run_pipeline_with_context(
                     context=context,
                     trace=trace,
                 )
+            except LLMQuestionUnanswered as e:
+                return _end_unanswered(pipeline, node.name, evaluated_path, e, context, report, ledger)
             except Exception as e:
                 logger.exception(
                     "Pipeline %r: error in node %r on %s — treating as no-match",
@@ -1059,6 +1062,9 @@ def _evaluate_untraced(
     if isinstance(condition, MediaTypeCondition):
         return _eval_media_type(condition, image_path)
 
+    if isinstance(condition, LLMQuestionCondition):
+        return _eval_llm_question_media(condition, image_path, sampling, node_name)
+
     if isinstance(condition, LookaheadCondition):
         return _eval_lookahead(condition, image_path)
 
@@ -1325,6 +1331,68 @@ def _eval_media_type(
     from utils.media_utils import get_media_type_for_path
     media_type = get_media_type_for_path(image_path)
     return media_type in condition.media_types, media_type.value
+
+
+class LLMQuestionUnanswered(Exception):
+    """An LLM question of a node got no answer (server unreachable, timeout,
+    cancelled, LLM switched off). The file's evaluation ends without an
+    action: treating the question as no-match would take the node's
+    on-no-match branch for every file while the server is down."""
+
+
+_unanswered_warned: set = set()
+
+
+def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnanswered,
+                    context, report, ledger) -> PipelineFileResult:
+    """End a file's evaluation on an unanswered LLM question, without an
+    action. Warns once per pipeline per session; each file goes to the run
+    report."""
+    detail = _("Node {0}: the LLM question got no answer ({1}); file left without an action.").format(
+        node_name, error)
+    if pipeline.name not in _unanswered_warned:
+        _unanswered_warned.add(pipeline.name)
+        logger.warning(_("Pipeline {0}: {1}").format(pipeline.name, detail))
+    if report is not None:
+        report.add("WARNING", node_name, path, detail)
+    if ledger is not None:
+        ledger.decision_terminal(node_name, "llm_unanswered")
+    return PipelineFileResult(context=context, unanswered=True)
+
+
+def _eval_llm_question_media(
+    condition: LLMQuestionCondition, image_path: str,
+    sampling: Optional[FrameSampling], node_name: str,
+) -> tuple[bool, object]:
+    """Raises LLMQuestionUnanswered when the question, or any sampled
+    frame's, went unanswered. A reply that is neither yes nor no is an
+    answer and does not match."""
+    from compare.llm_question import track_llm_calls
+    errors: list[str] = []
+    with track_llm_calls() as tracker:
+        result = _match_frames(
+            image_path, sampling, lambda path: _eval_llm_question(condition, path, node_name, errors)
+        )
+    if tracker.unanswered:
+        raise LLMQuestionUnanswered(errors[-1] if errors else "")
+    return result
+
+
+def _eval_llm_question(
+    condition: LLMQuestionCondition, image_path: str, node_name: str, errors: list,
+) -> tuple[bool, object]:
+    """Score is the answer's confidence where the server reports one."""
+    from compare.llm_question import ask_about_media
+    outcome = ask_about_media(image_path, condition.question, model=condition.model)
+    if outcome.answer is None:
+        errors.append(outcome.error)
+        return False, None
+    matched = outcome.answer.meets(condition.trigger_on == "yes", condition.min_confidence)
+    if config.debug:
+        logger.debug("LLM question[%s]: %s answered %r → %s", node_name,
+                     os.path.basename(image_path), outcome.answer.raw[:80],
+                     "MATCH" if matched else "NO-MATCH")
+    return matched, outcome.answer.confidence
 
 
 def _eval_filename_contains(
@@ -1764,6 +1832,8 @@ def _eval_group(
                 is_seed=is_seed, output_root=output_root, sampling=sampling,
                 context=context, trace=trace,
             )
+        except LLMQuestionUnanswered:
+            raise
         except Exception:
             logger.exception(
                 "Group %r: error evaluating child %r — treating as no-match",

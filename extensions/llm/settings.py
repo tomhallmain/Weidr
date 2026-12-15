@@ -1,0 +1,94 @@
+"""Connection and behaviour settings for an LLM client.
+
+The host application builds these from its own configuration; the package
+never reads configuration itself.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Optional, Union
+
+BACKEND_OPENAI_COMPATIBLE = "openai_compatible"
+BACKEND_OLLAMA = "ollama"
+BACKEND_SYSTEMONE = "systemone"
+BACKENDS = (BACKEND_OPENAI_COMPATIBLE, BACKEND_OLLAMA, BACKEND_SYSTEMONE)
+
+DEFAULT_BASE_URLS = {
+    # Basalt's port comes from its own config; 8080 is its example value.
+    BACKEND_OPENAI_COMPATIBLE: "http://127.0.0.1:8080/v1",
+    BACKEND_OLLAMA: "http://127.0.0.1:11434",
+    BACKEND_SYSTEMONE: "http://127.0.0.1:8000",
+}
+
+AUTO = "auto"
+TriState = Union[bool, str]  # True, False or AUTO
+
+
+def normalize_tri_state(value, name: str) -> TriState:
+    """Accept True/False/"auto" and their common string spellings."""
+    if value is None:
+        return AUTO
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        v = value.strip().lower()
+        if v in ("", AUTO):
+            return AUTO
+        if v in ("true", "on", "yes", "1"):
+            return True
+        if v in ("false", "off", "no", "0"):
+            return False
+    raise ValueError(f"{name} must be true, false or 'auto', not {value!r}")
+
+
+@dataclass
+class LLMSettings:
+    backend: str = BACKEND_OPENAI_COMPATIBLE
+    # None or empty: DEFAULT_BASE_URLS[backend].
+    base_url: Optional[str] = None
+    # Empty: the first model the server lists.
+    model: str = ""
+    api_key: str = field(default="", repr=False)
+    timeout_seconds: float = 180.0
+    thinking_model: TriState = AUTO
+    supports_vision: TriState = AUTO
+    supports_video: TriState = AUTO
+    image_max_dim: int = 1536
+    max_concurrent_requests: int = 1
+    use_streaming: bool = False
+    stream_redundancy: bool = False
+    thinking_budget_chars: Optional[int] = None
+    track_prompts_and_responses: bool = False
+    # Directory for the prompt/response history file; tracking needs it.
+    history_dir: Optional[str] = None
+    # Failure counting is shared by all clients with the same key.
+    state_key: str = "default"
+
+    def __post_init__(self) -> None:
+        self.backend = (self.backend or BACKEND_OPENAI_COMPATIBLE).strip().lower()
+        if self.backend not in BACKENDS:
+            raise ValueError(
+                f"Unknown LLM backend {self.backend!r}; expected one of {', '.join(BACKENDS)}"
+            )
+        self.model = (self.model or "").strip()
+        self.thinking_model = normalize_tri_state(self.thinking_model, "thinking_model")
+        self.supports_vision = normalize_tri_state(self.supports_vision, "supports_vision")
+        self.supports_video = normalize_tri_state(self.supports_video, "supports_video")
+        self.timeout_seconds = float(self.timeout_seconds)
+        if self.timeout_seconds <= 0:
+            raise ValueError("timeout_seconds must be positive")
+        self.image_max_dim = int(self.image_max_dim)
+        if self.image_max_dim < 64:
+            raise ValueError("image_max_dim must be at least 64")
+        self.max_concurrent_requests = max(1, int(self.max_concurrent_requests))
+        if self.thinking_budget_chars is not None:
+            self.thinking_budget_chars = int(self.thinking_budget_chars)
+        self.use_streaming = bool(self.use_streaming)
+        self.stream_redundancy = bool(self.stream_redundancy)
+        self.track_prompts_and_responses = bool(self.track_prompts_and_responses)
+
+    @property
+    def resolved_base_url(self) -> str:
+        url = (self.base_url or "").strip() or DEFAULT_BASE_URLS[self.backend]
+        return url.rstrip("/")

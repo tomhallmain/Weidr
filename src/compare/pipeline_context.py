@@ -212,8 +212,10 @@ class PipelineFileResult:
 
     *evaluated* is True when the pipeline's nodes ran. *context* is None when
     the run ended before one was built (inactive pipeline, media type gate,
-    stem group already done).
+    stem group already done). *unanswered* is True when evaluation stopped
+    without a verdict because an LLM question got no answer.
     """
     action: Optional[object] = None
     context: Optional[PipelineContext] = None
     evaluated: bool = False
+    unanswered: bool = False

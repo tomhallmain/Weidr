@@ -7,12 +7,13 @@ go to file).  Config tab: editable application settings.
 
 from __future__ import annotations
 
+import threading
 from typing import Optional
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QShortcut, QKeySequence
 from PySide6.QtWidgets import (
-    QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+    QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QScrollArea, QSizePolicy, QTabWidget,
     QVBoxLayout, QWidget,
 )
@@ -21,7 +22,14 @@ from lib.multi_display_qt import SmartDialog
 from lib.qt_alert import qt_alert
 from ui.app_style import AppStyle
 from utils.config import config
+from utils.llm_config import is_remote_url
 from utils.translations import _, format_shortcut
+
+
+class _ResultBridge(QObject):
+    """Carries a worker thread's result to the GUI thread."""
+
+    posted = Signal(object)
 
 
 class HelpAndConfig(SmartDialog):
@@ -599,6 +607,12 @@ class HelpAndConfig(SmartDialog):
             config.preview_random_edits,
         )
 
+        # ==============================================================
+        # LLM tab
+        # ==============================================================
+        _start_tab(_("LLM"))
+        self._build_llm_tab()
+
         # -- Save button (outside scroll area, always visible) -----------
         save_bar = QWidget()
         save_bar.setStyleSheet(
@@ -655,6 +669,11 @@ class HelpAndConfig(SmartDialog):
             ("_cb_frames_save_same_dir",       "peek_save_to_same_dir"),
             ("_cb_enable_peek",                "enable_peek_frame_detection"),
             ("_cb_preview_random_edits",       "preview_random_edits"),
+            # LLM tab
+            ("_cb_llm_enabled",                "llm_enabled"),
+            ("_cb_llm_use_streaming",          "llm_use_streaming"),
+            ("_cb_llm_stream_redundancy",      "llm_stream_redundancy"),
+            ("_cb_llm_track",                  "llm_track_prompts_and_responses"),
         ]
         entry_fields: list[tuple[str, str]] = [
             ("_le_font_size",                    "font_size"),
@@ -705,6 +724,23 @@ class HelpAndConfig(SmartDialog):
             ("_le_peek_max_frames",              "peek_max_frames_per_media"),
             ("_le_peek_minutes_per_extra",       "peek_minutes_per_extra_frame"),
             ("_le_peek_max_duration",            "peek_max_video_duration_seconds"),
+            # LLM tab
+            ("_le_llm_base_url",                 "llm_base_url"),
+            ("_le_llm_api_key",                  "llm_api_key"),
+            ("_le_llm_classifier_model",         "llm_classifier_model"),
+            ("_le_llm_chat_model",               "llm_chat_model"),
+            ("_le_llm_timeout",                  "llm_timeout_seconds"),
+            ("_le_llm_classifier_timeout",       "llm_classifier_timeout_seconds"),
+            ("_le_llm_image_max_dim",            "llm_image_max_dim"),
+            ("_le_llm_max_concurrent",           "llm_max_concurrent_requests"),
+        ]
+        # Fixed-choice combos supply their item data; the editable model
+        # combo supplies its text.
+        combo_fields: list[tuple[str, str]] = [
+            ("_combo_llm_backend",               "llm_backend"),
+            ("_combo_llm_vision",                "llm_supports_vision"),
+            ("_combo_llm_video",                 "llm_supports_video"),
+            ("_combo_llm_thinking",              "llm_thinking_model"),
         ]
 
         raw: dict[str, object] = {}
@@ -712,6 +748,9 @@ class HelpAndConfig(SmartDialog):
             raw[config_key] = getattr(self, widget_attr).isChecked()
         for widget_attr, config_key in entry_fields:
             raw[config_key] = getattr(self, widget_attr).text()
+        for widget_attr, config_key in combo_fields:
+            raw[config_key] = getattr(self, widget_attr).currentData()
+        raw["llm_model_name"] = self._combo_llm_model.currentText()
 
         try:
             errors = config.apply_and_persist(raw)
@@ -733,6 +772,15 @@ class HelpAndConfig(SmartDialog):
             )
             return
 
+        if config.llm_enabled and is_remote_url(self._llm_resolved_url()):
+            qt_alert(
+                self,
+                _("LLM Server on Another Machine"),
+                _("The LLM server {0} is not on this computer. Media you ask "
+                  "the LLM about will be sent to it.").format(self._llm_resolved_url()),
+                kind="warning",
+            )
+
         qt_alert(
             self,
             _("Config Saved"),
@@ -740,6 +788,165 @@ class HelpAndConfig(SmartDialog):
               "Some changes (font size, window sizes, toast timing, etc.) "
               "require restarting the application to take full effect."),
         )
+
+    # ------------------------------------------------------------------
+    # LLM tab
+    # ------------------------------------------------------------------
+    def _build_llm_tab(self) -> None:
+        tri_state = [("auto", _("Auto")), ("true", _("Yes")), ("false", _("No"))]
+
+        self._add_sub_section_title(_("Server"))
+        self._cb_llm_enabled = self._add_checkbox_row(_("Enable LLM Features"), config.llm_enabled)
+        self._combo_llm_backend = self._add_combo_row(
+            _("Backend"),
+            [
+                ("openai_compatible", _("OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)")),
+                ("ollama", _("Ollama (native API)")),
+            ],
+            config.llm_backend,
+        )
+        self._le_llm_base_url = self._add_entry_row(
+            _("Server URL (blank = backend default)"), str(config.llm_base_url or ""),
+        )
+        self._le_llm_api_key = self._add_entry_row(
+            _("API Key (local servers need none)"), str(config.llm_api_key or ""),
+        )
+        self._le_llm_api_key.setEchoMode(QLineEdit.Password)
+        self._combo_llm_backend.currentIndexChanged.connect(self._update_llm_url_placeholder)
+        self._update_llm_url_placeholder()
+
+        self._llm_test_btn = QPushButton(_("Test Connection"))
+        self._llm_test_btn.setStyleSheet(
+            f"QPushButton {{ color: {AppStyle.FG_COLOR}; background: {AppStyle.BG_INPUT}; "
+            f"border: 1px solid {AppStyle.BORDER_COLOR}; padding: 2px 12px; }}"
+        )
+        self._llm_test_btn.clicked.connect(self._test_llm_connection)
+        self._llm_test_label = self._make_label("")
+        self._grid.addWidget(self._llm_test_btn, self._row, 0, Qt.AlignLeft | Qt.AlignTop)
+        self._grid.addWidget(self._llm_test_label, self._row, 1, Qt.AlignTop)
+        self._row += 1
+        self._llm_test_bridge = _ResultBridge(self)
+        self._llm_test_bridge.posted.connect(self._show_llm_test_result)
+
+        self._add_sub_section_title(_("Models"))
+        self._combo_llm_model = self._add_combo_row(
+            _("Model (blank = first model the server lists)"),
+            [(config.llm_model_name, config.llm_model_name)] if config.llm_model_name else [],
+            config.llm_model_name,
+            editable=True,
+        )
+        self._le_llm_classifier_model = self._add_entry_row(
+            _("Model for Classifier Questions (blank = model above)"),
+            str(config.llm_classifier_model or ""),
+        )
+        self._le_llm_chat_model = self._add_entry_row(
+            _("Model for Media Chat (blank = model above)"), str(config.llm_chat_model or ""),
+        )
+        self._combo_llm_vision = self._add_combo_row(
+            _("Model Reads Images"), tri_state, str(config.llm_supports_vision).lower(),
+        )
+        self._combo_llm_video = self._add_combo_row(
+            _("Model Reads Video"), tri_state, str(config.llm_supports_video).lower(),
+        )
+        self._combo_llm_thinking = self._add_combo_row(
+            _("Model Reasons Before Answering"), tri_state, str(config.llm_thinking_model).lower(),
+        )
+
+        self._add_sub_section_title(_("Requests"))
+        self._le_llm_timeout = self._add_entry_row(
+            _("Media Chat Timeout (sec)"), str(config.llm_timeout_seconds),
+        )
+        self._le_llm_classifier_timeout = self._add_entry_row(
+            _("Classifier Question Timeout (sec)"), str(config.llm_classifier_timeout_seconds),
+        )
+        self._le_llm_image_max_dim = self._add_entry_row(
+            _("Largest Image Side Sent (px)"), str(config.llm_image_max_dim),
+        )
+        self._le_llm_max_concurrent = self._add_entry_row(
+            _("Simultaneous Requests (match the server's limit)"),
+            str(config.llm_max_concurrent_requests),
+        )
+        self._cb_llm_use_streaming = self._add_checkbox_row(
+            _("Stream Responses"), config.llm_use_streaming,
+        )
+        self._cb_llm_stream_redundancy = self._add_checkbox_row(
+            _("Stop Streamed Responses That Repeat Themselves"), config.llm_stream_redundancy,
+        )
+        self._cb_llm_track = self._add_checkbox_row(
+            _("Keep a Prompt/Response History File"), config.llm_track_prompts_and_responses,
+        )
+
+    def _llm_resolved_url(self) -> str:
+        from extensions.llm.settings import DEFAULT_BASE_URLS
+
+        url = self._le_llm_base_url.text().strip()
+        return url or DEFAULT_BASE_URLS.get(self._combo_llm_backend.currentData(), "")
+
+    def _update_llm_url_placeholder(self, *_args) -> None:
+        from extensions.llm.settings import DEFAULT_BASE_URLS
+
+        self._le_llm_base_url.setPlaceholderText(
+            DEFAULT_BASE_URLS.get(self._combo_llm_backend.currentData(), "")
+        )
+
+    def _test_llm_connection(self) -> None:
+        """Check the server in the fields (saved or not) on a worker thread
+        and offer the models it lists."""
+        from extensions.llm import LLMClient, LLMSettings, LLMResponseException
+
+        try:
+            settings = LLMSettings(
+                backend=self._combo_llm_backend.currentData(),
+                base_url=self._le_llm_base_url.text().strip() or None,
+                api_key=self._le_llm_api_key.text().strip(),
+                state_key="config_test",
+            )
+        except ValueError as e:
+            self._llm_test_label.setText(str(e))
+            return
+        self._llm_test_btn.setEnabled(False)
+        self._llm_test_label.setText(_("Testing {0} ...").format(settings.resolved_base_url))
+        bridge = self._llm_test_bridge
+
+        def work() -> None:
+            result: dict = {"url": settings.resolved_base_url}
+            try:
+                client = LLMClient(settings)
+                result["health"] = client.health(use_cache=False)
+                if result["health"].reachable:
+                    try:
+                        result["models"] = client.list_models()
+                    except LLMResponseException as e:
+                        result["models_error"] = str(e)
+            except Exception as e:
+                result["error"] = str(e)
+            try:
+                bridge.posted.emit(result)
+            except RuntimeError:
+                pass  # The dialog was closed meanwhile.
+
+        threading.Thread(target=work, name="llm-config-test", daemon=True).start()
+
+    def _show_llm_test_result(self, result: dict) -> None:
+        self._llm_test_btn.setEnabled(True)
+        if "error" in result:
+            self._llm_test_label.setText(_("Test failed: {0}").format(result["error"]))
+            return
+        health = result["health"]
+        if not health.reachable:
+            self._llm_test_label.setText(_("Not reachable: {0}").format(health.detail))
+            return
+        lines = [_("Reachable, model loaded") if health.ready else _("Reachable, model not loaded yet")]
+        models = result.get("models")
+        if models is not None:
+            lines.append(_("Models: {0}").format(", ".join(models) if models else _("(none listed)")))
+            current = self._combo_llm_model.currentText()
+            self._combo_llm_model.clear()
+            self._combo_llm_model.addItems(models)
+            self._combo_llm_model.setEditText(current)
+        elif "models_error" in result:
+            lines.append(_("Could not list models: {0}").format(result["models_error"]))
+        self._llm_test_label.setText("\n".join(lines))
 
     # ------------------------------------------------------------------
     # Internal builders
@@ -808,6 +1015,38 @@ class HelpAndConfig(SmartDialog):
         self._grid.addWidget(cb, self._row, 1, Qt.AlignLeft | Qt.AlignTop)
         self._row += 1
         return cb
+
+    def _add_combo_row(
+        self,
+        label_text: str,
+        items: list[tuple[str, str]],
+        current: str,
+        editable: bool = False,
+    ) -> QComboBox:
+        """*items* are (value, label) pairs; *current* selects by value, or
+        is the text of an editable combo."""
+        lbl = self._make_label(label_text, 250)
+        lbl.setFixedWidth(250)
+        combo = QComboBox()
+        combo.setEditable(editable)
+        combo.setFixedWidth(300)
+        combo.setStyleSheet(
+            f"QComboBox {{ color: {AppStyle.FG_COLOR}; "
+            f"background: {AppStyle.BG_INPUT}; "
+            f"border: 1px solid {AppStyle.BORDER_COLOR}; "
+            f"padding: 2px 4px; }}"
+        )
+        for value, label in items:
+            combo.addItem(label, value)
+        if editable:
+            combo.setEditText(current or "")
+        else:
+            index = combo.findData(current)
+            combo.setCurrentIndex(index if index >= 0 else 0)
+        self._grid.addWidget(lbl, self._row, 0, Qt.AlignLeft | Qt.AlignTop)
+        self._grid.addWidget(combo, self._row, 1, Qt.AlignLeft | Qt.AlignTop)
+        self._row += 1
+        return combo
 
     def _add_entry_row(self, label_text: str, initial: str) -> QLineEdit:
         lbl = self._make_label(label_text, 250)

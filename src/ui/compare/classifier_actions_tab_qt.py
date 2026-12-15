@@ -13,7 +13,7 @@ import os
 from collections import defaultdict
 from typing import Callable, Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLabel,
     QPushButton, QScrollArea, QVBoxLayout, QWidget,
@@ -44,6 +44,10 @@ class ClassifierActionsTab(QWidget):
     """
 
     _modify_window = None  # ClassifierActionModifyWindow or None
+
+    # Emitted from a run's worker thread when it finishes; rows are rebuilt
+    # on the GUI thread so each Run/Cancel button shows the current state.
+    _run_finished = Signal()
 
     BATCH_VALIDATION_MAX_IMAGES = 40000
 
@@ -93,6 +97,7 @@ class ClassifierActionsTab(QWidget):
         super().__init__(parent)
         self._app_actions = app_actions
         self._filtered = ClassifierActionsManager.classifier_actions[:]
+        self._run_finished.connect(self._rebuild_rows)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 10, 10, 10)
@@ -188,7 +193,7 @@ class ClassifierActionsTab(QWidget):
         for idx, ca in enumerate(self._filtered):
             row = QHBoxLayout()
 
-            run_btn = QPushButton(_("Run"))
+            run_btn = QPushButton(_("Cancel") if ca.is_running else _("Run"))
             run_btn.clicked.connect(lambda _=False, c=ca: self._run_single(c))
             row.addWidget(run_btn)
 
@@ -350,6 +355,9 @@ class ClassifierActionsTab(QWidget):
         return "\n".join(f"  - {d}" for d in directories)
 
     def _run_single(self, classifier_action: ClassifierAction) -> None:
+        if classifier_action.is_running:
+            self._confirm_cancel(classifier_action)
+            return
         profile = self._get_selected_profile()
         if profile is None:
             return
@@ -376,25 +384,43 @@ class ClassifierActionsTab(QWidget):
             profile.name,
             on_complete=self._notify_classifier_action_complete,
         )
+        self._rebuild_rows()
+
+    def _confirm_cancel(self, classifier_action: ClassifierAction) -> None:
+        msg = _("Classifier action '{0}' is running. Cancel it after the current file?").format(
+            classifier_action.name
+        )
+        if qt_alert(self, _("Cancel Classifier Action"), msg, kind="askokcancel"):
+            classifier_action.cancel_run()
 
     def _notify_classifier_action_complete(self, stats: dict) -> None:
         """Show a success toast summarizing a finished classifier action run,
         mirroring the summary shown when running all prevalidations."""
-        self._app_actions.success(
-            _(
+        counts = (
+            stats.get("files_checked", 0),
+            stats.get("outcomes", 0),
+            stats.get("moves", 0),
+            stats.get("copies", 0),
+            stats.get("deletes", 0),
+            stats.get("errors", 0),
+        )
+        if stats.get("cancelled"):
+            message = _(
+                "Classifier action '{0}' was cancelled.\n"
+                "Files checked: {1} — outcomes: {2} — moves: {3} — copies: {4} — deletes: {5} — errors: {6}"
+            ).format(stats.get("action_name", ""), *counts)
+        else:
+            message = _(
                 "Classifier action '{0}' finished.\n"
                 "Files checked: {1} — outcomes: {2} — moves: {3} — copies: {4} — deletes: {5} — errors: {6}"
-            ).format(
-                stats.get("action_name", ""),
-                stats.get("files_checked", 0),
-                stats.get("outcomes", 0),
-                stats.get("moves", 0),
-                stats.get("copies", 0),
-                stats.get("deletes", 0),
-                stats.get("errors", 0),
-            ),
-            time_in_seconds=10,
-        )
+            ).format(stats.get("action_name", ""), *counts)
+        if stats.get("llm_calls"):
+            message += "\n" + _("LLM requests: {0}").format(stats["llm_calls"])
+        self._app_actions.success(message, time_in_seconds=10)
+        try:
+            self._run_finished.emit()
+        except (RuntimeError, AttributeError):
+            pass  # the widget is deleted, or was never initialized
 
     def _set_pipeline_active(self, pipeline, value: bool, checkbox=None) -> None:
         from ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
@@ -450,7 +476,10 @@ class ClassifierActionsTab(QWidget):
 
         callbacks = self._app_actions.prevalidation_callbacks_with_mark
         for ca in active:
+            if ca.is_running:
+                continue
             ClassifierActionsTab.run_classifier_action(
                 ca, profile.directories, callbacks, profile.name,
                 on_complete=self._notify_classifier_action_complete,
             )
+        self._rebuild_rows()

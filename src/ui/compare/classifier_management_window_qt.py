@@ -13,14 +13,15 @@ Non-UI: ``ClassifierAction``, ``Prevalidation``, ``ClassifierActionsManager``,
 from __future__ import annotations
 
 import os
+import threading
 from typing import Callable, Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QGridLayout,
     QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QPushButton, QScrollArea, QSlider, QTabWidget, QVBoxLayout, QWidget,
+    QPlainTextEdit, QPushButton, QScrollArea, QSlider, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from compare.classifier_action import (
@@ -43,6 +44,12 @@ from utils.logging_setup import get_logger
 logger = get_logger("classifier_management_window_qt")
 
 _CMW_TAB_CACHE_KEY = "classifier_management_tab"
+
+
+class _ResultBridge(QObject):
+    """Carries a worker thread's result to the GUI thread."""
+
+    posted = Signal(object)
 
 
 # ======================================================================
@@ -226,6 +233,8 @@ class ClassifierActionModifyWindow(SmartDialog):
         grid.addWidget(self._base_stem_require_match_cb, row, 1)
         row += 1
 
+        row = self._add_llm_question_fields(grid, row)
+
         # -- Validation combine mode (OR vs AND across enabled types) -----
         self._combine_mode_lbl = self._lbl(_("Combine Validation Types"))
         grid.addWidget(self._combine_mode_lbl, row, 0, Qt.AlignLeft)
@@ -399,6 +408,127 @@ class ClassifierActionModifyWindow(SmartDialog):
         self._update_ui_for_validation_types()
 
     # ------------------------------------------------------------------
+    # LLM question
+    # ------------------------------------------------------------------
+    def _add_llm_question_fields(self, grid: QGridLayout, row: int) -> int:
+        ca = self._classifier_action
+        self._use_llm_question_cb = QCheckBox(_("Ask the LLM a Yes/No Question"))
+        self._use_llm_question_cb.setChecked(ca.use_llm_question)
+        self._use_llm_question_cb.stateChanged.connect(self._update_ui_for_validation_types)
+        grid.addWidget(self._use_llm_question_cb, row, 1)
+        row += 1
+
+        self._llm_question_lbl = self._lbl(_("Question"))
+        grid.addWidget(self._llm_question_lbl, row, 0, Qt.AlignLeft | Qt.AlignTop)
+        self._llm_question_edit = QPlainTextEdit(ca.llm_question)
+        self._llm_question_edit.setPlaceholderText(_("e.g. Is there a person in this image?"))
+        self._llm_question_edit.setFixedHeight(60)
+        grid.addWidget(self._llm_question_edit, row, 1)
+        row += 1
+
+        self._llm_trigger_lbl = self._lbl(_("Match When the Answer Is"))
+        grid.addWidget(self._llm_trigger_lbl, row, 0, Qt.AlignLeft)
+        self._llm_trigger_combo = QComboBox()
+        self._llm_trigger_combo.addItem(_("Yes"), "yes")
+        self._llm_trigger_combo.addItem(_("No"), "no")
+        self._llm_trigger_combo.setCurrentIndex(max(0, self._llm_trigger_combo.findData(ca.llm_trigger_on)))
+        grid.addWidget(self._llm_trigger_combo, row, 1)
+        row += 1
+
+        self._llm_confidence_lbl = self._lbl(_("Minimum Confidence (0-1, blank = any)"))
+        grid.addWidget(self._llm_confidence_lbl, row, 0, Qt.AlignLeft)
+        self._llm_confidence_edit = QLineEdit(
+            "" if ca.llm_min_confidence is None else str(ca.llm_min_confidence)
+        )
+        self._llm_confidence_edit.setToolTip(
+            _("Applies only when the LLM server reports token probabilities.")
+        )
+        grid.addWidget(self._llm_confidence_edit, row, 1)
+        row += 1
+
+        self._llm_model_lbl = self._lbl(_("Model (blank = configured classifier model)"))
+        grid.addWidget(self._llm_model_lbl, row, 0, Qt.AlignLeft)
+        self._llm_model_edit = QLineEdit(ca.llm_model)
+        grid.addWidget(self._llm_model_edit, row, 1)
+        row += 1
+
+        self._llm_test_btn = QPushButton(_("Test on Current Media"))
+        self._llm_test_btn.clicked.connect(self._test_llm_question)
+        grid.addWidget(self._llm_test_btn, row, 0, Qt.AlignLeft | Qt.AlignTop)
+        self._llm_test_label = self._lbl("")
+        grid.addWidget(self._llm_test_label, row, 1)
+        row += 1
+        self._llm_test_bridge = _ResultBridge(self)
+        self._llm_test_bridge.posted.connect(self._show_llm_test_result)
+        return row
+
+    def _parse_llm_min_confidence(self) -> Optional[float]:
+        """Raises ValueError for text that is not a number from 0 to 1."""
+        text = self._llm_confidence_edit.text().strip()
+        if not text:
+            return None
+        value = float(text)
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(text)
+        return value
+
+    def _test_llm_question(self) -> None:
+        """Ask the question as entered about the main window's current
+        media, on a worker thread, without running the action."""
+        from compare.llm_question import ask_about_media
+
+        question = self._llm_question_edit.toPlainText().strip()
+        if not question:
+            self._llm_test_label.setText(_("Enter a question first."))
+            return
+        media_path = self._app_actions.get_active_media_filepath() if self._app_actions else None
+        if not media_path:
+            self._llm_test_label.setText(_("No media is shown in the main window."))
+            return
+        try:
+            min_confidence = self._parse_llm_min_confidence()
+        except ValueError:
+            self._llm_test_label.setText(_("The minimum confidence must be a number from 0 to 1."))
+            return
+        expected = self._llm_trigger_combo.currentData() == "yes"
+        model = self._llm_model_edit.text().strip()
+        self._llm_test_btn.setEnabled(False)
+        self._llm_test_label.setText(_("Asking about {0} ...").format(os.path.basename(media_path)))
+        bridge = self._llm_test_bridge
+
+        def work() -> None:
+            outcome = ask_about_media(media_path, question, model=model, use_cache=False)
+            try:
+                bridge.posted.emit((outcome, expected, min_confidence))
+            except RuntimeError:
+                pass  # The dialog was closed meanwhile.
+
+        threading.Thread(target=work, name="llm-question-test", daemon=True).start()
+
+    def _show_llm_test_result(self, result) -> None:
+        outcome, expected, min_confidence = result
+        self._llm_test_btn.setEnabled(True)
+        if outcome.answer is None:
+            self._llm_test_label.setText(_("No answer: {0}").format(outcome.error))
+            return
+        answer = outcome.answer
+        if answer.answer is None:
+            reply = _("unclear")
+        else:
+            reply = _("yes") if answer.answer else _("no")
+        lines = [_("Answer: {0} ({1:.1f} s)").format(reply, outcome.seconds)]
+        if answer.confidence is not None:
+            lines.append(_("Confidence: {0:.0%}").format(answer.confidence))
+        lines.append(
+            _("This rule would match.") if answer.meets(expected, min_confidence)
+            else _("This rule would not match.")
+        )
+        raw = answer.raw.strip()
+        if raw:
+            lines.append(_("Raw reply: {0}").format(raw[:300]))
+        self._llm_test_label.setText("\n".join(lines))
+
+    # ------------------------------------------------------------------
     # Subclass hooks
     # ------------------------------------------------------------------
     def add_specific_fields(self, grid: QGridLayout, row: int) -> int:
@@ -468,10 +598,20 @@ class ClassifierActionModifyWindow(SmartDialog):
         use_bsm = self._use_base_stem_match_cb.isChecked()
         self._base_stem_require_match_cb.setVisible(use_bsm)
 
+        use_llm = self._use_llm_question_cb.isChecked()
+        for widget in (
+            self._llm_question_lbl, self._llm_question_edit,
+            self._llm_trigger_lbl, self._llm_trigger_combo,
+            self._llm_confidence_lbl, self._llm_confidence_edit,
+            self._llm_model_lbl, self._llm_model_edit,
+            self._llm_test_btn, self._llm_test_label,
+        ):
+            widget.setVisible(use_llm)
+
         # Combine mode (AND/OR) only means something once 2+ validation types
         # are enabled -- with 0 or 1, there's nothing to combine.
         enabled_type_count = sum(
-            (use_emb, use_ic, use_pr, use_proto, use_fn, use_bsm)
+            (use_emb, use_ic, use_pr, use_proto, use_fn, use_bsm, use_llm)
         )
         show_combine_mode = enabled_type_count >= 2
         self._combine_mode_lbl.setVisible(show_combine_mode)
@@ -621,6 +761,21 @@ class ClassifierActionModifyWindow(SmartDialog):
         ca.filename_contains_case_sensitive = self._filename_case_sensitive_cb.isChecked()
         ca.use_base_stem_match = self._use_base_stem_match_cb.isChecked()
         ca.base_stem_match_require_match = self._base_stem_require_match_cb.isChecked()
+        try:
+            llm_min_confidence = self._parse_llm_min_confidence()
+        except ValueError:
+            self._app_actions.alert(
+                _("Invalid Configuration"),
+                _("The minimum confidence must be a number from 0 to 1."),
+                kind="error",
+                master=self,
+            )
+            return
+        ca.use_llm_question = self._use_llm_question_cb.isChecked()
+        ca.llm_question = self._llm_question_edit.toPlainText().strip()
+        ca.llm_trigger_on = self._llm_trigger_combo.currentData()
+        ca.llm_min_confidence = llm_min_confidence
+        ca.llm_model = self._llm_model_edit.text().strip()
         ca.validation_combine_mode = ValidationCombineMode.from_value(
             self._combine_mode_combo.currentData()
         )
@@ -652,6 +807,14 @@ class ClassifierActionModifyWindow(SmartDialog):
         except Exception as e:
             self._app_actions.alert(_("Invalid Configuration"), str(e), kind="error", master=self)
             return
+        if ca.use_llm_question and not config.llm_enabled:
+            self._app_actions.alert(
+                _("LLM Is Switched Off"),
+                _("This rule asks the LLM a question, but LLM features are off in the "
+                  "configuration. The question counts as not matching until they are on."),
+                kind="warning",
+                master=self,
+            )
         ca.mark_runtime_valid()
         self.close()
         self._refresh_callback(ca)

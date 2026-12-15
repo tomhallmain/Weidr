@@ -1,7 +1,8 @@
 """Asking the configured LLM a yes/no question about one media file.
 
 The file goes as a whole: one image, the whole video where the backend reads
-video, else sampled frames or pages in one message.
+video, else sampled frames or pages in one message. Audio files go to the
+audio service instead, which answers with the probability of yes.
 
 Used by the LLM question validation of ClassifierAction and Prevalidation.
 Answers are cached per file version, question and server, so several rules
@@ -27,11 +28,12 @@ from extensions.llm import (
     Message,
     YesNo,
     parse_yes_no,
+    yes_no_from_probability,
 )
 from extensions.llm.client import PRIORITY_BACKGROUND
 from utils.audio_media import is_audio_for_display
-from utils.llm_config import PURPOSE_CLASSIFIER, get_llm_client
-from utils.llm_media import media_attachment
+from utils.llm_config import PURPOSE_AUDIO, PURPOSE_CLASSIFIER, get_llm_client, llm_audio_enabled
+from utils.llm_media import audio_attachment, media_attachment
 from utils.logging_setup import get_logger
 from utils.translations import I18N
 
@@ -193,11 +195,15 @@ def _ask(
     question = (question or "").strip()
     if not question:
         return LLMQuestionOutcome(None, _("No question is set"))
-    if is_audio_for_display(media_path):
-        return LLMQuestionOutcome(None, _("LLM questions are not available for audio"))
+    # Audio files go to the audio service, everything else to the
+    # classification LLM.
+    audio = is_audio_for_display(media_path)
+    if audio and not llm_audio_enabled():
+        return LLMQuestionOutcome(
+            None, _("LLM questions about audio need the audio service, which is switched off"))
     started = time.monotonic()
     try:
-        client = get_llm_client(PURPOSE_CLASSIFIER)
+        client = get_llm_client(PURPOSE_AUDIO if audio else PURPOSE_CLASSIFIER)
         model = (model or "").strip() or client.settings.model
         key = _cache_key(media_path, question, model, client.settings.resolved_base_url)
         if use_cache and key is not None:
@@ -205,7 +211,7 @@ def _ask(
             if cached is not None:
                 return LLMQuestionOutcome(cached, cached=True)
 
-        attachment = media_attachment(media_path, client)
+        attachment = (audio_attachment if audio else media_attachment)(media_path, client)
         caps = client.backend.capabilities
         thinking = client.is_thinking_model(model) if model else client.settings.thinking_model is True
         req = GenerationRequest(
@@ -228,7 +234,10 @@ def _ask(
         logger.debug("LLM question on %s failed: %s", media_path, e, exc_info=True)
         return LLMQuestionOutcome(None, str(e), time.monotonic() - started)
 
-    answer = parse_yes_no(result.raw_text, result.logprobs)
+    if result.yes_probability is not None:
+        answer = yes_no_from_probability(result.yes_probability)
+    else:
+        answer = parse_yes_no(result.raw_text, result.logprobs)
     if key is not None:
         _cache_put(key, answer)
     logger.debug("LLM question on %s: %r -> %s", media_path, result.text, answer.answer)

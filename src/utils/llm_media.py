@@ -1,10 +1,13 @@
 """What is sent to the LLM for one media file: the whole video, sampled
-frames or pages, or one image. Shared by the media chat and the LLM question,
-which both judge a media file as a whole."""
+frames or pages, or one image; for the audio service, the start of the
+soundtrack. Shared by the media chat and the LLM question, which both judge
+a media file as a whole."""
 
 from __future__ import annotations
 
 import os
+import subprocess
+import tempfile
 from dataclasses import dataclass
 from typing import List
 
@@ -18,6 +21,11 @@ _ = I18N._
 # Frames or pages sent for video, GIF and paged documents when the whole
 # file cannot go as video.
 MAX_MEDIA_FRAMES = 8
+
+# The format of the audio module the audio service was built with.
+AUDIO_SAMPLE_RATE = 16000
+AUDIO_MIME_TYPE = "audio/wav"
+AUDIO_DECODE_TIMEOUT_SECONDS = 120
 
 
 @dataclass
@@ -64,3 +72,46 @@ def media_attachment(media_path: str, client) -> MediaAttachment:
         raise
     except Exception as e:
         raise LLMUnavailable(_("Cannot read {0}: {1}").format(os.path.basename(media_path), e)) from e
+
+
+def audio_attachment(media_path: str, client) -> MediaAttachment:
+    """The soundtrack of *media_path* (an audio or video file) for the audio
+    service: its first client.settings.audio_max_seconds as 16 kHz mono WAV,
+    decoded by ffmpeg. Raises LLMUnavailable when ffmpeg is missing or the
+    file has no readable audio."""
+    from image.video_ops import VideoOps
+    from utils.subprocess_flags import NO_CONSOLE_WINDOW
+
+    name = os.path.basename(media_path)
+    ffmpeg = VideoOps.find_ffmpeg_executable()
+    if not ffmpeg:
+        raise LLMUnavailable(_("ffmpeg was not found; it is needed to send audio to the audio service"))
+    fd, wav_path = tempfile.mkstemp(suffix=".wav", prefix="weidr_llm_audio_")
+    os.close(fd)
+    try:
+        cmd = [
+            ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+            "-i", media_path,
+            "-t", str(client.settings.audio_max_seconds),
+            "-vn", "-acodec", "pcm_s16le", "-ac", "1", "-ar", str(AUDIO_SAMPLE_RATE),
+            wav_path,
+        ]
+        try:
+            proc = subprocess.run(
+                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
+                timeout=AUDIO_DECODE_TIMEOUT_SECONDS, creationflags=NO_CONSOLE_WINDOW,
+            )
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise LLMUnavailable(_("Cannot read the audio of {0}: {1}").format(name, e)) from e
+        if proc.returncode != 0 or os.path.getsize(wav_path) <= 44:
+            detail = (proc.stderr or b"").decode("utf-8", errors="replace").strip()[:300]
+            raise LLMUnavailable(_("Cannot read the audio of {0}: {1}").format(
+                name, detail or _("no audio track")))
+        with open(wav_path, "rb") as f:
+            data = f.read()
+    finally:
+        try:
+            os.remove(wav_path)
+        except OSError:
+            pass
+    return MediaAttachment([ContentPart.of_audio(data, AUDIO_MIME_TYPE, source_path=media_path)])

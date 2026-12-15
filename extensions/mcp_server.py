@@ -349,9 +349,10 @@ def tool_descriptors() -> list:
                 "the file goes as a whole (one image, a whole video where the server "
                 "reads video, else up to 8 frames or pages in one request). answer is "
                 "yes, no, or null with unclear=true (the reply was neither) or with "
-                "error set (no answer: LLM switched off, server unreachable, audio "
-                "file). confidence is the answer's probability where the server reports "
-                "logprobs. Answers are cached per file version, question and model; "
+                "error set (no answer: LLM switched off, server unreachable). Audio "
+                "files go to the audio service when it is configured, with the start "
+                "of the soundtrack. confidence is the answer's probability where the "
+                "server reports one (logprobs, or the audio service). Answers are cached per file version, question and model; "
                 "use_cache=false asks again. Nothing is moved or marked."
             ),
         },

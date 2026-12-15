@@ -132,6 +132,11 @@ class Config:
         "llm_use_streaming":                   bool,
         "llm_stream_redundancy":               bool,
         "llm_track_prompts_and_responses":     bool,
+        "llm_audio_enabled":                   bool,
+        "llm_audio_base_url":                  str,
+        "llm_audio_language":                  str,
+        "llm_audio_timeout_seconds":           float,
+        "llm_audio_max_seconds":               float,
     }
 
     @staticmethod
@@ -384,6 +389,14 @@ class Config:
         self.llm_stream_redundancy = False
         self.llm_thinking_budget_chars = None
         self.llm_track_prompts_and_responses = False
+        # systemone audio service: yes/no questions about audio files. Needs
+        # llm_enabled too. Empty URL: http://127.0.0.1:8000. Only the first
+        # llm_audio_max_seconds of a file are sent.
+        self.llm_audio_enabled = False
+        self.llm_audio_base_url = ""
+        self.llm_audio_language = "en"
+        self.llm_audio_timeout_seconds = 60.0
+        self.llm_audio_max_seconds = 30.0
         self.gimp_exe_loc = "gimp-2.10"
         # Unset by default: GIMP inherits Weidr's own resolved locale (self.locale /
         # os.environ["LANG"]) unless a GIMP-specific locale is explicitly configured.
@@ -570,6 +583,11 @@ class Config:
                 ("llm_stream_redundancy", bool),
                 ("llm_thinking_budget_chars", int),
                 ("llm_track_prompts_and_responses", bool),
+                ("llm_audio_enabled", bool),
+                ("llm_audio_base_url", str),
+                ("llm_audio_language", str),
+                ("llm_audio_timeout_seconds", float),
+                ("llm_audio_max_seconds", float),
             ):
                 if name in self.dict:
                     self.set_values(value_type, name)

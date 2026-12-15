@@ -815,6 +815,15 @@ class ClassifierActionModifyWindow(SmartDialog):
                 kind="warning",
                 master=self,
             )
+        elif ca.use_llm_question and self._asks_about_audio_without_service(ca):
+            self._app_actions.alert(
+                _("Audio Service Is Switched Off"),
+                _("This rule asks the LLM a question and applies to audio files, but the "
+                  "audio service is off in the configuration. For audio files the question "
+                  "counts as not matching until it is on."),
+                kind="warning",
+                master=self,
+            )
         ca.mark_runtime_valid()
         self.close()
         self._refresh_callback(ca)
@@ -822,6 +831,18 @@ class ClassifierActionModifyWindow(SmartDialog):
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+    @staticmethod
+    def _asks_about_audio_without_service(ca) -> bool:
+        from utils.constants import CompareMediaType
+        from utils.llm_config import llm_audio_enabled
+
+        if llm_audio_enabled() or not getattr(config, "enable_audio", False):
+            return False
+        # Only rules restricted to media types that include audio: a rule for
+        # all types is not meant for audio in particular.
+        types = ca.applies_to_media_types
+        return types is not None and CompareMediaType.AUDIO in types
+
     @staticmethod
     def _lbl(text: str) -> QLabel:
         lbl = QLabel(text)

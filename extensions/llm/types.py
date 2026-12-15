@@ -18,7 +18,8 @@ PART_TEXT = "text"
 PART_IMAGE = "image"
 PART_VIDEO = "video"
 PART_DOCUMENT = "document"
-PART_KINDS = (PART_TEXT, PART_IMAGE, PART_VIDEO, PART_DOCUMENT)
+PART_AUDIO = "audio"
+PART_KINDS = (PART_TEXT, PART_IMAGE, PART_VIDEO, PART_DOCUMENT, PART_AUDIO)
 
 
 @dataclass(frozen=True)
@@ -76,6 +77,10 @@ class ContentPart:
         source_path: Optional[str] = None,
     ) -> "ContentPart":
         return cls(PART_DOCUMENT, data=data, path=path, mime_type=mime_type, source_path=source_path)
+
+    @classmethod
+    def of_audio(cls, data: bytes, mime_type: str, source_path: Optional[str] = None) -> "ContentPart":
+        return cls(PART_AUDIO, data=data, mime_type=mime_type, source_path=source_path)
 
     @property
     def is_media(self) -> bool:
@@ -183,6 +188,8 @@ class Final:
     finish_reason: Optional[str] = None
     usage: Optional[Usage] = None
     raw: Optional[dict] = field(default=None, repr=False)
+    # Backends with capabilities.yes_no_probability: the probability of yes.
+    yes_probability: Optional[float] = None
 
 
 # A backend yields Deltas followed by exactly one Final. A buffered
@@ -198,6 +205,7 @@ class BackendCapabilities:
     vision: bool = False
     video: bool = False
     documents: bool = False
+    audio: bool = False
     separate_reasoning: bool = False
     reasoning_effort: bool = False
     logprobs: bool = False
@@ -232,6 +240,8 @@ class GenerationResult:
     usage: Optional[Usage] = None
     logprobs: List[TokenLogprob] = field(default_factory=list)
     raw: Any = field(default=None, repr=False)
+    # Set by backends with capabilities.yes_no_probability.
+    yes_probability: Optional[float] = None
 
     def is_empty(self) -> bool:
         return not self.text or not self.text.strip()

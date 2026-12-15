@@ -64,6 +64,10 @@ class LLMSettings:
     history_dir: Optional[str] = None
     # Failure counting is shared by all clients with the same key.
     state_key: str = "default"
+    # Audio backends: language code of the questions, and the longest stretch
+    # of audio sent (from the start of the file).
+    language: str = "en"
+    audio_max_seconds: float = 30.0
 
     def __post_init__(self) -> None:
         self.backend = (self.backend or BACKEND_OPENAI_COMPATIBLE).strip().lower()
@@ -87,6 +91,10 @@ class LLMSettings:
         self.use_streaming = bool(self.use_streaming)
         self.stream_redundancy = bool(self.stream_redundancy)
         self.track_prompts_and_responses = bool(self.track_prompts_and_responses)
+        self.language = (self.language or "en").strip().lower()
+        self.audio_max_seconds = float(self.audio_max_seconds)
+        if self.audio_max_seconds <= 0:
+            raise ValueError("audio_max_seconds must be positive")
 
     @property
     def resolved_base_url(self) -> str:

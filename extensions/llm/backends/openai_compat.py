@@ -72,6 +72,8 @@ def _content(message: Message):
             parts.append({"type": "video_url", "video_url": {"url": to_data_url(part)}})
         elif part.kind == PART_DOCUMENT:
             raise LLMUnavailable(_("This LLM backend does not accept documents"))
+        else:
+            raise LLMUnavailable(_("This LLM backend does not accept audio"))
     return parts
 
 

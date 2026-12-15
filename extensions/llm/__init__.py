@@ -35,7 +35,13 @@ from extensions.llm.types import (
     TokenLogprob,
     Usage,
 )
-from extensions.llm.yes_no import YesNo, normalize_expected, normalize_min_confidence, parse_yes_no
+from extensions.llm.yes_no import (
+    YesNo,
+    normalize_expected,
+    normalize_min_confidence,
+    parse_yes_no,
+    yes_no_from_probability,
+)
 
 __all__ = [
     "PRIORITY_BACKGROUND",
@@ -58,6 +64,7 @@ __all__ = [
     "LLMUnavailable",
     "Message",
     "RedundancyPolicy",
+    "yes_no_from_probability",
     "RedundancyVerdict",
     "StreamChunk",
     "TokenLogprob",

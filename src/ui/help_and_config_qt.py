@@ -674,6 +674,7 @@ class HelpAndConfig(SmartDialog):
             ("_cb_llm_use_streaming",          "llm_use_streaming"),
             ("_cb_llm_stream_redundancy",      "llm_stream_redundancy"),
             ("_cb_llm_track",                  "llm_track_prompts_and_responses"),
+            ("_cb_llm_audio_enabled",          "llm_audio_enabled"),
         ]
         entry_fields: list[tuple[str, str]] = [
             ("_le_font_size",                    "font_size"),
@@ -733,6 +734,9 @@ class HelpAndConfig(SmartDialog):
             ("_le_llm_classifier_timeout",       "llm_classifier_timeout_seconds"),
             ("_le_llm_image_max_dim",            "llm_image_max_dim"),
             ("_le_llm_max_concurrent",           "llm_max_concurrent_requests"),
+            ("_le_llm_audio_base_url",           "llm_audio_base_url"),
+            ("_le_llm_audio_timeout",            "llm_audio_timeout_seconds"),
+            ("_le_llm_audio_max_seconds",        "llm_audio_max_seconds"),
         ]
         # Fixed-choice combos supply their item data; the editable model
         # combo supplies its text.
@@ -741,6 +745,7 @@ class HelpAndConfig(SmartDialog):
             ("_combo_llm_vision",                "llm_supports_vision"),
             ("_combo_llm_video",                 "llm_supports_video"),
             ("_combo_llm_thinking",              "llm_thinking_model"),
+            ("_combo_llm_audio_language",        "llm_audio_language"),
         ]
 
         raw: dict[str, object] = {}
@@ -772,12 +777,17 @@ class HelpAndConfig(SmartDialog):
             )
             return
 
+        remote_urls = []
         if config.llm_enabled and is_remote_url(self._llm_resolved_url()):
+            remote_urls.append(self._llm_resolved_url())
+        if config.llm_enabled and config.llm_audio_enabled and is_remote_url(self._llm_audio_resolved_url()):
+            remote_urls.append(self._llm_audio_resolved_url())
+        for url in remote_urls:
             qt_alert(
                 self,
                 _("LLM Server on Another Machine"),
                 _("The LLM server {0} is not on this computer. Media you ask "
-                  "the LLM about will be sent to it.").format(self._llm_resolved_url()),
+                  "the LLM about will be sent to it.").format(url),
                 kind="warning",
             )
 
@@ -875,6 +885,34 @@ class HelpAndConfig(SmartDialog):
         self._cb_llm_track = self._add_checkbox_row(
             _("Keep a Prompt/Response History File"), config.llm_track_prompts_and_responses,
         )
+
+        self._add_sub_section_title(_("Audio Service (systemone)"))
+        self._cb_llm_audio_enabled = self._add_checkbox_row(
+            _("Ask Questions About Audio Files"), config.llm_audio_enabled,
+        )
+        self._le_llm_audio_base_url = self._add_entry_row(
+            _("Audio Service URL (blank = default)"), str(config.llm_audio_base_url or ""),
+        )
+        self._le_llm_audio_base_url.setPlaceholderText(self._llm_audio_default_url())
+        self._combo_llm_audio_language = self._add_combo_row(
+            _("Question Language"),
+            [("en", _("English")), ("pl", _("Polish"))],
+            str(config.llm_audio_language or "en"),
+        )
+        self._le_llm_audio_timeout = self._add_entry_row(
+            _("Audio Question Timeout (sec)"), str(config.llm_audio_timeout_seconds),
+        )
+        self._le_llm_audio_max_seconds = self._add_entry_row(
+            _("Longest Audio Sent (sec, from the start)"), str(config.llm_audio_max_seconds),
+        )
+
+    @staticmethod
+    def _llm_audio_default_url() -> str:
+        from extensions.llm.settings import BACKEND_SYSTEMONE, DEFAULT_BASE_URLS
+        return DEFAULT_BASE_URLS[BACKEND_SYSTEMONE]
+
+    def _llm_audio_resolved_url(self) -> str:
+        return self._le_llm_audio_base_url.text().strip() or self._llm_audio_default_url()
 
     def _llm_resolved_url(self) -> str:
         from extensions.llm.settings import DEFAULT_BASE_URLS

@@ -25,6 +25,7 @@ from extensions.llm.redundancy import DefaultRedundancyPolicy, RedundancyPolicy
 from extensions.llm.settings import AUTO, LLMSettings
 from extensions.llm.transport import HTTPStatusError, Opener
 from extensions.llm.types import (
+    PART_AUDIO,
     PART_DOCUMENT,
     PART_IMAGE,
     PART_VIDEO,
@@ -272,6 +273,8 @@ class LLMClient:
             raise LLMUnavailable(_("The configured LLM does not accept video"))
         if PART_DOCUMENT in kinds and not caps.documents:
             raise LLMUnavailable(_("The configured LLM does not accept documents"))
+        if PART_AUDIO in kinds and not caps.audio:
+            raise LLMUnavailable(_("The configured LLM does not accept audio"))
 
     def _resolve_policy(self, redundancy_policy) -> Optional[RedundancyPolicy]:
         if redundancy_policy is not USE_SETTINGS:
@@ -417,6 +420,7 @@ class LLMClient:
             usage=final.usage if final else None,
             logprobs=logprobs,
             raw=final.raw if final else None,
+            yes_probability=final.yes_probability if final else None,
         )
 
     # -- History ------------------------------------------------------------

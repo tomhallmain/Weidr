@@ -68,6 +68,14 @@ class YesNo:
         return self.confidence >= min_confidence
 
 
+def yes_no_from_probability(probability: float) -> YesNo:
+    """The answer of a backend that reports the probability of yes: yes from
+    0.5 up, with the probability of the answer given as its confidence."""
+    p = min(1.0, max(0.0, float(probability)))
+    answer = p >= 0.5
+    return YesNo(answer, p if answer else 1.0 - p, f"yes={p:.4f}")
+
+
 def word_answer(word: str) -> Optional[bool]:
     w = word.strip().casefold()
     if w in YES_WORDS:

@@ -238,6 +238,18 @@ class _FakeSession:
         self.calls.append(("find_trigger", action_name, kind, media_path, start_slot, sample_ratio))
         return {"media_kind": "still", "matched": True, "detail": None}
 
+    def ask_llm_question(self, question, media_path=None, model=None, use_cache=True):
+        if media_path == "/missing.png":
+            raise ValueError("not a file: /missing.png")
+        self.calls.append(("ask_llm_question", question, media_path, model, use_cache))
+        return {"answer": "yes"}
+
+    def ask_llm_about_media(self, prompt, media_path=None, model=None,
+                            include_metadata=False, include_reasoning=False):
+        self.calls.append(("ask_llm_about_media", prompt, media_path, model,
+                           include_metadata, include_reasoning))
+        return {"text": "A cat."}
+
     def password_blocked(self, action_names):
         return next((name for name in action_names if name in self.protected), None)
 
@@ -955,3 +967,49 @@ class TestStartWithoutSdk:
         ext, _ = _extension(port=0)
         assert ext.start() is False
         assert ext.is_running() is False
+
+
+# ---------------------------------------------------------------------------
+# LLM tools
+# ---------------------------------------------------------------------------
+
+class TestLLMTools:
+    def test_both_tools_are_declared_and_ungated(self):
+        names = [t["name"] for t in tool_descriptors()]
+        assert {"ask_llm_question", "ask_llm_about_media"} <= set(names)
+        assert "ask_llm_question" not in PASSWORD_GATES
+        assert "ask_llm_about_media" not in PASSWORD_GATES
+
+    def test_question_passes_defaults(self):
+        ext, session = _extension()
+        assert ext.dispatch("ask_llm_question", {"question": "A cat?"}) == {"answer": "yes"}
+        assert ("ask_llm_question", "A cat?", None, None, True) in session.calls
+
+    def test_question_passes_every_argument(self):
+        ext, session = _extension()
+        ext.dispatch("ask_llm_question", {
+            "question": "A cat?", "media_path": "/base/v.mp4", "model": "m", "use_cache": False,
+        })
+        assert ("ask_llm_question", "A cat?", "/base/v.mp4", "m", False) in session.calls
+
+    def test_prompt_passes_every_argument(self):
+        ext, session = _extension()
+        result = ext.dispatch("ask_llm_about_media", {
+            "prompt": "Describe it", "media_path": "/base/b.png", "model": "m",
+            "include_metadata": True, "include_reasoning": True,
+        })
+        assert result == {"text": "A cat."}
+        assert ("ask_llm_about_media", "Describe it", "/base/b.png", "m", True, True) in session.calls
+
+    @pytest.mark.parametrize("tool, key", [("ask_llm_question", "question"),
+                                           ("ask_llm_about_media", "prompt")])
+    def test_empty_text_is_refused(self, tool, key):
+        ext, session = _extension()
+        with pytest.raises(MCPToolError):
+            ext.dispatch(tool, {key: "   "})
+        assert session.calls == []
+
+    def test_value_error_becomes_tool_error(self):
+        ext, _ = _extension()
+        with pytest.raises(MCPToolError):
+            ext.dispatch("ask_llm_question", {"question": "q", "media_path": "/missing.png"})

@@ -312,6 +312,29 @@ class QtWindowMCPSession:
         from compare.trigger_scan import list_trigger_actions
         return list_trigger_actions()
 
+    def ask_llm_question(
+        self, question: str, media_path: Optional[str] = None,
+        model: Optional[str] = None, use_cache: bool = True,
+    ) -> dict:
+        from utils.llm_media_query import ask_yes_no
+
+        path = media_path or self.get_current_file()
+        if not path:
+            raise ValueError("no current file to ask about")
+        return ask_yes_no(path, question, model=model or "", use_cache=use_cache)
+
+    def ask_llm_about_media(
+        self, prompt: str, media_path: Optional[str] = None, model: Optional[str] = None,
+        include_metadata: bool = False, include_reasoning: bool = False,
+    ) -> dict:
+        from utils.llm_media_query import ask_free_text
+
+        path = media_path or self.get_current_file()
+        if not path:
+            raise ValueError("no current file to ask about")
+        return ask_free_text(path, prompt, model=model or "", include_metadata=include_metadata,
+                             include_reasoning=include_reasoning)
+
     # ------------------------------------------------------------------
     # Compare
     # ------------------------------------------------------------------

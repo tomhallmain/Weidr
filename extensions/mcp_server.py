@@ -342,6 +342,32 @@ def tool_descriptors() -> list:
             ),
         },
         {
+            "name": "ask_llm_question",
+            "description": (
+                "Ask the configured classification LLM a yes/no question about a file "
+                "(default: the current one), as a classifier rule's LLM question does: "
+                "the file goes as a whole (one image, a whole video where the server "
+                "reads video, else up to 8 frames or pages in one request). answer is "
+                "yes, no, or null with unclear=true (the reply was neither) or with "
+                "error set (no answer: LLM switched off, server unreachable, audio "
+                "file). confidence is the answer's probability where the server reports "
+                "logprobs. Answers are cached per file version, question and model; "
+                "use_cache=false asks again. Nothing is moved or marked."
+            ),
+        },
+        {
+            "name": "ask_llm_about_media",
+            "description": (
+                "Send a free-text prompt with a file (default: the current one) to the "
+                "configured chat LLM and return its answer: one round of the media chat, "
+                "with no earlier turns, so repeat any context the prompt needs. The file "
+                "goes as for ask_llm_question; sent_as says how (image, frames with "
+                "frame_count, or video). include_metadata adds the file name, pixel size "
+                "and generation prompt; include_reasoning returns a reasoning model's "
+                "thinking. error is set when there was no answer."
+            ),
+        },
+        {
             "name": "set_prevalidations_running",
             "description": (
                 "Turn prevalidation rules on or off while browsing the current directory, "
@@ -747,6 +773,25 @@ class MCPServerExtension:
                 raise MCPToolError(str(e))
         if tool_name == "list_trigger_actions":
             return session.list_trigger_actions()
+        if tool_name in ("ask_llm_question", "ask_llm_about_media"):
+            text_key = "question" if tool_name == "ask_llm_question" else "prompt"
+            text = arguments.get(text_key)
+            if not text or not str(text).strip():
+                raise MCPToolError(f"{tool_name} needs a {text_key}")
+            shared = {"media_path": arguments.get("media_path") or None,
+                      "model": arguments.get("model") or None}
+            try:
+                if tool_name == "ask_llm_question":
+                    return session.ask_llm_question(
+                        str(text), use_cache=bool(arguments.get("use_cache", True)), **shared)
+                return session.ask_llm_about_media(
+                    str(text),
+                    include_metadata=bool(arguments.get("include_metadata", False)),
+                    include_reasoning=bool(arguments.get("include_reasoning", False)),
+                    **shared,
+                )
+            except ValueError as e:
+                raise MCPToolError(str(e))
         if tool_name == "set_prevalidations_running":
             enabled = arguments.get("enabled")
             if enabled is None:
@@ -1054,6 +1099,26 @@ class MCPServerExtension:
         @server.tool(name="list_trigger_actions", description=described["list_trigger_actions"])
         def list_trigger_actions() -> dict:
             return self.dispatch("list_trigger_actions")
+
+        @server.tool(name="ask_llm_question", description=described["ask_llm_question"])
+        def ask_llm_question(
+            question: str, media_path: str | None = None, model: str | None = None,
+            use_cache: bool = True,
+        ) -> dict:
+            return self.dispatch("ask_llm_question", {
+                "question": question, "media_path": media_path, "model": model,
+                "use_cache": use_cache,
+            })
+
+        @server.tool(name="ask_llm_about_media", description=described["ask_llm_about_media"])
+        def ask_llm_about_media(
+            prompt: str, media_path: str | None = None, model: str | None = None,
+            include_metadata: bool = False, include_reasoning: bool = False,
+        ) -> dict:
+            return self.dispatch("ask_llm_about_media", {
+                "prompt": prompt, "media_path": media_path, "model": model,
+                "include_metadata": include_metadata, "include_reasoning": include_reasoning,
+            })
 
         @server.tool(name="set_prevalidations_running", description=described["set_prevalidations_running"])
         def set_prevalidations_running(enabled: bool) -> dict:

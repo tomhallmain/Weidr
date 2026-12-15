@@ -1,4 +1,7 @@
-"""Asking the configured LLM a yes/no question about one image.
+"""Asking the configured LLM a yes/no question about one media file.
+
+The file goes as a whole: one image, the whole video where the backend reads
+video, else sampled frames or pages in one message.
 
 Used by the LLM question validation of ClassifierAction and Prevalidation.
 Answers are cached per file version, question and server, so several rules
@@ -26,9 +29,9 @@ from extensions.llm import (
     parse_yes_no,
 )
 from extensions.llm.client import PRIORITY_BACKGROUND
-from extensions.llm.media import image_part
 from utils.audio_media import is_audio_for_display
 from utils.llm_config import PURPOSE_CLASSIFIER, get_llm_client
+from utils.llm_media import media_attachment
 from utils.logging_setup import get_logger
 from utils.translations import I18N
 
@@ -41,8 +44,10 @@ logger = get_logger("llm_question")
 # is the instruction language local models follow most reliably. The
 # user's question itself may be in any language.
 SYSTEM_PROMPT = (
-    "You are shown an image and asked a question about it. "
-    "Answer with exactly one word, yes or no, and nothing else."
+    "You are shown a media file and asked a question about it. Several "
+    "attached images are frames or pages of that one file, in order; a video "
+    "is the file itself. Answer about the file as a whole, with exactly one "
+    "word, yes or no, and nothing else."
 )
 
 # Enough for "yes"/"no" plus stray punctuation.
@@ -128,12 +133,12 @@ def clear_llm_question_cache() -> None:
         _cache.clear()
 
 
-def _cache_key(image_path: str, question: str, model: str, base_url: str) -> Optional[Tuple]:
+def _cache_key(media_path: str, question: str, model: str, base_url: str) -> Optional[Tuple]:
     try:
-        st = os.stat(image_path)
+        st = os.stat(media_path)
     except OSError:
         return None
-    return (os.path.normcase(os.path.abspath(image_path)), st.st_mtime_ns, st.st_size,
+    return (os.path.normcase(os.path.abspath(media_path)), st.st_mtime_ns, st.st_size,
             question, model, base_url)
 
 
@@ -151,13 +156,6 @@ def _cache_put(key, answer: YesNo) -> None:
         _cache.move_to_end(key)
         while len(_cache) > CACHE_MAX_ENTRIES:
             _cache.popitem(last=False)
-
-
-def _raster_path(media_path: str) -> str:
-    """A raster the model can read: the file itself for images, the first
-    frame or page (rendered by FrameCache) for other media."""
-    from image.frame_cache import FrameCache
-    return FrameCache.get_image_path(media_path)
 
 
 def ask_about_media(
@@ -201,20 +199,17 @@ def _ask(
     try:
         client = get_llm_client(PURPOSE_CLASSIFIER)
         model = (model or "").strip() or client.settings.model
-        raster = _raster_path(media_path)
-        key = _cache_key(raster, question, model, client.settings.resolved_base_url)
+        key = _cache_key(media_path, question, model, client.settings.resolved_base_url)
         if use_cache and key is not None:
             cached = _cache_get(key)
             if cached is not None:
                 return LLMQuestionOutcome(cached, cached=True)
 
-        from utils.pillow_plugins import ensure_pillow_plugins_registered
-        ensure_pillow_plugins_registered()
-        part = image_part(raster, client.settings.image_max_dim, source_path=media_path)
+        attachment = media_attachment(media_path, client)
         caps = client.backend.capabilities
         thinking = client.is_thinking_model(model) if model else client.settings.thinking_model is True
         req = GenerationRequest(
-            [Message.system(SYSTEM_PROMPT), Message.user(question, part)],
+            [Message.system(SYSTEM_PROMPT), Message.user(question, *attachment.parts)],
             model=model or None,
             max_tokens=REASONING_MODEL_MAX_TOKENS if thinking else MAX_ANSWER_TOKENS,
             temperature=0,

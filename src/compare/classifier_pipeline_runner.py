@@ -1063,7 +1063,7 @@ def _evaluate_untraced(
         return _eval_media_type(condition, image_path)
 
     if isinstance(condition, LLMQuestionCondition):
-        return _eval_llm_question_media(condition, image_path, sampling, node_name)
+        return _eval_llm_question_media(condition, image_path, node_name)
 
     if isinstance(condition, LookaheadCondition):
         return _eval_lookahead(condition, image_path)
@@ -1361,20 +1361,17 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
 
 
 def _eval_llm_question_media(
-    condition: LLMQuestionCondition, image_path: str,
-    sampling: Optional[FrameSampling], node_name: str,
+    condition: LLMQuestionCondition, image_path: str, node_name: str,
 ) -> tuple[bool, object]:
-    """Raises LLMQuestionUnanswered when the question, or any sampled
-    frame's, went unanswered. A reply that is neither yes nor no is an
-    answer and does not match."""
-    from compare.llm_question import track_llm_calls
+    """Ask the question once about the whole file; dynamic media go as a
+    video or sampled frames in one request, so the node's frame sampling does
+    not apply. Raises LLMQuestionUnanswered when the question went
+    unanswered. A reply that is neither yes nor no is an answer and does not
+    match."""
     errors: list[str] = []
-    with track_llm_calls() as tracker:
-        result = _match_frames(
-            image_path, sampling, lambda path: _eval_llm_question(condition, path, node_name, errors)
-        )
-    if tracker.unanswered:
-        raise LLMQuestionUnanswered(errors[-1] if errors else "")
+    result = _eval_llm_question(condition, image_path, node_name, errors)
+    if errors:
+        raise LLMQuestionUnanswered(errors[-1])
     return result
 
 

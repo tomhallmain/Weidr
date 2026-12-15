@@ -89,6 +89,10 @@ def find_trigger(
         return {"media_kind": "still", "matched": result is not None, "detail": _detail_dict(detail)}
     if result is None:
         return {"media_kind": "dynamic", "matched": False, "samples_scanned": scan.samples_scanned}
+    if result.whole_media:
+        # Matched by the LLM question about the whole file: no position.
+        return {"media_kind": "dynamic", "matched": True, "whole_media": True,
+                "position": None, "detail": _detail_dict(result.detail)}
     position = FrameCache.slot_index_to_seek_position(
         media_path, result.slot_index, result.total_planned_slots,
     )

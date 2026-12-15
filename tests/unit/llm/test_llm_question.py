@@ -31,7 +31,6 @@ def use_backend(monkeypatch):
     """Route ask_about_media to a FakeBackend; returns a function taking the
     backend's scripts and options."""
     clear_llm_question_cache()
-    monkeypatch.setattr(llm_question, "_raster_path", lambda p: p)
     holder = {}
 
     def install(*scripts, settings=None, **backend_kwargs):
@@ -57,6 +56,19 @@ def test_yes_answer(image, use_backend):
     assert [p.kind for p in user.media_parts] == ["image"]
     assert user.media_parts[0].source_path == image
     assert (req.max_tokens, req.temperature, req.stream) == (MAX_ANSWER_TOKENS, 0, False)
+
+
+def test_dynamic_media_go_as_one_request_with_all_frames(image, use_backend, monkeypatch):
+    from utils.llm_media import MediaAttachment
+    from extensions.llm import ContentPart
+
+    parts = [ContentPart.of_image(b"x", "image/png", source_path="/m/clip.mp4") for _i in range(3)]
+    monkeypatch.setattr(llm_question, "media_attachment",
+                        lambda path, client: MediaAttachment(parts, frame_count=3))
+    backend = use_backend(text_script("Yes"))
+    assert ask_about_media(image, "Is it a cat?").answer.answer is True
+    assert len(backend.calls) == 1
+    assert backend.calls[0]["req"].messages[1].media_parts == parts
 
 
 def test_optional_request_fields_follow_capabilities(image, use_backend):

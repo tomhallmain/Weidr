@@ -9,11 +9,10 @@ from extensions.llm import BackendCapabilities, ContentPart, LLMUnavailable
 from utils.media_chat import (
     ROLE_NOTICE,
     SYSTEM_PROMPT,
-    MediaAttachment,
     MediaChatSession,
     conversation_markdown,
-    media_attachment,
 )
+from utils.llm_media import MediaAttachment, media_attachment
 from utils.translations import _
 
 
@@ -109,7 +108,7 @@ def test_audio_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "enable_audio", True, raising=False)
     path = tmp_path / "a.mp3"
     path.write_bytes(b"x")
-    with pytest.raises(LLMUnavailable, match=_("Chatting about audio is not available")):
+    with pytest.raises(LLMUnavailable, match=_("The LLM cannot read audio files")):
         media_attachment(str(path), _client(vision=True))
 
 

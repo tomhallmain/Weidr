@@ -5,10 +5,12 @@ List storage and directory/prevalidation cache live in
 ``compare.classifier_actions_manager.ClassifierActionsManager``.
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
 import math
 import os
+import threading
 from typing import Callable, ClassVar, Optional
 
 from compare.action_callbacks import ActionCallbacks
@@ -61,6 +63,30 @@ class TriggerFrameResult:
     total_planned_slots: int      # planned_slots returned by stream_frame_samples
     frame_path: str               # absolute path to the matching frame file
     detail: Optional["TriggerDetail"] = None      # what triggered (populated for manual seeks)
+    # True when the match rests on the LLM question, which judges the file as
+    # a whole: there is no position to seek to, slot_index is 0 and
+    # frame_path the media file itself.
+    whole_media: bool = False
+
+
+_frame_evaluation = threading.local()
+
+
+@contextmanager
+def _llm_question_deferred():
+    """While sampled frames of a dynamic media file are evaluated: the LLM
+    question judges the whole file and is asked once afterwards, so the
+    per-frame evaluators leave it out (OR: no match, AND: no veto)."""
+    previous = getattr(_frame_evaluation, "deferred", False)
+    _frame_evaluation.deferred = True
+    try:
+        yield
+    finally:
+        _frame_evaluation.deferred = previous
+
+
+def _is_llm_question_deferred() -> bool:
+    return getattr(_frame_evaluation, "deferred", False)
 
 
 class ClassifierClassificationMode(Enum):
@@ -381,13 +407,13 @@ class ClassifierAction:
         found = bool(find_files_by_base_stem(dirs, base_stem, use_cache=True))
         return found if self.base_stem_match_require_match else not found
 
-    def _check_llm_question(self, image_path: str, _detail_out: Optional[list] = None) -> bool:
-        """Ask the LLM question about *image_path*. No answer (LLM off,
-        unreachable, unreadable reply) counts as no match, so a rule never
-        acts on a failed call."""
+    def _check_llm_question(self, media_path: str, _detail_out: Optional[list] = None) -> bool:
+        """Ask the LLM question about *media_path* as a whole. No answer (LLM
+        off, unreachable, unreadable reply) counts as no match, so a rule
+        never acts on a failed call."""
         from compare.llm_question import ask_about_media
 
-        outcome = ask_about_media(image_path, self.llm_question, model=self.llm_model)
+        outcome = ask_about_media(media_path, self.llm_question, model=self.llm_model)
         if outcome.answer is None:
             if not self._llm_error_logged:
                 logger.warning(_("The LLM question of \"{0}\" got no answer: {1}").format(
@@ -753,6 +779,18 @@ class ClassifierAction:
             or self.use_llm_question
         )
 
+    def has_frame_level_validation(self) -> bool:
+        """Any enabled type that judges dynamic media frame by frame: all but
+        the LLM question, which judges the file as a whole."""
+        return bool(
+            self.use_prototype
+            or self.use_embedding
+            or self.use_image_classifier
+            or self.use_prompts
+            or self.use_filename_contains
+            or self.use_base_stem_match
+        )
+
     def _run_media_paths_sweep(
         self,
         media_paths: list[tuple[str, str]],
@@ -891,7 +929,7 @@ class ClassifierAction:
                 return True, None
 
         # Last: a model call costs the most, and any earlier match saves it.
-        if self.use_llm_question:
+        if self.use_llm_question and not _is_llm_question_deferred():
             if self._check_llm_question(image_path, _detail_out):
                 return True, None
 
@@ -1009,7 +1047,7 @@ class ClassifierAction:
         # Last, so a cheaper type that fails saves the model call.
         if self.use_llm_question:
             any_type_enabled = True
-            if not self._check_llm_question(image_path, _detail_out):
+            if not _is_llm_question_deferred() and not self._check_llm_question(image_path, _detail_out):
                 return False, None
 
         if not any_type_enabled:
@@ -1098,6 +1136,9 @@ class ClassifierAction:
         sample_ratio: when provided, overrides self.dynamic_content_sample_ratio and
             disables the configured max-samples cap, sampling up to every available
             frame. Use 1.0 for interactive seeks where precision matters more than speed.
+
+        For a rule with an LLM question the result can concern the whole file
+        (TriggerFrameResult.whole_media); see _find_trigger_with_llm().
         """
         if not self.media_type_allowed(media_path):
             return None
@@ -1124,6 +1165,54 @@ class ClassifierAction:
                 detail=detail_out[0],
             )
 
+        if self.use_llm_question:
+            return self._find_trigger_with_llm(media_path, start_slot, sample_ratio)
+        return self._find_first_frame_trigger_slot(media_path, start_slot, sample_ratio)
+
+    def _find_trigger_with_llm(
+        self, media_path: str, start_slot: int, sample_ratio: Optional[float]
+    ) -> Optional["TriggerFrameResult"]:
+        """find_first_trigger_slot() for dynamic media and a rule with an LLM
+        question, combined as in _evaluate_dynamic_media_with_llm(). A match
+        found by the frame-level types keeps its frame position (AND also needs
+        the question to match); a match resting on the question alone is
+        returned with whole_media set, and only for start_slot 0, so cycling
+        through triggers wraps back to it."""
+        and_mode = self.validation_combine_mode == ValidationCombineMode.AND
+        frame_result = None
+        if self.has_frame_level_validation():
+            with _llm_question_deferred():
+                frame_result = self._find_first_frame_trigger_slot(media_path, start_slot, sample_ratio)
+            if frame_result is not None and not and_mode:
+                return frame_result
+            if frame_result is None and and_mode:
+                return None
+        if frame_result is None and start_slot > 0:
+            return None
+        detail_out: list = [None]
+        try:
+            if self.lookahead_names and self._check_lookaheads(FrameCache.get_image_path(media_path)):
+                return None
+            if not self._check_llm_question(media_path, detail_out):
+                return None
+        except Exception:
+            logger.exception("find_first_trigger_slot failed for %s", media_path)
+            return None
+        if frame_result is not None:
+            frame_result.detail = detail_out[0] or frame_result.detail
+            return frame_result
+        return TriggerFrameResult(
+            slot_index=0,
+            total_planned_slots=1,
+            frame_path=media_path,
+            detail=detail_out[0],
+            whole_media=True,
+        )
+
+    def _find_first_frame_trigger_slot(
+        self, media_path: str, start_slot: int, sample_ratio: Optional[float]
+    ) -> Optional["TriggerFrameResult"]:
+        """The frame scan of find_first_trigger_slot() for dynamic media."""
         if sample_ratio is not None:
             # Interactive/manual seek: sample densely with no artificial frame-count cap.
             # _compute_sample_indices will still clamp to total_items, preventing runaway.
@@ -1198,6 +1287,18 @@ class ClassifierAction:
         notify_callback = callbacks.notify_callback
         add_mark_callback = callbacks.add_mark_callback
         blur_callback = callbacks.blur_callback
+        if is_classifier_dynamic_media_path(media_path) and self.use_llm_question:
+            matched, category = self._evaluate_dynamic_media_with_llm(media_path)
+            if not matched:
+                return None
+            if dry_run:
+                return self.action
+            return self.run_action(
+                media_path,
+                callbacks,
+                base_directory=base_directory or os.path.dirname(media_path),
+                resolved_category=category,
+            )
         if is_classifier_dynamic_media_path(media_path):
             lookahead_eval_cache = {}
             result = evaluate_dynamic_media(
@@ -1267,6 +1368,56 @@ class ClassifierAction:
                 base_directory=base_directory or os.path.dirname(media_path),
                 dry_run=dry_run,
             )
+
+    def _evaluate_dynamic_media_with_llm(
+        self, media_path: str, _detail_out: Optional[list] = None
+    ) -> tuple[bool, Optional[str]]:
+        """Match a dynamic media file for a rule with an LLM question.
+
+        The other enabled types judge sampled frames as usual and give one
+        result for the file; the question is asked once, about the whole file.
+        OR asks only when the frames do not match, AND only when they do. With
+        no other type enabled the frames are not sampled. Lookahead vetoes are
+        checked on the first frame or page before the question.
+        """
+        and_mode = self.validation_combine_mode == ValidationCombineMode.AND
+        # Without frame-level types the frames are neutral: no match for OR,
+        # no veto for AND.
+        frames_matched = and_mode
+        category: Optional[str] = None
+        lookahead_eval_cache: dict = {}
+        if self.has_frame_level_validation():
+            with _llm_question_deferred():
+                result = evaluate_dynamic_media(
+                    media_path,
+                    lambda sampled_path: self._evaluate_image_path_match_for_mode(
+                        sampled_path, lookahead_eval_cache=lookahead_eval_cache
+                    ),
+                    sample_ratio=self.dynamic_content_sample_ratio,
+                    positive_ratio=self.dynamic_content_positive_ratio,
+                    detect_pseudostatic=self.use_pseudostatic_dynamic_media,
+                )
+                if result is None:
+                    # No samples planned: the first frame or page stands in.
+                    frames_matched, category = self._evaluate_image_path_match_for_mode(
+                        FrameCache.get_image_path(media_path), lookahead_eval_cache=lookahead_eval_cache
+                    )
+                else:
+                    frames_matched = result.threshold_met or (
+                        self.use_pseudostatic_dynamic_media
+                        and FrameCache.is_pseudostatic_dynamic_media(media_path)
+                    )
+                    category = result.matched_category
+        if frames_matched != and_mode:
+            # OR: the frames matched; AND: they did not. The question cannot
+            # change the outcome.
+            return frames_matched, category
+        if self.lookahead_names and self._check_lookaheads(
+                FrameCache.get_image_path(media_path), lookahead_eval_cache=lookahead_eval_cache):
+            return False, None
+        if not self._check_llm_question(media_path, _detail_out):
+            return False, None
+        return True, category
 
     def run_on_image_path(
         self,

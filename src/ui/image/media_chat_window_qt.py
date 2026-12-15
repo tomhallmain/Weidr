@@ -34,6 +34,7 @@ from lib.multi_display_qt import SmartDialog
 from ui.app_style import AppStyle
 from utils.audio_media import is_audio_for_display
 from utils.llm_config import PURPOSE_CHAT, get_llm_client
+from utils.llm_media import media_attachment
 from utils.logging_setup import get_logger
 from utils.media_chat import (
     ROLE_ASSISTANT,
@@ -42,7 +43,6 @@ from utils.media_chat import (
     MediaChatSession,
     conversation_markdown,
     describe_media,
-    media_attachment,
 )
 from utils.translations import _
 

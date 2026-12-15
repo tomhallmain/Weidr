@@ -12,9 +12,8 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional
 
-from extensions.llm import ContentPart, LLMUnavailable, Message, strip_thinking_blocks
-from extensions.llm.media import frame_parts, image_part, video_fits, video_part
-from utils.audio_media import is_audio_for_display
+from extensions.llm import ContentPart, Message, strip_thinking_blocks
+from utils.llm_media import MediaAttachment
 from utils.translations import I18N
 
 _ = I18N._
@@ -23,10 +22,6 @@ ROLE_USER = "user"
 ROLE_ASSISTANT = "assistant"
 # Shown in the history, never sent.
 ROLE_NOTICE = "notice"
-
-# Frames or pages sent for video, GIF and paged documents when the whole
-# file cannot go as video.
-MAX_CHAT_FRAMES = 8
 
 # Instruction to the model, not shown to the user; English for the reason
 # given for the LLM question prompt. The model is asked to answer in the
@@ -53,52 +48,6 @@ class ChatTurn:
     # Notices: an error, or the announcement of a new media file.
     error: bool = False
     media_change: bool = False
-
-
-@dataclass
-class MediaAttachment:
-    parts: List[ContentPart]
-    # Number of frames or pages when the media went as images of several;
-    # 0 for one image or a whole video.
-    frame_count: int = 0
-    as_video: bool = False
-
-
-def media_attachment(media_path: str, client) -> MediaAttachment:
-    """What is sent for *media_path*: the whole video when the backend reads
-    video and the file is small enough, sampled frames or pages for other
-    dynamic media, else one image (the first frame or page for formats that
-    are not rasters). Raises LLMUnavailable for audio and unreadable media."""
-    from image.frame_cache import FrameCache
-    from utils.media_utils import is_classifier_dynamic_media_path, is_video_path_by_extension
-
-    if is_audio_for_display(media_path):
-        raise LLMUnavailable(_("Chatting about audio is not available"))
-    max_dim = client.settings.image_max_dim
-    try:
-        if is_classifier_dynamic_media_path(media_path):
-            if (client.backend.capabilities.video and is_video_path_by_extension(media_path)
-                    and video_fits(media_path)):
-                return MediaAttachment([video_part(media_path)], as_video=True)
-            _planned, frames = FrameCache.stream_frame_samples(media_path, max_samples=MAX_CHAT_FRAMES)
-            paths = []
-            for path in frames:
-                paths.append(path)
-                if len(paths) >= MAX_CHAT_FRAMES:
-                    break
-            if hasattr(frames, "close"):
-                frames.close()
-            if len(paths) > 1:
-                return MediaAttachment(frame_parts(paths, max_dim, source_path=media_path),
-                                       frame_count=len(paths))
-        from utils.pillow_plugins import ensure_pillow_plugins_registered
-        ensure_pillow_plugins_registered()
-        raster = FrameCache.get_image_path(media_path)
-        return MediaAttachment([image_part(raster, max_dim, source_path=media_path)])
-    except LLMUnavailable:
-        raise
-    except Exception as e:
-        raise LLMUnavailable(_("Cannot read {0}: {1}").format(os.path.basename(media_path), e)) from e
 
 
 def describe_media(media_path: str) -> str:

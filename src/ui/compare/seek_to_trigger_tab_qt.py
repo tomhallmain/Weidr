@@ -385,6 +385,14 @@ class SeekToTriggerTab(QWidget):
             self._app_actions.toast(msg)
             return
 
+        if result.whole_media:
+            msg = _whole_media_message(action_name)
+            self._set_status(msg)
+            detail_line = _format_trigger_detail(result.detail)
+            self._set_detail(detail_line if detail_line else _NBSP)
+            self._app_actions.toast(msg)
+            return
+
         from image.frame_cache import FrameCache
         pos = FrameCache.slot_index_to_seek_position(
             media_path, result.slot_index, result.total_planned_slots
@@ -583,6 +591,11 @@ class SeekToTriggerTab(QWidget):
                 detail_line = _format_trigger_detail(result.detail)
                 notify(f"{msg}  {detail_line}" if detail_line else msg)
                 return
+            if result.whole_media:
+                msg = _whole_media_message(action.name)
+                detail_line = _format_trigger_detail(result.detail)
+                app_actions.toast(f"{msg}  {detail_line}" if detail_line else msg)
+                return
             from image.frame_cache import FrameCache
             pos = FrameCache.slot_index_to_seek_position(
                 media_path, result.slot_index, result.total_planned_slots
@@ -644,6 +657,11 @@ class SeekToTriggerTab(QWidget):
 # ---------------------------------------------------------------------------
 # Formatting helpers
 # ---------------------------------------------------------------------------
+
+def _whole_media_message(action_name: str) -> str:
+    return _("'{name}' triggers on this file as a whole, so there is no position to seek to.").format(
+        name=action_name)
+
 
 def _dimensions_suffix(media_path: str) -> str:
     """ ' (WxH)' for a still, or '' when the size can't be read.

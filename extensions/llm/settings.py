@@ -68,6 +68,12 @@ class LLMSettings:
     # of audio sent (from the start of the file).
     language: str = "en"
     audio_max_seconds: float = 30.0
+    # Ollama's native API only. Context size in tokens (None: the model's
+    # default), and how long the model stays loaded after a request ("":
+    # the server's default; a duration such as "10m", or seconds, -1 for
+    # always).
+    context_length: Optional[int] = None
+    keep_alive: str = ""
 
     def __post_init__(self) -> None:
         self.backend = (self.backend or BACKEND_OPENAI_COMPATIBLE).strip().lower()
@@ -95,6 +101,13 @@ class LLMSettings:
         self.audio_max_seconds = float(self.audio_max_seconds)
         if self.audio_max_seconds <= 0:
             raise ValueError("audio_max_seconds must be positive")
+        if self.context_length is not None:
+            self.context_length = int(self.context_length)
+            if self.context_length < 0:
+                raise ValueError("context_length must not be negative")
+            # 0 means the model's default, like None.
+            self.context_length = self.context_length or None
+        self.keep_alive = str(self.keep_alive or "").strip()
 
     @property
     def resolved_base_url(self) -> str:

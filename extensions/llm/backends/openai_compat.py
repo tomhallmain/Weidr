@@ -147,7 +147,7 @@ class OpenAICompatibleBackend:
         if not self._optional_fields_rejected:
             if stream:
                 payload["stream_options"] = {"include_usage": True}
-            if req.json_mode:
+            if req.json_mode or req.json_schema is not None:
                 payload["response_format"] = {"type": "json_object"}
             if req.reasoning_effort:
                 payload["reasoning_effort"] = req.reasoning_effort

@@ -91,6 +91,8 @@ def llm_settings_from_config(purpose: str, config_obj=None) -> LLMSettings:
             track_prompts_and_responses=getattr(c, "llm_track_prompts_and_responses", False),
             history_dir=app_data_dir(),
             state_key=purpose,
+            context_length=getattr(c, "llm_context_length", None),
+            keep_alive=getattr(c, "llm_keep_alive", ""),
         )
     except (TypeError, ValueError) as e:
         raise LLMUnavailable(_("The LLM configuration is invalid: {0}").format(e)) from e

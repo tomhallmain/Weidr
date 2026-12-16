@@ -254,3 +254,18 @@ Press **Ctrl+Shift+T** in any app window to execute the current set on the activ
 ## Auto-sort Confirmation
 
 `Ctrl+Shift+K` opens the media most recently moved by an automatic sort (classifier actions, prevalidations, pipelines). **Auto-sort confirmation** in the sidebar takes a comma-separated list of categories, matched case-insensitively against the destination folder's name; media sorted into one of them asks for confirmation before it is shown.
+
+---
+
+## Local LLM
+
+Weidr can ask a local LLM server about media: Basalt, llama.cpp, LM Studio or vLLM through the OpenAI-compatible API, or Ollama through its native API. Set it up in the configuration window's **LLM** tab (`llm_*` keys in `config.json`); everything stays off until **Enable LLM Features** is on. **Test Connection** checks the server and lists its models.
+
+- **LLM question in rules**: a classifier action or prevalidation can ask a yes/no question ("Is there a cat?") and match on yes or no, optionally with a minimum confidence. Pipelines have the same check as the **LLM question** condition. The question is asked once per file: videos, GIFs and PDFs go as the whole video where the model reads video, otherwise as up to 8 frames or pages in one request. The question runs last, after the cheaper checks, and an unanswered question never triggers an action. **Test on Current Media** in the rule editor shows the answer.
+- **Media chat**: **Chat About This Media** in the media details window (`Shift+T`) opens a chat about the current file. It can follow the displayed media, send the file's metadata, and copy the conversation as Markdown, with or without the model's reasoning.
+- **Audio**: questions about audio files go to the separate systemone audio service (**Audio Service** in the LLM tab, `llm_audio_*` keys), which answers with a probability. The first 30 seconds are sent by default (`llm_audio_max_seconds`); ffmpeg must be installed.
+- **Ollama**: choose the **Ollama (native API)** backend. Unlike Ollama's OpenAI-compatible `/v1` address, it returns token probabilities (needed for confidences) and accepts a context size (`llm_context_length`) and a keep-alive time (`llm_keep_alive`).
+- **MCP**: `ask_llm_question` and `ask_llm_about_media` give an external agent the same question and a one-round chat.
+
+Media sent to a server on another computer leaves this one; the configuration window warns when a server URL is not local.
+

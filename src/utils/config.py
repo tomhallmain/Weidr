@@ -132,6 +132,8 @@ class Config:
         "llm_use_streaming":                   bool,
         "llm_stream_redundancy":               bool,
         "llm_track_prompts_and_responses":     bool,
+        "llm_context_length":                  int,
+        "llm_keep_alive":                      str,
         "llm_audio_enabled":                   bool,
         "llm_audio_base_url":                  str,
         "llm_audio_language":                  str,
@@ -389,6 +391,11 @@ class Config:
         self.llm_stream_redundancy = False
         self.llm_thinking_budget_chars = None
         self.llm_track_prompts_and_responses = False
+        # Ollama's native API only: context size in tokens (0 = the model's
+        # default) and how long the model stays loaded ("" = server default,
+        # e.g. "10m", or seconds; -1 = always).
+        self.llm_context_length = 0
+        self.llm_keep_alive = ""
         # systemone audio service: yes/no questions about audio files. Needs
         # llm_enabled too. Empty URL: http://127.0.0.1:8000. Only the first
         # llm_audio_max_seconds of a file are sent.
@@ -583,6 +590,8 @@ class Config:
                 ("llm_stream_redundancy", bool),
                 ("llm_thinking_budget_chars", int),
                 ("llm_track_prompts_and_responses", bool),
+                ("llm_context_length", int),
+                ("llm_keep_alive", str),
                 ("llm_audio_enabled", bool),
                 ("llm_audio_base_url", str),
                 ("llm_audio_language", str),

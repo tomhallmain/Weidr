@@ -74,6 +74,13 @@ def test_values_are_passed_through():
     assert s.history_dir
 
 
+def test_ollama_options_are_passed_through():
+    s = llm_settings_from_config(PURPOSE_CHAT, _config(llm_context_length=16384, llm_keep_alive=" -1 "))
+    assert (s.context_length, s.keep_alive) == (16384, "-1")
+    s = llm_settings_from_config(PURPOSE_CHAT, _config(llm_context_length=0, llm_keep_alive=""))
+    assert (s.context_length, s.keep_alive) == (None, "")
+
+
 def test_invalid_configuration_is_unavailable():
     with pytest.raises(LLMUnavailable):
         llm_settings_from_config(PURPOSE_CHAT, _config(llm_backend="nope"))

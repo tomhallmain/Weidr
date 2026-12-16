@@ -734,6 +734,8 @@ class HelpAndConfig(SmartDialog):
             ("_le_llm_classifier_timeout",       "llm_classifier_timeout_seconds"),
             ("_le_llm_image_max_dim",            "llm_image_max_dim"),
             ("_le_llm_max_concurrent",           "llm_max_concurrent_requests"),
+            ("_le_llm_context_length",           "llm_context_length"),
+            ("_le_llm_keep_alive",               "llm_keep_alive"),
             ("_le_llm_audio_base_url",           "llm_audio_base_url"),
             ("_le_llm_audio_timeout",            "llm_audio_timeout_seconds"),
             ("_le_llm_audio_max_seconds",        "llm_audio_max_seconds"),
@@ -876,6 +878,12 @@ class HelpAndConfig(SmartDialog):
             _("Simultaneous Requests (match the server's limit)"),
             str(config.llm_max_concurrent_requests),
         )
+        self._le_llm_context_length = self._add_entry_row(
+            _("Context Size in Tokens (Ollama; 0 = model default)"), str(config.llm_context_length or 0),
+        )
+        self._le_llm_keep_alive = self._add_entry_row(
+            _("Keep Model Loaded (Ollama; e.g. 10m, -1 = always)"), str(config.llm_keep_alive or ""),
+        )
         self._cb_llm_use_streaming = self._add_checkbox_row(
             _("Stream Responses"), config.llm_use_streaming,
         )
@@ -947,7 +955,7 @@ class HelpAndConfig(SmartDialog):
         bridge = self._llm_test_bridge
 
         def work() -> None:
-            result: dict = {"url": settings.resolved_base_url}
+            result: dict = {"url": settings.resolved_base_url, "backend": settings.backend}
             try:
                 client = LLMClient(settings)
                 result["health"] = client.health(use_cache=False)
@@ -984,6 +992,9 @@ class HelpAndConfig(SmartDialog):
             self._combo_llm_model.setEditText(current)
         elif "models_error" in result:
             lines.append(_("Could not list models: {0}").format(result["models_error"]))
+        if result.get("backend") == "openai_compatible" and _looks_like_ollama(result["url"]):
+            lines.append(_("This looks like Ollama. Choose the \"Ollama (native API)\" backend: "
+                           "only it gives answer confidences and the context size."))
         self._llm_test_label.setText("\n".join(lines))
 
     # ------------------------------------------------------------------
@@ -1101,3 +1112,13 @@ class HelpAndConfig(SmartDialog):
         self._grid.addWidget(entry, self._row, 1, Qt.AlignLeft | Qt.AlignTop)
         self._row += 1
         return entry
+
+
+def _looks_like_ollama(url: str) -> bool:
+    """Ollama's default port; a server moved to another port is not detected."""
+    from urllib.parse import urlparse
+    try:
+        return urlparse(url if "://" in url else "http://" + url).port == 11434
+    except ValueError:
+        return False
+

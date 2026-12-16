@@ -134,6 +134,9 @@ class GenerationRequest:
     max_tokens: Optional[int] = None
     temperature: Optional[float] = None
     json_mode: bool = False
+    # A JSON schema the answer must follow. Ollama's native API enforces it;
+    # other backends get JSON mode where they offer it.
+    json_schema: Optional[dict] = None
     stream: Optional[bool] = None
     timeout: Optional[float] = None
     # "none", "low", "medium" or "high"; sent only to backends that accept it.

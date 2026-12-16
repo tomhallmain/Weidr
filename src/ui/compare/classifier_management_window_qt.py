@@ -66,6 +66,9 @@ class ClassifierActionModifyWindow(SmartDialog):
     Subclassed by PrevalidationModifyWindow for lookahead / profile fields.
     """
 
+    # The paid-request hint is shown once per session.
+    _remote_llm_hint_shown = False
+
     _instance: Optional[ClassifierActionModifyWindow] = None
 
     def __init__(
@@ -824,6 +827,17 @@ class ClassifierActionModifyWindow(SmartDialog):
                 kind="warning",
                 master=self,
             )
+        if ca.use_llm_question and self._llm_question_is_billed():
+            ClassifierActionModifyWindow._remote_llm_hint_shown = True
+            self._app_actions.alert(
+                _("LLM Server on Another Machine"),
+                _("This rule asks the LLM server {0}, which is not on this computer. "
+                  "Each file the rule checks can cost a paid request; as a prevalidation, "
+                  "that is every file shown. A daily limit can be set in the LLM settings.").format(
+                    self._llm_classifier_url()),
+                kind="info",
+                master=self,
+            )
         ca.mark_runtime_valid()
         self.close()
         self._refresh_callback(ca)
@@ -831,6 +845,24 @@ class ClassifierActionModifyWindow(SmartDialog):
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+    @classmethod
+    def _llm_question_is_billed(cls) -> bool:
+        """Once per session: the classification LLM is on another machine."""
+        from extensions.llm.settings import is_remote_url
+
+        if cls._remote_llm_hint_shown or not config.llm_enabled:
+            return False
+        return is_remote_url(cls._llm_classifier_url())
+
+    @staticmethod
+    def _llm_classifier_url() -> str:
+        from utils.llm_config import PURPOSE_CLASSIFIER, llm_settings_from_config
+
+        try:
+            return llm_settings_from_config(PURPOSE_CLASSIFIER).resolved_base_url
+        except Exception:
+            return str(config.llm_base_url or "")
+
     @staticmethod
     def _asks_about_audio_without_service(ca) -> bool:
         from utils.constants import CompareMediaType

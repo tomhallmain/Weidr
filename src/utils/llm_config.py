@@ -6,13 +6,12 @@ place that reads the llm_* config keys for it.
 
 from __future__ import annotations
 
-import ipaddress
 import threading
 from typing import Dict, Optional, Tuple
-from urllib.parse import urlparse
 
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, reset_shared_state
-from extensions.llm.settings import BACKEND_SYSTEMONE
+from extensions.llm.settings import BACKEND_SYSTEMONE, is_remote_url  # noqa: F401  (is_remote_url: used by the config window)
+from utils.llm_secrets import get_llm_api_key
 from utils.logging_setup import get_logger
 from utils.repo_paths import app_data_dir
 from utils.translations import I18N
@@ -29,6 +28,9 @@ PURPOSES = (PURPOSE_CLASSIFIER, PURPOSE_CHAT, PURPOSE_AUDIO)
 
 _clients_lock = threading.Lock()
 _clients: Dict[str, Tuple[LLMSettings, LLMClient]] = {}
+
+# Names the application to LLM servers, including hosted ones.
+USER_AGENT = "Weidr"
 
 
 def _config(config_obj):
@@ -56,6 +58,7 @@ def llm_settings_from_config(purpose: str, config_obj=None) -> LLMSettings:
     if purpose == PURPOSE_AUDIO:
         try:
             return LLMSettings(
+                user_agent=USER_AGENT,
                 backend=BACKEND_SYSTEMONE,
                 base_url=getattr(c, "llm_audio_base_url", "") or None,
                 timeout_seconds=getattr(c, "llm_audio_timeout_seconds", 60.0),
@@ -75,10 +78,11 @@ def llm_settings_from_config(purpose: str, config_obj=None) -> LLMSettings:
         timeout = getattr(c, "llm_timeout_seconds", 180.0)
     try:
         return LLMSettings(
+            user_agent=USER_AGENT,
             backend=getattr(c, "llm_backend", "openai_compatible"),
             base_url=getattr(c, "llm_base_url", "") or None,
             model=model.strip() or (getattr(c, "llm_model_name", "") or ""),
-            api_key=getattr(c, "llm_api_key", "") or "",
+            api_key=get_llm_api_key(c),
             timeout_seconds=timeout,
             thinking_model=getattr(c, "llm_thinking_model", "auto"),
             supports_vision=getattr(c, "llm_supports_vision", "auto"),
@@ -93,6 +97,7 @@ def llm_settings_from_config(purpose: str, config_obj=None) -> LLMSettings:
             state_key=purpose,
             context_length=getattr(c, "llm_context_length", None),
             keep_alive=getattr(c, "llm_keep_alive", ""),
+            daily_request_limit=getattr(c, "llm_daily_request_limit", 0),
         )
     except (TypeError, ValueError) as e:
         raise LLMUnavailable(_("The LLM configuration is invalid: {0}").format(e)) from e
@@ -142,20 +147,3 @@ def clear_llm_clients() -> None:
     with _clients_lock:
         _clients.clear()
     reset_shared_state()
-
-
-def is_remote_url(url: str) -> bool:
-    """True if *url* points at another machine, so media sent there leaves
-    this computer. Unparseable URLs count as remote."""
-    try:
-        host = urlparse(url if "://" in url else "http://" + url).hostname
-    except ValueError:
-        return True
-    if not host:
-        return True
-    if host.lower() == "localhost":
-        return False
-    try:
-        return not ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return True

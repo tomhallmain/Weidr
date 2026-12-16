@@ -86,9 +86,9 @@ def test_clear_starts_a_new_server_session():
     assert session.turns == [] and session.session_id != first_id
 
 
-def _client(**caps):
+def _client(remote=False, **caps):
     return SimpleNamespace(
-        settings=SimpleNamespace(image_max_dim=256),
+        settings=SimpleNamespace(image_max_dim=256, is_remote=remote),
         backend=SimpleNamespace(capabilities=BackendCapabilities(**caps)),
     )
 
@@ -100,6 +100,28 @@ def test_image_is_attached_as_one_image(tmp_path):
     assert [p.kind for p in attachment.parts] == ["image"]
     assert attachment.parts[0].source_path == str(path)
     assert (attachment.frame_count, attachment.as_video) == (0, False)
+
+
+def _png_with_text_chunk(path):
+    from PIL import PngImagePlugin
+
+    info = PngImagePlugin.PngInfo()
+    info.add_text("parameters", "secret prompt")
+    Image.new("RGB", (8, 8), "red").save(path, pnginfo=info)
+
+
+def test_local_server_gets_the_image_file_unchanged(tmp_path):
+    path = tmp_path / "a.png"
+    _png_with_text_chunk(path)
+    attachment = media_attachment(str(path), _client(vision=True))
+    assert b"secret prompt" in attachment.parts[0].data
+
+
+def test_remote_server_gets_no_embedded_metadata(tmp_path):
+    path = tmp_path / "a.png"
+    _png_with_text_chunk(path)
+    attachment = media_attachment(str(path), _client(remote=True, vision=True))
+    assert b"secret prompt" not in attachment.parts[0].data
 
 
 def test_audio_is_refused(tmp_path, monkeypatch):

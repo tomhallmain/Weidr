@@ -6,22 +6,43 @@ never reads configuration itself.
 
 from __future__ import annotations
 
+import ipaddress
 from dataclasses import dataclass, field
 from typing import Optional, Union
+from urllib.parse import urlparse
 
 BACKEND_OPENAI_COMPATIBLE = "openai_compatible"
 BACKEND_OLLAMA = "ollama"
 BACKEND_SYSTEMONE = "systemone"
-BACKENDS = (BACKEND_OPENAI_COMPATIBLE, BACKEND_OLLAMA, BACKEND_SYSTEMONE)
+BACKEND_ANTHROPIC = "anthropic"
+BACKENDS = (BACKEND_OPENAI_COMPATIBLE, BACKEND_OLLAMA, BACKEND_SYSTEMONE, BACKEND_ANTHROPIC)
 
 DEFAULT_BASE_URLS = {
     # Basalt's port comes from its own config; 8080 is its example value.
     BACKEND_OPENAI_COMPATIBLE: "http://127.0.0.1:8080/v1",
     BACKEND_OLLAMA: "http://127.0.0.1:11434",
     BACKEND_SYSTEMONE: "http://127.0.0.1:8000",
+    BACKEND_ANTHROPIC: "https://api.anthropic.com/v1",
 }
 
 AUTO = "auto"
+
+
+def is_remote_url(url: str) -> bool:
+    """True if *url* points at another machine, so media sent there leaves
+    this computer. Unparseable URLs count as remote."""
+    try:
+        host = urlparse(url if "://" in url else "http://" + url).hostname
+    except ValueError:
+        return True
+    if not host:
+        return True
+    if host.lower() == "localhost":
+        return False
+    try:
+        return not ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return True
 TriState = Union[bool, str]  # True, False or AUTO
 
 
@@ -74,6 +95,11 @@ class LLMSettings:
     # always).
     context_length: Optional[int] = None
     keep_alive: str = ""
+    # Requests per day to a server on another machine; 0: no limit. Local
+    # servers are not limited.
+    daily_request_limit: int = 0
+    # Sent as the User-Agent header; blank: urllib's own.
+    user_agent: str = ""
 
     def __post_init__(self) -> None:
         self.backend = (self.backend or BACKEND_OPENAI_COMPATIBLE).strip().lower()
@@ -108,6 +134,13 @@ class LLMSettings:
             # 0 means the model's default, like None.
             self.context_length = self.context_length or None
         self.keep_alive = str(self.keep_alive or "").strip()
+        self.daily_request_limit = int(self.daily_request_limit or 0)
+        if self.daily_request_limit < 0:
+            raise ValueError("daily_request_limit must not be negative")
+
+    @property
+    def is_remote(self) -> bool:
+        return is_remote_url(self.resolved_base_url)
 
     @property
     def resolved_base_url(self) -> str:

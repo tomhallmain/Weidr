@@ -21,6 +21,10 @@ _ = I18N._
 # Frames or pages sent for video, GIF and paged documents when the whole
 # file cannot go as video.
 MAX_MEDIA_FRAMES = 8
+# PDFs up to this size go to a backend that reads documents as they are;
+# larger ones are rendered to page images. The Messages API takes 32 MB per
+# request, including the base64 overhead.
+MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
 
 # The format of the audio module the audio service was built with.
 AUDIO_SAMPLE_RATE = 16000
@@ -38,8 +42,9 @@ class MediaAttachment:
 
 
 def media_attachment(media_path: str, client) -> MediaAttachment:
-    """What is sent for *media_path*: the whole video when the backend reads
-    video and the file is small enough, sampled frames or pages for other
+    """What is sent for *media_path*: the PDF itself when the backend reads
+    documents, the whole video when the backend reads video and the file is
+    small enough, sampled frames or pages for other
     dynamic media, else one image (the first frame or page for formats that
     are not rasters). Raises LLMUnavailable for audio and unreadable media."""
     from image.frame_cache import FrameCache
@@ -47,6 +52,13 @@ def media_attachment(media_path: str, client) -> MediaAttachment:
 
     if is_audio_for_display(media_path):
         raise LLMUnavailable(_("The LLM cannot read audio files"))
+    # A server on another machine gets no embedded metadata: images are
+    # re-encoded, and PDFs (author, producer) go as page images.
+    remote = client.settings.is_remote
+    if (not remote and client.backend.capabilities.documents and media_path.lower().endswith(".pdf")
+            and os.path.getsize(media_path) <= MAX_DOCUMENT_BYTES):
+        return MediaAttachment([ContentPart.of_document(
+            "application/pdf", path=media_path, source_path=media_path)])
     max_dim = client.settings.image_max_dim
     try:
         from utils.pillow_plugins import ensure_pillow_plugins_registered
@@ -64,10 +76,10 @@ def media_attachment(media_path: str, client) -> MediaAttachment:
             if hasattr(frames, "close"):
                 frames.close()
             if len(paths) > 1:
-                return MediaAttachment(frame_parts(paths, max_dim, source_path=media_path),
+                return MediaAttachment(frame_parts(paths, max_dim, source_path=media_path, strip_metadata=remote),
                                        frame_count=len(paths))
         raster = FrameCache.get_image_path(media_path)
-        return MediaAttachment([image_part(raster, max_dim, source_path=media_path)])
+        return MediaAttachment([image_part(raster, max_dim, source_path=media_path, strip_metadata=remote)])
     except LLMUnavailable:
         raise
     except Exception as e:

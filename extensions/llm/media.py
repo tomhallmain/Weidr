@@ -51,15 +51,18 @@ def _has_alpha(img: Image.Image) -> bool:
     return img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
 
 
-def encode_image(path: str, max_dim: int) -> tuple[bytes, str]:
+def encode_image(path: str, max_dim: int, strip_metadata: bool = False) -> tuple[bytes, str]:
     """The image at *path* as (bytes, MIME type), no larger than *max_dim*
     on either side and upright. Files already in a passthrough format, small
-    enough and without EXIF rotation are sent unchanged."""
+    enough and without EXIF rotation are sent unchanged, unless
+    *strip_metadata*: re-encoding drops EXIF (camera, GPS) and text chunks
+    (generation parameters)."""
     try:
         with Image.open(path) as img:
             fmt = img.format
             if (
-                fmt in PASSTHROUGH_FORMATS
+                not strip_metadata
+                and fmt in PASSTHROUGH_FORMATS
                 and max(img.size) <= max_dim
                 and not getattr(img, "is_animated", False)
                 and not _needs_rotation(img)
@@ -79,15 +82,19 @@ def encode_image(path: str, max_dim: int) -> tuple[bytes, str]:
         raise LLMUnavailable(_("Cannot read the image {0}: {1}").format(path, e)) from e
 
 
-def image_part(path: str, max_dim: int, source_path: Optional[str] = None) -> ContentPart:
+def image_part(
+    path: str, max_dim: int, source_path: Optional[str] = None, strip_metadata: bool = False,
+) -> ContentPart:
     """*path* is the raster to send; *source_path* the media file it shows,
     when that differs (a rendered PDF page, a video frame)."""
-    data, mime = encode_image(path, max_dim)
+    data, mime = encode_image(path, max_dim, strip_metadata)
     return ContentPart.of_image(data, mime, source_path=source_path or path)
 
 
-def frame_parts(paths: Iterable[str], max_dim: int, source_path: Optional[str] = None) -> List[ContentPart]:
-    return [image_part(p, max_dim, source_path=source_path) for p in paths]
+def frame_parts(
+    paths: Iterable[str], max_dim: int, source_path: Optional[str] = None, strip_metadata: bool = False,
+) -> List[ContentPart]:
+    return [image_part(p, max_dim, source_path=source_path, strip_metadata=strip_metadata) for p in paths]
 
 
 def video_mime_type(path: str) -> Optional[str]:

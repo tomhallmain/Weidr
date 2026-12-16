@@ -23,6 +23,7 @@ from lib.qt_alert import qt_alert
 from ui.app_style import AppStyle
 from utils.config import config
 from utils.llm_config import is_remote_url
+from utils.llm_secrets import get_llm_api_key, set_llm_api_key
 from utils.translations import _, format_shortcut
 
 
@@ -727,7 +728,6 @@ class HelpAndConfig(SmartDialog):
             ("_le_peek_max_duration",            "peek_max_video_duration_seconds"),
             # LLM tab
             ("_le_llm_base_url",                 "llm_base_url"),
-            ("_le_llm_api_key",                  "llm_api_key"),
             ("_le_llm_classifier_model",         "llm_classifier_model"),
             ("_le_llm_chat_model",               "llm_chat_model"),
             ("_le_llm_timeout",                  "llm_timeout_seconds"),
@@ -736,6 +736,7 @@ class HelpAndConfig(SmartDialog):
             ("_le_llm_max_concurrent",           "llm_max_concurrent_requests"),
             ("_le_llm_context_length",           "llm_context_length"),
             ("_le_llm_keep_alive",               "llm_keep_alive"),
+            ("_le_llm_daily_limit",              "llm_daily_request_limit"),
             ("_le_llm_audio_base_url",           "llm_audio_base_url"),
             ("_le_llm_audio_timeout",            "llm_audio_timeout_seconds"),
             ("_le_llm_audio_max_seconds",        "llm_audio_max_seconds"),
@@ -758,6 +759,8 @@ class HelpAndConfig(SmartDialog):
         for widget_attr, config_key in combo_fields:
             raw[config_key] = getattr(self, widget_attr).currentData()
         raw["llm_model_name"] = self._combo_llm_model.currentText()
+        # The key lives in encrypted storage, never in config.json.
+        raw["llm_api_key"] = ""
 
         try:
             errors = config.apply_and_persist(raw)
@@ -779,9 +782,27 @@ class HelpAndConfig(SmartDialog):
             )
             return
 
+        api_key = self._le_llm_api_key.text().strip()
+        if api_key != get_llm_api_key() and not set_llm_api_key(api_key):
+            qt_alert(
+                self,
+                _("API Key Not Saved"),
+                _("The other settings were saved, but the API key could not be written "
+                  "to encrypted storage. See the log for details."),
+                kind="error",
+            )
+
         remote_urls = []
         if config.llm_enabled and is_remote_url(self._llm_resolved_url()):
             remote_urls.append(self._llm_resolved_url())
+            if not (config.llm_model_name or config.llm_classifier_model or config.llm_chat_model):
+                qt_alert(
+                    self,
+                    _("Model Name Needed"),
+                    _("The LLM server {0} is not on this computer. Enter the model name: "
+                      "hosted APIs do not always list their models.").format(self._llm_resolved_url()),
+                    kind="warning",
+                )
         if config.llm_enabled and config.llm_audio_enabled and is_remote_url(self._llm_audio_resolved_url()):
             remote_urls.append(self._llm_audio_resolved_url())
         for url in remote_urls:
@@ -814,6 +835,7 @@ class HelpAndConfig(SmartDialog):
             [
                 ("openai_compatible", _("OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)")),
                 ("ollama", _("Ollama (native API)")),
+                ("anthropic", _("Anthropic (Claude, paid)")),
             ],
             config.llm_backend,
         )
@@ -821,7 +843,7 @@ class HelpAndConfig(SmartDialog):
             _("Server URL (blank = backend default)"), str(config.llm_base_url or ""),
         )
         self._le_llm_api_key = self._add_entry_row(
-            _("API Key (local servers need none)"), str(config.llm_api_key or ""),
+            _("API Key (local servers need none)"), get_llm_api_key(),
         )
         self._le_llm_api_key.setEchoMode(QLineEdit.Password)
         self._combo_llm_backend.currentIndexChanged.connect(self._update_llm_url_placeholder)
@@ -874,6 +896,11 @@ class HelpAndConfig(SmartDialog):
         self._le_llm_image_max_dim = self._add_entry_row(
             _("Largest Image Side Sent (px)"), str(config.llm_image_max_dim),
         )
+        self._le_llm_daily_limit = self._add_entry_row(
+            _("Daily Request Limit for Remote Servers (0 = none)"),
+            str(config.llm_daily_request_limit or 0),
+        )
+        self._llm_usage_label = self._add_label_row(_("Requests to This Server"), self._llm_usage_text())
         self._le_llm_max_concurrent = self._add_entry_row(
             _("Simultaneous Requests (match the server's limit)"),
             str(config.llm_max_concurrent_requests),
@@ -921,6 +948,16 @@ class HelpAndConfig(SmartDialog):
 
     def _llm_audio_resolved_url(self) -> str:
         return self._le_llm_audio_base_url.text().strip() or self._llm_audio_default_url()
+
+    def _llm_usage_text(self) -> str:
+        from extensions.llm import usage
+        from utils.llm_config import PURPOSE_CHAT, llm_settings_from_config
+
+        try:
+            session, today = usage.counts(llm_settings_from_config(PURPOSE_CHAT))
+        except Exception:
+            return _("(unknown)")
+        return _("{0} this session, {1} today").format(session, today)
 
     def _llm_resolved_url(self) -> str:
         from extensions.llm.settings import DEFAULT_BASE_URLS
@@ -991,7 +1028,10 @@ class HelpAndConfig(SmartDialog):
             self._combo_llm_model.addItems(models)
             self._combo_llm_model.setEditText(current)
         elif "models_error" in result:
-            lines.append(_("Could not list models: {0}").format(result["models_error"]))
+            if is_remote_url(result["url"]):
+                lines.append(_("This server does not list its models; enter the model name."))
+            else:
+                lines.append(_("Could not list models: {0}").format(result["models_error"]))
         if result.get("backend") == "openai_compatible" and _looks_like_ollama(result["url"]):
             lines.append(_("This looks like Ollama. Choose the \"Ollama (native API)\" backend: "
                            "only it gives answer confidences and the context size."))
@@ -1096,6 +1136,15 @@ class HelpAndConfig(SmartDialog):
         self._grid.addWidget(combo, self._row, 1, Qt.AlignLeft | Qt.AlignTop)
         self._row += 1
         return combo
+
+    def _add_label_row(self, label_text: str, value: str) -> QLabel:
+        lbl = self._make_label(label_text, 250)
+        lbl.setFixedWidth(250)
+        value_lbl = self._make_label(value)
+        self._grid.addWidget(lbl, self._row, 0, Qt.AlignLeft | Qt.AlignTop)
+        self._grid.addWidget(value_lbl, self._row, 1, Qt.AlignLeft | Qt.AlignTop)
+        self._row += 1
+        return value_lbl
 
     def _add_entry_row(self, label_text: str, initial: str) -> QLineEdit:
         lbl = self._make_label(label_text, 250)

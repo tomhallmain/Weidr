@@ -134,6 +134,7 @@ class Config:
         "llm_track_prompts_and_responses":     bool,
         "llm_context_length":                  int,
         "llm_keep_alive":                      str,
+        "llm_daily_request_limit":             int,
         "llm_audio_enabled":                   bool,
         "llm_audio_base_url":                  str,
         "llm_audio_language":                  str,
@@ -396,6 +397,9 @@ class Config:
         # e.g. "10m", or seconds; -1 = always).
         self.llm_context_length = 0
         self.llm_keep_alive = ""
+        # Requests per day to an LLM server on another machine (paid APIs);
+        # 0 = no limit. Local servers are never limited.
+        self.llm_daily_request_limit = 0
         # systemone audio service: yes/no questions about audio files. Needs
         # llm_enabled too. Empty URL: http://127.0.0.1:8000. Only the first
         # llm_audio_max_seconds of a file are sent.
@@ -592,6 +596,7 @@ class Config:
                 ("llm_track_prompts_and_responses", bool),
                 ("llm_context_length", int),
                 ("llm_keep_alive", str),
+                ("llm_daily_request_limit", int),
                 ("llm_audio_enabled", bool),
                 ("llm_audio_base_url", str),
                 ("llm_audio_language", str),

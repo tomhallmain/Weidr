@@ -17,6 +17,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Tuple
 
+from extensions.llm import usage
 from extensions.llm.backends import Backend, HealthStatus, create_backend
 from extensions.llm.cancel import CancelToken
 from extensions.llm.errors import LLMGenerationCancelled, LLMResponseException, LLMUnavailable
@@ -325,6 +326,13 @@ class LLMClient:
 
         gate = _gate_for(self.settings.resolved_base_url, self.settings.max_concurrent_requests)
         gate.acquire(priority, cancel)
+        try:
+            # Counted once the request is about to go out; over the daily
+            # limit it does not, and that is not a server failure.
+            usage.record_request(self.settings)
+        except LLMUnavailable:
+            gate.release()
+            raise
         model = (req.model or "").strip() or self.settings.model or "?"
         try:
             model = self.resolve_model(req.model)

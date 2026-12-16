@@ -100,7 +100,7 @@ The UI can be used as a media file browser. The following features are available
     <li>Create PDFs from marked files with customizable quality and compression options</li>
     <li>Password protection system for sensitive operations with configurable session timeouts</li>
     <li>Extract text using OCR from images</li>
-    <li>Chat with a local LLM (Basalt, Ollama, llama.cpp, LM Studio, vLLM) about the current image, video or PDF (see <a href="USAGE.md#local-llm">Local LLM</a>)</li>
+    <li>Chat with a local LLM (Basalt, Ollama, llama.cpp, LM Studio, vLLM), or a paid hosted one through an OpenAI-compatible API, about the current image, video or PDF (see <a href="USAGE.md#llm-features">LLM Features</a>)</li>
     <li>Set custom title bar colors for specific directories</li>
     <li>In-window media playback controls (timeline and play/pause) for video and animated GIF files</li>
     <li>Edit the current video into a new sibling file: strip audio, drop container metadata, cut at the playback position, or silence an audio range</li>
@@ -202,7 +202,7 @@ Prevalidation rules and classifier actions can be configured with:
 <li>ONNX model-based classification rules (no architecture specification needed — the model graph is self-contained)</li>
 <li>Separate image and audio classifier domains, plus a model-strategy classification mode for classifiers that expose ranked categories</li>
 <li>Filename substring matching and related-file ("base stem") existence checks</li>
-<li>Yes/no questions to a local LLM, asked once per file and optionally with a minimum confidence; audio files go to a separate audio service (see <a href="USAGE.md#local-llm">Local LLM</a>)</li>
+<li>Yes/no questions to an LLM (local or hosted), asked once per file and optionally with a minimum confidence; audio files go to a separate audio service (see <a href="USAGE.md#llm-features">LLM Features</a>)</li>
 <li>Dynamic media (video/GIF) sampling with pseudo-static detection to avoid redundant checks on near-identical frames</li>
 <li><strong>Lookaheads</strong>: named, reusable checks (embedding text or a reference to another prevalidation) that veto a rule's match when triggered, shareable across multiple rules</li>
 <li>Per-category confirmation for automatic sorts: nominate the destination categories that should prompt before a file auto-moved into them is displayed</li>

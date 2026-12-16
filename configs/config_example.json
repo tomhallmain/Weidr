@@ -228,6 +228,7 @@
   "llm_track_prompts_and_responses": false,
   "llm_context_length": 0,
   "llm_keep_alive": "",
+  "llm_daily_request_limit": 0,
   "llm_audio_enabled": false,
   "llm_audio_base_url": "",
   "llm_audio_language": "en",

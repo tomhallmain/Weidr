@@ -257,15 +257,16 @@ Press **Ctrl+Shift+T** in any app window to execute the current set on the activ
 
 ---
 
-## Local LLM
+## LLM Features
 
-Weidr can ask a local LLM server about media: Basalt, llama.cpp, LM Studio or vLLM through the OpenAI-compatible API, or Ollama through its native API. Set it up in the configuration window's **LLM** tab (`llm_*` keys in `config.json`); everything stays off until **Enable LLM Features** is on. **Test Connection** checks the server and lists its models.
+Weidr can ask an LLM server about media: a local one (Basalt, llama.cpp, LM Studio or vLLM through the OpenAI-compatible API, or Ollama through its native API) or a hosted, paid API (see **Paid APIs** below). Set it up in the configuration window's **LLM** tab (`llm_*` keys in `config.json`); everything stays off until **Enable LLM Features** is on. **Test Connection** checks the server and lists its models.
 
 - **LLM question in rules**: a classifier action or prevalidation can ask a yes/no question ("Is there a cat?") and match on yes or no, optionally with a minimum confidence. Pipelines have the same check as the **LLM question** condition. The question is asked once per file: videos, GIFs and PDFs go as the whole video where the model reads video, otherwise as up to 8 frames or pages in one request. The question runs last, after the cheaper checks, and an unanswered question never triggers an action. **Test on Current Media** in the rule editor shows the answer.
 - **Media chat**: **Chat About This Media** in the media details window (`Shift+T`) opens a chat about the current file. It can follow the displayed media, send the file's metadata, and copy the conversation as Markdown, with or without the model's reasoning.
 - **Audio**: questions about audio files go to the separate systemone audio service (**Audio Service** in the LLM tab, `llm_audio_*` keys), which answers with a probability. The first 30 seconds are sent by default (`llm_audio_max_seconds`); ffmpeg must be installed.
 - **Ollama**: choose the **Ollama (native API)** backend. Unlike Ollama's OpenAI-compatible `/v1` address, it returns token probabilities (needed for confidences) and accepts a context size (`llm_context_length`) and a keep-alive time (`llm_keep_alive`).
 - **MCP**: `ask_llm_question` and `ask_llm_about_media` give an external agent the same question and a one-round chat.
+- **Paid APIs**: the OpenAI-compatible backend also reaches hosted APIs, e.g. OpenAI (`https://api.openai.com/v1`). For Claude, choose the **Anthropic** backend (server URL blank, model e.g. `claude-opus-5-5`, or `claude-haiku-5-5` at a fraction of the cost per file): it shows Claude's reasoning in the chat and sends PDFs as documents rather than page images. Enter the API key and the model name; the key is kept in Weidr's encrypted storage, not in `config.json`. Each question is a paid request, and a prevalidation asks for every file shown, so set **Daily Request Limit for Remote Servers** (`llm_daily_request_limit`); the LLM tab shows the requests sent. Hosted APIs return no token probabilities through this route, so confidences are unavailable there.
 
-Media sent to a server on another computer leaves this one; the configuration window warns when a server URL is not local.
+Media sent to a server on another computer leaves this one; the configuration window warns when a server URL is not local. Such a server gets images without their embedded metadata (EXIF such as GPS, generation parameters) and PDFs as page images; the file name goes only with **Send Metadata**. Requests name Weidr in their User-Agent header.
 

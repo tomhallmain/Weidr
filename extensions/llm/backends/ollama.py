@@ -105,7 +105,7 @@ class OllamaBackend:
 
     def __init__(self, settings: LLMSettings, opener: Optional[Opener] = None) -> None:
         self._settings = settings
-        self._transport = Transport(settings.resolved_base_url, settings.api_key, opener)
+        self._transport = Transport(settings.resolved_base_url, settings.api_key, opener, settings.user_agent)
         self._rejected: set = set()
         self._lock = threading.Lock()
 

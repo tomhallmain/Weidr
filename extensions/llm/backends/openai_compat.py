@@ -42,10 +42,28 @@ _ = I18N._
 
 logger = get_logger("llm.openai_compat")
 
-# Request fields that not every compatible server accepts. A server that
-# rejects a request carrying them gets it once more without them, and is
-# not sent them again.
-OPTIONAL_FIELDS = ("response_format", "logprobs", "top_logprobs", "reasoning_effort", "stream_options")
+# Fallbacks for request fields that not every compatible server or model
+# accepts, tried in this order after HTTP 400/422 while the payload still
+# carries the step's field. Each step stays in force once a request with it
+# succeeds:
+#   sampling        drop temperature (newer reasoning models reject it)
+#   json_schema     send JSON mode instead of a schema
+#   json_object     drop response_format
+#   logprobs        drop logprobs, top_logprobs
+#   reasoning       drop reasoning_effort
+#   stream_options  drop stream_options
+#   max_tokens      send max_completion_tokens (OpenAI's o-series rejects max_tokens)
+FALLBACK_STEPS = (
+    ("sampling", ("temperature",)),
+    ("json_schema", ("response_format",)),
+    ("json_object", ("response_format",)),
+    ("logprobs", ("logprobs", "top_logprobs")),
+    ("reasoning", ("reasoning_effort",)),
+    ("stream_options", ("stream_options",)),
+    ("max_tokens", ("max_tokens",)),
+)
+# Name of the response schema sent with json_schema; servers require one.
+SCHEMA_NAME = "response"
 
 # Reasoning arrives in one of these delta/message fields, depending on the server.
 REASONING_FIELDS = ("reasoning_content", "reasoning")
@@ -112,25 +130,26 @@ class OpenAICompatibleBackend:
 
     def __init__(self, settings: LLMSettings, opener: Optional[Opener] = None) -> None:
         self._settings = settings
-        self._transport = Transport(settings.resolved_base_url, settings.api_key, opener)
-        self._optional_fields_rejected = False
+        self._transport = Transport(settings.resolved_base_url, settings.api_key, opener, settings.user_agent)
+        self._fallbacks: set = set()
         self._lock = threading.Lock()
 
     @property
     def capabilities(self) -> BackendCapabilities:
         s = self._settings
-        optional = not self._optional_fields_rejected
+        fallbacks = self._fallbacks
         return BackendCapabilities(
             streaming=True,
-            json_mode=optional,
+            json_mode="json_object" not in fallbacks,
             system_role=True,
-            # Unknown until a request fails, so auto assumes support.
+            # Unknown until a request fails, so auto assumes support; for
+            # video only on a local server, since hosted APIs take no video.
             vision=s.supports_vision if s.supports_vision != AUTO else True,
-            video=s.supports_video if s.supports_video != AUTO else True,
+            video=s.supports_video if s.supports_video != AUTO else not s.is_remote,
             documents=False,
             separate_reasoning=True,
-            reasoning_effort=optional,
-            logprobs=optional,
+            reasoning_effort="reasoning" not in fallbacks,
+            logprobs="logprobs" not in fallbacks,
             list_models=True,
         )
 
@@ -140,50 +159,72 @@ class OpenAICompatibleBackend:
             "messages": [{"role": m.role, "content": _content(m)} for m in req.messages],
             "stream": stream,
         }
+        fallbacks = self._fallbacks
         if req.max_tokens is not None:
-            payload["max_tokens"] = req.max_tokens
-        if req.temperature is not None:
+            key = "max_completion_tokens" if "max_tokens" in fallbacks else "max_tokens"
+            payload[key] = req.max_tokens
+        if req.temperature is not None and "sampling" not in fallbacks:
             payload["temperature"] = req.temperature
-        if not self._optional_fields_rejected:
-            if stream:
-                payload["stream_options"] = {"include_usage": True}
-            if req.json_mode or req.json_schema is not None:
+        if stream and "stream_options" not in fallbacks:
+            payload["stream_options"] = {"include_usage": True}
+        if "json_object" not in fallbacks:
+            if req.json_schema is not None and "json_schema" not in fallbacks:
+                payload["response_format"] = {
+                    "type": "json_schema",
+                    "json_schema": {"name": SCHEMA_NAME, "strict": True, "schema": req.json_schema},
+                }
+            elif req.json_mode or req.json_schema is not None:
                 payload["response_format"] = {"type": "json_object"}
-            if req.reasoning_effort:
-                payload["reasoning_effort"] = req.reasoning_effort
-            if req.top_logprobs is not None:
-                payload["logprobs"] = True
-                if req.top_logprobs > 0:
-                    payload["top_logprobs"] = req.top_logprobs
+        if req.reasoning_effort and "reasoning" not in fallbacks:
+            payload["reasoning_effort"] = req.reasoning_effort
+        if req.top_logprobs is not None and "logprobs" not in fallbacks:
+            payload["logprobs"] = True
+            if req.top_logprobs > 0:
+                payload["top_logprobs"] = req.top_logprobs
         return payload
 
+    def _step_applies(self, step: str, fields, payload: dict) -> bool:
+        if step in self._fallbacks or not any(f in payload for f in fields):
+            return False
+        if step == "json_schema":
+            return payload["response_format"].get("type") == "json_schema"
+        return True
+
     def _open(self, req: GenerationRequest, model: str, stream: bool, timeout: float, cancel: CancelToken):
-        headers = {SESSION_HEADER: req.session_id} if req.session_id else None
+        # Only local servers use it; it would let a hosted API link a chat's requests.
+        send_session = req.session_id and not self._settings.is_remote
+        headers = {SESSION_HEADER: req.session_id} if send_session else None
         url = self._transport.url("chat/completions")
         payload = self.build_payload(req, model, stream)
         try:
             return self._transport.open(url, payload, timeout=timeout, headers=headers, cancel=cancel)
         except HTTPStatusError as e:
-            if e.status not in (400, 422) or not any(f in payload for f in OPTIONAL_FIELDS):
+            if e.status not in (400, 422):
                 raise
             first_error = e
-        # The 400 may have another cause (an unreadable image, say), so the
-        # fields count as rejected only if the request succeeds without them.
-        with self._lock:
-            self._optional_fields_rejected = True
-        try:
-            response = self._transport.open(
-                url, self.build_payload(req, model, stream), timeout=timeout, headers=headers, cancel=cancel
-            )
-        except HTTPStatusError:
+        # The 400 may have another cause (an unreadable image, say), so a
+        # step stays in force only once a request with it succeeds.
+        applied = []
+        for step, fields in FALLBACK_STEPS:
+            if not self._step_applies(step, fields, payload):
+                continue
             with self._lock:
-                self._optional_fields_rejected = False
-            raise first_error
-        logger.warning(_(
-            "The LLM server at {0} rejected optional request fields; "
-            "sending requests without JSON mode, reasoning effort and token probabilities"
-        ).format(self._transport.base_url))
-        return response
+                self._fallbacks.add(step)
+            applied.append(step)
+            payload = self.build_payload(req, model, stream)
+            try:
+                response = self._transport.open(
+                    url, payload, timeout=timeout, headers=headers, cancel=cancel
+                )
+            except HTTPStatusError:
+                continue
+            logger.warning(_(
+                "The LLM server at {0} rejected some request fields; adjusted: {1}"
+            ).format(self._transport.base_url, ", ".join(applied)))
+            return response
+        with self._lock:
+            self._fallbacks.difference_update(applied)
+        raise first_error
 
     def generate(
         self,

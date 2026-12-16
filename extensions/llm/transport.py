@@ -50,9 +50,12 @@ def close_response(response) -> None:
 
 
 class Transport:
-    def __init__(self, base_url: str, api_key: str = "", opener: Optional[Opener] = None) -> None:
+    def __init__(
+        self, base_url: str, api_key: str = "", opener: Optional[Opener] = None, user_agent: str = "",
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self._api_key = api_key
+        self._user_agent = user_agent
         self._opener = opener or urllib.request.urlopen
 
     def url(self, path: str) -> str:
@@ -62,6 +65,8 @@ class Transport:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
         if self._api_key:
             headers["Authorization"] = "Bearer " + self._api_key
+        if self._user_agent:
+            headers["User-Agent"] = self._user_agent
         if extra:
             headers.update(extra)
         return headers

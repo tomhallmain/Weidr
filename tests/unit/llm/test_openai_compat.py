@@ -253,3 +253,65 @@ def test_capabilities_follow_settings():
 def test_plain_200_health_body_counts_as_ready():
     backend, _ = _backend(FakeResponse("OK"))
     assert backend.health(timeout=5).ready
+
+
+# -- D5: fallbacks for hosted APIs ---------------------------------------------
+
+def test_rejected_temperature_is_dropped_first_and_alone():
+    ok = json_response({"choices": [{"message": {"content": "yes"}}]})
+    backend, opener = _backend(http_error(URL, 400, "temperature must be 1"), ok)
+    req = GenerationRequest([Message.user("q")], temperature=0, json_mode=True, top_logprobs=2)
+    _run(backend, req)
+    retry = opener.payload(1)
+    assert "temperature" not in retry
+    assert retry["response_format"] == {"type": "json_object"} and retry["logprobs"] is True
+    assert backend.capabilities.json_mode and backend.capabilities.logprobs
+
+
+def test_json_schema_falls_back_to_json_mode_then_to_nothing():
+    schema = {"type": "object"}
+    ok = json_response({"choices": [{"message": {"content": "{}"}}]})
+    backend, opener = _backend(http_error(URL, 400, "no schema"), http_error(URL, 400, "no json"), ok)
+    req = GenerationRequest([Message.user("q")], json_schema=schema)
+    first = backend.build_payload(req, "m", stream=False)["response_format"]
+    assert first == {"type": "json_schema",
+                     "json_schema": {"name": "response", "strict": True, "schema": schema}}
+    _run(backend, req)
+    assert opener.payload(1)["response_format"] == {"type": "json_object"}
+    assert "response_format" not in opener.payload(2)
+
+
+def test_max_tokens_becomes_max_completion_tokens():
+    ok = json_response({"choices": [{"message": {"content": "yes"}}]})
+    backend, opener = _backend(http_error(URL, 400, "use max_completion_tokens"), ok)
+    _run(backend, GenerationRequest([Message.user("q")], max_tokens=16))
+    assert opener.payload(1)["max_completion_tokens"] == 16
+    assert "max_tokens" not in opener.payload(1)
+
+
+def test_fallbacks_are_undone_when_no_retry_succeeds():
+    backend, opener = _backend(*(http_error(URL, 400, "bad image") for _i in range(3)))
+    with pytest.raises(HTTPStatusError):
+        _run(backend, GenerationRequest([Message.user("q")], temperature=0, max_tokens=4))
+    assert len(opener.requests) == 3
+    payload = backend.build_payload(GenerationRequest([Message.user("q")], temperature=0, max_tokens=4), "m", False)
+    assert payload["temperature"] == 0 and payload["max_tokens"] == 4
+
+
+def test_auto_video_is_off_for_a_remote_server():
+    backend, _ = _backend(base_url="https://api.example.com/v1")
+    assert not backend.capabilities.video
+    backend, _ = _backend(base_url="https://api.example.com/v1", supports_video=True)
+    assert backend.capabilities.video
+
+
+def test_session_header_only_for_a_local_server():
+    ok = json_response({"choices": [{"message": {"content": "a"}}]})
+    backend, opener = _backend(ok)
+    _run(backend, GenerationRequest([Message.user("q")], session_id="abc"))
+    assert opener.header("x-session-id") == "abc"
+    ok = json_response({"choices": [{"message": {"content": "a"}}]})
+    backend, opener = _backend(ok, base_url="https://api.example.com/v1")
+    _run(backend, GenerationRequest([Message.user("q")], session_id="abc"))
+    assert opener.header("x-session-id") is None
+

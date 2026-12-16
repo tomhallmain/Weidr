@@ -622,13 +622,16 @@ def _file_matches(fp: str, f: ClassifierFilter, wrapper, selected: frozenset) ->
 
     if not _classifier_applies(fp, f.domain):
         return None
-    if f.domain == CLASSIFIER_DOMAIN_AUDIO:
+    # An LLM classifier judges the whole file in one request.
+    if f.domain == CLASSIFIER_DOMAIN_AUDIO or getattr(wrapper, "is_llm", False):
         return frame_matches(fp)[0]
     from compare.dynamic_media_sampling import FrameSampling, match_media
     return match_media(fp, frame_matches, FrameSampling(f.sample_ratio, f.positive_ratio)).matched
 
 
 def _apply_classifier(files: list, f: ClassifierFilter, classifier_resolver, progress) -> list:
+    from image.llm_media_classifier import LLMClassificationUnavailable
+
     wrapper = (classifier_resolver or resolve_classifier)(f)
     selected = _selected_categories(f, wrapper)
 
@@ -636,6 +639,8 @@ def _apply_classifier(files: list, f: ClassifierFilter, classifier_resolver, pro
     passed = []
     not_applicable = 0
     errors = 0
+    llm_unanswered = 0
+    llm_error = ""
 
     for i, fp in enumerate(files):
         if progress is not None:
@@ -647,6 +652,9 @@ def _apply_classifier(files: list, f: ClassifierFilter, classifier_resolver, pro
                 not_applicable += 1
             else:
                 matches = result
+        except LLMClassificationUnavailable as e:
+            llm_unanswered += 1
+            llm_error = str(e)
         except Exception as e:
             errors += 1
             logger.debug(f"ClassifierFilter: could not classify '{fp}': {e}")
@@ -656,6 +664,9 @@ def _apply_classifier(files: list, f: ClassifierFilter, classifier_resolver, pro
 
     if progress is not None:
         progress(total, total)
+    if llm_unanswered:
+        logger.warning(_("The LLM classifier {0} gave no answer for {1} file(s), which count as not matching: {2}").format(
+            f.classifier_name, llm_unanswered, llm_error))
 
     excluded = total - len(passed)
     logger.info(

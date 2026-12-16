@@ -26,6 +26,7 @@ from compare.compare_filters import (
     SELECTION_MODEL_STRATEGY, SELECTION_SELECTED_CATEGORIES,
     ClassifierFilter,
 )
+from image.image_classifier_model_config import LLM_BACKEND
 from lib.multi_display_qt import SmartDialog
 from ui.app_style import AppStyle
 from utils.translations import _
@@ -225,7 +226,8 @@ class ClassifierFilterDialog(SmartDialog):
         self._model_combo.blockSignals(True)
         self._model_combo.clear()
         for cfg in _model_configs(self._domain_combo.currentData()):
-            self._model_combo.addItem(cfg.model_name, cfg.model_name)
+            label = _("{0} (LLM)").format(cfg.model_name) if getattr(cfg, "backend", "") == LLM_BACKEND else cfg.model_name
+            self._model_combo.addItem(label, cfg.model_name)
         self._model_combo.blockSignals(False)
 
     def _current_config(self):

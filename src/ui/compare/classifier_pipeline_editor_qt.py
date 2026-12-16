@@ -483,14 +483,14 @@ class _ClassifierRankPanel(QWidget):
             names = list(image_classifier_manager.classifier_metadata.keys())
         except Exception:
             names = []
-        if names:
-            self._classifier_combo.addItems(names)
-        else:
-            self._classifier_combo.addItem(_("(no classifiers)"))
+        for name in names:
+            self._classifier_combo.addItem(image_classifier_manager.selection_label(name), name)
+        if not names:
+            self._classifier_combo.addItem(_("(no classifiers)"), "")
 
     def load(self, condition) -> None:
         if isinstance(condition, ClassifierRankCondition):
-            idx = self._classifier_combo.findText(condition.classifier_name)
+            idx = self._classifier_combo.findData(condition.classifier_name)
             if idx >= 0:
                 self._classifier_combo.setCurrentIndex(idx)
             self._inherit_categories.setChecked(condition.inherit_categories)
@@ -511,7 +511,7 @@ class _ClassifierRankPanel(QWidget):
 
     def get_condition(self) -> ClassifierRankCondition:
         return ClassifierRankCondition(
-            classifier_name=self._classifier_combo.currentText(),
+            classifier_name=self._classifier_combo.currentData() or "",
             inherit_categories=self._inherit_categories.isChecked(),
             categories=self._categories.get_items(),
             min_rank=self._min_rank.value(),

@@ -1213,7 +1213,20 @@ def _eval_classifier_rank(
             )
         return matched, best_score
 
-    matched, best_score = _match_frames(image_path, sampling, rank_match)
+    from image.llm_media_classifier import LLMClassificationUnavailable, LLMClassificationUnclear
+
+    if getattr(classifier, "is_llm", False):
+        # An LLM classifier judges the whole file in one request, so the
+        # node's frame sampling does not apply.
+        sampling = None
+    try:
+        matched, best_score = _match_frames(image_path, sampling, rank_match)
+    except LLMClassificationUnavailable as e:
+        raise LLMQuestionUnanswered(str(e)) from e
+    except LLMClassificationUnclear:
+        # No match whatever negate says, so an unreadable answer cannot
+        # flip into a match.
+        return False, None
     if condition.negate:
         return (not matched), best_score
     return matched, best_score
@@ -1334,10 +1347,10 @@ def _eval_media_type(
 
 
 class LLMQuestionUnanswered(Exception):
-    """An LLM question of a node got no answer (server unreachable, timeout,
-    cancelled, LLM switched off). The file's evaluation ends without an
-    action: treating the question as no-match would take the node's
-    on-no-match branch for every file while the server is down."""
+    """An LLM question or LLM classifier of a node got no answer (server
+    unreachable, timeout, cancelled, LLM switched off). The file's
+    evaluation ends without an action: treating it as no-match would take
+    the node's on-no-match branch for every file while the server is down."""
 
 
 _unanswered_warned: set = set()
@@ -1348,7 +1361,7 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
     """End a file's evaluation on an unanswered LLM question, without an
     action. Warns once per pipeline per session; each file goes to the run
     report."""
-    detail = _("Node {0}: the LLM question got no answer ({1}); file left without an action.").format(
+    detail = _("Node {0}: the LLM got no answer ({1}); file left without an action.").format(
         node_name, error)
     if pipeline.name not in _unanswered_warned:
         _unanswered_warned.add(pipeline.name)

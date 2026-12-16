@@ -189,6 +189,17 @@ class ClassifierPipeline:
             for condition in iter_conditions(node.condition)
         )
 
+    def uses_llm(self) -> bool:
+        """An LLM question or a rank condition on an LLM classifier."""
+        from image.image_classifier_manager import image_classifier_manager
+
+        return self.uses_llm_question() or any(
+            isinstance(condition, ClassifierRankCondition)
+            and image_classifier_manager.is_llm_classifier(condition.classifier_name)
+            for node in self.nodes
+            for condition in iter_conditions(node.condition)
+        )
+
     def __eq__(self, other):
         return isinstance(other, ClassifierPipeline) and self.name == other.name
 

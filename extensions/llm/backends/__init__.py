@@ -14,9 +14,7 @@ from extensions.llm.settings import (
     LLMSettings,
 )
 from extensions.llm.transport import Opener
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 __all__ = ["Backend", "HealthStatus", "create_backend"]
 

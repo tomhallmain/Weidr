@@ -126,9 +126,9 @@ class ClassifierActionsManager:
         # Only when a rule asks the LLM, so a configuration change elsewhere
         # leaves the cached results of everyone else alone.
         if any(
-            a.use_llm_question
+            a.has_whole_media_validation()
             for a in (*ClassifierActionsManager.prevalidations, *ClassifierActionsManager.classifier_actions)
-        ) or any(p.uses_llm_question() for p in ClassifierPipelines.get_prevalidation_pipelines()):
+        ) or any(p.uses_llm() for p in ClassifierPipelines.get_prevalidation_pipelines()):
             from utils.llm_config import llm_cache_signature
             payload["llm"] = llm_cache_signature()
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()

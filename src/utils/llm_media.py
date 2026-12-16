@@ -14,9 +14,7 @@ from typing import List
 from extensions.llm import ContentPart, LLMUnavailable
 from extensions.llm.media import frame_parts, image_part, video_fits, video_part
 from utils.audio_media import is_audio_for_display
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 # Frames or pages sent for video, GIF and paged documents when the whole
 # file cannot go as video.

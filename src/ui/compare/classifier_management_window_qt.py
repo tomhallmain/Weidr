@@ -320,8 +320,11 @@ class ClassifierActionModifyWindow(SmartDialog):
         grid.addWidget(self._ic_name_lbl, row, 0, Qt.AlignLeft)
         self._ic_name_combo = QComboBox()
         self._populate_ic_name_options()
-        self._ic_name_combo.setCurrentText(ca.image_classifier_name)
-        self._ic_name_combo.currentTextChanged.connect(self._on_image_classifier_changed)
+        name_index = self._ic_name_combo.findData(ca.image_classifier_name or "")
+        if name_index >= 0:
+            self._ic_name_combo.setCurrentIndex(name_index)
+        self._ic_name_combo.currentIndexChanged.connect(
+            lambda _index: self._on_image_classifier_changed(self._ic_name_combo.currentData() or ""))
         grid.addWidget(self._ic_name_combo, row, 1)
         row += 1
 
@@ -641,9 +644,10 @@ class ClassifierActionModifyWindow(SmartDialog):
         manager = self._classifier_manager_for_domain(self._selected_classifier_domain())
         self._ic_name_combo.blockSignals(True)
         self._ic_name_combo.clear()
-        name_options = [""]
-        name_options.extend(manager.get_model_names())
-        self._ic_name_combo.addItems(name_options)
+        self._ic_name_combo.addItem("", "")
+        selection_label = getattr(manager, "selection_label", None)
+        for name in manager.get_model_names():
+            self._ic_name_combo.addItem(selection_label(name) if selection_label else name, name)
         self._ic_name_combo.blockSignals(False)
 
     def _on_classifier_domain_changed(self, _index: int) -> None:
@@ -653,7 +657,7 @@ class ClassifierActionModifyWindow(SmartDialog):
         # vice versa).
         self._classifier_action.classifier_domain = self._selected_classifier_domain()
         self._populate_ic_name_options()
-        self._ic_name_combo.setCurrentText("")
+        self._ic_name_combo.setCurrentIndex(0)
         self._classifier_action.set_image_classifier("")
         self._populate_ic_categories()
 

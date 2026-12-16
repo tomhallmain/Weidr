@@ -14,9 +14,7 @@ from typing import Callable, Dict, List, Optional
 
 from extensions.llm import ContentPart, Message, strip_thinking_blocks
 from utils.llm_media import MediaAttachment
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 ROLE_USER = "user"
 ROLE_ASSISTANT = "assistant"

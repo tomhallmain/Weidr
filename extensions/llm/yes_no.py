@@ -124,7 +124,7 @@ def logprob_confidence(logprobs: Sequence[TokenLogprob], answer: bool) -> Option
     """Probability of *answer* at the first output token that reads as yes
     or no, normalized over the yes and no alternatives at that position.
     Tokens up to the end of inline reasoning are skipped."""
-    for token in logprobs[_answer_start_index(logprobs):]:
+    for token in logprobs[answer_start_index(logprobs):]:
         if word_answer(_first_word(token.token)) is None:
             continue
         alternatives: Iterable = token.top or [(token.token, token.logprob)]
@@ -142,7 +142,7 @@ def logprob_confidence(logprobs: Sequence[TokenLogprob], answer: bool) -> Option
     return None
 
 
-def _answer_start_index(logprobs: Sequence[TokenLogprob]) -> int:
+def answer_start_index(logprobs: Sequence[TokenLogprob]) -> int:
     """Index of the first token after the last thinking close tag, which may
     be split over several tokens; 0 when there is none."""
     joined = "".join(t.token for t in logprobs)

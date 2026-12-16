@@ -24,6 +24,7 @@ from files.directory_profile import DirectoryProfile
 from files.file_action import FileAction
 from image.audio_classifier_manager import audio_classifier_manager
 from image.image_classifier_manager import image_classifier_manager
+from image.llm_media_classifier import LLMClassificationNoResult
 from image.image_data_extractor import image_data_extractor
 from image.frame_cache import FrameCache
 from image.image_ops import ImageOps
@@ -73,10 +74,11 @@ _frame_evaluation = threading.local()
 
 
 @contextmanager
-def _llm_question_deferred():
+def _whole_media_deferred():
     """While sampled frames of a dynamic media file are evaluated: the LLM
-    question judges the whole file and is asked once afterwards, so the
-    per-frame evaluators leave it out (OR: no match, AND: no veto)."""
+    question and an LLM classifier judge the whole file and are asked once
+    afterwards, so the per-frame evaluators leave them out (OR: no match,
+    AND: no veto)."""
     previous = getattr(_frame_evaluation, "deferred", False)
     _frame_evaluation.deferred = True
     try:
@@ -85,7 +87,7 @@ def _llm_question_deferred():
         _frame_evaluation.deferred = previous
 
 
-def _is_llm_question_deferred() -> bool:
+def _is_whole_media_deferred() -> bool:
     return getattr(_frame_evaluation, "deferred", False)
 
 
@@ -208,6 +210,7 @@ class ClassifierAction:
     _model_strategy_positives: Optional[frozenset] = field(init=False, default=None)
     _llm_error_logged: bool = field(init=False, default=False)
     _llm_unclear_logged: bool = field(init=False, default=False)
+    _llm_classifier_logged: bool = field(init=False, default=False)
     # Set while a media sweep runs; cancel_run() cancels it.
     _run_cancel: object = field(init=False, default=None, repr=False)
 
@@ -258,6 +261,7 @@ class ClassifierAction:
         self._blocked_run_logged = False
         self._llm_error_logged = False
         self._llm_unclear_logged = False
+        self._llm_classifier_logged = False
         self._invalidate_model_strategy_cache()
 
     def _invalidate_model_strategy_cache(self) -> None:
@@ -309,21 +313,99 @@ class ClassifierAction:
             return None
         if self.classifier_domain == "audio":
             return self.image_classifier.classify_audio(path)
-        return self.image_classifier.classify_image(path)
+        try:
+            return self.image_classifier.classify_image(path)
+        except LLMClassificationNoResult as e:
+            self._log_llm_classifier_no_result(e)
+            return None
 
     def _predict_ranked_with_classifier(self, path: str):
         if self.image_classifier is None:
             return None
         if self.classifier_domain == "audio":
             return self.image_classifier.predict_audio_ranked(path)
-        return self.image_classifier.predict_image_ranked(path)
+        try:
+            return self.image_classifier.predict_image_ranked(path)
+        except LLMClassificationNoResult as e:
+            self._log_llm_classifier_no_result(e)
+            return None
 
     def _test_categories_with_classifier(self, path: str, categories) -> bool:
         if self.image_classifier is None:
             return False
         if self.classifier_domain == "audio":
             return self.image_classifier.test_audio_for_categories(path, categories)
-        return self.image_classifier.test_image_for_categories(path, categories)
+        try:
+            return self.image_classifier.test_image_for_categories(path, categories)
+        except LLMClassificationNoResult as e:
+            self._log_llm_classifier_no_result(e)
+            return False
+
+    def _log_llm_classifier_no_result(self, error: Exception) -> None:
+        """An LLM classifier without scores (no answer, or one naming no
+        category) is no match; an unanswered one already counts for
+        track_llm_calls, so the result is not cached."""
+        if not self._llm_classifier_logged:
+            self._llm_classifier_logged = True
+            logger.warning(_("The LLM classifier of \"{0}\" gave no category: {1}").format(self.name, error))
+
+    def uses_llm_classifier(self) -> bool:
+        """Whether the rule's image classifier is answered by the LLM. Read
+        from the registered configuration, so no model is loaded."""
+        if not self.use_image_classifier or self.classifier_domain == "audio":
+            return False
+        return image_classifier_manager.is_llm_classifier(self.image_classifier_name)
+
+    def has_whole_media_validation(self) -> bool:
+        """Any enabled type that judges dynamic media as a whole, once per
+        file: the LLM question and an LLM classifier."""
+        return self.use_llm_question or self.uses_llm_classifier()
+
+    def _check_llm_classifier(self, media_path: str, _detail_out: Optional[list] = None) -> tuple[bool, Optional[str]]:
+        """The image classifier check of the OR/AND evaluators for an LLM
+        classifier, one request about the whole *media_path*."""
+        if self.image_classifier is None and self.image_classifier_name:
+            self.ensure_image_classifier_loaded(None)
+        if self.image_classifier is None:
+            if not self._missing_image_classifier_logged:
+                logger.error(_("Classifier {0} not found for classifier action {1}").format(
+                    self.image_classifier_name, self.name))
+                self._missing_image_classifier_logged = True
+            return False, None
+        if self.classification_mode == ClassifierClassificationMode.MODEL_STRATEGY:
+            predicted = self._classify_with_classifier(media_path)
+            matched = predicted is not None and predicted in self._resolve_model_strategy_positive_categories()
+            category = predicted if matched else None
+        else:
+            matched = self._test_categories_with_classifier(media_path, self.image_classifier_selected_categories)
+            predicted = self._classify_with_classifier(media_path) if matched else None
+            category = predicted if predicted in self.image_classifier_selected_categories else None
+        if matched and _detail_out is not None:
+            _detail_out[0] = self._build_classifier_detail(media_path, predicted)
+        return matched, category
+
+    def _check_whole_media_types(
+        self, media_path: str, and_mode: bool, _detail_out: Optional[list] = None
+    ) -> tuple[bool, Optional[str]]:
+        """The LLM types, the costliest, after all others: the LLM classifier,
+        then the LLM question, each one request about the whole file. AND
+        needs every enabled one to match, OR any."""
+        category: Optional[str] = None
+        if and_mode:
+            if self.uses_llm_classifier():
+                matched, category = self._check_llm_classifier(media_path, _detail_out)
+                if not matched:
+                    return False, None
+            if self.use_llm_question and not self._check_llm_question(media_path, _detail_out):
+                return False, None
+            return True, category
+        if self.uses_llm_classifier():
+            matched, category = self._check_llm_classifier(media_path, _detail_out)
+            if matched:
+                return True, category
+        if self.use_llm_question and self._check_llm_question(media_path, _detail_out):
+            return True, None
+        return False, None
 
     def set_image_classifier(self, classifier_name):
         self.image_classifier_name = classifier_name
@@ -781,11 +863,11 @@ class ClassifierAction:
 
     def has_frame_level_validation(self) -> bool:
         """Any enabled type that judges dynamic media frame by frame: all but
-        the LLM question, which judges the file as a whole."""
+        the LLM question and an LLM classifier, which judge the file as a whole."""
         return bool(
             self.use_prototype
             or self.use_embedding
-            or self.use_image_classifier
+            or (self.use_image_classifier and not self.uses_llm_classifier())
             or self.use_prompts
             or self.use_filename_contains
             or self.use_base_stem_match
@@ -880,7 +962,7 @@ class ClassifierAction:
                     _detail_out[0] = TriggerDetail(trigger_type="embedding")
                 return True, None
 
-        if self.use_image_classifier:
+        if self.use_image_classifier and not self.uses_llm_classifier():
             if self.image_classifier is None and self.image_classifier_name:
                 # Lazy attempt; no notify callback here.
                 self.ensure_image_classifier_loaded(None)
@@ -907,7 +989,8 @@ class ClassifierAction:
                         return True, None
             else:
                 if not self._missing_image_classifier_logged:
-                    logger.error(f"{self.classifier_domain.capitalize()} classifier {self.image_classifier_name} not found for classifier action {self.name}")
+                    logger.error(_("Classifier {0} not found for classifier action {1}").format(
+                        self.image_classifier_name, self.name))
                     self._missing_image_classifier_logged = True
 
         if self.use_prompts:
@@ -929,9 +1012,10 @@ class ClassifierAction:
                 return True, None
 
         # Last: a model call costs the most, and any earlier match saves it.
-        if self.use_llm_question and not _is_llm_question_deferred():
-            if self._check_llm_question(image_path, _detail_out):
-                return True, None
+        if self.has_whole_media_validation() and not _is_whole_media_deferred():
+            matched, category = self._check_whole_media_types(image_path, False, _detail_out)
+            if matched:
+                return True, category
 
         # No validation type passed
         return False, None
@@ -989,16 +1073,16 @@ class ClassifierAction:
             if _detail_out is not None:
                 _detail_out[0] = TriggerDetail(trigger_type="embedding")
 
-        if self.use_image_classifier:
+        if self.use_image_classifier and self.uses_llm_classifier():
+            any_type_enabled = True  # checked last, below
+        elif self.use_image_classifier:
             any_type_enabled = True
             if self.image_classifier is None and self.image_classifier_name:
                 self.ensure_image_classifier_loaded(None)
             if self.image_classifier is None:
                 if not self._missing_image_classifier_logged:
-                    logger.error(
-                        f"{self.classifier_domain.capitalize()} classifier "
-                        f"{self.image_classifier_name} not found for classifier action {self.name}"
-                    )
+                    logger.error(_("Classifier {0} not found for classifier action {1}").format(
+                        self.image_classifier_name, self.name))
                     self._missing_image_classifier_logged = True
                 return False, None
             if self.classification_mode == ClassifierClassificationMode.MODEL_STRATEGY:
@@ -1045,10 +1129,13 @@ class ClassifierAction:
                 _detail_out[0] = TriggerDetail(trigger_type="base_stem_match")
 
         # Last, so a cheaper type that fails saves the model call.
-        if self.use_llm_question:
+        if self.has_whole_media_validation():
             any_type_enabled = True
-            if not _is_llm_question_deferred() and not self._check_llm_question(image_path, _detail_out):
-                return False, None
+            if not _is_whole_media_deferred():
+                matched, category = self._check_whole_media_types(image_path, True, _detail_out)
+                if not matched:
+                    return False, None
+                matched_category = category or matched_category
 
         if not any_type_enabled:
             # No validation type enabled -- mirror the OR method's "no
@@ -1165,7 +1252,7 @@ class ClassifierAction:
                 detail=detail_out[0],
             )
 
-        if self.use_llm_question:
+        if self.has_whole_media_validation():
             return self._find_trigger_with_llm(media_path, start_slot, sample_ratio)
         return self._find_first_frame_trigger_slot(media_path, start_slot, sample_ratio)
 
@@ -1173,15 +1260,16 @@ class ClassifierAction:
         self, media_path: str, start_slot: int, sample_ratio: Optional[float]
     ) -> Optional["TriggerFrameResult"]:
         """find_first_trigger_slot() for dynamic media and a rule with an LLM
-        question, combined as in _evaluate_dynamic_media_with_llm(). A match
-        found by the frame-level types keeps its frame position (AND also needs
-        the question to match); a match resting on the question alone is
+        question or LLM classifier, combined as in
+        _evaluate_dynamic_media_with_llm(). A match found by the frame-level
+        types keeps its frame position (AND also needs the whole-media types to
+        match); a match resting on the whole-media types alone is
         returned with whole_media set, and only for start_slot 0, so cycling
         through triggers wraps back to it."""
         and_mode = self.validation_combine_mode == ValidationCombineMode.AND
         frame_result = None
         if self.has_frame_level_validation():
-            with _llm_question_deferred():
+            with _whole_media_deferred():
                 frame_result = self._find_first_frame_trigger_slot(media_path, start_slot, sample_ratio)
             if frame_result is not None and not and_mode:
                 return frame_result
@@ -1193,7 +1281,8 @@ class ClassifierAction:
         try:
             if self.lookahead_names and self._check_lookaheads(FrameCache.get_image_path(media_path)):
                 return None
-            if not self._check_llm_question(media_path, detail_out):
+            matched, _category = self._check_whole_media_types(media_path, and_mode, detail_out)
+            if not matched:
                 return None
         except Exception:
             logger.exception("find_first_trigger_slot failed for %s", media_path)
@@ -1287,7 +1376,7 @@ class ClassifierAction:
         notify_callback = callbacks.notify_callback
         add_mark_callback = callbacks.add_mark_callback
         blur_callback = callbacks.blur_callback
-        if is_classifier_dynamic_media_path(media_path) and self.use_llm_question:
+        if is_classifier_dynamic_media_path(media_path) and self.has_whole_media_validation():
             matched, category = self._evaluate_dynamic_media_with_llm(media_path)
             if not matched:
                 return None
@@ -1372,13 +1461,14 @@ class ClassifierAction:
     def _evaluate_dynamic_media_with_llm(
         self, media_path: str, _detail_out: Optional[list] = None
     ) -> tuple[bool, Optional[str]]:
-        """Match a dynamic media file for a rule with an LLM question.
+        """Match a dynamic media file for a rule with an LLM question or LLM
+        classifier.
 
         The other enabled types judge sampled frames as usual and give one
-        result for the file; the question is asked once, about the whole file.
-        OR asks only when the frames do not match, AND only when they do. With
-        no other type enabled the frames are not sampled. Lookahead vetoes are
-        checked on the first frame or page before the question.
+        result for the file; the LLM types are asked once, about the whole
+        file. OR asks only when the frames do not match, AND only when they
+        do. With no other type enabled the frames are not sampled. Lookahead
+        vetoes are checked on the first frame or page before the LLM.
         """
         and_mode = self.validation_combine_mode == ValidationCombineMode.AND
         # Without frame-level types the frames are neutral: no match for OR,
@@ -1387,7 +1477,7 @@ class ClassifierAction:
         category: Optional[str] = None
         lookahead_eval_cache: dict = {}
         if self.has_frame_level_validation():
-            with _llm_question_deferred():
+            with _whole_media_deferred():
                 result = evaluate_dynamic_media(
                     media_path,
                     lambda sampled_path: self._evaluate_image_path_match_for_mode(
@@ -1415,9 +1505,10 @@ class ClassifierAction:
         if self.lookahead_names and self._check_lookaheads(
                 FrameCache.get_image_path(media_path), lookahead_eval_cache=lookahead_eval_cache):
             return False, None
-        if not self._check_llm_question(media_path, _detail_out):
+        matched, llm_category = self._check_whole_media_types(media_path, and_mode, _detail_out)
+        if not matched:
             return False, None
-        return True, category
+        return True, llm_category or category
 
     def run_on_image_path(
         self,

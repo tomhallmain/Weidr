@@ -45,8 +45,9 @@ class EarlyRunResult:
 def is_costly_candidate(media_path: str, base_dir: Optional[str]) -> bool:
     """Whether to prevalidate *media_path* ahead of time while browsing
     *base_dir*: dynamic media with an applicable prevalidation, or any media
-    with an applicable rule that asks the LLM. Reads only the path and the
-    rule configuration, never the file."""
+    with an applicable rule that asks the LLM (a question or an LLM
+    classifier). Reads only the path and the rule configuration, never the
+    file."""
     if is_audio_for_display(media_path):
         return False
     if base_dir in ClassifierActionsManager.directories_to_exclude:
@@ -56,7 +57,7 @@ def is_costly_candidate(media_path: str, base_dir: Optional[str]) -> bool:
     prevalidations = ClassifierActionsManager.applicable_prevalidations(media_path, base_dir)
     if ClassifierActionsManager.is_dynamic_prevalidation_media(media_path):
         return bool(prevalidations)
-    return any(pv.use_llm_question for pv in prevalidations)
+    return any(pv.has_whole_media_validation() for pv in prevalidations)
 
 
 def upcoming_candidates(files: Sequence[str], current_index: int, max_candidates: int) -> List[str]:

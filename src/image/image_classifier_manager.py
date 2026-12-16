@@ -2,9 +2,10 @@ import json
 from typing import Dict, Any, Optional, List
 
 from image.image_classifier import ImageClassifierWrapper
-from image.image_classifier_model_config import ImageClassifierModelConfig
+from image.image_classifier_model_config import LLM_BACKEND, ImageClassifierModelConfig
 from utils.config import config
 from utils.logging_setup import get_logger
+from utils.translations import _
 
 logger = get_logger("image_classifier_manager")
 
@@ -153,6 +154,19 @@ class ImageClassifierManager:
                 key,
             )
         return classifier
+
+    def is_llm_classifier(self, model_name: Optional[str]) -> bool:
+        """Whether *model_name* is registered as an LLM classifier; reads the
+        configuration only, so no model is loaded."""
+        key = self.resolve_registered_model_name(model_name)
+        model_config = self.classifier_metadata.get(key) if key else None
+        return model_config is not None and model_config.backend == LLM_BACKEND
+
+    def selection_label(self, model_name: str) -> str:
+        """*model_name* as shown in classifier pickers, marked when the LLM answers it."""
+        if self.is_llm_classifier(model_name):
+            return _("{0} (LLM)").format(model_name)
+        return model_name
 
     def get_model_names(self) -> List[str]:
         return list(self.classifier_metadata.keys())

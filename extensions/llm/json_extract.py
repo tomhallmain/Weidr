@@ -13,9 +13,7 @@ from typing import Any, Optional
 
 from extensions.llm.errors import LLMResponseException
 from extensions.llm.postprocess import clean_response
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 KEY_MATCH_CUTOFF = 0.8
 

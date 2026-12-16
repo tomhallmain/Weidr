@@ -1,0 +1,240 @@
+"""An image classifier answered by the configured LLM: the model sorts a
+media file into one of the user's categories, given only their names and
+optional descriptions.
+
+It is an ImageClassifierWrapper backend ("llm"), so everything built on
+image classifiers works with it. Scores come from the token probabilities
+of the category letters where the backend reports them, else 1.0 for the
+chosen category and 0.0 for the rest.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+import string
+import threading
+import time
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence
+
+import numpy as np
+
+from extensions.llm import GenerationRequest, LLMGenerationCancelled, LLMResponseException, Message
+from extensions.llm.client import PRIORITY_BACKGROUND
+from extensions.llm.json_extract import find_key
+from extensions.llm.types import TokenLogprob
+from extensions.llm.yes_no import answer_start_index
+from image.image_classifier import BaseImageClassifier
+from utils.logging_setup import get_logger
+from utils.translations import _
+
+logger = get_logger("llm_media_classifier")
+
+# Bounded by top_logprobs, which OpenAI-compatible servers and Ollama cap at
+# 20: every category then gets a score.
+MAX_CATEGORIES = 20
+MIN_CATEGORIES = 2
+CATEGORY_IDS = string.ascii_uppercase[:MAX_CATEGORIES]
+
+# Instruction to the model, not text shown to the user: English whatever the
+# UI locale, like the yes/no question's prompt. Category names and
+# descriptions are the user's and may be in any language.
+SYSTEM_PROMPT = (
+    "You are shown a media file and sort it into exactly one of the listed "
+    "categories. Several attached images are frames or pages of that one "
+    "file, in order; a video is the file itself. Answer with the letter of "
+    "the category only, nothing else."
+)
+
+# A letter, or a short category name the model wrote out instead.
+MAX_ANSWER_TOKENS = 32
+REASONING_MODEL_MAX_TOKENS = 1024
+
+# "B", "B.", "B:", "B) dog", "**B**"
+_ID_ANSWER = re.compile(r"^\W*([A-Z])(?:\W|$)")
+
+
+class LLMClassificationNoResult(Exception):
+    """predict_image produced no scores; nothing is cached."""
+
+
+class LLMClassificationUnavailable(LLMClassificationNoResult):
+    """The model could not be asked or did not answer: LLM switched off,
+    server down, timeout, cancellation. A later pass may succeed."""
+
+
+class LLMClassificationUnclear(LLMClassificationNoResult):
+    """The model answered, but with nothing that names a category, and the
+    classifier has no fallback category."""
+
+
+def category_ids(count: int) -> str:
+    return CATEGORY_IDS[:count]
+
+
+def build_user_text(categories: Sequence[str], descriptions: Dict[str, str], instructions: str) -> str:
+    lines = []
+    if instructions.strip():
+        lines += [instructions.strip(), ""]
+    lines.append("Categories:")
+    for cid, name in zip(category_ids(len(categories)), categories):
+        description = (descriptions.get(name) or "").strip()
+        lines.append(f"{cid}: {name}" + (f" - {description}" if description else ""))
+    return "\n".join(lines)
+
+
+def parse_category(text: str, categories: Sequence[str]) -> Optional[str]:
+    """The category *text* names: its exact name (any case), its letter,
+    then the closest spelling. The name goes first so that a category such
+    as "A cat" is not read as letter A. None if nothing matches."""
+    first_line = next((line for line in (text or "").strip().splitlines() if line.strip()), "")
+    if not first_line:
+        return None
+    cleaned = first_line.strip().strip("*_`'\".").strip()
+    by_name = {name.lower(): name for name in categories}
+    if cleaned.lower() in by_name:
+        return by_name[cleaned.lower()]
+    ids = category_ids(len(categories))
+    match = _ID_ANSWER.match(first_line)
+    if match and match.group(1) in ids:
+        return categories[ids.index(match.group(1))]
+    return find_key({name: None for name in categories}, cleaned)
+
+
+def scores_from_logprobs(logprobs: Sequence[TokenLogprob], categories: Sequence[str]) -> Optional[Dict[str, float]]:
+    """Probabilities of the category letters at the first answer token that
+    is a letter, normalized over the categories. Letters outside the top
+    alternatives get 0. None when no such token is found."""
+    ids = category_ids(len(categories))
+    for token in logprobs[answer_start_index(logprobs):]:
+        if token.token.strip() not in set(ids):
+            continue
+        totals = dict.fromkeys(ids, 0.0)
+        for alt_token, alt_logprob in token.top or [(token.token, token.logprob)]:
+            alt = alt_token.strip()
+            if alt in totals:
+                totals[alt] += math.exp(alt_logprob)
+        total = sum(totals.values())
+        if total <= 0:
+            return None
+        return {name: totals[cid] / total for cid, name in zip(ids, categories)}
+    return None
+
+
+def one_hot(categories: Sequence[str], chosen: str) -> Dict[str, float]:
+    return {name: 1.0 if name == chosen else 0.0 for name in categories}
+
+
+@dataclass(frozen=True)
+class LLMClassifierTestResult:
+    """One uncached classification, for the model manager's test."""
+    scores: Dict[str, float]
+    chosen: str
+    raw_text: str
+    from_logprobs: bool
+    seconds: float
+
+    def ranked(self) -> list[tuple[str, float]]:
+        return sorted(self.scores.items(), key=lambda item: item[1], reverse=True)
+
+
+class LLMMediaClassifier(BaseImageClassifier):
+    """Reads the whole media file (a video, or frames and pages) despite
+    its image classifier base, which it has to plug into the wrapper.
+    *model_path* is unused; the model is the LLM server's."""
+
+    def __init__(self, model_path: str, model_categories: List[str], llm_options: Optional[dict] = None,
+                 model_name: str = ""):
+        super().__init__(model_path)
+        self.model_categories = list(model_categories)
+        options = llm_options or {}
+        self.instructions = str(options.get("instructions") or "")
+        self.category_descriptions = dict(options.get("category_descriptions") or {})
+        self.model = str(options.get("model") or "").strip()
+        self.fallback_category = options.get("fallback_category") or None
+        self.model_name = model_name
+        self._unclear_logged = False
+        self._lock = threading.Lock()
+
+    def load_model(self) -> bool:
+        # Nothing to load; whether the server is up is checked per request.
+        self.is_loaded = True
+        return True
+
+    def preprocess_image(self, image_path: str) -> str:
+        return image_path
+
+    def predict(self, preprocessed_image: str, batch_size: int = 32) -> np.ndarray:
+        scores = self.classify(preprocessed_image)
+        return np.array([[scores[name] for name in self.model_categories]], dtype=float)
+
+    def classify(self, media_path: str) -> Dict[str, float]:
+        """Category -> score for *media_path*. Raises LLMClassificationUnavailable
+        or LLMClassificationUnclear instead of inventing scores."""
+        from compare.llm_question import _note_model_call, _note_unanswered, scoped_cancel_token
+
+        try:
+            result = self._ask(media_path, scoped_cancel_token(), _note_model_call)
+        except LLMClassificationUnavailable:
+            _note_unanswered()
+            raise
+        return self._scores(result)[0]
+
+    def test(self, media_path: str) -> LLMClassifierTestResult:
+        """Classify *media_path* once, outside any cache and run, with the
+        details the model manager shows."""
+        started = time.monotonic()
+        result = self._ask(media_path, None, lambda: None)
+        seconds = time.monotonic() - started
+        scores, from_logprobs = self._scores(result)
+        chosen = max(self.model_categories, key=lambda name: scores[name])
+        return LLMClassifierTestResult(scores, chosen, result.raw_text or result.text or "", from_logprobs, seconds)
+
+    def _scores(self, result) -> tuple[Dict[str, float], bool]:
+        """Scores of a generation result and whether they come from logprobs.
+        Raises LLMClassificationUnclear when the answer names no category."""
+        categories = self.model_categories
+        scores = scores_from_logprobs(result.logprobs, categories)
+        if scores is not None:
+            return scores, True
+        chosen = parse_category(result.text, categories) or self.fallback_category
+        if chosen is not None:
+            return one_hot(categories, chosen), False
+        with self._lock:
+            first = not self._unclear_logged
+            self._unclear_logged = True
+        if first:
+            logger.warning(_("The LLM classifier {0} got an answer that names no category: {1}").format(
+                self.model_name, (result.text or "").strip()[:200]))
+        raise LLMClassificationUnclear(
+            _("The LLM answer names no category: {0}").format((result.text or "").strip()[:200]))
+
+    def _ask(self, media_path: str, cancel, note_model_call):
+        from utils.llm_config import PURPOSE_CLASSIFIER, get_llm_client
+        from utils.llm_media import media_attachment
+
+        if cancel is not None and cancel.is_cancelled:
+            raise LLMClassificationUnavailable(_("Cancelled"))
+        try:
+            client = get_llm_client(PURPOSE_CLASSIFIER)
+            model = self.model or client.settings.model
+            attachment = media_attachment(media_path, client)
+            caps = client.backend.capabilities
+            thinking = client.is_thinking_model(model) if model else client.settings.thinking_model is True
+            text = build_user_text(self.model_categories, self.category_descriptions, self.instructions)
+            req = GenerationRequest(
+                [Message.system(SYSTEM_PROMPT), Message.user(text, *attachment.parts)],
+                model=model or None,
+                max_tokens=REASONING_MODEL_MAX_TOKENS if thinking else MAX_ANSWER_TOKENS,
+                temperature=0,
+                stream=False,
+                reasoning_effort="none" if caps.reasoning_effort else None,
+                top_logprobs=len(self.model_categories) if caps.logprobs else None,
+            )
+            note_model_call()
+            return client.generate(req, cancel=cancel, priority=PRIORITY_BACKGROUND, redundancy_policy=None)
+        except LLMGenerationCancelled as e:
+            raise LLMClassificationUnavailable(_("Cancelled")) from e
+        except LLMResponseException as e:
+            raise LLMClassificationUnavailable(str(e)) from e

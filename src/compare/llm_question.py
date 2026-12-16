@@ -35,9 +35,7 @@ from utils.audio_media import is_audio_for_display
 from utils.llm_config import PURPOSE_AUDIO, PURPOSE_CLASSIFIER, get_llm_client, llm_audio_enabled
 from utils.llm_media import audio_attachment, media_attachment
 from utils.logging_setup import get_logger
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 logger = get_logger("llm_question")
 

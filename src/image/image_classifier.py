@@ -41,12 +41,15 @@ class BackendType(Enum):
     ONNX = "onnx"
     TFLITE = "tflite"
     DETECTION = "detection"
+    # Answered by the configured LLM; no model file.
+    LLM = "llm"
     OTHER = "other"
 
     @staticmethod
     def config_values() -> List[str]:
-        """Values a model config's ``backend`` can be set to: "auto" plus every loadable backend."""
-        return ["auto"] + [b.value for b in BackendType if b is not BackendType.OTHER]
+        """Values a model file's ``backend`` can be set to: "auto" plus every
+        loadable file backend. LLM classifiers have their own editor."""
+        return ["auto"] + [b.value for b in BackendType if b not in (BackendType.OTHER, BackendType.LLM)]
 
     @staticmethod
     def from_model_location(model_location: str) -> Optional["BackendType"]:
@@ -81,6 +84,8 @@ class BackendType(Enum):
             return BackendType.TFLITE
         if backend_str in ("detection", "object_detection", "object-detection"):
             return BackendType.DETECTION
+        if backend_str == "llm":
+            return BackendType.LLM
         return BackendType.OTHER
 
 
@@ -1479,6 +1484,7 @@ class ImageClassifierWrapper:
         self.positive_groups = [list(g) for g in model_config.positive_groups]
         self.neutral_categories = list(model_config.neutral_categories)
         self.severity_order = list(model_config.severity_order)
+        self.llm_options = dict(model_config.llm_options)
 
         if self.positive_groups and not self.neutral_categories:
             self.neutral_categories = derive_neutral_categories_from_positive_groups(
@@ -1502,7 +1508,8 @@ class ImageClassifierWrapper:
                 if not type(self.model_categories) == list or len(self.model_categories) == 0 \
                         or any([type(c) != str for c in self.model_categories]):
                     raise Exception(f"Invalid model categories: {self.model_categories}")
-                if not type(self.model_location) == str or not (os.path.isfile(self.model_location) or os.path.isdir(self.model_location)):
+                if not self.is_llm and (not type(self.model_location) == str or not (
+                        os.path.isfile(self.model_location) or os.path.isdir(self.model_location))):
                     raise Exception(f"Invalid model location: {self.model_location}")
                 if not type(self.use_hub_keras_layers) == bool:
                     raise Exception(f"Invalid use hub keras layers flag, must be boolean: {self.use_hub_keras_layers}")
@@ -1636,6 +1643,12 @@ class ImageClassifierWrapper:
                     **tflite_kwargs
                 )
 
+            elif self.backend == BackendType.LLM:
+                from image.llm_media_classifier import LLMMediaClassifier
+                self.classifier = LLMMediaClassifier(
+                    self.model_location, self.model_categories, self.llm_options, self.model_name)
+                self.classifier.load_model()
+
             elif self.backend == BackendType.DETECTION:
                 detection_kwargs = self.model_kwargs.copy()
                 if self.input_shape is not None:
@@ -1658,8 +1671,37 @@ class ImageClassifierWrapper:
             logger.error(e)
             logger.warning(f"Failed to initialize {self.backend} model for image classifier: {self.model_name}")
 
+    @property
+    def is_llm(self) -> bool:
+        return self.backend == BackendType.LLM
+
+    def _llm_signature(self) -> str:
+        from extensions.llm import LLMResponseException
+        from image.llm_media_classifier import LLMClassificationUnavailable
+        from utils.llm_config import PURPOSE_CLASSIFIER, llm_settings_from_config
+
+        try:
+            settings = llm_settings_from_config(PURPOSE_CLASSIFIER)
+        except LLMResponseException as e:
+            raise LLMClassificationUnavailable(str(e)) from e
+        return model_signature({
+            "categories": self.model_categories,
+            "llm_options": self.llm_options,
+            "model": self.llm_options.get("model") or settings.model,
+            "base_url": settings.resolved_base_url,
+            "image_max_dim": settings.image_max_dim,
+        })
+
     def _persisted_prediction_key(self) -> tuple:
         """(model key, settings signature) for classifier_prediction_cache."""
+        if self.is_llm:
+            # The LLM settings can change while the app runs; session scores
+            # from another model or server no longer apply.
+            signature = self._llm_signature()
+            if signature != self._prediction_signature:
+                self.predictions_cache.clear()
+                self._prediction_signature = signature
+            return f"image:{self.model_name}", signature
         if self._prediction_signature is None:
             self._prediction_signature = model_signature({
                 "location": self.model_location,
@@ -1678,9 +1720,13 @@ class ImageClassifierWrapper:
         from image.frame_cache import FrameCache
         return FrameCache.get_image_path(media_path)
 
+    def _input_path(self, media_path: str) -> str:
+        # An LLM classifier reads the media file itself, frames and pages included.
+        return media_path if self.is_llm else self.input_image_path(media_path)
+
     def discard_cached_prediction(self, image_path) -> None:
         """Forget the session and persisted scores for *image_path*."""
-        image_path = self.input_image_path(image_path)
+        image_path = self._input_path(image_path)
         self.predictions_cache.pop(image_path, None)
         model_key, _sig = self._persisted_prediction_key()
         classifier_prediction_cache.discard(model_key, image_path)
@@ -1688,11 +1734,11 @@ class ImageClassifierWrapper:
     def predict_image(self, image_path):
         # Callers may pass any media path; scores are kept under the rendered
         # image's path, which the persisted cache maps back to the source file.
-        image_path = self.input_image_path(image_path)
+        image_path = self._input_path(image_path)
+        model_key, signature = self._persisted_prediction_key()
         if image_path in self.predictions_cache:
             return self.predictions_cache[image_path]
 
-        model_key, signature = self._persisted_prediction_key()
         persisted = classifier_prediction_cache.get(
             model_key, signature, self.model_location, image_path)
         if persisted is not None:

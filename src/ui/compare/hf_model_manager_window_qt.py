@@ -30,13 +30,16 @@ from image.classifier_model_files import MODEL_FILE_EXTENSIONS, is_model_file, m
 from image.image_classifier import BackendType, DetectionImageClassifier, model_kwargs_for_backend_change
 from image.image_classifier_manager import image_classifier_manager
 from image.image_classifier_model_config import ImageClassifierModelConfig
+from image.llm_classifier_entries import format_groups, is_llm_entry, parse_groups, upsert_entry
 from image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS, SuggestedClassifierModel
 from lib.multi_display_qt import SmartDialog
 from lib.qt_alert import qt_alert
+from ui.compare.llm_classifiers_tab_qt import LLMClassifiersTab
 from utils.config import config
 from utils.constants import HfHubModelTask, HfHubSortDirection, HfHubSortOption
 from utils.logging_setup import get_logger
 from utils.translations import _
+
 logger = get_logger("hf_model_manager_window_qt")
 
 
@@ -358,24 +361,11 @@ class _InstalledModelEditDialog(SmartDialog):
 
     @staticmethod
     def _format_positive_groups(groups: Any) -> str:
-        if not isinstance(groups, list):
-            return ""
-        out: list[str] = []
-        for group in groups:
-            if isinstance(group, list):
-                cats = [str(c).strip() for c in group if str(c).strip()]
-                if cats:
-                    out.append(",".join(cats))
-        return "; ".join(out)
+        return format_groups(groups)
 
     @staticmethod
     def _parse_positive_groups(text: str) -> list[list[str]]:
-        groups: list[list[str]] = []
-        for raw_group in (text or "").split(";"):
-            cats = [c.strip() for c in raw_group.split(",") if c.strip()]
-            if cats:
-                groups.append(cats)
-        return groups
+        return parse_groups(text)
 
     def _save(self) -> None:
         model_name = (self._model_name_edit.text() or "").strip()
@@ -638,6 +628,9 @@ class HfModelManagerWindow(SmartDialog):
         self._tabs.addTab(search_page, _("HF Hub Search"))
         self._tabs.addTab(installed_page, _("Installed Models"))
         self._tabs.addTab(suggested_page, _("Suggested Models"))
+        self._llm_tab = LLMClassifiersTab(
+            app_actions, lambda title, text: _TextPreviewDialog(self, title, text).show())
+        self._tabs.addTab(self._llm_tab, _("LLM Classifiers"))
 
         self._build_search_tab(search_page)
         self._build_installed_tab(installed_page)
@@ -1343,6 +1336,9 @@ class HfModelManagerWindow(SmartDialog):
         existing_models = config.audio_classifier_models if is_audio else config.image_classifier_models
         model_name = str(model_details.get("model_name", "")).strip()
         existing_names = {m.get("model_name") for m in existing_models}
+        if not is_audio and any(is_llm_entry(m) and m.get("model_name") == model_name for m in existing_models):
+            self._app_actions.warn(_("A classifier named \"{0}\" already exists.").format(model_name))
+            return False
         if model_name in existing_names:
             should_replace = self._app_actions.alert(
                 _("Replace Existing Model?"),
@@ -1411,6 +1407,8 @@ class HfModelManagerWindow(SmartDialog):
         valid_count = 0
         total_count = 0
         for model in list(config.image_classifier_models):
+            if is_llm_entry(model):
+                continue  # listed in the LLM Classifiers tab
             valid_count += self._add_installed_tree_row(model, "image")
             total_count += 1
         for model in list(config.audio_classifier_models):
@@ -1568,20 +1566,12 @@ class HfModelManagerWindow(SmartDialog):
     def _save_installed_model_details(self, model_details: dict[str, Any], original_name: str) -> None:
         normalized_model = ImageClassifierModelConfig.from_dict(model_details, logger=logger).to_dict()
         model_name = str(normalized_model.get("model_name", "")).strip()
-        updated_models = []
-        replaced = False
-        for existing in config.image_classifier_models:
-            existing_name = str(existing.get("model_name", "")).strip()
-            if existing_name == original_name and original_name:
-                updated_models.append(normalized_model)
-                replaced = True
-            elif existing_name == model_name and existing_name != original_name:
-                updated_models.append(normalized_model)
-                replaced = True
-            else:
-                updated_models.append(existing)
-        if not replaced:
-            updated_models.append(normalized_model)
+        try:
+            # Keeps the LLM classifiers this tab does not list.
+            updated_models = upsert_entry(list(config.image_classifier_models), normalized_model, original_name)
+        except ValueError as e:
+            self._app_actions.alert(_("Config Update Error"), str(e), kind="error", master=self)
+            return
         try:
             config.set_image_classifier_models(updated_models)
             image_classifier_manager.set_classifier_metadata(config.image_classifier_models)

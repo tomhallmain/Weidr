@@ -26,9 +26,7 @@ from extensions.llm.types import (
     Final,
     GenerationRequest,
 )
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 ENDPOINT = "v1/systemone"
 # The service's single question type: a yes/no question answered with a

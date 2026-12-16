@@ -36,9 +36,7 @@ from extensions.llm.types import (
     Usage,
 )
 from utils.logging_setup import get_logger
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 logger = get_logger("llm.openai_compat")
 

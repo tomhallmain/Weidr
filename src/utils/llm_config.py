@@ -14,9 +14,7 @@ from extensions.llm.settings import BACKEND_SYSTEMONE, is_remote_url  # noqa: F4
 from utils.llm_secrets import get_llm_api_key
 from utils.logging_setup import get_logger
 from utils.repo_paths import app_data_dir
-from utils.translations import I18N
-
-_ = I18N._
+from utils.translations import _
 
 logger = get_logger("llm_config")
 

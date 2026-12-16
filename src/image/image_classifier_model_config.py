@@ -5,6 +5,16 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Optional, Tuple
 
+from utils.translations import _
+
+# The backend of classifiers answered by the configured LLM.
+LLM_BACKEND = "llm"
+LLM_MIN_CATEGORIES = 2
+# The most categories an LLM classifier scores: top_logprobs is capped at 20
+# by OpenAI-compatible servers and Ollama.
+LLM_MAX_CATEGORIES = 20
+LLM_OPTION_KEYS = {"instructions", "category_descriptions", "model", "fallback_category"}
+
 
 @dataclass(slots=True)
 class ImageClassifierModelConfig:
@@ -21,6 +31,9 @@ class ImageClassifierModelConfig:
     positive_groups: list[list[str]] = field(default_factory=list)
     neutral_categories: list[str] = field(default_factory=list)
     severity_order: list[str] = field(default_factory=list)
+    # Only for the "llm" backend: instructions, category_descriptions, model,
+    # fallback_category.
+    llm_options: dict[str, Any] = field(default_factory=dict)
 
     REQUIRED_KEYS = {"model_name", "model_location", "model_categories"}
     WRAPPER_ALLOWED_KEYS = {
@@ -34,6 +47,7 @@ class ImageClassifierModelConfig:
         "positive_groups",
         "neutral_categories",
         "severity_order",
+        "llm_options",
     }
     AUXILIARY_KEYS = {"hf_repo_id", "hf_selected_filename"}
     KNOWN_KEYS = WRAPPER_ALLOWED_KEYS.union(AUXILIARY_KEYS)
@@ -70,7 +84,10 @@ class ImageClassifierModelConfig:
         if not isinstance(data, dict):
             raise ValueError(f"Expected model config dict, got {type(data)}")
 
-        missing_required = [key for key in cls.REQUIRED_KEYS if key not in data]
+        is_llm = str(data.get("backend", "") or "").strip().lower() == LLM_BACKEND
+        # An LLM classifier has no model file.
+        required = cls.REQUIRED_KEYS - {"model_location"} if is_llm else cls.REQUIRED_KEYS
+        missing_required = [key for key in required if key not in data]
         if missing_required:
             raise ValueError(f"Missing required model config keys: {missing_required}")
 
@@ -88,7 +105,7 @@ class ImageClassifierModelConfig:
         model_location = str(data.get("model_location", "") or "").strip()
         if not model_name:
             raise ValueError("model_name must be a non-empty string")
-        if not model_location:
+        if not model_location and not is_llm:
             raise ValueError("model_location must be a non-empty string")
 
         categories = data.get("model_categories")
@@ -140,6 +157,7 @@ class ImageClassifierModelConfig:
             raise ValueError(f"model_categories must not contain duplicates: {dupes}")
 
         cls._validate_category_references(model_categories, positive_groups, neutral_categories, severity_order)
+        llm_options = cls._parse_llm_options(data.get("llm_options"), model_name, model_categories) if is_llm else {}
 
         hf_repo_id_raw = str(data.get("hf_repo_id", "") or "").strip()
         hf_selected_filename_raw = str(data.get("hf_selected_filename", "") or "").strip()
@@ -164,7 +182,50 @@ class ImageClassifierModelConfig:
             positive_groups=positive_groups,
             neutral_categories=neutral_categories,
             severity_order=severity_order,
+            llm_options=llm_options,
         )
+
+    @staticmethod
+    def _parse_llm_options(raw: Any, model_name: str, categories: list[str]) -> dict[str, Any]:
+        """Validated llm_options of an LLM classifier; errors name the classifier."""
+        def fail(message: str):
+            raise ValueError(_("LLM classifier {0}: {1}").format(model_name, message))
+
+        if not LLM_MIN_CATEGORIES <= len(categories) <= LLM_MAX_CATEGORIES:
+            fail(_("it needs between {0} and {1} categories, not {2}").format(
+                LLM_MIN_CATEGORIES, LLM_MAX_CATEGORIES, len(categories)))
+        if raw is None:
+            raw = {}
+        if not isinstance(raw, dict):
+            fail(_("llm_options must be a dictionary"))
+        unknown = sorted(k for k in raw if k not in LLM_OPTION_KEYS)
+        if unknown:
+            fail(_("unknown llm_options keys: {0}").format(", ".join(unknown)))
+        allowed = set(categories)
+        descriptions_raw = raw.get("category_descriptions") or {}
+        if not isinstance(descriptions_raw, dict):
+            fail(_("category_descriptions must map category names to text"))
+        descriptions = {}
+        for name, text in descriptions_raw.items():
+            if name not in allowed:
+                fail(_("category_descriptions names an unknown category: {0}").format(name))
+            if str(text or "").strip():
+                descriptions[name] = str(text).strip()
+        fallback = str(raw.get("fallback_category") or "").strip()
+        if fallback and fallback not in allowed:
+            fail(_("the fallback category is not one of the categories: {0}").format(fallback))
+        options: dict[str, Any] = {}
+        instructions = str(raw.get("instructions") or "").strip()
+        model = str(raw.get("model") or "").strip()
+        if instructions:
+            options["instructions"] = instructions
+        if descriptions:
+            options["category_descriptions"] = descriptions
+        if model:
+            options["model"] = model
+        if fallback:
+            options["fallback_category"] = fallback
+        return options
 
     @staticmethod
     def parse_input_shape(raw: Any) -> Optional[Tuple[int, int]]:
@@ -231,4 +292,6 @@ class ImageClassifierModelConfig:
             out["neutral_categories"] = list(self.neutral_categories)
         if self.severity_order:
             out["severity_order"] = list(self.severity_order)
+        if self.llm_options:
+            out["llm_options"] = dict(self.llm_options)
         return out

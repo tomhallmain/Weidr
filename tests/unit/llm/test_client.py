@@ -312,3 +312,22 @@ def test_no_history_without_tracking(tmp_path):
     client, _ = _client(text_script("a"), settings=LLMSettings(model="m", history_dir=str(history_dir)))
     client.generate(_req())
     assert list(history_dir.iterdir()) == []
+
+
+def test_server_software_asks_backends_that_can_tell():
+    backend = FakeBackend()
+    client = LLMClient(LLMSettings(model="m"), backend)
+    assert client.server_software() == ""
+    backend.server_software = lambda *, timeout: "vLLM"
+    assert client.server_software() == "vLLM"
+
+
+def test_server_software_is_empty_when_the_server_is_unreachable():
+    backend = FakeBackend()
+
+    def unreachable(*, timeout):
+        raise LLMUnavailable("down")
+
+    backend.server_software = unreachable
+    assert LLMClient(LLMSettings(model="m"), backend).server_software() == ""
+

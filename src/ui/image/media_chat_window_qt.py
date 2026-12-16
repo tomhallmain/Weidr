@@ -12,7 +12,8 @@ from __future__ import annotations
 import html
 import os
 import threading
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Optional, Set, Tuple
+from urllib.parse import urlsplit
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QKeySequence, QPixmap, QShortcut
@@ -29,6 +30,12 @@ from extensions.llm import (
     split_thinking,
 )
 from extensions.llm.client import PRIORITY_INTERACTIVE
+from extensions.llm.settings import (
+    BACKEND_ANTHROPIC,
+    BACKEND_OLLAMA,
+    BACKEND_OPENAI_COMPATIBLE,
+    BACKEND_SYSTEMONE,
+)
 from extensions.llm.postprocess import streaming_visible_response
 from lib.multi_display_qt import SmartDialog
 from ui.app_style import AppStyle
@@ -53,9 +60,26 @@ RENDER_INTERVAL_MS = 50
 FOLLOW_POLL_MS = 1000
 
 
+def provider_label(backend_name: str) -> str:
+    """Display name of an LLM backend; unknown names are shown as they are."""
+    labels = {
+        BACKEND_OPENAI_COMPATIBLE: _("OpenAI-compatible server"),
+        BACKEND_OLLAMA: "Ollama",
+        BACKEND_ANTHROPIC: "Anthropic",
+        BACKEND_SYSTEMONE: "systemone",
+    }
+    return labels.get(backend_name, backend_name)
+
+
+def server_address(url: str) -> str:
+    """host:port of *url*, without any credentials in it."""
+    return urlsplit(url).netloc.rpartition("@")[2] or url
+
+
 class _ChatBridge(QObject):
     chunk = Signal(int, str)
     finished = Signal(int, object)
+    software = Signal(object, str)
 
 
 class _ChatInput(QPlainTextEdit):
@@ -82,6 +106,7 @@ class MediaChatWindow(SmartDialog):
         window = cls._windows.get(id(app_window))
         if window is not None and window.is_alive():
             window.pin_media(media_path)
+            window.refresh_llm_label()
         else:
             window = cls(app_window, app_actions, media_path)
             cls._windows[id(app_window)] = window
@@ -123,10 +148,18 @@ class MediaChatWindow(SmartDialog):
         self._cancel = None
         self._partial = ""
         self._render_pending = False
+        # (backend, server URL, model) of the last answer, shown while no
+        # model is configured and the server picks one.
+        self._server_model: Optional[tuple] = None
+        # Server software by (backend, server URL), looked up on a worker
+        # thread since it asks the server.
+        self._software: Dict[Tuple[str, str], str] = {}
+        self._software_pending: Set[Tuple[str, str]] = set()
 
         self._bridge = _ChatBridge(self)
         self._bridge.chunk.connect(self._on_chunk)
         self._bridge.finished.connect(self._on_finished)
+        self._bridge.software.connect(self._on_software)
 
         self._build_ui()
         self._bind_shortcuts()
@@ -134,6 +167,7 @@ class MediaChatWindow(SmartDialog):
         self._follow_timer.setInterval(FOLLOW_POLL_MS)
         self._follow_timer.timeout.connect(self._refresh_header)
         self._refresh_header()
+        self.refresh_llm_label()
         self._render()
 
     # -- UI --------------------------------------------------------------------
@@ -156,6 +190,10 @@ class MediaChatWindow(SmartDialog):
         self._media_note.setWordWrap(True)
         self._media_note.setStyleSheet(style)
         header_text.addWidget(self._media_note)
+        self._llm_label = QLabel()
+        self._llm_label.setWordWrap(True)
+        self._llm_label.setStyleSheet(style)
+        header_text.addWidget(self._llm_label)
         options = QHBoxLayout()
         self._follow_cb = QCheckBox(_("Follow Current Media"))
         self._follow_cb.setToolTip(_("Send each message with the media shown in the main window at that moment."))
@@ -316,6 +354,47 @@ class MediaChatWindow(SmartDialog):
         self._copy_btn.setEnabled(self._last_answer() is not None)
         self._copy_all_btn.setEnabled(bool(self._session.turns))
 
+    def refresh_llm_label(self, answered_model: str = "") -> None:
+        """Show the provider and model the next message goes to.
+        *answered_model* is the model the last answer came from."""
+        try:
+            client = self._client_factory()
+        except Exception as e:
+            self._llm_label.setText(_("LLM unavailable: {0}").format(e))
+            self._llm_label.setToolTip("")
+            return
+        backend = getattr(client.backend, "name", "") or client.settings.backend
+        server = client.settings.resolved_base_url
+        if answered_model:
+            self._server_model = (backend, server, answered_model)
+        model = client.settings.model
+        if not model and self._server_model and self._server_model[:2] == (backend, server):
+            model = self._server_model[2]
+        key = (backend, server)
+        if key not in self._software and key not in self._software_pending:
+            self._software_pending.add(key)
+            threading.Thread(target=self._look_up_software, args=(key, client), daemon=True).start()
+        provider = self._software.get(key) or provider_label(backend)
+        self._llm_label.setText(_("Provider: {0} · Model: {1}").format(
+            f"{provider} ({server_address(server)})", model or _("server default"),
+        ))
+        self._llm_label.setToolTip(server)
+
+    def _look_up_software(self, key: Tuple[str, str], client) -> None:
+        """Worker thread: never touches widgets."""
+        try:
+            name = client.server_software()
+        except Exception as e:
+            logger.debug("Server software lookup failed: %s", e)
+            name = ""
+        self._emit(self._bridge.software, key, name)
+
+    def _on_software(self, key: Tuple[str, str], name: str) -> None:
+        self._software_pending.discard(key)
+        self._software[key] = name
+        if not self._has_closed:
+            self.refresh_llm_label()
+
     # -- Sending -----------------------------------------------------------------
 
     def send(self) -> None:
@@ -331,6 +410,7 @@ class MediaChatWindow(SmartDialog):
             context = describe_media(path)
         self._session.add_user_turn(text, path, context_text=context)
         self._input.clear()
+        self.refresh_llm_label()
         self._start_generation()
 
     def _start_generation(self) -> None:
@@ -420,6 +500,7 @@ class MediaChatWindow(SmartDialog):
                 result.text, reasoning=result.reasoning, stopped_early=result.truncated,
             )
             self._thinking_view.setPlainText(result.reasoning)
+            self.refresh_llm_label(result.model)
         self._partial = ""
         self._refresh_header()
         self._render()

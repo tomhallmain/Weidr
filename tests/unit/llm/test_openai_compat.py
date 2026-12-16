@@ -213,6 +213,22 @@ def test_list_models():
     assert opener.requests[0].full_url == "http://127.0.0.1:8080/v1/models"
 
 
+@pytest.mark.parametrize("owners, expected", [
+    (["vllm"], "vLLM"),
+    (["llamacpp", "llamacpp"], "llama.cpp"),
+    (["organization_owner"], "LM Studio"),
+    (["library"], "Ollama"),
+    (["someone"], ""),
+    (["vllm", "llamacpp"], ""),
+    ([None], ""),
+])
+def test_server_software_from_owned_by(owners, expected):
+    entries = [{"id": f"m{i}", "owned_by": o} if o else {"id": f"m{i}"} for i, o in enumerate(owners)]
+    backend, opener = _backend(json_response({"data": entries}))
+    assert backend.server_software(timeout=5) == expected
+    assert opener.requests[0].full_url == "http://127.0.0.1:8080/v1/models"
+
+
 def test_health_reports_basalt_loading():
     backend, opener = _backend(json_response({"loaded": False}))
     status = backend.health(timeout=5)

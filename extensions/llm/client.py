@@ -245,6 +245,18 @@ class LLMClient:
             self._models = self.backend.list_models(timeout=SERVICE_TIMEOUT_SECONDS)
         return list(self._models)
 
+    def server_software(self) -> str:
+        """Name of the software behind the server, for backends that can
+        tell; empty when the backend cannot or the server is unreachable."""
+        identify = getattr(self.backend, "server_software", None)
+        if identify is None:
+            return ""
+        try:
+            return identify(timeout=SERVICE_TIMEOUT_SECONDS)
+        except (LLMUnavailable, LLMResponseException) as e:
+            logger.debug("Server software lookup failed: %s", e)
+            return ""
+
     def resolve_model(self, requested: Optional[str] = None) -> str:
         model = (requested or "").strip() or self.settings.model
         if model:

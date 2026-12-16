@@ -69,6 +69,17 @@ REASONING_FIELDS = ("reasoning_content", "reasoning")
 # Header that keeps a conversation on one server slot (Basalt, llama.cpp).
 SESSION_HEADER = "x-session-id"
 
+# The API has no field naming the server software; the owned_by value that
+# each one puts on the entries of /v1/models is the closest thing. It is a
+# convention of each server, not part of the API, so a release can change it.
+SERVER_SOFTWARE_BY_OWNER = {
+    "vllm": "vLLM",
+    "llamacpp": "llama.cpp",
+    "organization_owner": "LM Studio",
+    "library": "Ollama",
+    "openai": "OpenAI",
+}
+
 
 def _content(message: Message):
     """A plain string for text-only messages, which every server accepts;
@@ -290,10 +301,22 @@ class OpenAICompatibleBackend:
                     finish_reason = choice["finish_reason"]
         yield Final(finish_reason, usage, last)
 
-    def list_models(self, *, timeout: float) -> List[str]:
+    def _model_entries(self, timeout: float) -> List[dict]:
         data = self._transport.get_json("models", timeout=timeout)
         models = data.get("data") if isinstance(data, dict) else None
-        return [m["id"] for m in models or [] if isinstance(m, dict) and m.get("id")]
+        return [m for m in models or [] if isinstance(m, dict) and m.get("id")]
+
+    def list_models(self, *, timeout: float) -> List[str]:
+        return [m["id"] for m in self._model_entries(timeout)]
+
+    def server_software(self, *, timeout: float) -> str:
+        """Name of the server software, guessed from the owned_by values of
+        /v1/models; empty when they are unknown or disagree."""
+        owners = {m.get("owned_by") for m in self._model_entries(timeout)}
+        names = {SERVER_SOFTWARE_BY_OWNER.get(o) for o in owners if isinstance(o, str)}
+        if len(owners) == 1 and len(names) == 1:
+            return names.pop() or ""
+        return ""
 
     def _server_root(self) -> str:
         base = self._transport.base_url

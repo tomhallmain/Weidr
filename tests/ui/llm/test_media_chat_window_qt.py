@@ -6,10 +6,10 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QWidget
 
-from extensions.llm import LLMClient, LLMResponseException, LLMSettings
+from extensions.llm import LLMClient, LLMResponseException, LLMSettings, LLMUnavailable
 from extensions.llm.types import Delta, Final
 from tests.unit.llm.fakes import FakeBackend, text_script
-from ui.image.media_chat_window_qt import MediaChatWindow
+from ui.image.media_chat_window_qt import MediaChatWindow, provider_label, server_address
 from utils.media_chat import ROLE_ASSISTANT, ROLE_NOTICE, ROLE_USER
 from utils.translations import _
 
@@ -42,9 +42,11 @@ def make_window(qtbot, images):
     # Python takes its child chat window with it.
     parents = []
 
-    def make(*scripts, on_event=None):
-        backend = FakeBackend(*scripts, on_event=on_event)
-        client = LLMClient(LLMSettings(model="m", state_key="chat"), backend)
+    def make(*scripts, on_event=None, model="m", models=None, software=None):
+        backend = FakeBackend(*scripts, on_event=on_event, models=models)
+        if software is not None:
+            backend.server_software = lambda *, timeout: software
+        client = LLMClient(LLMSettings(model=model, state_key="chat"), backend)
         parent = QWidget()
         parents.append(parent)
         qtbot.addWidget(parent)
@@ -221,3 +223,52 @@ def test_copy_conversation_as_markdown(qtbot, make_window):
     window.copy_conversation()
     assert "> pondering" in QGuiApplication.clipboard().text()
     assert actions.toasts[-1] == _("Copied the conversation")
+
+
+FAKE_PROVIDER = "fake (127.0.0.1:8080)"
+
+
+def test_header_names_the_provider_and_model(make_window):
+    window, _backend, _actions = make_window(text_script("hi"))
+    assert window._llm_label.text() == _("Provider: {0} · Model: {1}").format(FAKE_PROVIDER, "m")
+    assert window._llm_label.toolTip() == "http://127.0.0.1:8080/v1"
+
+
+def test_header_names_the_detected_server_software(qtbot, make_window):
+    window, _backend, _actions = make_window(text_script("hi"), software="vLLM")
+    qtbot.waitUntil(lambda: "vLLM" in window._llm_label.text(), timeout=5000)
+    assert window._llm_label.text() == _("Provider: {0} · Model: {1}").format("vLLM (127.0.0.1:8080)", "m")
+
+
+def test_header_shows_the_model_the_server_picked(qtbot, make_window):
+    window, _backend, _actions = make_window(text_script("hi"), model="", models=["vision-1"])
+    assert window._llm_label.text() == _("Provider: {0} · Model: {1}").format(FAKE_PROVIDER, _("server default"))
+    _send(qtbot, window, "What is this?")
+    assert window._llm_label.text() == _("Provider: {0} · Model: {1}").format(FAKE_PROVIDER, "vision-1")
+
+
+def test_header_says_when_the_llm_is_unavailable(qtbot, images):
+    parent = QWidget()
+    qtbot.addWidget(parent)
+
+    def factory():
+        raise LLMUnavailable(_("The LLM is switched off in the configuration"))
+
+    window = MediaChatWindow(parent, _AppActions(images[0]), images[0], client_factory=factory)
+    qtbot.addWidget(window)
+    try:
+        assert window._llm_label.text() == _("LLM unavailable: {0}").format(
+            _("The LLM is switched off in the configuration"))
+    finally:
+        window.close()
+
+
+def test_provider_label_names_known_backends():
+    assert provider_label("ollama") == "Ollama"
+    assert provider_label("openai_compatible") == _("OpenAI-compatible server")
+    assert provider_label("other") == "other"
+
+
+def test_server_address_drops_credentials():
+    assert server_address("http://user:pw@10.0.0.5:8000/v1") == "10.0.0.5:8000"
+    assert server_address("https://api.anthropic.com/v1") == "api.anthropic.com"

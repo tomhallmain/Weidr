@@ -257,6 +257,18 @@ Press **Ctrl+Shift+T** in any app window to execute the current set on the activ
 
 ---
 
+## File Lists in Pipelines
+
+A file list (README, "File Lists") can be what a pipeline runs over and what its conditions read.
+
+- **Running over a list**: **Run on List…** in the Pipelines tab runs over the list open in the window, or one chosen in the File List dialog; the dialog's **Run Pipeline…** does the same for the list set up there. Files run in the list's sort order, and actions treat each file's own folder as the base directory; missing files are reported. Files the run moves stay in the window's list with their row. A stopped run resumes over the list read again, and is refused if the list changed by more than the files already processed.
+- **Profiles with lists**: in the Profiles tab, **Add File List…** adds a list to a profile. **Run** on the profile goes over its directories, then its lists. While a window browses a list, prevalidation applies the global rules and those of profiles containing that list; folder-based exclusions don't apply, and a MOVE rule whose target is the file's own folder is skipped.
+- **File List Column condition**: tests a column of the file's row: equals, not equal, one of (one value per line), contains, regular expression, less/greater (a dot or comma as decimal separator), empty or not empty; text comparisons ignore case unless **Case-sensitive** is set. **When missing** (no list, the file not listed, a JSON list, or no such column) decides between no match, match, or ending the file's evaluation without an action. The node's score is the number read, or the cell's text. The row is that of the file the pipeline reached, also when the preferred file of its group is evaluated in its place. Results that read a row aren't cached by prevalidation.
+- **Columns in LLM questions**: `{column}` in a question inserts the row's value (trimmed, line breaks as spaces, at most 200 characters); `{{` and `}}` stand for braces. Quote inserted values (`The list labels this "{label}". Is that right?`) so the model reads them as data. Without a value the question isn't asked and **When a value is missing** applies. With **Record per-node decisions** the run dump shows the question as asked. The editor's **Insert Column** offers the columns of the list open in the window.
+- **MCP**: `open_file_list`, `close_file_list`, `get_file_record`, `get_file_list` and `export_file_list` do over MCP what the File List dialog does, in a live window or a headless session. `run_pipeline` takes `list_path` (with `path_column`, `filter_column`, `filter_value`) or `open_list: true`, in place of a profile; `resume_pipeline` resumes list runs.
+
+---
+
 ## LLM Features
 
 Weidr can ask an LLM server about media: a local one (Basalt, llama.cpp, LM Studio or vLLM through the OpenAI-compatible API, or Ollama through its native API) or a hosted, paid API (see **Paid APIs** below). Set it up in the configuration window's **LLM** tab (`llm_*` keys in `config.json`); everything stays off until **Enable LLM Features** is on. **Test Connection** checks the server and lists its models.

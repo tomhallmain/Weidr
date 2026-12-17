@@ -118,6 +118,15 @@ class TestListGating:
         assert not _in_list(same)
         assert _in_list(elsewhere)
 
+    def test_move_into_the_browsing_windows_directory_applies_to_list_files(self):
+        """In a list context only the file's own folder counts: a rule moving
+        into the window's directory moves listed files from elsewhere there."""
+        window_dir = os.path.abspath("/window")
+        into_window = _rule("into_window", action=ClassifierActionType.MOVE, target=window_dir)
+        assert into_window not in ClassifierActionsManager.applicable_prevalidations(
+            os.path.join(window_dir, "b.jpg"), window_dir)
+        assert _in_list(into_window)
+
     def test_profile_pipeline_applies_to_a_list_of_its_profile(self, monkeypatch):
         from compare.classifier_pipeline import ClassifierPipelines
 

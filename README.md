@@ -141,7 +141,7 @@ Each list opened from the dialog is saved with its path column, filter and sort 
 
 The dialog reports how many rows were found, missing (the missing paths can be copied), duplicated, empty or of an unsupported type. The path column, sort, filter and folder columns are remembered for each list file and header row.
 
-For a file from a CSV/TSV list, the media details window shows its row: every column with its value, and buttons to copy, open, or open the folder of values that are existing files. Moving marked files (and undoing the move) keeps them in the list with their row, and the details note where a moved file was listed. **Export list…** writes the files currently browsed to a new CSV: a `current_path` column followed by the list's columns. The list file itself is never modified.
+For a file from a CSV/TSV list, the media details window shows its row: every column with its value, and buttons to copy, open, or open the folder of values that are existing files. Moving marked files (and undoing the move), or a pipeline run over the list, keeps them in the list with their row, and the details note where a moved file was listed. **Export list…** writes the files currently browsed to a new CSV: a `current_path` column followed by the list's columns. The list file itself is never modified.
 
 In the thumbnail grid, hovering over a file shows its row. Lists open when Weidr closes are reopened at the next start, with their path column, filter and sort; a file moved while the list was open comes back as missing, since the list file still names its old path (export the list to keep the new paths).
 
@@ -172,7 +172,7 @@ Each model offers different tradeoffs between accuracy, speed, and resource usag
 
 ## Prevalidation Rules and Classifier Actions
 
-The application includes a flexible prevalidation system that can automatically process media before they're shown to the user, as well as classifier actions that can be run ad-hoc on selected directories. Both are managed through a unified window (shortcut: `Ctrl+J`) with tabs for Classifier Actions, Pipelines, Prevalidations, Seek to Trigger, Lookaheads, and Directory Profiles. This is useful for:
+The application includes a flexible prevalidation system that can automatically process media before they're shown to the user, as well as classifier actions that can be run ad-hoc on selected directories. Both are managed through a unified window (shortcut: `Ctrl+J`) with tabs for Classifier Actions, Pipelines, Prevalidations, Seek to Trigger, Lookaheads, and Profiles. This is useful for:
 
 <details>
 <summary>View Use Cases</summary>
@@ -196,7 +196,7 @@ Prevalidation rules and classifier actions can be configured with:
 <li><strong>Embedding prototypes</strong>: Create prototype embeddings from directories of sample images, then compare images against these prototypes. Supports both positive and negative prototypes with configurable weighting (lambda) for fine-tuning similarity matching</li>
 <li>Custom thresholds for embedding-based matching</li>
 <li>Different actions (skip, hide, notify, move, copy, delete, add mark, blur)</li>
-<li>Directory-specific rules, including reusable <strong>Directory Profiles</strong> that scope multiple rules to the same directory set at once</li>
+<li>Directory-specific rules, including reusable <strong>Profiles</strong> that scope multiple rules to the same directories and file lists at once</li>
 <li>H5 model-based classification rules</li>
 <li>PyTorch model-based classification rules (supports .pth, .pt, .safetensors, and .bin formats)</li>
 <li>ONNX model-based classification rules (no architecture specification needed — the model graph is self-contained)</li>
@@ -224,7 +224,7 @@ Classifier models can be added manually or discovered through the in-app model m
 
 A classifier action pipeline is a saved, multi-step decision tree that works out what should happen to each file it is given: nodes test conditions in turn and the first conclusive one decides the outcome. It is the branching form of the rules described above, for sorting logic a single prevalidation rule's AND/OR combination can't express.
 
-Once built in the **Pipelines** tab, a pipeline can be run three ways: **Run Current** applies it to the displayed file only, **Run** applies it across every directory in the selected Directory Profile, and **Rerun Last** repeats a previous run. A pipeline scoped to a profile can also join the prevalidation pass, so it applies as you browse instead of on demand.
+Once built in the **Pipelines** tab, a pipeline can be run four ways: **Run Current** applies it to the displayed file only, **Run** applies it across every directory and file list in the selected profile, **Run on List…** across a file list, and **Rerun Last** repeats a previous run. Pipelines can also test a list's columns; see [USAGE.md](USAGE.md#file-lists-in-pipelines). A pipeline scoped to a profile can also join the prevalidation pass, so it applies as you browse instead of on demand.
 
 A matching node can fire any of the standard actions — skip, hide, notify, blur, rotate, add mark, move, copy, delete — or scramble the image, or hand it to Teikr for generation. Batch runs report what was evaluated and which actions fired, and write a JSON record of the run beside it; that record is what **Rerun Last** reads back, so a large sort can be reviewed before it is repeated.
 

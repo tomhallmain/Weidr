@@ -221,6 +221,7 @@
   "llm_timeout_seconds": 180,
   "llm_classifier_timeout_seconds": 30,
   "llm_image_max_dim": 1536,
+  "llm_send_images_as_jpeg": false,
   "llm_max_concurrent_requests": 1,
   "llm_use_streaming": false,
   "llm_stream_redundancy": false,

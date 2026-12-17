@@ -1684,7 +1684,7 @@ class ImageClassifierWrapper:
             settings = llm_settings_from_config(PURPOSE_CLASSIFIER)
         except LLMResponseException as e:
             raise LLMClassificationUnavailable(str(e)) from e
-        return model_signature({
+        signature = {
             "categories": self.model_categories,
             "llm_options": self.llm_options,
             "model": self.llm_options.get("model") or settings.model,
@@ -1692,7 +1692,11 @@ class ImageClassifierWrapper:
             "image_max_dim": settings.image_max_dim,
             "task_context": llm_task_context(),
             "refusal_retry": refusal_retry().as_dict(),
-        })
+        }
+        # Only when set, so signatures of existing classifiers stay the same.
+        if settings.send_images_as_jpeg:
+            signature["send_images_as_jpeg"] = True
+        return model_signature(signature)
 
     @staticmethod
     def persisted_model_key(model_name: str) -> str:

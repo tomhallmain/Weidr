@@ -69,6 +69,45 @@ def test_unreadable_image_is_unavailable(tmp_path):
         encode_image(str(path), 1536)
 
 
+def test_as_jpeg_converts_a_small_png(tmp_path):
+    path = tmp_path / "a.png"
+    Image.new("RGB", (10, 10), "red").save(path)
+    data, mime = encode_image(str(path), 1536, as_jpeg=True)
+    assert mime == "image/jpeg"
+    assert _decode(data).format == "JPEG"
+
+
+def test_as_jpeg_drops_exif_of_a_small_jpeg(tmp_path):
+    path = tmp_path / "a.jpg"
+    img = Image.new("RGB", (10, 10), "red")
+    exif = img.getexif()
+    exif[0x0132] = "2001:02:03 04:05:06"  # DateTime
+    img.save(path, exif=exif.tobytes())
+    data, mime = encode_image(str(path), 1536, as_jpeg=True)
+    assert mime == "image/jpeg"
+    assert data != path.read_bytes()
+    assert b"2001:02:03" not in data
+    assert len(_decode(data).getexif()) == 0
+
+
+def test_as_jpeg_puts_transparency_on_white(tmp_path):
+    path = tmp_path / "a.png"
+    Image.new("RGBA", (10, 10), (0, 0, 0, 0)).save(path)
+    data, mime = encode_image(str(path), 1536, as_jpeg=True)
+    assert mime == "image/jpeg"
+    decoded = _decode(data)
+    assert decoded.mode == "RGB"
+    assert min(decoded.getpixel((5, 5))) > 240
+
+
+def test_as_jpeg_reaches_every_frame(tmp_path):
+    path = tmp_path / "f.png"
+    Image.new("RGB", (4, 4)).save(path)
+    parts = frame_parts([str(path), str(path)], 1536, as_jpeg=True)
+    assert [p.mime_type for p in parts] == ["image/jpeg", "image/jpeg"]
+    assert image_part(str(path), 1536, as_jpeg=True).mime_type == "image/jpeg"
+
+
 def test_image_part_records_source(tmp_path):
     path = tmp_path / "page.png"
     Image.new("RGB", (4, 4)).save(path)

@@ -128,6 +128,7 @@ class Config:
         "llm_timeout_seconds":                 float,
         "llm_classifier_timeout_seconds":      float,
         "llm_image_max_dim":                   int,
+        "llm_send_images_as_jpeg":             bool,
         "llm_max_concurrent_requests":         int,
         "llm_use_streaming":                   bool,
         "llm_stream_redundancy":               bool,
@@ -389,6 +390,8 @@ class Config:
         # Short, because a prevalidation waits on it before the slide shows.
         self.llm_classifier_timeout_seconds = 30.0
         self.llm_image_max_dim = 1536
+        # Every image sent to the LLM as JPEG without metadata (EXIF, text chunks).
+        self.llm_send_images_as_jpeg = False
         # Requests sent to the server at once; match the server's own limit
         # (Basalt: --max-running, default 1).
         self.llm_max_concurrent_requests = 1
@@ -602,6 +605,7 @@ class Config:
                 ("llm_timeout_seconds", float),
                 ("llm_classifier_timeout_seconds", float),
                 ("llm_image_max_dim", int),
+                ("llm_send_images_as_jpeg", bool),
                 ("llm_max_concurrent_requests", int),
                 ("llm_use_streaming", bool),
                 ("llm_stream_redundancy", bool),

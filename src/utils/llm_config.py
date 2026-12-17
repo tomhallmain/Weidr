@@ -100,6 +100,7 @@ def llm_settings_from_config(purpose: str, config_obj=None) -> LLMSettings:
             supports_vision=getattr(c, "llm_supports_vision", "auto"),
             supports_video=getattr(c, "llm_supports_video", "auto"),
             image_max_dim=getattr(c, "llm_image_max_dim", 1536),
+            send_images_as_jpeg=getattr(c, "llm_send_images_as_jpeg", False),
             max_concurrent_requests=getattr(c, "llm_max_concurrent_requests", 1),
             use_streaming=getattr(c, "llm_use_streaming", False),
             stream_redundancy=getattr(c, "llm_stream_redundancy", False),

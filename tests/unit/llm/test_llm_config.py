@@ -64,8 +64,11 @@ def test_purpose_model_overrides_shared_model():
 
 def test_values_are_passed_through():
     c = _config(llm_backend="ollama", llm_base_url="http://box:11434", llm_supports_video="false",
-                llm_thinking_budget_chars=4000, llm_max_concurrent_requests=2)
+                llm_thinking_budget_chars=4000, llm_max_concurrent_requests=2,
+                llm_send_images_as_jpeg=True)
     s = llm_settings_from_config(PURPOSE_CHAT, c)
+    assert s.send_images_as_jpeg is True
+    assert llm_settings_from_config(PURPOSE_CHAT, _config()).send_images_as_jpeg is False
     assert s.backend == "ollama"
     assert s.resolved_base_url == "http://box:11434"
     assert s.supports_video is False

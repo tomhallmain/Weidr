@@ -49,17 +49,21 @@ def _has_alpha(img: Image.Image) -> bool:
     return img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
 
 
-def encode_image(path: str, max_dim: int, strip_metadata: bool = False) -> tuple[bytes, str]:
+def encode_image(
+    path: str, max_dim: int, strip_metadata: bool = False, as_jpeg: bool = False,
+) -> tuple[bytes, str]:
     """The image at *path* as (bytes, MIME type), no larger than *max_dim*
     on either side and upright. Files already in a passthrough format, small
     enough and without EXIF rotation are sent unchanged, unless
-    *strip_metadata*: re-encoding drops EXIF (camera, GPS) and text chunks
-    (generation parameters)."""
+    *strip_metadata* or *as_jpeg*: re-encoding drops EXIF (camera, GPS) and
+    text chunks (generation parameters). With *as_jpeg* every image goes as
+    JPEG, transparent areas on white."""
     try:
         with Image.open(path) as img:
             fmt = img.format
             if (
                 not strip_metadata
+                and not as_jpeg
                 and fmt in PASSTHROUGH_FORMATS
                 and max(img.size) <= max_dim
                 and not getattr(img, "is_animated", False)
@@ -72,8 +76,12 @@ def encode_image(path: str, max_dim: int, strip_metadata: bool = False) -> tuple
             frame.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
             out = io.BytesIO()
             if _has_alpha(frame):
-                frame.convert("RGBA").save(out, format="PNG", optimize=True)
-                return out.getvalue(), "image/png"
+                if not as_jpeg:
+                    frame.convert("RGBA").save(out, format="PNG", optimize=True)
+                    return out.getvalue(), "image/png"
+                rgba = frame.convert("RGBA")
+                frame = Image.new("RGB", rgba.size, "white")
+                frame.paste(rgba, mask=rgba.getchannel("A"))
             frame.convert("RGB").save(out, format="JPEG", quality=JPEG_QUALITY)
             return out.getvalue(), "image/jpeg"
     except (OSError, ValueError, Image.DecompressionBombError) as e:
@@ -82,17 +90,20 @@ def encode_image(path: str, max_dim: int, strip_metadata: bool = False) -> tuple
 
 def image_part(
     path: str, max_dim: int, source_path: Optional[str] = None, strip_metadata: bool = False,
+    as_jpeg: bool = False,
 ) -> ContentPart:
     """*path* is the raster to send; *source_path* the media file it shows,
     when that differs (a rendered PDF page, a video frame)."""
-    data, mime = encode_image(path, max_dim, strip_metadata)
+    data, mime = encode_image(path, max_dim, strip_metadata, as_jpeg)
     return ContentPart.of_image(data, mime, source_path=source_path or path)
 
 
 def frame_parts(
     paths: Iterable[str], max_dim: int, source_path: Optional[str] = None, strip_metadata: bool = False,
+    as_jpeg: bool = False,
 ) -> List[ContentPart]:
-    return [image_part(p, max_dim, source_path=source_path, strip_metadata=strip_metadata) for p in paths]
+    return [image_part(p, max_dim, source_path=source_path, strip_metadata=strip_metadata, as_jpeg=as_jpeg)
+            for p in paths]
 
 
 def video_mime_type(path: str) -> Optional[str]:

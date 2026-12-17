@@ -265,6 +265,9 @@ def test_signature_follows_the_llm_settings(fake_llm, monkeypatch):
     monkeypatch.setattr(config, "llm_task_context", "Other context.", raising=False)
     _key, third = wrapper._persisted_prediction_key()
     assert third != second
+    monkeypatch.setattr(config, "llm_send_images_as_jpeg", True, raising=False)
+    _key, fourth = wrapper._persisted_prediction_key()
+    assert fourth != third
 
 
 # -- the model manager's test ------------------------------------------------------

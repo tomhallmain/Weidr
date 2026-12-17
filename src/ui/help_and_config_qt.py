@@ -672,6 +672,7 @@ class HelpAndConfig(SmartDialog):
             ("_cb_preview_random_edits",       "preview_random_edits"),
             # LLM tab
             ("_cb_llm_enabled",                "llm_enabled"),
+            ("_cb_llm_send_jpeg",              "llm_send_images_as_jpeg"),
             ("_cb_llm_use_streaming",          "llm_use_streaming"),
             ("_cb_llm_stream_redundancy",      "llm_stream_redundancy"),
             ("_cb_llm_track",                  "llm_track_prompts_and_responses"),
@@ -898,6 +899,9 @@ class HelpAndConfig(SmartDialog):
         )
         self._le_llm_image_max_dim = self._add_entry_row(
             _("Largest Image Side Sent (px)"), str(config.llm_image_max_dim),
+        )
+        self._cb_llm_send_jpeg = self._add_checkbox_row(
+            _("Send Images as JPEG Without Metadata"), config.llm_send_images_as_jpeg,
         )
         self._le_llm_daily_limit = self._add_entry_row(
             _("Daily Request Limit for Remote Servers (0 = none)"),

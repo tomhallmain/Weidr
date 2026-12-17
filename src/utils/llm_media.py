@@ -58,6 +58,7 @@ def media_attachment(media_path: str, client) -> MediaAttachment:
         return MediaAttachment([ContentPart.of_document(
             "application/pdf", path=media_path, source_path=media_path)])
     max_dim = client.settings.image_max_dim
+    as_jpeg = client.settings.send_images_as_jpeg
     try:
         from utils.pillow_plugins import ensure_pillow_plugins_registered
         ensure_pillow_plugins_registered()
@@ -74,10 +75,12 @@ def media_attachment(media_path: str, client) -> MediaAttachment:
             if hasattr(frames, "close"):
                 frames.close()
             if len(paths) > 1:
-                return MediaAttachment(frame_parts(paths, max_dim, source_path=media_path, strip_metadata=remote),
+                return MediaAttachment(frame_parts(paths, max_dim, source_path=media_path, strip_metadata=remote,
+                                                   as_jpeg=as_jpeg),
                                        frame_count=len(paths))
         raster = FrameCache.get_image_path(media_path)
-        return MediaAttachment([image_part(raster, max_dim, source_path=media_path, strip_metadata=remote)])
+        return MediaAttachment([image_part(raster, max_dim, source_path=media_path, strip_metadata=remote,
+                                           as_jpeg=as_jpeg)])
     except LLMUnavailable:
         raise
     except Exception as e:

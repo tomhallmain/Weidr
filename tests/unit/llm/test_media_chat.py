@@ -86,9 +86,9 @@ def test_clear_starts_a_new_server_session():
     assert session.turns == [] and session.session_id != first_id
 
 
-def _client(remote=False, **caps):
+def _client(remote=False, as_jpeg=False, **caps):
     return SimpleNamespace(
-        settings=SimpleNamespace(image_max_dim=256, is_remote=remote),
+        settings=SimpleNamespace(image_max_dim=256, is_remote=remote, send_images_as_jpeg=as_jpeg),
         backend=SimpleNamespace(capabilities=BackendCapabilities(**caps)),
     )
 
@@ -121,6 +121,14 @@ def test_remote_server_gets_no_embedded_metadata(tmp_path):
     path = tmp_path / "a.png"
     _png_with_text_chunk(path)
     attachment = media_attachment(str(path), _client(remote=True, vision=True))
+    assert b"secret prompt" not in attachment.parts[0].data
+
+
+def test_jpeg_option_strips_metadata_for_a_local_server(tmp_path):
+    path = tmp_path / "a.png"
+    _png_with_text_chunk(path)
+    attachment = media_attachment(str(path), _client(as_jpeg=True, vision=True))
+    assert attachment.parts[0].mime_type == "image/jpeg"
     assert b"secret prompt" not in attachment.parts[0].data
 
 

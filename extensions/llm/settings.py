@@ -76,6 +76,9 @@ class LLMSettings:
     supports_vision: TriState = AUTO
     supports_video: TriState = AUTO
     image_max_dim: int = 1536
+    # Every image (also video frames and rendered pages) re-encoded as JPEG,
+    # without metadata. A video sent whole stays as it is.
+    send_images_as_jpeg: bool = False
     max_concurrent_requests: int = 1
     use_streaming: bool = False
     stream_redundancy: bool = False
@@ -120,6 +123,7 @@ class LLMSettings:
         self.max_concurrent_requests = max(1, int(self.max_concurrent_requests))
         if self.thinking_budget_chars is not None:
             self.thinking_budget_chars = int(self.thinking_budget_chars)
+        self.send_images_as_jpeg = bool(self.send_images_as_jpeg)
         self.use_streaming = bool(self.use_streaming)
         self.stream_redundancy = bool(self.stream_redundancy)
         self.track_prompts_and_responses = bool(self.track_prompts_and_responses)

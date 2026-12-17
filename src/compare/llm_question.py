@@ -88,6 +88,11 @@ class LLMQuestionOutcome:
 
 @dataclass(frozen=True)
 class _CachedAnswer:
+    """A yes/no answer, stored under the question as first asked (the key
+    names the model of the first request), with the model that answered and
+    the number of requests. A later pass thus gets an answer that took a
+    retry without being refused again; with retries turned off it is not
+    used."""
     answer: YesNo
     model: str
     attempts: int

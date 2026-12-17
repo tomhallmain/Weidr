@@ -61,6 +61,12 @@ def test_onefile_unpacks_to_a_folder_unpack_cleanup_recognizes(build_exe, base_n
     assert unpack_cleanup._unpack_dir_kind(folder) == getattr(unpack_cleanup, expected_prefix)
 
 
+def test_maintenance_scripts_stay_out_of_the_build(build_exe):
+    args = build_exe._common_args("Weidr.exe", "weidr", "1.2.3", "20261010-120000")
+    assert "--nofollow-import-to=scripts" in args
+    assert not any(a.startswith("--include-data-dir=scripts") for a in args)
+
+
 def test_headless_target_is_built_only_on_request(build_exe):
     assert [t[0] for t in build_exe._targets(with_headless=False)] == ["Weidr"]
     assert [t[0] for t in build_exe._targets(with_headless=True)] == ["Weidr", "WeidrHeadless"]

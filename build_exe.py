@@ -350,6 +350,9 @@ def _common_args(exe_name: str, unpack_prefix: str, version: str, build_id: str,
         "--nofollow-import-to=pytest",
         "--nofollow-import-to=_pytest",
         "--nofollow-import-to=pytestqt",
+        # REPO_ROOT is on the build's PYTHONPATH, so an import of scripts.*
+        # would pull a maintenance script into the executable.
+        "--nofollow-import-to=scripts",
     ]
     args += [f"--include-data-dir={d}={d}" for d in DATA_DIRS]
     args += [f"--include-data-files={f}={f}" for f in DATA_FILES]

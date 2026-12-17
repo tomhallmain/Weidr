@@ -648,6 +648,8 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             # following the files the run moved.
             "get_open_file_list": self.open_file_list_and_order,
             "get_open_list_path": self.open_list_path,
+            "open_file_list": ts(self.open_file_list),
+            "close_file_list": ts(self.close_file_list),
             "get_open_list_record": self.open_list_record,
             "follow_file_list_moves": ts(self.follow_file_list_moves),
             "refocus": ts(self.refocus),

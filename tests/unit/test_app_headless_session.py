@@ -502,3 +502,69 @@ def test_run_pipeline_passes_the_list_through(tmp_path, monkeypatch):
     assert seen["use_open_list"] is False
     assert seen["open_list"] == session._open_list_snapshot
     assert seen["follow_moves"] == session._follow_file_list_moves
+
+
+# -- File list tools (open / record / move / close / export) ---------------------
+
+def _write_csv_list(tmp_path):
+    a, b = str(tmp_path / "a.png"), str(tmp_path / "b.png")
+    list_path = tmp_path / "tools.csv"
+    list_path.write_text(f"file,label\n{b},dog\n{a},cat\n", encoding="utf-8")
+    return str(list_path), a, b
+
+
+def test_open_file_list_browses_in_list_order(tmp_path):
+    session = _session(tmp_path)
+    list_path, a, b = _write_csv_list(tmp_path)
+    summary = session.open_file_list(list_path, path_column="file")
+    assert (summary["files"], summary["path_column"]) == (2, "file")
+    assert session.get_current_file() == b
+    assert session.get_index() == (1, 2)
+    assert session.next_file() == a
+    state = session.get_file_list()
+    assert state["kind"] == "file_list" and state["can_close"] is True
+
+
+def test_open_file_list_refusal(tmp_path):
+    session = _session(tmp_path)
+    with pytest.raises(ValueError):
+        session.open_file_list(str(tmp_path / "none.csv"))
+    assert session.get_file_list()["kind"] == "directory"
+
+
+def test_file_record_and_close(tmp_path):
+    session = _session(tmp_path)
+    list_path, a, b = _write_csv_list(tmp_path)
+    session.open_file_list(list_path, path_column="file")
+    assert session.get_file_record()["record"] == {"label": "dog"}
+    assert session.get_file_record(a)["record"] == {"label": "cat"}
+    assert session.close_file_list()["kind"] == "directory"
+    assert session.get_file_record(a) is None
+    with pytest.raises(ValueError):
+        session.close_file_list()
+
+
+def test_moved_marks_keep_their_place_and_record(tmp_path):
+    session = _session(tmp_path)
+    list_path, a, b = _write_csv_list(tmp_path)
+    session.open_file_list(list_path, path_column="file")
+    target = tmp_path / "sorted"
+    target.mkdir()
+    MarkedFiles.file_marks.clear()
+    session.toggle_mark(a)
+    result = session.move_marks(str(target), copy=False)
+    assert result["had_errors"] is False
+    new_a = str(target / "a.png")
+    files = session._file_browser.get_files()
+    assert files == [b, new_a]
+    record = session.get_file_record(new_a)
+    assert record["record"] == {"label": "cat"} and record["moved_from"] == a
+
+
+def test_export_file_list(tmp_path):
+    session = _session(tmp_path)
+    list_path, a, b = _write_csv_list(tmp_path)
+    session.open_file_list(list_path, path_column="file")
+    out = tmp_path / "export.csv"
+    assert session.export_file_list(str(out))["rows"] == 2
+    assert out.read_text(encoding="utf-8").splitlines()[0] == "current_path,file,label"

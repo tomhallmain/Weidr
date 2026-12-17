@@ -268,6 +268,28 @@ class _FakeSession:
     def pipeline_status(self):
         return {"running": bool(self.pipeline_runs), "pipeline": None}
 
+    def open_file_list(self, list_path, **kwargs):
+        if list_path == "/bad.csv":
+            raise ValueError("The list file /bad.csv does not exist.")
+        self.calls.append(("open_file_list", list_path, kwargs))
+        return {"list_path": list_path, "files": 2}
+
+    def close_file_list(self):
+        if not any(c[0] == "open_file_list" for c in self.calls):
+            raise ValueError("no file list is open")
+        return {"kind": "directory"}
+
+    def get_file_record(self, path=None):
+        self.calls.append(("get_file_record", path))
+        return None if path == "/unlisted.png" else {"path": path or "/cur.png", "record": {"label": "cat"}}
+
+    def get_file_list(self):
+        return {"kind": "directory", "file_count": 2}
+
+    def export_file_list(self, out_path):
+        self.calls.append(("export_file_list", out_path))
+        return {"out_path": out_path, "rows": 2}
+
     def stop_pipeline(self, run_id=None):
         if run_id == "unknown":
             raise ValueError("run 'unknown' is not active in this process")
@@ -720,6 +742,34 @@ class TestDispatch:
         }
         ext.dispatch("run_pipeline", {"pipeline_name": "Sorter", "open_list": True})
         assert session.pipeline_list_kwargs == {"open_list": True}
+
+    def test_file_list_tools(self):
+        ext, session = _extension()
+        with pytest.raises(MCPToolError):
+            ext.dispatch("close_file_list", {})
+        with pytest.raises(MCPToolError, match="does not exist"):
+            ext.dispatch("open_file_list", {"list_path": "/bad.csv"})
+        with pytest.raises(MCPToolError):
+            ext.dispatch("open_file_list", {})
+        assert ext.dispatch("open_file_list", {
+            "list_path": "/l.csv", "filter_column": "label", "filter_value": 0, "descending": 1,
+        }) == {"list_path": "/l.csv", "files": 2}
+        _name, _path, kwargs = session.calls[-1]
+        assert kwargs == {"path_column": None, "filter_column": "label", "filter_value": "0",
+                          "sort_column": None, "descending": True}
+        assert ext.dispatch("get_file_record", {}) == {"record": {"path": "/cur.png", "record": {"label": "cat"}}}
+        assert ext.dispatch("get_file_record", {"path": "/unlisted.png"}) == {"record": None}
+        assert ext.dispatch("get_file_list", {})["kind"] == "directory"
+        assert ext.dispatch("export_file_list", {"out_path": "/o.csv"})["rows"] == 2
+        with pytest.raises(MCPToolError):
+            ext.dispatch("export_file_list", {})
+        assert ext.dispatch("close_file_list", {}) == {"kind": "directory"}
+
+    def test_file_list_tools_are_declared_and_ungated(self):
+        names = {t["name"] for t in tool_descriptors()}
+        tools = {"open_file_list", "close_file_list", "get_file_record", "get_file_list", "export_file_list"}
+        assert tools <= names
+        assert not tools & set(PASSWORD_GATES)
 
     def test_run_pipeline_requires_pipeline_name(self):
         ext, _ = _extension()

@@ -230,14 +230,22 @@ class HeadlessMCPSession:
     def _follow_file_list_moves(self, list_path: str, moves) -> None:
         """The browsed list keeps files a run over it moved, with their
         rows, as AppWindow.follow_file_list_moves does for a window."""
-        from files.file_browser import FileBrowser
         from utils.path_utils import canonical_path
 
         file_list = self._file_browser.file_list
         if file_list is None or canonical_path(file_list.list_path) != canonical_path(list_path):
             return
+        self._refresh_following(moves)
+
+    def _refresh_following(self, moves) -> None:
+        """Refresh the browser so its open list follows *moves* ((old, new)
+        pairs), staying on the current file where it still exists."""
+        current = self._file_browser.current_file()
         with FileBrowser.noting_moves(moves):
             self._file_browser.refresh(removed_files=[old for old, _new in moves])
+        new_current = dict(moves).get(current, current)
+        if new_current and new_current in self._file_browser.get_files():
+            self._file_browser.go_to_file(new_current)
 
     def pipeline_status(self) -> dict:
         from compare.pipeline_profile_run import pipeline_runs
@@ -349,6 +357,48 @@ class HeadlessMCPSession:
         self._restore_prevalidations_running()
 
     # ------------------------------------------------------------------
+    # File lists
+    # ------------------------------------------------------------------
+    def open_file_list(
+        self, list_path: str, path_column: Optional[str] = None,
+        filter_column: Optional[str] = None, filter_value: Optional[str] = None,
+        sort_column: Optional[str] = None, descending: Optional[bool] = None,
+    ) -> dict:
+        from files import file_list_session
+
+        draft = file_list_session.load_list(
+            list_path, config.file_types, path_column=path_column,
+            filter_column=filter_column, filter_value=filter_value,
+            sort_column=sort_column, descending=descending)
+        draft.remember()
+        self._file_browser.enable_file_list(draft.file_list, draft.list_sort)
+        # The refresh leaves the cursor before the first file; land on it, as
+        # the window does with show_next_media (skipping as navigation does).
+        self.next_file()
+        return file_list_session.load_summary(draft)
+
+    def close_file_list(self) -> dict:
+        from files import file_list_session
+
+        refusal = file_list_session.close_refusal(self._file_browser, self._base_dir)
+        if refusal:
+            raise ValueError(refusal)
+        self._file_browser.disable_file_list()
+        return self.get_file_list()
+
+    def get_file_record(self, path: Optional[str] = None) -> Optional[dict]:
+        from files import file_list_session
+        return file_list_session.file_record(self._file_browser, path)
+
+    def get_file_list(self) -> dict:
+        from files import file_list_session
+        return file_list_session.browser_state(self._file_browser, self._base_dir)
+
+    def export_file_list(self, out_path: str) -> dict:
+        from files import file_list_session
+        return file_list_session.export_browsed(self._file_browser, out_path)
+
+    # ------------------------------------------------------------------
     # Marks / file operations
     # ------------------------------------------------------------------
     def list_marks(self) -> list:
@@ -412,6 +462,14 @@ class HeadlessMCPSession:
             self._actions, target_dir=target_dir,
             move_func=Utils.copy_file if copy else Utils.move_file,
         )
+        if not copy and self._file_browser.file_list is not None:
+            # The transfer notes its moves around app_actions.refresh, which
+            # does nothing here; this refresh lets the open list keep the
+            # moved files with their records.
+            action = MarkedFiles.previous_action
+            moves = MarkedFiles._moved_pairs(action) if action is not None else []
+            if moves:
+                self._refresh_following(moves)
         return {
             "already_present": already_present,
             "had_errors": had_errors,

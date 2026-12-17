@@ -133,6 +133,58 @@ def tool_descriptors() -> list:
             "description": "Change the directory the current session is browsing.",
         },
         {
+            "name": "open_file_list",
+            "description": (
+                "Browse a file list (CSV/TSV with a header row, or a JSON list of paths) in "
+                "place of the directory, in the session's own window, as the File List "
+                "dialog's Apply does; each listed file keeps its row as its record. "
+                "path_column, filter_column/filter_value (only rows with that value), "
+                "sort_column and descending default to the settings remembered for the "
+                "list file and header, else the path column guessed from the rows, no "
+                "filter and list order; the settings used are remembered. Returns the "
+                "load summary: rows, files, missing and unsupported paths (counts, at "
+                "most 500 paths each), duplicates, empty rows, columns, path column, "
+                "filter and sort. Refused, with the reason, when the list can't be read, "
+                "a named column doesn't exist or no listed file exists."
+            ),
+        },
+        {
+            "name": "close_file_list",
+            "description": (
+                "Leave the file list opened by open_file_list or the File List dialog and "
+                "browse the session's directory again, at the file current before the "
+                "list opened. Refused when no such list is open or there is no "
+                "directory to return to. Returns what is browsed now, as get_file_list."
+            ),
+        },
+        {
+            "name": "get_file_record",
+            "description": (
+                "The record (row) of a file in the open file list: list_path, "
+                "path_column, path, record ({column: value} in list order, without the "
+                "path column) and moved_from when the file was moved while the list was "
+                "open. path defaults to the current file. record is null without an "
+                "open list or when the file has no row."
+            ),
+        },
+        {
+            "name": "get_file_list",
+            "description": (
+                "What the session is browsing: kind (directory, file_list or "
+                "configured_list), base_dir, file_count, and for a file list its path, "
+                "columns, path column, filter, sort and whether close_file_list can "
+                "leave it."
+            ),
+        },
+        {
+            "name": "export_file_list",
+            "description": (
+                "Write the files of the open file list as browsed now (order, filter and "
+                "moves applied) to the CSV out_path: a current_path column, then the "
+                "list's columns from each file's record. Returns the row count."
+            ),
+        },
+        {
             "name": "hide_current_file",
             "description": "Hide a file from the current listing without deleting it. Defaults to the current file.",
         },
@@ -647,6 +699,40 @@ class MCPServerExtension:
                 raise MCPToolError("set_base_dir needs a path")
             session.set_base_dir(str(path))
             return {"base_dir": session.get_base_dir()}
+        if tool_name == "open_file_list":
+            list_path = arguments.get("list_path")
+            if not list_path:
+                raise MCPToolError("open_file_list needs a list_path")
+            descending = arguments.get("descending")
+            try:
+                return session.open_file_list(
+                    str(list_path),
+                    path_column=arguments.get("path_column") or None,
+                    filter_column=arguments.get("filter_column") or None,
+                    filter_value=(str(arguments["filter_value"])
+                                  if arguments.get("filter_value") is not None else None),
+                    sort_column=arguments.get("sort_column") or None,
+                    descending=bool(descending) if descending is not None else None,
+                )
+            except ValueError as e:
+                raise MCPToolError(str(e))
+        if tool_name == "close_file_list":
+            try:
+                return session.close_file_list()
+            except ValueError as e:
+                raise MCPToolError(str(e))
+        if tool_name == "get_file_record":
+            return {"record": session.get_file_record(arguments.get("path") or None)}
+        if tool_name == "get_file_list":
+            return session.get_file_list()
+        if tool_name == "export_file_list":
+            out_path = arguments.get("out_path")
+            if not out_path:
+                raise MCPToolError("export_file_list needs an out_path")
+            try:
+                return session.export_file_list(str(out_path))
+            except ValueError as e:
+                raise MCPToolError(str(e))
         if tool_name == "hide_current_file":
             session.hide_current_file(arguments.get("path"))
             return {}
@@ -984,6 +1070,34 @@ class MCPServerExtension:
         @server.tool(name="set_base_dir", description=described["set_base_dir"])
         def set_base_dir(path: str) -> dict:
             return self.dispatch("set_base_dir", {"path": path})
+
+        @server.tool(name="open_file_list", description=described["open_file_list"])
+        def open_file_list(
+            list_path: str, path_column: str | None = None,
+            filter_column: str | None = None, filter_value: str | None = None,
+            sort_column: str | None = None, descending: bool | None = None,
+        ) -> dict:
+            return self.dispatch("open_file_list", {
+                "list_path": list_path, "path_column": path_column,
+                "filter_column": filter_column, "filter_value": filter_value,
+                "sort_column": sort_column, "descending": descending,
+            })
+
+        @server.tool(name="close_file_list", description=described["close_file_list"])
+        def close_file_list() -> dict:
+            return self.dispatch("close_file_list", {})
+
+        @server.tool(name="get_file_record", description=described["get_file_record"])
+        def get_file_record(path: str | None = None) -> dict:
+            return self.dispatch("get_file_record", {"path": path})
+
+        @server.tool(name="get_file_list", description=described["get_file_list"])
+        def get_file_list() -> dict:
+            return self.dispatch("get_file_list", {})
+
+        @server.tool(name="export_file_list", description=described["export_file_list"])
+        def export_file_list(out_path: str) -> dict:
+            return self.dispatch("export_file_list", {"out_path": out_path})
 
         @server.tool(name="hide_current_file", description=described["hide_current_file"])
         def hide_current_file(path: str | None = None) -> dict:

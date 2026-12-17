@@ -77,6 +77,50 @@ class QtWindowMCPSession:
         self._actions.set_base_dir(path)
 
     # ------------------------------------------------------------------
+    # File lists (always this session's window)
+    # ------------------------------------------------------------------
+    def open_file_list(
+        self, list_path: str, path_column: Optional[str] = None,
+        filter_column: Optional[str] = None, filter_value: Optional[str] = None,
+        sort_column: Optional[str] = None, descending: Optional[bool] = None,
+    ) -> dict:
+        from files import file_list_session
+        from utils.config import config
+
+        draft = file_list_session.load_list(
+            list_path, config.file_types, path_column=path_column,
+            filter_column=filter_column, filter_value=filter_value,
+            sort_column=sort_column, descending=descending)
+        draft.remember()
+        self._actions.open_file_list(draft.file_list, draft.list_sort)
+        return file_list_session.load_summary(draft)
+
+    def close_file_list(self) -> dict:
+        from files import file_list_session
+
+        refusal = file_list_session.close_refusal(self._window.file_browser, self._window.base_dir)
+        if refusal:
+            raise ValueError(refusal)
+        self._actions.close_file_list()
+        return self.get_file_list()
+
+    def get_file_record(self, path: Optional[str] = None) -> Optional[dict]:
+        from files import file_list_session
+
+        browser = self._window.file_browser
+        if path is None:
+            path = self.get_current_file()
+        return file_list_session.file_record(browser, path)
+
+    def get_file_list(self) -> dict:
+        from files import file_list_session
+        return file_list_session.browser_state(self._window.file_browser, self._window.base_dir)
+
+    def export_file_list(self, out_path: str) -> dict:
+        from files import file_list_session
+        return file_list_session.export_browsed(self._window.file_browser, out_path)
+
+    # ------------------------------------------------------------------
     # Marks / file operations
     # ------------------------------------------------------------------
     def list_marks(self) -> list:

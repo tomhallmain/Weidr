@@ -63,7 +63,7 @@ class TestTabLayout:
         assert labels[3] == _("Prevalidations")
         assert labels[4] == _("Seek to Trigger")
         assert labels[5] == _("Lookaheads")
-        assert labels[6] == _("Directory Profiles")
+        assert labels[6] == _("Profiles")
 
     def test_classifier_actions_tab_is_enabled(self, qtbot):
         win = _make_window(qtbot)

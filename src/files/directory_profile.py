@@ -13,7 +13,11 @@ PROFILE_RENAMED = "renamed"
 
 
 class DirectoryProfile:
-    """Represents a profile that groups multiple directories together.
+    """Represents a profile that groups directories and file lists together.
+
+    ``file_lists`` holds paths of list files (the File List dialog's lists).
+    A list is a member by its file path alone, whatever path column or row
+    filter it is opened with; a moved or renamed list file is no longer one.
 
     Prevalidations and prevalidation pipelines hold a reference to their
     profile object and gate on it directly. Registry changes that can
@@ -27,23 +31,26 @@ class DirectoryProfile:
     directory_profiles: List['DirectoryProfile'] = []
     _change_listeners: List[Callable] = []
 
-    def __init__(self, name="", directories=None):
+    def __init__(self, name="", directories=None, file_lists=None):
         self.name = name  # Unique name to identify this profile
         self.directories = directories if directories is not None else []  # List of directory paths
+        self.file_lists = file_lists if file_lists is not None else []  # List file paths
         # Set by remove_profile(); a holder still pointing here must not use it.
         self.removed = False
         self._normalized_key: Optional[Tuple[str, ...]] = None
         self._normalized_dirs: frozenset = frozenset()
 
     def __eq__(self, other):
-        """Check equality based on name and directories (order-insensitive, duplicate-insensitive)."""
+        """Check equality based on name, directories and file lists
+        (order-insensitive, duplicate-insensitive)."""
         if not isinstance(other, DirectoryProfile):
             return False
-        return self.name == other.name and set(self.directories) == set(other.directories)
+        return (self.name == other.name and set(self.directories) == set(other.directories)
+                and set(self.file_lists) == set(other.file_lists))
 
     def __hash__(self):
-        """Hash based on name and sorted directories tuple."""
-        return hash((self.name, tuple(sorted(set(self.directories)))))
+        return hash((self.name, tuple(sorted(set(self.directories))),
+                     tuple(sorted(set(self.file_lists)))))
 
     # ------------------------------------------------------------------
     # Directory matching
@@ -99,21 +106,65 @@ class DirectoryProfile:
         return out
 
     # ------------------------------------------------------------------
+    # File list matching
+    # ------------------------------------------------------------------
+    @staticmethod
+    def normalize_list_path(path: Optional[str]) -> str:
+        """Comparison form of a list file path (files.file_list_source.path_key)."""
+        if not path:
+            return ""
+        return os.path.normcase(os.path.normpath(os.path.abspath(path)))
+
+    def contains_file_list(self, list_path: Optional[str]) -> bool:
+        return self.index_of_file_list(list_path) >= 0
+
+    def index_of_file_list(self, list_path: Optional[str]) -> int:
+        """Index of the entry naming the same list file as *list_path*, or -1."""
+        target = DirectoryProfile.normalize_list_path(list_path)
+        if not target:
+            return -1
+        for i, entry in enumerate(self.file_lists):
+            if DirectoryProfile.normalize_list_path(entry) == target:
+                return i
+        return -1
+
+    @staticmethod
+    def dedupe_file_lists(file_lists: List[str]) -> List[str]:
+        """*file_lists* without empty entries and entries naming an earlier entry's file."""
+        seen = set()
+        out = []
+        for entry in file_lists:
+            key = DirectoryProfile.normalize_list_path(entry)
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            out.append(entry)
+        return out
+
+    # ------------------------------------------------------------------
     # Serialization
     # ------------------------------------------------------------------
     def to_dict(self):
-        """Serialize to dictionary for caching."""
-        return {
+        """Serialize to dictionary for caching. ``file_lists`` is written only
+        when there are any: the dict is part of the prevalidation policy
+        signature, which must not change for profiles without lists."""
+        d = {
             "name": self.name,
             "directories": self.directories,
         }
+        if self.file_lists:
+            d["file_lists"] = self.file_lists
+        return d
 
     @staticmethod
     def from_dict(d):
-        """Deserialize from dictionary."""
+        """Deserialize from dictionary; a profile stored without file lists has none."""
+        file_lists = d.get("file_lists") or []
         return DirectoryProfile(
             name=d.get("name", ""),
             directories=DirectoryProfile.dedupe_directories(list(d.get("directories", []))),
+            file_lists=DirectoryProfile.dedupe_file_lists(
+                [f for f in file_lists if isinstance(f, str)] if isinstance(file_lists, list) else []),
         )
 
     # ------------------------------------------------------------------
@@ -132,7 +183,7 @@ class DirectoryProfile:
             try:
                 listener(event, profile, old_name)
             except Exception:
-                logger.exception(_("Error updating references to directory profile {0}").format(profile.name))
+                logger.exception(_("Error updating references to profile {0}").format(profile.name))
 
     # ------------------------------------------------------------------
     # Registry
@@ -178,7 +229,7 @@ class DirectoryProfile:
 
         profile.removed = False
         DirectoryProfile.directory_profiles.append(profile)
-        logger.info(_("Added directory profile {0}").format(profile.name))
+        logger.info(_("Added profile {0}").format(profile.name))
         DirectoryProfile._notify(PROFILE_ADDED, profile)
         return True
 
@@ -189,7 +240,7 @@ class DirectoryProfile:
             if p is profile:
                 del DirectoryProfile.directory_profiles[i]
                 profile.removed = True
-                logger.info(_("Removed directory profile {0}").format(profile.name))
+                logger.info(_("Removed profile {0}").format(profile.name))
                 DirectoryProfile._notify(PROFILE_REMOVED, profile)
                 return True
         return False
@@ -197,7 +248,7 @@ class DirectoryProfile:
     @staticmethod
     def update_profile(old_name: str, new_profile: 'DirectoryProfile') -> bool:
         """
-        Update an existing profile in place: name and directories are copied
+        Update an existing profile in place: name, directories and file lists are copied
         from *new_profile* onto the registered profile named *old_name*.
 
         Returns:
@@ -217,8 +268,9 @@ class DirectoryProfile:
         old_profile.name = new_profile.name
         if new_profile is not old_profile:
             old_profile.directories = DirectoryProfile.dedupe_directories(list(new_profile.directories))
+            old_profile.file_lists = DirectoryProfile.dedupe_file_lists(list(new_profile.file_lists))
 
-        logger.info(_("Updated directory profile {0} -> {1}").format(old_name, new_profile.name))
+        logger.info(_("Updated profile {0} -> {1}").format(old_name, new_profile.name))
         if new_profile.name != old_name:
             DirectoryProfile._notify(PROFILE_RENAMED, old_profile, old_name)
         return True

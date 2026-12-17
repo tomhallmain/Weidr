@@ -34,9 +34,13 @@ class FileListDialog(SmartDialog):
     open_file_list() and close_file_list().
 
     With new_window_only, the dialog only opens a list in a new window:
-    app_window's own browsing state is neither shown nor changeable."""
+    app_window's own browsing state is neither shown nor changeable.
 
-    def __init__(self, parent: QWidget, app_window, new_window_only: bool = False) -> None:
+    "Run Pipeline…" runs a classifier pipeline over the list set up here, in
+    its sort order; with *pipeline_name* that pipeline, without asking."""
+
+    def __init__(self, parent: QWidget, app_window, new_window_only: bool = False,
+                 pipeline_name: Optional[str] = None) -> None:
         super().__init__(
             parent=parent,
             position_parent=parent,
@@ -46,6 +50,7 @@ class FileListDialog(SmartDialog):
         )
         self._app = app_window
         self._new_window_only = new_window_only
+        self._pipeline_name = pipeline_name
         self._fb = app_window.file_browser
         self._base_dir: Optional[str] = app_window.get_base_dir()
         self._draft = FileListDraft(config.file_types)
@@ -191,6 +196,16 @@ class FileListDialog(SmartDialog):
         self._export_btn.clicked.connect(self._export_list)
         self._export_btn.setVisible(not self._new_window_only)
         buttons.addWidget(self._export_btn)
+        self._run_pipeline_btn = QPushButton(_("Run Pipeline…"))
+        self._run_pipeline_btn.setToolTip(
+            _("Run a classifier pipeline over the files of this list, in its sort order."))
+        self._run_pipeline_btn.clicked.connect(self._run_pipeline)
+        buttons.addWidget(self._run_pipeline_btn)
+        self._add_to_profile_btn = QPushButton(_("Add to Profile…"))
+        self._add_to_profile_btn.setToolTip(
+            _("Add this list file to a profile; the profile's rules then also apply while browsing it."))
+        self._add_to_profile_btn.clicked.connect(self._add_to_profile)
+        buttons.addWidget(self._add_to_profile_btn)
         buttons.addStretch()
         self._apply_btn = QPushButton(_("Apply"))
         self._apply_btn.clicked.connect(self._apply)
@@ -343,6 +358,74 @@ class FileListDialog(SmartDialog):
                               kind="error", master=self)
             return
         app_actions.toast(_("Exported {0} rows to {1}").format(rows, path))
+
+    def _add_to_profile(self) -> None:
+        """Add the list file set up here to a profile the user picks."""
+        from PySide6.QtWidgets import QInputDialog
+        from compare.classifier_actions_manager import ClassifierActionsManager
+        from files.directory_profile import DirectoryProfile
+
+        list_path = self._draft.list_path
+        if not list_path:
+            self._summary_label.setText(_("Choose a list file."))
+            return
+        names = [p.name for p in DirectoryProfile.directory_profiles]
+        if not names:
+            self._summary_label.setText(_("There are no profiles to add the list to."))
+            return
+        name, ok = QInputDialog.getItem(self, _("Add to Profile"), _("Profile:"), names, 0, False)
+        if not ok:
+            return
+        profile = DirectoryProfile.get_profile_by_name(name)
+        if profile is None:
+            return
+        if profile.contains_file_list(list_path):
+            self._summary_label.setText(_("The list is already in profile {0}.").format(name))
+            return
+        profile.file_lists.append(list_path)
+        ClassifierActionsManager.invalidate_list_context_cache(
+            reason=f"file list added to profile '{name}'")
+        self._summary_label.setText(_("Added the list to profile {0}.").format(name))
+
+    def _run_pipeline(self) -> None:
+        """Run a pipeline over the list set up here; the window follows the
+        run's moves when it has this list open."""
+        from compare.classifier_pipeline import ClassifierPipelines
+        from files.file_list_source import order_paths
+        from ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
+        from utils.path_utils import canonical_path
+
+        refusal = self._draft.open_refusal()
+        if refusal:
+            self._summary_label.setText(refusal)
+            return
+        file_list = self._draft.file_list
+        pipeline = None
+        if self._pipeline_name:
+            pipeline = ClassifierPipelines.get_pipeline_by_name(self._pipeline_name)
+        else:
+            names = [p.name for p in ClassifierPipelines.get_all_pipelines()]
+            if not names:
+                self._summary_label.setText(_("There are no pipelines to run."))
+                return
+            from PySide6.QtWidgets import QInputDialog
+            name, ok = QInputDialog.getItem(self, _("Run Pipeline"), _("Pipeline:"), names, 0, False)
+            if not ok:
+                return
+            pipeline = ClassifierPipelines.get_pipeline_by_name(name)
+        if pipeline is None:
+            self._summary_label.setText(_("The pipeline no longer exists."))
+            return
+        open_list = None if self._new_window_only else self._fb.file_list
+        follow_moves = (
+            open_list is not None
+            and canonical_path(open_list.list_path) == canonical_path(file_list.list_path)
+        )
+        paths = order_paths(file_list, self._draft.list_sort) if self._draft.list_sort is not None else None
+        self.accept()
+        ClassifierPipelinesTab.run_on_file_list(
+            self._app, self._app.app_actions, pipeline, file_list, paths,
+            follow_moves=follow_moves)
 
     # ------------------------------------------------------------------
     # Apply

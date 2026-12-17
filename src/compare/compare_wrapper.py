@@ -146,6 +146,30 @@ class CompareWrapper:
             return self._get_base_dir_override()
         return self._app_actions.get_base_dir()
 
+    def get_list_path(self):
+        """Path of the file list the window browses, or None; with a list,
+        prevalidation gates by the list instead of a directory. Windows
+        and sessions without the action browse no list."""
+        try:
+            getter = self._app_actions.get_open_list_path
+        except AttributeError:
+            return None
+        list_path = getter()
+        return list_path if isinstance(list_path, str) else None
+
+    def get_list_record(self, path):
+        """The row of *path* in the file list the window browses, or None."""
+        try:
+            getter = self._app_actions.get_open_list_record
+        except AttributeError:
+            return None
+        try:
+            record = getter(path)
+        except Exception:
+            logger.debug("File list row lookup failed for %s", path, exc_info=True)
+            return None
+        return record if isinstance(record, dict) else None
+
     def clear_compare(self):
         self._compare = None
         self._invalidate_removal_undo_snapshot()
@@ -276,6 +300,8 @@ class CompareWrapper:
                             media_path,
                             self.get_base_dir,
                             self._app_actions.prevalidation_callbacks_with_mark,
+                            get_list_path_func=self.get_list_path,
+                            get_record_func=self.get_list_record,
                         )
                 finally:
                     lock.release()
@@ -304,6 +330,8 @@ class CompareWrapper:
             self.get_base_dir,
             callbacks,
             early=True,
+            get_list_path_func=self.get_list_path,
+            get_record_func=self.get_list_record,
         )
 
     def is_hidden_media(self, media_path) -> bool:
@@ -332,6 +360,8 @@ class CompareWrapper:
 
         app_actions = self._app_actions
         get_base_dir = self.get_base_dir
+        get_list_path = self.get_list_path
+        get_list_record = self.get_list_record
         callbacks = self._app_actions.make_prevalidation_callbacks(_collect_mark)
 
         app_actions.start_loading_spinner(force=True)
@@ -344,6 +374,8 @@ class CompareWrapper:
                         media_path,
                         get_base_dir,
                         callbacks,
+                        get_list_path_func=get_list_path,
+                        get_record_func=get_list_record,
                     )
 
             result = self._responsiveness.run_off_thread(_evaluate)

@@ -257,10 +257,11 @@ class _FakeSession:
         self.calls.append(("set_prevalidations_running", enabled))
         self.prevalidations_running = enabled
 
-    def run_pipeline(self, pipeline_name, profile_name=None, continue_without_teikr=False):
+    def run_pipeline(self, pipeline_name, profile_name=None, continue_without_teikr=False, **list_kwargs):
         if pipeline_name == "Missing":
             raise ValueError("no pipeline named 'Missing'")
         self.pipeline_runs.append((pipeline_name, profile_name, continue_without_teikr))
+        self.pipeline_list_kwargs = list_kwargs
         return {"status": "started", "pipeline": pipeline_name, "profile": profile_name or "Photos",
                 "directories": ["/p"], "warnings": []}
 
@@ -705,6 +706,20 @@ class TestDispatch:
             "pipeline_name": "Sorter", "profile_name": "Videos", "continue_without_teikr": True,
         })
         assert session.pipeline_runs == [("Sorter", "Videos", True)]
+
+    def test_run_pipeline_passes_list_arguments_only_when_given(self):
+        ext, session = _extension()
+        ext.dispatch("run_pipeline", {"pipeline_name": "Sorter"})
+        assert session.pipeline_list_kwargs == {}
+        ext.dispatch("run_pipeline", {
+            "pipeline_name": "Sorter", "list_path": "/l.csv", "path_column": "file",
+            "filter_column": "label", "filter_value": "cat", "profile_name": None,
+        })
+        assert session.pipeline_list_kwargs == {
+            "list_path": "/l.csv", "path_column": "file", "filter_column": "label", "filter_value": "cat",
+        }
+        ext.dispatch("run_pipeline", {"pipeline_name": "Sorter", "open_list": True})
+        assert session.pipeline_list_kwargs == {"open_list": True}
 
     def test_run_pipeline_requires_pipeline_name(self):
         ext, _ = _extension()

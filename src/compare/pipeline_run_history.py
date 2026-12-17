@@ -120,6 +120,53 @@ def _owner_alive(owner: RunOwner, updated_at: float) -> bool:
         return time.time() - updated_at < STALE_HEARTBEAT_SECONDS
 
 
+SOURCE_DIRECTORIES = "directories"
+SOURCE_FILE_LIST = "file_list"
+
+
+@dataclass
+class RunSource:
+    """What a run went over. For a file list: the list file, how its rows
+    were read, how many files the snapshot taken at the start held, and a
+    fingerprint of those files (compare.pipeline_file_list_run)."""
+
+    kind: str = SOURCE_DIRECTORIES
+    list_path: Optional[str] = None
+    path_column: Optional[str] = None
+    filter_column: Optional[str] = None
+    filter_value: Optional[str] = None
+    file_count: int = 0
+    fingerprint: Optional[str] = None
+
+    @property
+    def is_file_list(self) -> bool:
+        return self.kind == SOURCE_FILE_LIST
+
+    def same_list(self, other: "RunSource") -> bool:
+        """Same list file, read the same way."""
+        return (
+            self.is_file_list and other.is_file_list
+            and canonical_path(self.list_path or "") == canonical_path(other.list_path or "")
+            and (self.path_column or None) == (other.path_column or None)
+            and (self.filter_column or None) == (other.filter_column or None)
+            and (self.filter_value or None) == (other.filter_value or None)
+        )
+
+    @classmethod
+    def from_json(cls, data) -> Optional["RunSource"]:
+        if not isinstance(data, dict):
+            return None
+        return cls(
+            kind=str(data.get("kind") or SOURCE_DIRECTORIES),
+            list_path=data.get("list_path"),
+            path_column=data.get("path_column"),
+            filter_column=data.get("filter_column"),
+            filter_value=data.get("filter_value"),
+            file_count=int(data.get("file_count") or 0),
+            fingerprint=data.get("fingerprint"),
+        )
+
+
 @dataclass
 class PipelineRunRecord:
     run_id: str
@@ -149,6 +196,32 @@ class PipelineRunRecord:
     resumed_from: Optional[str] = None
     resumed_by: Optional[str] = None
     has_checkpoint: bool = False
+    # None for a run over directories, including records written before
+    # runs over file lists existed. For a list, *directories* holds the
+    # folders of the listed files.
+    run_source: Optional[RunSource] = None
+    # A profile run's file lists, run after its directories, as read when
+    # the run started; and the folders of their files, which count for
+    # overlap with other runs.
+    list_sources: List[RunSource] = field(default_factory=list)
+    list_directories: List[str] = field(default_factory=list)
+
+    @property
+    def scope_directories(self) -> List[str]:
+        """Directories a run touches: its own and its lists' folders."""
+        return list(self.directories) + list(self.list_directories)
+
+    @property
+    def sections_total(self) -> int:
+        """Sections the run walks: its file list, or its directories and then
+        its profile's file lists."""
+        if self.is_file_list_run:
+            return 1
+        return len(self.directories) + len(self.list_sources)
+
+    @property
+    def is_file_list_run(self) -> bool:
+        return self.run_source is not None and self.run_source.is_file_list
 
     @classmethod
     def new(
@@ -161,10 +234,16 @@ class PipelineRunRecord:
         owner: RunOwner,
         pipeline_fingerprint: Optional[str] = None,
         resumed_from: Optional[str] = None,
+        run_source: Optional[RunSource] = None,
+        list_sources: Optional[Iterable[RunSource]] = None,
+        list_directories: Optional[Iterable[str]] = None,
     ) -> "PipelineRunRecord":
         directories = [str(d) for d in directories]
         now = time.time()
         return cls(
+            run_source=run_source,
+            list_sources=list(list_sources or []),
+            list_directories=[str(d) for d in list_directories or []],
             run_id=uuid.uuid4().hex,
             pipeline_name=pipeline_name,
             pipeline_fingerprint=pipeline_fingerprint,
@@ -222,6 +301,10 @@ class PipelineRunRecord:
                 resumed_from=data.get("resumed_from"),
                 resumed_by=data.get("resumed_by"),
                 has_checkpoint=bool(data.get("has_checkpoint", False)),
+                run_source=RunSource.from_json(data.get("run_source")),
+                list_sources=[s for s in (RunSource.from_json(d) for d in data.get("list_sources") or [])
+                              if s is not None and s.is_file_list],
+                list_directories=[str(d) for d in data.get("list_directories") or []],
             )
         except (KeyError, TypeError, ValueError):
             return None
@@ -254,6 +337,14 @@ class PipelineRunRecord:
             "resumed_from": self.resumed_from,
             "resumed_by": self.resumed_by,
             "resumable": self.is_resumable,
+            "file_list": (
+                {"list_path": self.run_source.list_path, "path_column": self.run_source.path_column,
+                 "filter_column": self.run_source.filter_column,
+                 "filter_value": self.run_source.filter_value,
+                 "file_count": self.run_source.file_count}
+                if self.is_file_list_run else None
+            ),
+            "profile_file_lists": [s.list_path for s in self.list_sources],
         }
 
 
@@ -551,7 +642,7 @@ class PipelineRunHistory:
     def running_overlapping(self, directories: Iterable[str]) -> List[PipelineRunRecord]:
         directories = list(directories)
         return [r for r in self.records()
-                if r.status is RunStatus.RUNNING and groupings_overlap(r.directories, directories)]
+                if r.status is RunStatus.RUNNING and groupings_overlap(r.scope_directories, directories)]
 
     def last_overlapping(self, pipeline_name: str, directories: Iterable[str]) -> Optional[PipelineRunRecord]:
         """Newest finished run of *pipeline_name* on directories overlapping
@@ -565,15 +656,25 @@ class PipelineRunHistory:
 
     def latest_resumable(
         self, pipeline_name: Optional[str] = None, directories: Optional[Iterable[str]] = None,
+        *, run_source: Optional[RunSource] = None,
     ) -> Optional[PipelineRunRecord]:
+        """Newest resumable run, of *pipeline_name* when given. With
+        *directories*, only a directory run over the same set; with
+        *run_source* for a file list, only a run over the same list read the
+        same way."""
         directories = list(directories) if directories is not None else None
+        list_source = run_source if run_source is not None and run_source.is_file_list else None
         for r in self.records():
             if not r.is_resumable:
                 continue
             if pipeline_name is not None and r.pipeline_name != pipeline_name:
                 continue
-            if directories is not None and not same_directory_set(r.directories, directories):
-                continue
+            if list_source is not None:
+                if not (r.is_file_list_run and r.run_source.same_list(list_source)):
+                    continue
+            elif directories is not None:
+                if r.is_file_list_run or not same_directory_set(r.directories, directories):
+                    continue
             return r
         return None
 

@@ -51,10 +51,16 @@ from compare.classifier_pipeline_conditions import (  # noqa: F401
     NodeResultCondition,
     PromptCondition,
     PrototypeCondition,
+    RECORD_NUMBER_OPERATORS,
+    RECORD_OPERATORS,
+    RECORD_PRESENCE_OPERATORS,
+    RecordColumnCondition,
     RelatedImageCondition,
     VarianceFromOriginalCondition,
     UnknownSuffixCondition,
     iter_conditions,
+    parse_question_template,
+    record_columns_used,
 )
 from compare import example_pipelines
 from compare.classifier_pipeline_nodes import (  # noqa: F401
@@ -181,6 +187,39 @@ class ClassifierPipeline:
             return True
         from utils.media_utils import get_media_type_for_path
         return get_media_type_for_path(path) in self.applies_to_media_types
+
+    @staticmethod
+    def _record_column_errors(node_name: str, condition: RecordColumnCondition) -> list:
+        from compare.record_values import parse_number
+        import re
+
+        errors = []
+        if not condition.column:
+            errors.append(_("Node {0}: the column condition names no column.").format(node_name))
+        if condition.operator not in RECORD_OPERATORS:
+            errors.append(_("Node {0}: unknown column operator {1}.").format(node_name, condition.operator))
+            return errors
+        if condition.operator in RECORD_PRESENCE_OPERATORS:
+            return errors
+        values = condition.value if condition.operator == "one_of" else [condition.value]
+        if not [v for v in values if str(v).strip()]:
+            errors.append(_("Node {0}: the column condition has no value.").format(node_name))
+        elif condition.operator == "matches":
+            try:
+                re.compile(str(condition.value))
+            except re.error as e:
+                errors.append(_("Node {0}: invalid regular expression: {1}").format(node_name, e))
+        elif condition.operator in RECORD_NUMBER_OPERATORS and parse_number(condition.value) is None:
+            errors.append(_("Node {0}: {1} is not a number.").format(node_name, condition.value))
+        return errors
+
+    def record_columns(self) -> list:
+        """Columns the pipeline's column conditions and LLM question
+        placeholders read, in first-use order."""
+        return record_columns_used(node.condition for node in self.nodes)
+
+    def uses_record_values(self) -> bool:
+        return bool(self.record_columns())
 
     def uses_llm_question(self) -> bool:
         return any(
@@ -474,6 +513,14 @@ class ClassifierPipeline:
         elif isinstance(condition, LLMQuestionCondition):
             if not condition.question:
                 errors.append(_("Node {0}: LLM question is empty.").format(node_name))
+            else:
+                try:
+                    parse_question_template(condition.question)
+                except ValueError as e:
+                    errors.append(_("Node {0}: LLM question: {1}").format(node_name, e))
+
+        elif isinstance(condition, RecordColumnCondition):
+            errors.extend(self._record_column_errors(node_name, condition))
 
         elif isinstance(condition, MediaTypeCondition):
             if not condition.media_types:
@@ -948,7 +995,7 @@ class PrevalidationPipeline(ClassifierPipeline):
             self.profile_name, self.profile
         )
         if self.profile is None and self.profile_name and (had_profile or not self._profile_missing_logged):
-            logger.error(_("Prevalidation pipeline {0} is scoped to directory profile {1}, which does not exist. "
+            logger.error(_("Prevalidation pipeline {0} is scoped to profile {1}, which does not exist. "
                            "It will not run until that profile exists again or the pipeline is saved "
                            "with another profile.").format(self.name, self.profile_name))
             self._profile_missing_logged = True
@@ -1017,7 +1064,7 @@ class ClassifierPipelines:
                 try:
                     p.resolve_profile()
                 except Exception:
-                    logger.exception(_("Failed to resolve the directory profile of pipeline {0}").format(p.name))
+                    logger.exception(_("Failed to resolve the profile of pipeline {0}").format(p.name))
                 pv.append(p)
             else:
                 ac.append(p)

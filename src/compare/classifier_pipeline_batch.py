@@ -1,7 +1,8 @@
-"""Qt-free execution of a classifier pipeline over whole directories.
+"""Qt-free execution of a classifier pipeline over whole directories or the
+files of a file list.
 
-run_pipeline_over_directories() is the entry point; the rest are the pieces it
-assembles -- generate/scramble dispatch state, and the run dump written
+run_pipeline_over_directories() and run_pipeline_over_file_list() are the
+entry points, sharing one file loop; the rest are the pieces it assembles -- generate/scramble dispatch state, and the run dump written
 afterwards. Nothing here is presentation or Qt, so the GUI and a headless
 caller share one implementation: the file ordering, the cross-directory
 stem-group gate and the reporting rules exist once, not per caller.
@@ -13,7 +14,7 @@ captured, so patching it on this module affects work already queued.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Optional, Sequence
 
@@ -56,6 +57,20 @@ class PipelineRunOutcome:
     # status_summary) when it is presented, else None; the full post-mortem
     # is the dump's "post_mortem" block.
     post_mortem: Optional[dict] = None
+    # (old path, new path) of each file a MOVE action moved, for a run over
+    # a file list (so a list shown in a window can follow); else empty.
+    moves: list = field(default_factory=list)
+
+
+@dataclass
+class _RunSection:
+    """One part of a run's file loop: a directory, or a file list's snapshot.
+    *key* identifies it in the checkpoint and the counts by section."""
+
+    key: str
+    directory: Optional[str] = None
+    snapshot: Any = None
+    sort_by_pipeline: bool = False
 
 
 def run_one_scramble(
@@ -223,6 +238,11 @@ def write_pipeline_run_dump(
                 "run_id": getattr(stats, "run_id", None),
                 "resumed_from": getattr(stats, "resumed_from", None),
                 "files_skipped": getattr(stats, "files_skipped", 0),
+                "source": getattr(stats, "source", None),
+                "files_missing": getattr(stats, "files_missing", 0),
+                "file_lists": getattr(stats, "file_lists", []),
+                "file_lists_unreadable": getattr(stats, "file_lists_unreadable", []),
+                "files_excluded": getattr(stats, "files_excluded", 0),
             },
             "generates": [
                 {"path": path, "modifier": modifier}
@@ -296,10 +316,48 @@ def _seed_summary(
     return None
 
 
+def run_pipeline_over_file_list(
+    pipeline: "ClassifierPipeline",
+    snapshot,
+    *,
+    sort_by_pipeline: bool = False,
+    generation_type=None,
+    hide_callback: Optional[Callable] = None,
+    notify_callback: Optional[Callable] = None,
+    add_mark_callback: Optional[Callable] = None,
+    blur_callback: Optional[Callable] = None,
+    write_dump: bool = True,
+    run_control: Optional["PipelineRunControl"] = None,
+) -> PipelineRunOutcome:
+    """Evaluate *pipeline* against the files of a file list, in the order of
+    *snapshot* (compare.pipeline_file_list_run.FileListSnapshot), or ordered
+    by the pipeline's run_sort_by with *sort_by_pipeline*.
+
+    Like run_pipeline_over_directories, with these differences: the files
+    are the snapshot's, of the types a directory run gathers; a file missing
+    at the start or when its turn comes is counted, not evaluated; each file
+    is evaluated with its own folder as base directory; there is no profile.
+    Stem groups still look for related files in the files' folders, so a
+    seed that is not listed is found but not evaluated as an entry itself.
+    outcome.moves lists the files MOVE actions moved.
+    """
+    return _run_batch(
+        pipeline,
+        [_RunSection(key=snapshot.list_path, snapshot=snapshot, sort_by_pipeline=sort_by_pipeline)],
+        generation_type=generation_type, profile_name=None,
+        hide_callback=hide_callback, notify_callback=notify_callback,
+        add_mark_callback=add_mark_callback, blur_callback=blur_callback,
+        write_dump=write_dump, run_control=run_control,
+        run_source=snapshot.run_source(),
+    )
+
+
 def run_pipeline_over_directories(
     pipeline: "ClassifierPipeline",
     directories: Sequence[str],
     *,
+    file_lists: Sequence = (),
+    unreadable_lists: Sequence = (),
     generation_type=None,
     profile_name: Optional[str] = None,
     hide_callback: Optional[Callable] = None,
@@ -332,7 +390,41 @@ def run_pipeline_over_directories(
     gate and undispatched generate/scramble work to carry over. A cancelled
     run still dispatches the work its processed files decided on and writes
     its dump; outcome.cancelled tells it apart.
+
+    *file_lists* (FileListSnapshots, a profile run's lists) are run after
+    the directories, each as a section of its own, like
+    run_pipeline_over_file_list's; *unreadable_lists* ((list path, reason))
+    are only reported.
     """
+    sections = [_RunSection(key=d, directory=d) for d in directories]
+    sections += [_RunSection(key=snapshot.list_path, snapshot=snapshot) for snapshot in file_lists]
+    return _run_batch(
+        pipeline, sections,
+        generation_type=generation_type, profile_name=profile_name,
+        hide_callback=hide_callback, notify_callback=notify_callback,
+        add_mark_callback=add_mark_callback, blur_callback=blur_callback,
+        write_dump=write_dump, run_control=run_control,
+        unreadable_lists=unreadable_lists,
+    )
+
+
+def _run_batch(
+    pipeline: "ClassifierPipeline",
+    sections: list,
+    *,
+    generation_type,
+    profile_name: Optional[str],
+    hide_callback: Optional[Callable],
+    notify_callback: Optional[Callable],
+    add_mark_callback: Optional[Callable],
+    blur_callback: Optional[Callable],
+    write_dump: bool,
+    run_control: Optional["PipelineRunControl"],
+    run_source=None,
+    unreadable_lists: Sequence = (),
+) -> PipelineRunOutcome:
+    """The file loop shared by directory and file list runs: each section's
+    files in turn, with one stem-group gate, report, checkpoint and dump."""
     errors = pipeline.validate()
     if errors:
         raise PipelineValidationError(pipeline.name, errors)
@@ -348,8 +440,10 @@ def run_pipeline_over_directories(
     )
     from utils.constants import ClassifierActionType
 
-    directories = list(directories)
-    still_in_profile = _profile_membership_check(profile_name, directories)
+    directories = [section.directory for section in sections if section.directory is not None]
+    list_paths = [section.snapshot.list_path for section in sections if section.snapshot is not None]
+    section_keys = [section.key for section in sections]
+    still_in_profile = _profile_membership_check(profile_name, directories, list_paths)
     ledger = StemGroupLedger(
         pipeline,
         run_id=run_control.run_id if run_control is not None else None,
@@ -395,6 +489,7 @@ def run_pipeline_over_directories(
         ledger.scramble_queued(path, modifier)
         unrecorded_on_scramble(path, modifier)
 
+    moves: list = []
     callbacks = ActionCallbacks(
         hide_callback=hide_callback,
         notify_callback=notify_callback,
@@ -402,6 +497,10 @@ def run_pipeline_over_directories(
         blur_callback=blur_callback,
         generate_callback=on_generate,
         scramble_callback=on_scramble,
+        moved_callback=(
+            (lambda old, new: moves.append((old, new)))
+            if any(section.snapshot is not None for section in sections) else None
+        ),
     )
 
     clear_base_stem_dir_cache()
@@ -412,6 +511,8 @@ def run_pipeline_over_directories(
     errors = 0
     actions: dict[str, int] = {}
     files_by_directory: dict[str, int] = {}
+    files_missing = 0
+    files_excluded = 0
     # One set shared across every directory in the run, so a stem group
     # spanning two scanned directories is still only evaluated once.
     # None disables the stem-group gate entirely (every file evaluated).
@@ -433,48 +534,83 @@ def run_pipeline_over_directories(
         for path, modifier in run_control.carried_scrambles():
             on_scramble(path, modifier)
 
-    for directory_index, directory in enumerate(directories):
+    for section_index, section in enumerate(sections):
+        key = section.key
         if run_control is not None:
             if run_control.is_cancelled():
                 cancelled = True
-                ledger.directories_not_scanned(directories[directory_index:])
+                ledger.directories_not_scanned(section_keys[section_index:])
                 break
-            if run_control.is_directory_completed(directory):
-                ledger.directory_completed_earlier(directory)
+            if run_control.is_directory_completed(key):
+                ledger.directory_completed_earlier(key)
                 continue
-        if not still_in_profile(directory):
-            _log_left_profile(pipeline, directory, profile_name)
-            ledger.directories_not_scanned([directory])
+        if not still_in_profile(section):
+            _log_left_profile(pipeline, key, profile_name)
+            ledger.directories_not_scanned([key])
             continue
-        files = pipeline.sort_files_for_run(list(gather_files(directory)))
-        ledger.directory_gathered(directory, files)
-        files_by_directory[directory] = len(files)
-        logger.info(
-            "Pipeline %r: scanning %s — %d file(s)", pipeline.name, directory, len(files)
-        )
+        if section.directory is not None:
+            directory = section.directory
+            files = pipeline.sort_files_for_run(list(gather_files(directory)))
+            items = [(path, path) for path in files]
+            logger.info(
+                "Pipeline %r: scanning %s — %d file(s)", pipeline.name, directory, len(files)
+            )
+        else:
+            items, missing, excluded = _list_section_items(pipeline, section)
+            files_missing += missing
+            files_excluded += excluded
+            files = [path for path, _origin in items]
+            logger.info(
+                "Pipeline %r: file list %s — %d file(s), %d missing, %d of another type",
+                pipeline.name, key, len(files), missing, excluded,
+            )
+            _warn_missing_columns(pipeline, section.snapshot, report)
+        ledger.directory_gathered(key, files)
+        files_by_directory[key] = len(files)
         if run_control is not None:
-            run_control.directory_started(directory, len(files))
+            run_control.directory_started(key, len(files))
         left_profile = False
-        for image_path in files:
+        for image_path, origin in items:
             if run_control is not None:
                 if run_control.is_cancelled():
                     cancelled = True
                     break
-                if run_control.is_file_processed(image_path):
+                if run_control.is_file_processed(origin):
                     ledger.file_skipped_resumed(image_path)
                     continue
-            if not still_in_profile(directory):
-                _log_left_profile(pipeline, directory, profile_name)
+            if not still_in_profile(section):
+                _log_left_profile(pipeline, key, profile_name)
                 left_profile = True
                 break
+            if section.directory is not None:
+                base_directory = section.directory
+            else:
+                if not os.path.isfile(image_path):
+                    # Gone since the start, e.g. moved for an earlier file of
+                    # its stem group.
+                    files_missing += 1
+                    if run_control is not None:
+                        run_control.file_done(
+                            origin, processed_stems=processed_stems,
+                            files_evaluated=total, errors=errors,
+                            action_counts=actions, files_by_directory=files_by_directory,
+                        )
+                    continue
+                base_directory = os.path.dirname(image_path)
             ledger.file_started(image_path)
             try:
                 msg_snapshot = report.message_count()
+                # A list section's rows feed column conditions; passed only
+                # then, so the directory loop calls the runner as before.
+                list_kwargs = (
+                    {"record_lookup": section.snapshot.record_for}
+                    if section.snapshot is not None else {}
+                )
                 with cancel_scope(llm_cancel), history_scope(run_id=run_id, pipeline=pipeline.name):
                     outcome = run_pipeline_with_context(
                         pipeline, image_path, callbacks,
-                        base_directory=directory, report=report,
-                        processed_stems=processed_stems,
+                        base_directory=base_directory, report=report,
+                        processed_stems=processed_stems, **list_kwargs,
                     )
                 if outcome.unanswered and llm_cancel.is_cancelled:
                     # Interrupted by the cancel: not marked processed, so a
@@ -484,8 +620,8 @@ def run_pipeline_over_directories(
                     break
                 result = outcome.action
                 total += 1
-                key = result.value if isinstance(result, ClassifierActionType) else "(no action)"
-                actions[key] = actions.get(key, 0) + 1
+                action_key = result.value if isinstance(result, ClassifierActionType) else "(no action)"
+                actions[action_key] = actions.get(action_key, 0) + 1
                 if not config.debug:
                     summary = _seed_summary(
                         report, image_path, outcome, msg_snapshot,
@@ -502,18 +638,18 @@ def run_pipeline_over_directories(
                 # A file that raised counts as processed too, so resuming
                 # doesn't retry it forever.
                 run_control.file_done(
-                    image_path, processed_stems=processed_stems,
+                    origin, processed_stems=processed_stems,
                     files_evaluated=total, errors=errors,
                     action_counts=actions, files_by_directory=files_by_directory,
                 )
         if cancelled:
-            ledger.directories_not_scanned(directories[directory_index + 1:])
+            ledger.directories_not_scanned(section_keys[section_index + 1:])
             break
         if left_profile:
             # Not marked finished: the rest of it was never evaluated.
             continue
         if run_control is not None:
-            run_control.directory_finished(directory)
+            run_control.directory_finished(key)
 
     if cancelled:
         logger.info("Pipeline %r: run cancelled after %d file(s)", pipeline.name, total)
@@ -523,6 +659,17 @@ def run_pipeline_over_directories(
         pipeline_name=pipeline.name,
         profile_name=profile_name,
         directories=directories,
+        source=(
+            {"kind": run_source.kind, "list_path": run_source.list_path,
+             "path_column": run_source.path_column, "filter_column": run_source.filter_column,
+             "filter_value": run_source.filter_value, "file_count": run_source.file_count,
+             "fingerprint": run_source.fingerprint}
+            if run_source is not None else None
+        ),
+        files_missing=files_missing,
+        files_excluded=files_excluded,
+        file_lists=list_paths if run_source is None else [],
+        file_lists_unreadable=[[path, reason] for path, reason in unreadable_lists],
         files_by_directory=files_by_directory,
         files_evaluated=total,
         errors=errors,
@@ -577,38 +724,85 @@ def run_pipeline_over_directories(
         cancelled=cancelled,
         dump_path=dump_path_text,
         post_mortem=post_mortem_summary,
+        moves=moves,
     )
 
 
-def _profile_membership_check(profile_name: Optional[str], directories: list) -> Callable[[str], bool]:
-    """``still_in_profile(directory)`` for a run started on *profile_name*.
+def _warn_missing_columns(pipeline, snapshot, report) -> None:
+    """Warn when the pipeline's column conditions or question placeholders
+    read columns the list does not have (a JSON list has none): for those
+    their when_missing holds on every file."""
+    used = pipeline.record_columns() if hasattr(pipeline, "record_columns") else []
+    absent = [column for column in used if column not in snapshot.columns]
+    if not absent:
+        return
+    message = _("Pipeline {0}: the file list {1} has no column {2}; conditions on it apply their "
+                "\"when missing\" setting to every file.").format(
+        pipeline.name, snapshot.list_path, ", ".join(absent))
+    logger.warning(message)
+    report.add("WARNING", _("File list"), snapshot.list_path, message)
 
-    The run's directories are fixed when it starts. A directory that was in
-    the profile then and has since been removed from it (or whose profile was
-    removed) must not be scanned any further. Directories that weren't in the
-    profile at the start, which a resumed run can hold after the user
-    confirmed using the recorded directories, are not checked. Reads the held
+
+def _list_section_items(pipeline, section: _RunSection) -> tuple[list, int, int]:
+    """``(items, missing, excluded)`` for a file list section: items are
+    (path, listed origin) pairs of the existing files of the types a
+    directory run gathers, in snapshot order or run_sort_by order."""
+    from compare.base_compare import gather_extensions
+
+    extensions = {e.lower() for e in gather_extensions()}
+    snapshot = section.snapshot
+    items: list = []
+    missing = snapshot.missing_at_start
+    excluded = 0
+    for path, origin in zip(snapshot.paths, snapshot.origins):
+        if os.path.splitext(path)[1].lower() not in extensions:
+            excluded += 1
+        elif not os.path.isfile(path):
+            missing += 1
+        else:
+            items.append((path, origin))
+    if section.sort_by_pipeline and items:
+        origin_of = dict(items)
+        items = [(path, origin_of.get(path, path)) for path in pipeline.sort_files_for_run(list(origin_of))]
+    return items, missing, excluded
+
+
+def _profile_membership_check(profile_name: Optional[str], directories: list,
+                              list_paths: Sequence[str] = ()) -> Callable[["_RunSection"], bool]:
+    """``still_in_profile(section)`` for a run started on *profile_name*.
+
+    The run's directories and file lists are fixed when it starts. One that
+    was in the profile then and has since been removed from it (or whose
+    profile was removed) must not be scanned any further. Those that weren't
+    in the profile at the start, which a resumed run can hold after the user
+    confirmed using the recorded ones, are not checked. Reads the held
     profile object only, so the per-file check is cheap.
     """
     from files.directory_profile import DirectoryProfile
 
     profile = DirectoryProfile.get_profile_by_name(profile_name) if profile_name else None
     if profile is None:
-        return lambda directory: True
-    watched = {d for d in directories if profile.contains_directory(d)}
-    if not watched:
-        return lambda directory: True
+        return lambda section: True
+    watched_dirs = {d for d in directories if profile.contains_directory(d)}
+    watched_lists = {p for p in list_paths if profile.contains_file_list(p)}
+    if not watched_dirs and not watched_lists:
+        return lambda section: True
 
-    def still_in_profile(directory: str) -> bool:
-        if directory not in watched:
+    def still_in_profile(section: "_RunSection") -> bool:
+        if section.directory is not None:
+            if section.directory not in watched_dirs:
+                return True
+            return not profile.removed and profile.contains_directory(section.directory)
+        list_path = section.snapshot.list_path
+        if list_path not in watched_lists:
             return True
-        return not profile.removed and profile.contains_directory(directory)
+        return not profile.removed and profile.contains_file_list(list_path)
 
     return still_in_profile
 
 
 def _log_left_profile(pipeline, directory: str, profile_name: Optional[str]) -> None:
-    logger.warning(_("Pipeline {0}: {1} is no longer in directory profile {2}; the rest of it is skipped.").format(
+    logger.warning(_("Pipeline {0}: {1} is no longer in profile {2}; the rest of it is skipped.").format(
         pipeline.name, directory, profile_name))
 
 

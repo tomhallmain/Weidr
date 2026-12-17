@@ -258,6 +258,7 @@ class FileAction():
         logger.info("Moved file to " + new_filepath)
         new_action = FileAction(action, target, [source], [new_filepath], auto)
         FileAction.update_history(new_action)
+        return new_filepath
 
     @staticmethod
     def add_image_op_action(op, source: str, new_files) -> None:

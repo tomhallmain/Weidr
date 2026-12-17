@@ -197,6 +197,7 @@ def reset_app_globals():
         try:
             from compare.classifier_actions_manager import ClassifierActionsManager
             ClassifierActionsManager.prevalidated_cache.clear()
+            ClassifierActionsManager.list_prevalidated_cache.clear()
             ClassifierActionsManager.prevalidations = []
             ClassifierActionsManager._prevalidations_initialized = False
         except Exception:

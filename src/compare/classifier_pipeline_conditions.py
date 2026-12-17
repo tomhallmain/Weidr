@@ -21,7 +21,7 @@ resolve that dependency at evaluation time in the runner instead.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import ClassVar, Optional
+from typing import Callable, ClassVar, List, Optional, Tuple
 
 from extensions.llm.yes_no import normalize_expected, normalize_min_confidence
 from utils.constants import CompareMediaType
@@ -284,6 +284,91 @@ ON_REFUSAL_MATCH = "match"
 ON_REFUSAL_END = "end"
 ON_REFUSAL_VALUES = (ON_REFUSAL_NO_MATCH, ON_REFUSAL_MATCH, ON_REFUSAL_END)
 
+# What a condition on a list record does when the file has no record (no list
+# run, file not in the list, a JSON list), the column is missing, or (for a
+# question placeholder) the value is empty. "end" ends the file's evaluation
+# without an action, as for an unanswered LLM question.
+WHEN_MISSING_NO_MATCH = "no_match"
+WHEN_MISSING_MATCH = "match"
+WHEN_MISSING_END = "end"
+WHEN_MISSING_VALUES = (WHEN_MISSING_NO_MATCH, WHEN_MISSING_MATCH, WHEN_MISSING_END)
+
+# Longest value a question placeholder takes from a record.
+PLACEHOLDER_MAX_CHARS = 200
+
+
+def parse_question_template(text: str) -> List[Tuple[Optional[str], Optional[str]]]:
+    """Split a question into (literal, None) and (None, column) parts.
+    ``{column}`` is a placeholder; ``{{`` and ``}}`` stand for braces.
+    Raises ValueError (translated message) for an unbalanced brace or an
+    empty placeholder."""
+    parts: List[Tuple[Optional[str], Optional[str]]] = []
+    literal: List[str] = []
+    i = 0
+    while i < len(text):
+        char = text[i]
+        if char == "{":
+            if text.startswith("{{", i):
+                literal.append("{")
+                i += 2
+                continue
+            end = text.find("}", i + 1)
+            if end < 0 or "{" in text[i + 1:end]:
+                raise ValueError(_("A '{' has no closing '}'; write '{{' for a brace."))
+            column = text[i + 1:end].strip()
+            if not column:
+                raise ValueError(_("A placeholder names no column."))
+            if literal:
+                parts.append(("".join(literal), None))
+                literal = []
+            parts.append((None, column))
+            i = end + 1
+            continue
+        if char == "}":
+            if text.startswith("}}", i):
+                literal.append("}")
+                i += 2
+                continue
+            raise ValueError(_("A '}' has no opening '{'; write '}}' for a brace."))
+        literal.append(char)
+        i += 1
+    if literal:
+        parts.append(("".join(literal), None))
+    return parts
+
+
+def question_placeholders(text: str) -> List[str]:
+    """The columns a question's placeholders name, in order; [] when the
+    question has none or does not parse."""
+    try:
+        return [column for _literal, column in parse_question_template(text) if column is not None]
+    except ValueError:
+        return []
+
+
+def placeholder_value(raw) -> str:
+    """A record value as a placeholder takes it: trimmed, line breaks as
+    spaces, at most PLACEHOLDER_MAX_CHARS characters."""
+    text = " ".join(str(raw if raw is not None else "").splitlines()).strip()
+    return text[:PLACEHOLDER_MAX_CHARS]
+
+
+def fill_question(text: str, value_of: Callable[[str], Optional[str]]) -> Optional[str]:
+    """*text* with each placeholder replaced by ``placeholder_value`` of
+    ``value_of(column)``; None when a column has no value or an empty one.
+    Raises ValueError like parse_question_template."""
+    out: List[str] = []
+    for literal, column in parse_question_template(text):
+        if column is None:
+            out.append(literal)
+            continue
+        raw = value_of(column)
+        value = placeholder_value(raw) if raw is not None else ""
+        if not value:
+            return None
+        out.append(value)
+    return "".join(out)
+
 
 @dataclass
 class LLMQuestionCondition:
@@ -298,6 +383,9 @@ class LLMQuestionCondition:
     min_confidence: Optional[float] = None
     model: str = ""
     on_refusal: str = ON_REFUSAL_NO_MATCH
+    # For a question with {column} placeholders: what holds when the file's
+    # record has no value for one; the question is not asked then.
+    when_missing: str = WHEN_MISSING_NO_MATCH
 
     def __post_init__(self):
         self.question = (self.question or "").strip()
@@ -306,6 +394,11 @@ class LLMQuestionCondition:
         self.model = (self.model or "").strip()
         if self.on_refusal not in ON_REFUSAL_VALUES:
             self.on_refusal = ON_REFUSAL_NO_MATCH
+        if self.when_missing not in WHEN_MISSING_VALUES:
+            self.when_missing = WHEN_MISSING_NO_MATCH
+
+    def placeholders(self) -> List[str]:
+        return question_placeholders(self.question)
 
     def to_dict(self) -> dict:
         d = {
@@ -319,6 +412,8 @@ class LLMQuestionCondition:
         # their fingerprint and stay resumable.
         if self.on_refusal != ON_REFUSAL_NO_MATCH:
             d["on_refusal"] = self.on_refusal
+        if self.when_missing != WHEN_MISSING_NO_MATCH:
+            d["when_missing"] = self.when_missing
         return d
 
     def _short_question(self) -> str:
@@ -336,6 +431,81 @@ class LLMQuestionCondition:
         elif self.on_refusal == ON_REFUSAL_END:
             refusal = ", " + _("refusal ends")
         return _("LLM Question") + f"({self._short_question()} → {answer}{refusal})"
+
+
+RECORD_TEXT_OPERATORS = ("equals", "not_equals", "one_of", "contains", "matches")
+RECORD_NUMBER_OPERATORS = ("less", "less_equal", "greater", "greater_equal")
+RECORD_PRESENCE_OPERATORS = ("empty", "not_empty")
+RECORD_OPERATORS = RECORD_TEXT_OPERATORS + RECORD_NUMBER_OPERATORS + RECORD_PRESENCE_OPERATORS
+
+_RECORD_OPERATOR_SYMBOLS = {
+    "equals": "=", "not_equals": "≠", "one_of": "∈", "matches": "~",
+    "less": "<", "less_equal": "≤", "greater": ">", "greater_equal": "≥",
+}
+
+
+@dataclass
+class RecordColumnCondition:
+    """Checks a column of the file's row in the file list being run or
+    browsed. Values are compared trimmed; text operators ignore case unless
+    *case_sensitive*; number operators read a dot or comma as the decimal
+    separator. *value* is a list for one_of. Without a record, or without
+    the column, *when_missing* holds."""
+    condition_type: ClassVar[str] = "record_column"
+
+    column: str = ""
+    operator: str = "equals"
+    value: object = ""
+    case_sensitive: bool = False
+    when_missing: str = WHEN_MISSING_NO_MATCH
+
+    def __post_init__(self):
+        self.column = (self.column or "").strip()
+        if self.operator == "one_of":
+            if isinstance(self.value, (list, tuple)):
+                self.value = [str(v) for v in self.value]
+            else:
+                self.value = [str(self.value)] if self.value not in (None, "") else []
+        else:
+            if isinstance(self.value, (list, tuple)):
+                self.value = str(self.value[0]) if self.value else ""
+            self.value = "" if self.value is None else str(self.value)
+        self.case_sensitive = bool(self.case_sensitive)
+        if self.when_missing not in WHEN_MISSING_VALUES:
+            self.when_missing = WHEN_MISSING_NO_MATCH
+
+    def to_dict(self) -> dict:
+        return {
+            "condition_type": self.condition_type,
+            "column": self.column,
+            "operator": self.operator,
+            "value": self.value,
+            "case_sensitive": self.case_sensitive,
+            "when_missing": self.when_missing,
+        }
+
+    def _value_text(self) -> str:
+        if self.operator in RECORD_PRESENCE_OPERATORS:
+            return ""
+        if self.operator == "one_of":
+            return "[" + ", ".join(self.value) + "]"
+        return str(self.value)
+
+    def summary(self) -> str:
+        symbol = _RECORD_OPERATOR_SYMBOLS.get(self.operator, self.operator)
+        return f"Column({self.column} {symbol} {self._value_text()})".replace(" )", ")")
+
+    def display_summary(self) -> str:
+        if self.operator == "contains":
+            relation = _("contains")
+        elif self.operator == "empty":
+            relation = _("is empty")
+        elif self.operator == "not_empty":
+            relation = _("is not empty")
+        else:
+            relation = _RECORD_OPERATOR_SYMBOLS.get(self.operator, self.operator)
+        text = f"{self.column} {relation} {self._value_text()}".rstrip()
+        return _("Column") + f"({text})"
 
 
 @dataclass
@@ -769,6 +939,7 @@ NodeCondition = (
     | PromptCondition
     | FilenameContainsCondition
     | LLMQuestionCondition
+    | RecordColumnCondition
     | AlwaysCondition
     | MediaTypeCondition
     | LookaheadCondition
@@ -781,6 +952,25 @@ NodeCondition = (
     | GroupCondition
     | GroupChildResultCondition
 )
+
+
+def record_columns_used(conditions) -> List[str]:
+    """Columns that RecordColumnConditions and LLM question placeholders
+    among *conditions* (each walked with iter_conditions) read, in first-use
+    order."""
+    columns: List[str] = []
+    for root in conditions:
+        for condition in iter_conditions(root):
+            if isinstance(condition, RecordColumnCondition):
+                used = [condition.column] if condition.column else []
+            elif isinstance(condition, LLMQuestionCondition):
+                used = condition.placeholders()
+            else:
+                used = []
+            for column in used:
+                if column not in columns:
+                    columns.append(column)
+    return columns
 
 
 def iter_conditions(condition):

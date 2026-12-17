@@ -683,6 +683,93 @@ class TestAlwaysPanel:
         assert isinstance(dlg._pipeline.nodes[0].condition, AlwaysCondition)
 
 
+class TestRecordColumnPanel:
+    @pytest.mark.parametrize("condition_kwargs", [
+        dict(column="label", operator="one_of", value=["cat", "dog"], case_sensitive=True, when_missing="end"),
+        dict(column="score", operator="greater_equal", value="0,5", when_missing="match"),
+        dict(column="note", operator="empty"),
+    ])
+    def test_round_trip(self, qtbot, condition_kwargs):
+        from compare.classifier_pipeline import RecordColumnCondition
+        from ui.compare.classifier_pipeline_editor_qt import _RecordColumnPanel
+        panel = _RecordColumnPanel()
+        qtbot.addWidget(panel)
+        condition = RecordColumnCondition(**condition_kwargs)
+        panel.load(condition)
+        assert panel.get_condition() == condition
+
+    def test_editor_keeps_a_record_column_node(self, qtbot, isolated_singletons):
+        from compare.classifier_pipeline import RecordColumnCondition
+        pipeline = _make_pipeline()
+        condition = RecordColumnCondition(column="label", value="gore", when_missing="end")
+        pipeline.nodes[0].condition = condition
+        dlg = _open_dialog(qtbot, pipeline)
+        dlg._node_list.setCurrentRow(0)
+        assert dlg._cond_panels[dlg._condition_type_combo.currentIndex()] is dlg._record_column_panel
+        dlg._flush_node_to_model()
+        assert dlg._pipeline.nodes[0].condition == condition
+
+
+class _ListAppActions(_FakeAppActions):
+    """A window with a file list open."""
+
+    def __init__(self, columns):
+        from files.file_list_source import FileList
+        self._file_list = FileList(list_path="/lists/l.csv", path_column="file", columns=list(columns))
+
+    def get_open_file_list(self):
+        return self._file_list, []
+
+
+class TestOpenListColumns:
+    def test_column_form_offers_the_open_lists_columns(self, qtbot, isolated_singletons):
+        dlg = ClassifierPipelineEditorDialog(None, _ListAppActions(["file", "label"]), lambda: None,
+                                             _make_pipeline())
+        qtbot.addWidget(dlg)
+        combo = dlg._record_column_panel._column
+        assert [combo.itemText(i) for i in range(combo.count())] == ["file", "label"]
+
+    def test_no_open_list_offers_nothing(self, qtbot, isolated_singletons):
+        dlg = _open_dialog(qtbot, _make_pipeline())
+        assert dlg._record_column_panel._column.count() == 0
+        assert not dlg._llm_question_panel._insert_column.isEnabled()
+
+    def test_question_inserts_a_placeholder(self, qtbot, isolated_singletons):
+        dlg = ClassifierPipelineEditorDialog(None, _ListAppActions(["label", "odd{name}"]), lambda: None,
+                                             _make_pipeline())
+        qtbot.addWidget(dlg)
+        panel = dlg._llm_question_panel
+        actions = panel._insert_column.menu().actions()
+        assert [a.text() for a in actions] == ["label"]
+        panel._question.setPlainText('Labeled "')
+        cursor = panel._question.textCursor()
+        cursor.movePosition(cursor.MoveOperation.End)
+        panel._question.setTextCursor(cursor)
+        actions[0].trigger()
+        assert panel._question.toPlainText() == 'Labeled "{label}'
+
+    def test_composite_rows_added_later_get_the_columns(self, qtbot, isolated_singletons):
+        dlg = ClassifierPipelineEditorDialog(None, _ListAppActions(["label"]), lambda: None, _make_pipeline())
+        qtbot.addWidget(dlg)
+        dlg._composite_panel._add_sub()
+        _container, row = dlg._composite_panel._row_data[-1]
+        record_panels = [p for p in row._panels if getattr(p, "condition_type", "") == "record_column"]
+        assert record_panels[0]._column.itemText(0) == "label"
+
+
+class TestLLMQuestionPanelWhenMissing:
+    @pytest.mark.parametrize("when_missing", ["no_match", "match", "end"])
+    def test_round_trip(self, qtbot, when_missing):
+        from compare.classifier_pipeline import LLMQuestionCondition
+        from ui.compare.classifier_pipeline_editor_qt import _LLMQuestionPanel
+        panel = _LLMQuestionPanel()
+        qtbot.addWidget(panel)
+        condition = LLMQuestionCondition(question='Is "{label}" right?', when_missing=when_missing,
+                                         on_refusal="end", model="m")
+        panel.load(condition)
+        assert panel.get_condition() == condition
+
+
 # ---------------------------------------------------------------------------
 # _OutcomeEditorWidget
 # ---------------------------------------------------------------------------

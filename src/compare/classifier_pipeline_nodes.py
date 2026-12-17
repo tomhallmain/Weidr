@@ -35,6 +35,7 @@ from compare.classifier_pipeline_conditions import (
     NodeResultCondition,
     PromptCondition,
     PrototypeCondition,
+    RecordColumnCondition,
     RelatedImageCondition,
     UnknownSuffixCondition,
     VarianceFromOriginalCondition,
@@ -96,6 +97,15 @@ def _condition_from_dict(d: dict):
             min_confidence=d.get("min_confidence"),
             model=d.get("model", ""),
             on_refusal=d.get("on_refusal"),
+            when_missing=d.get("when_missing"),
+        )
+    if ct == "record_column":
+        return RecordColumnCondition(
+            column=d.get("column", ""),
+            operator=d.get("operator", "equals"),
+            value=d.get("value", ""),
+            case_sensitive=d.get("case_sensitive", False),
+            when_missing=d.get("when_missing"),
         )
     if ct == "always":
         return AlwaysCondition()

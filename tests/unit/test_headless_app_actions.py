@@ -233,3 +233,10 @@ def test_usable_without_importing_pyside6(tmp_path):
         f"probe failed\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     )
     assert "NO_QT_OK" in result.stdout
+
+
+def test_no_file_list_is_open_by_default():
+    actions = build_headless_app_actions()
+    assert actions.get_open_list_path() is None
+    assert actions.get_open_list_record("/a.png") is None
+    assert actions.get_open_file_list() == (None, [])

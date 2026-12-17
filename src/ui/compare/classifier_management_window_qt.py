@@ -959,7 +959,7 @@ class ClassifierManagementWindow(SmartDialog):
         self._tabs.addTab(self._prevalidations_tab, _("Prevalidations"))
         self._tabs.addTab(self._seek_to_trigger_tab, _("Seek to Trigger"))
         self._tabs.addTab(self._lookaheads_tab, _("Lookaheads"))
-        self._tabs.addTab(self._directory_profiles_tab, _("Directory Profiles"))
+        self._tabs.addTab(self._directory_profiles_tab, _("Profiles"))
 
         # Restore last-selected tab, then persist any future changes.
         # Default is 3 (Prevalidations) so first-time opens land there.

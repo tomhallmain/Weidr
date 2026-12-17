@@ -50,11 +50,20 @@ from compare.classifier_pipeline import (
     PromptCondition,
     PrototypeCondition,
     BaseStemMatchCondition,
+    RecordColumnCondition,
     UnknownSuffixCondition,
     RelatedImageCondition,
     VarianceFromOriginalCondition,
 )
-from compare.classifier_pipeline_conditions import ON_REFUSAL_END, ON_REFUSAL_MATCH, ON_REFUSAL_NO_MATCH
+from compare.classifier_pipeline_conditions import (
+    ON_REFUSAL_END,
+    ON_REFUSAL_MATCH,
+    ON_REFUSAL_NO_MATCH,
+    RECORD_PRESENCE_OPERATORS,
+    WHEN_MISSING_END,
+    WHEN_MISSING_MATCH,
+    WHEN_MISSING_NO_MATCH,
+)
 from files.directory_profile import DirectoryProfile
 from lib.multi_display_qt import SmartDialog
 from lib.qt_alert import qt_alert
@@ -88,6 +97,7 @@ _CONDITION_ENTRIES = [
     ("always",              _("No Check (Always)")),
     ("audio_classifier_rank", _("Audio Classifier Rank")),
     ("variance_from_original", _("Variance From Original")),
+    ("record_column",       _("File List Column")),
 ]
 _CONDITION_TYPES   = [k for k, _ in _CONDITION_ENTRIES]
 _CONDITION_LABELS  = [v for _, v in _CONDITION_ENTRIES]
@@ -821,10 +831,23 @@ class _LLMQuestionPanel(QWidget):
         form.setSpacing(4)
 
         self._question = QPlainTextEdit()
-        self._question.setPlaceholderText(_("e.g. Is there a cat in this image?"))
+        self._question.setPlaceholderText(
+            _("e.g. Is there a cat in this image?\n"
+              "With a file list column: The list labels this image \"{label}\". Is that label right?")
+        )
+        self._question.setToolTip(
+            _("{column} inserts the value of a file list column; {{ and }} stand for braces. "
+              "Put inserted values in quotes so the model reads them as data.")
+        )
         self._question.setFixedHeight(60)
         self._question.textChanged.connect(self._on_changed)
         form.addRow(_("Question:"), self._question)
+
+        self._insert_column = QPushButton(_("Insert Column"))
+        self._insert_column.setToolTip(_("Insert a column of the file list open in the window."))
+        self._insert_column.setMenu(QMenu(self._insert_column))
+        self._insert_column.setEnabled(False)
+        form.addRow("", self._insert_column)
 
         self._trigger_on = QComboBox()
         self._trigger_on.addItem(_("Yes"), "yes")
@@ -860,6 +883,31 @@ class _LLMQuestionPanel(QWidget):
         self._on_refusal.currentIndexChanged.connect(self._on_changed)
         form.addRow(_("On refusal:"), self._on_refusal)
 
+        self._when_missing = QComboBox()
+        self._when_missing.addItem(_("No match"), WHEN_MISSING_NO_MATCH)
+        self._when_missing.addItem(_("Match"), WHEN_MISSING_MATCH)
+        self._when_missing.addItem(_("End without action"), WHEN_MISSING_END)
+        self._when_missing.setToolTip(
+            _("For a question with {column} placeholders: what holds when the file has no row in "
+              "the list, the column is missing or its value is empty. The question is not asked then.")
+        )
+        self._when_missing.currentIndexChanged.connect(self._on_changed)
+        form.addRow(_("When a value is missing:"), self._when_missing)
+
+    def set_list_columns(self, columns) -> None:
+        """Offer *columns* of the list open in the window as placeholders.
+        Names with braces cannot be written as a placeholder and are left out."""
+        menu = self._insert_column.menu()
+        menu.clear()
+        usable = [str(c) for c in columns or () if "{" not in str(c) and "}" not in str(c)]
+        for column in usable:
+            menu.addAction(column, lambda c=column: self._insert_placeholder(c))
+        self._insert_column.setEnabled(bool(usable))
+
+    def _insert_placeholder(self, column: str) -> None:
+        self._question.insertPlainText("{" + column + "}")
+        self._question.setFocus()
+
     def load(self, condition) -> None:
         if not isinstance(condition, LLMQuestionCondition):
             condition = LLMQuestionCondition()
@@ -868,6 +916,7 @@ class _LLMQuestionPanel(QWidget):
         self._min_confidence.setValue(condition.min_confidence or 0.0)
         self._model.setText(condition.model)
         self._on_refusal.setCurrentIndex(max(0, self._on_refusal.findData(condition.on_refusal)))
+        self._when_missing.setCurrentIndex(max(0, self._when_missing.findData(condition.when_missing)))
 
     def get_condition(self) -> LLMQuestionCondition:
         confidence = self._min_confidence.value()
@@ -877,6 +926,130 @@ class _LLMQuestionPanel(QWidget):
             min_confidence=confidence if confidence > 0 else None,
             model=self._model.text(),
             on_refusal=self._on_refusal.currentData() or ON_REFUSAL_NO_MATCH,
+            when_missing=self._when_missing.currentData() or WHEN_MISSING_NO_MATCH,
+        )
+
+
+def _open_list_columns(app_actions) -> list:
+    """Columns of the file list open in the editor's window; [] without one
+    (or for a JSON list)."""
+    try:
+        getter = app_actions.get_open_file_list
+    except AttributeError:
+        return []
+    try:
+        result = getter()
+    except Exception:
+        logger.debug("Could not read the open file list", exc_info=True)
+        return []
+    if not (isinstance(result, tuple) and len(result) == 2):
+        return []
+    columns = getattr(result[0], "columns", None)
+    return [c for c in columns if isinstance(c, str)] if isinstance(columns, (list, tuple)) else []
+
+
+def _forward_list_columns(panels, columns) -> None:
+    for panel in panels:
+        if hasattr(panel, "set_list_columns"):
+            panel.set_list_columns(columns)
+
+
+class _RecordColumnPanel(QWidget):
+    """Form for RecordColumnCondition. one_of takes its values one per line."""
+    condition_type = "record_column"
+
+    _OPERATORS = [
+        ("equals", _("equals")),
+        ("not_equals", _("does not equal")),
+        ("one_of", _("is one of")),
+        ("contains", _("contains")),
+        ("matches", _("matches regular expression")),
+        ("less", _("less than")),
+        ("less_equal", _("at most")),
+        ("greater", _("greater than")),
+        ("greater_equal", _("at least")),
+        ("empty", _("is empty")),
+        ("not_empty", _("is not empty")),
+    ]
+
+    def __init__(self, on_changed: Callable = None, parent=None):
+        super().__init__(parent)
+        self._on_changed = on_changed or (lambda: None)
+        form = QFormLayout(self)
+        form.setContentsMargins(0, 4, 0, 4)
+        form.setSpacing(4)
+
+        self._column = QComboBox()
+        self._column.setEditable(True)
+        self._column.setToolTip(_("A column of the file list; as written in the list's header."))
+        self._column.currentTextChanged.connect(self._on_changed)
+        form.addRow(_("Column:"), self._column)
+
+        self._operator = QComboBox()
+        for key, label in self._OPERATORS:
+            self._operator.addItem(label, key)
+        self._operator.currentIndexChanged.connect(self._on_operator_changed)
+        form.addRow(_("Operator:"), self._operator)
+
+        self._value = QPlainTextEdit()
+        self._value.setFixedHeight(50)
+        self._value.setToolTip(_("For \"is one of\", one value per line. Numbers may use a dot or a comma."))
+        self._value.textChanged.connect(self._on_changed)
+        form.addRow(_("Value:"), self._value)
+
+        self._case_sensitive = QCheckBox(_("Case-sensitive"))
+        self._case_sensitive.stateChanged.connect(self._on_changed)
+        form.addRow("", self._case_sensitive)
+
+        self._when_missing = QComboBox()
+        self._when_missing.addItem(_("No match"), WHEN_MISSING_NO_MATCH)
+        self._when_missing.addItem(_("Match"), WHEN_MISSING_MATCH)
+        self._when_missing.addItem(_("End without action"), WHEN_MISSING_END)
+        self._when_missing.setToolTip(
+            _("What holds when the file has no row in the list (no list, file not listed, "
+              "a JSON list) or the list has no such column.")
+        )
+        self._when_missing.currentIndexChanged.connect(self._on_changed)
+        form.addRow(_("When missing:"), self._when_missing)
+
+    def set_list_columns(self, columns) -> None:
+        """Offer *columns*, those of the list open in the window; free input
+        stays possible."""
+        text = self._column.currentText()
+        self._column.blockSignals(True)
+        self._column.clear()
+        self._column.addItems([str(c) for c in columns or ()])
+        self._column.setCurrentText(text)
+        self._column.blockSignals(False)
+
+    def _on_operator_changed(self) -> None:
+        self._value.setEnabled(self._operator.currentData() not in RECORD_PRESENCE_OPERATORS)
+        self._on_changed()
+
+    def load(self, condition) -> None:
+        if not isinstance(condition, RecordColumnCondition):
+            condition = RecordColumnCondition()
+        self._column.setCurrentText(condition.column)
+        self._operator.setCurrentIndex(max(0, self._operator.findData(condition.operator)))
+        value = condition.value
+        self._value.setPlainText("\n".join(value) if isinstance(value, list) else str(value))
+        self._case_sensitive.setChecked(condition.case_sensitive)
+        self._when_missing.setCurrentIndex(max(0, self._when_missing.findData(condition.when_missing)))
+        self._value.setEnabled(condition.operator not in RECORD_PRESENCE_OPERATORS)
+
+    def get_condition(self) -> RecordColumnCondition:
+        operator = self._operator.currentData() or "equals"
+        text = self._value.toPlainText()
+        if operator == "one_of":
+            value = [line.strip() for line in text.splitlines() if line.strip()]
+        else:
+            value = text.strip()
+        return RecordColumnCondition(
+            column=self._column.currentText(),
+            operator=operator,
+            value=value,
+            case_sensitive=self._case_sensitive.isChecked(),
+            when_missing=self._when_missing.currentData() or WHEN_MISSING_NO_MATCH,
         )
 
 
@@ -1460,6 +1633,7 @@ class _SubCondRow(QWidget):
             _AlwaysPanel(on_changed=self._on_changed),
             _AudioClassifierRankPanel(on_changed=self._on_changed),
             _VarianceFromOriginalPanel(on_changed=self._on_changed),
+            _RecordColumnPanel(on_changed=self._on_changed),
         ]
         for p in self._panels:
             self._stack.addWidget(p)
@@ -1477,6 +1651,9 @@ class _SubCondRow(QWidget):
         for p in self._panels:
             if hasattr(p, "set_prior_nodes"):
                 p.set_prior_nodes(names)
+
+    def set_list_columns(self, columns) -> None:
+        _forward_list_columns(self._panels, columns)
 
     def load(self, condition) -> None:
         ctype = getattr(condition, "condition_type", "embedding")
@@ -1499,6 +1676,7 @@ class _CompositePanel(QWidget):
         super().__init__(parent)
         self._on_changed = on_changed or (lambda: None)
         self._prior_nodes: list = []
+        self._list_columns: list = []
         # Each entry: (container_widget, _SubCondRow)
         self._row_data: list[tuple[QWidget, _SubCondRow]] = []
 
@@ -1550,6 +1728,7 @@ class _CompositePanel(QWidget):
 
         sub_row = _SubCondRow(on_changed=self._on_changed)
         sub_row.set_prior_nodes(self._prior_nodes)
+        sub_row.set_list_columns(self._list_columns)
         if condition is not None:
             sub_row.load(condition)
 
@@ -1581,6 +1760,11 @@ class _CompositePanel(QWidget):
         self._prior_nodes = names
         for _, sub_row in self._row_data:
             sub_row.set_prior_nodes(names)
+
+    def set_list_columns(self, columns) -> None:
+        self._list_columns = list(columns or ())
+        for _, sub_row in self._row_data:
+            sub_row.set_list_columns(self._list_columns)
 
     def load(self, condition) -> None:
         while self._row_data:
@@ -1696,6 +1880,7 @@ class _GroupPanel(QWidget):
             _AlwaysPanel(on_changed=changed_cb),
             _AudioClassifierRankPanel(on_changed=changed_cb),
             _VarianceFromOriginalPanel(on_changed=changed_cb),
+            _RecordColumnPanel(on_changed=changed_cb),
         ]
         self._child_stack = QStackedWidget()
         for p in self._child_panels:
@@ -1712,6 +1897,9 @@ class _GroupPanel(QWidget):
         for p in self._child_panels:
             if hasattr(p, "set_prior_nodes"):
                 p.set_prior_nodes(names)
+
+    def set_list_columns(self, columns) -> None:
+        _forward_list_columns(self._child_panels, columns)
 
     # --- child list helpers -------------------------------------------------
 
@@ -2390,6 +2578,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         self._always_panel              = _AlwaysPanel(on_changed=changed_cb)
         self._audio_classifier_rank_panel = _AudioClassifierRankPanel(on_changed=changed_cb)
         self._variance_from_original_panel = _VarianceFromOriginalPanel(on_changed=changed_cb)
+        self._record_column_panel       = _RecordColumnPanel(on_changed=changed_cb)
 
         self._cond_panels = [
             self._embedding_panel, self._classifier_rank_panel,
@@ -2405,7 +2594,10 @@ class ClassifierPipelineEditorDialog(SmartDialog):
             self._always_panel,
             self._audio_classifier_rank_panel,
             self._variance_from_original_panel,
+            self._record_column_panel,
         ]
+
+        _forward_list_columns(self._cond_panels, _open_list_columns(self._app_actions))
 
         self._condition_stack = _AdaptiveStack()
         for p in self._cond_panels:

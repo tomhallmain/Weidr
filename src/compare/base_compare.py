@@ -20,7 +20,18 @@ logger = get_logger("base_compare")
 def gather_files(base_dir=".", exts=config.image_types, recursive=True, include_videos=False, include_gifs=False, include_pdfs=False, include_epubs=False):
     files = []
     recursive_str = "**/" if recursive else ""
-    exts = exts[:]
+    exts = gather_extensions(exts, include_videos=include_videos, include_gifs=include_gifs,
+                             include_pdfs=include_pdfs, include_epubs=include_epubs)
+    for ext in exts:
+        pattern = os.path.join(base_dir, recursive_str + "*" + ext)
+        files.extend(glob(pattern, recursive=recursive))
+    return files
+
+
+def gather_extensions(exts=None, include_videos=False, include_gifs=False, include_pdfs=False, include_epubs=False):
+    """The extensions gather_files() collects with the same arguments; *exts*
+    defaults to config.image_types."""
+    exts = list(config.image_types if exts is None else exts)
     
     # Add video types if enabled (excluding GIFs)
     if include_videos:
@@ -46,11 +57,7 @@ def gather_files(base_dir=".", exts=config.image_types, recursive=True, include_
         exts.append('.epub')
     elif not include_epubs and '.epub' in exts:
         exts.remove('.epub')
-    
-    for ext in exts:
-        pattern = os.path.join(base_dir, recursive_str + "*" + ext)
-        files.extend(glob(pattern, recursive=recursive))
-    return files
+    return exts
 
 
 class CompareCancelled(Exception):

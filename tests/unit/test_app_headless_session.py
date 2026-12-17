@@ -285,7 +285,8 @@ def test_hide_rule_during_next_file_stops_on_the_file_after_it(tmp_path):
     a, b, c, d = session._file_browser.get_files()
     session.go_to_index(1)
 
-    def prevalidate(media_path, get_base_dir, callbacks, force=False):
+    def prevalidate(media_path, get_base_dir, callbacks, force=False, get_list_path_func=None,
+                    get_record_func=None):
         if media_path == b:
             callbacks.hide_callback(media_path)
             return ClassifierActionType.HIDE
@@ -451,3 +452,53 @@ def test_persisted_generation_type_falls_back_to_control_net():
     assert app_headless._persisted_image_generation_type() == ImageGenerationType.CONTROL_NET
     app_info_cache.set_meta("image_generation_mode", "not a mode")
     assert app_headless._persisted_image_generation_type() == ImageGenerationType.CONTROL_NET
+
+
+# -- File list of the headless browser -------------------------------------------
+
+def _open_csv_list(session, tmp_path):
+    from files.file_list_source import build_file_list
+    from utils.config import config
+
+    list_path = tmp_path / "list.csv"
+    a, b = str(tmp_path / "a.png"), str(tmp_path / "b.png")
+    list_path.write_text(f"file,label\n{b},dog\n{a},cat\n", encoding="utf-8")
+    file_list = build_file_list(str(list_path), config.file_types, path_column="file")
+    session._file_browser.enable_file_list(file_list)
+    return str(list_path), a, b
+
+
+def test_list_lookups_without_a_list(tmp_path):
+    session = _session(tmp_path)
+    assert session._actions.get_open_list_path() is None
+    assert session._actions.get_open_list_record(str(tmp_path / "a.png")) is None
+    assert session._actions.get_open_file_list() == (None, [])
+    assert session._open_list_snapshot() is None
+
+
+def test_list_lookups_read_the_browsed_list(tmp_path):
+    session = _session(tmp_path)
+    list_path, a, b = _open_csv_list(session, tmp_path)
+    assert session._actions.get_open_list_path() == list_path
+    assert session._actions.get_open_list_record(a)["label"] == "cat"
+    snapshot = session._open_list_snapshot()
+    assert list(snapshot.paths) == [b, a]
+    assert snapshot.record_for(b)["label"] == "dog"
+
+
+def test_run_pipeline_passes_the_list_through(tmp_path, monkeypatch):
+    from compare import pipeline_profile_run
+
+    seen = {}
+
+    def fake_start(pipeline_name, profile_name, **kwargs):
+        seen.update(kwargs, pipeline_name=pipeline_name, profile_name=profile_name)
+        return {"status": "started"}
+
+    monkeypatch.setattr(pipeline_profile_run.pipeline_runs, "start", fake_start)
+    session = _session(tmp_path)
+    session.run_pipeline("Sorter", list_path="/l.csv", filter_column="label", filter_value="cat")
+    assert (seen["list_path"], seen["filter_column"], seen["filter_value"]) == ("/l.csv", "label", "cat")
+    assert seen["use_open_list"] is False
+    assert seen["open_list"] == session._open_list_snapshot
+    assert seen["follow_moves"] == session._follow_file_list_moves

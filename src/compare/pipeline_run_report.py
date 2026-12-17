@@ -47,6 +47,18 @@ class PipelineRunStats:
     resumed_from: Optional[str] = None
     # Files a resumed run passed over because an earlier run processed them.
     files_skipped: int = 0
+    # A run over a file list: the list and how it was read (kind, list_path,
+    # path_column, filter_column, filter_value, file_count, fingerprint);
+    # None for a run over directories.
+    source: Optional[dict] = None
+    # Listed files missing at the start or when their turn came, and listed
+    # files of a type the run does not evaluate.
+    files_missing: int = 0
+    files_excluded: int = 0
+    # A profile run's file lists (their counts are in files_by_directory)
+    # and [list path, reason] for each that could not be read.
+    file_lists: list[str] = field(default_factory=list)
+    file_lists_unreadable: list = field(default_factory=list)
 
 
 class PipelineRunReport:
@@ -72,6 +84,7 @@ class PipelineRunReport:
         # path -> that file's LLM answers until its decision record takes them.
         self._llm_answers: dict[str, list[dict]] = {}
         self._lock = Lock()
+        self._noted_once: set = set()
         # A batch run's post-mortem ledger (compare.pipeline_post_mortem),
         # which the runner reports to through this report; None elsewhere.
         self.ledger = None
@@ -110,13 +123,23 @@ class PipelineRunReport:
             self.ledger.message_added(index, image_path)
         return index
 
+    def note_once(self, key) -> bool:
+        """True the first time *key* is passed for this report, so a
+        recurring problem is reported once per run."""
+        with self._lock:
+            if key in self._noted_once:
+                return False
+            self._noted_once.add(key)
+            return True
+
     def note_llm_answer(self, node: str, path: str, *, kind: str, model: str = "",
                         cached: bool = False, reply: str = "", attempts: int = 1,
-                        attempt_kinds: tuple = ()) -> None:
+                        attempt_kinds: tuple = (), question: str = "") -> None:
         """Count one LLM question answer; *kind* is one of LLM_ANSWER_KINDS,
         the final one when the question was asked again (*attempts* > 1,
         *attempt_kinds* the kind of each reply). *model* is the one that
-        gave the final reply."""
+        gave the final reply. *question* is the question as asked, given
+        when it differs from the node's (placeholders filled in)."""
         with self._lock:
             counts = self._llm_counts.setdefault((node, model), {})
             counts[kind] = counts.get(kind, 0) + 1
@@ -136,6 +159,8 @@ class PipelineRunReport:
             }
             if attempt_kinds and len(attempt_kinds) > 1:
                 entry["attempt_kinds"] = list(attempt_kinds)
+            if question:
+                entry["question"] = question
             self._llm_answers.setdefault(path, []).append(entry)
 
     def take_llm_answers(self, path: str) -> list[dict]:
@@ -251,7 +276,15 @@ class PipelineRunReport:
             )
             lines.append(_("Categories: {0}").format(cats))
 
-        if stats.directories:
+        source = stats.source or {}
+        if source.get("kind") == "file_list":
+            lines.append(_("File list: {0}").format(source.get("list_path")))
+            if source.get("filter_column"):
+                lines.append(_("  Rows where {0} = {1}").format(
+                    source.get("filter_column"), source.get("filter_value") or ""))
+            lines.append(_("  {0} listed file(s), {1} missing, {2} of a type the run does not evaluate").format(
+                source.get("file_count", 0), stats.files_missing, stats.files_excluded))
+        elif stats.directories:
             lines.append(_("Directories scanned:"))
             for directory in stats.directories:
                 count = stats.files_by_directory.get(directory, 0)
@@ -262,6 +295,19 @@ class PipelineRunReport:
                         _("file(s)"),
                     )
                 )
+
+        if stats.file_lists:
+            lines.append(_("File lists scanned:"))
+            for list_path in stats.file_lists:
+                lines.append(_("  {0}  ({1} {2})").format(
+                    list_path, stats.files_by_directory.get(list_path, 0), _("file(s)")))
+            if stats.files_missing or stats.files_excluded:
+                lines.append(_("  Listed files missing: {0}, of a type the run does not evaluate: {1}").format(
+                    stats.files_missing, stats.files_excluded))
+        if stats.file_lists_unreadable:
+            lines.append(_("File lists skipped (could not be read):"))
+            for list_path, reason in stats.file_lists_unreadable:
+                lines.append(_("  {0}: {1}").format(list_path, reason))
 
         lines.append("")
         lines.append(

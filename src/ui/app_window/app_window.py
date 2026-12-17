@@ -644,6 +644,12 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             "stop_progress_bar": self.search_ctrl._sidebar.stop_progress_bar,
             # Navigation / display
             "refresh": ts(self.refresh),
+            # A pipeline run over a file list: the list open here, and
+            # following the files the run moved.
+            "get_open_file_list": self.open_file_list_and_order,
+            "get_open_list_path": self.open_list_path,
+            "get_open_list_record": self.open_list_record,
+            "follow_file_list_moves": ts(self.follow_file_list_moves),
             "refocus": ts(self.refocus),
             "set_mode": ts(self.set_mode),
             "is_fullscreen": lambda: self.fullscreen,
@@ -1065,6 +1071,37 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             file_list, list_sort if list_sort is not None else ListSort())
         self._sync_browsing_target_display()
         self._show_browser_files()
+
+    def open_file_list_and_order(self) -> tuple:
+        """(the FileList open in this window, its files in browsing order),
+        or (None, []) when no list is open."""
+        file_list = self.file_browser.file_list
+        if file_list is None:
+            return None, []
+        return file_list, list(self.file_browser.get_files())
+
+    def open_list_path(self) -> Optional[str]:
+        """Path of the FileList open in this window, or None."""
+        file_list = self.file_browser.file_list
+        return file_list.list_path if file_list is not None else None
+
+    def open_list_record(self, path: str) -> Optional[dict]:
+        """The row of *path* in the FileList open in this window, or None.
+        Reads only dicts, so it is safe from the prevalidation worker."""
+        file_list = self.file_browser.file_list
+        return file_list.record_for(path) if file_list is not None else None
+
+    def follow_file_list_moves(self, list_path: str, moves) -> None:
+        """After a pipeline run over the list open here, keep the files the
+        run moved in the list, at their place and with their record."""
+        from utils.path_utils import canonical_path
+
+        file_list = self.file_browser.file_list
+        if (file_list is None or not moves
+                or canonical_path(file_list.list_path) != canonical_path(list_path)):
+            return
+        with FileBrowser.noting_moves(moves):
+            self.refresh(removed_files=[old for old, _new in moves])
 
     def close_file_list(self) -> None:
         """Leave a list opened by open_file_list(), back at the file that

@@ -1,8 +1,8 @@
 """
-DirectoryProfileWindow -- create and edit directory profiles (PySide6).
+DirectoryProfileWindow -- create and edit profiles (PySide6).
 
-UI for grouping directories into named profiles.  Non-UI logic lives in
-``files.directory_profile.DirectoryProfile``.
+UI for grouping directories and file lists into named profiles.  Non-UI
+logic lives in ``files.directory_profile.DirectoryProfile``.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QCheckBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+    QCheckBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QPushButton, QVBoxLayout, QWidget,
 )
 
@@ -35,8 +35,9 @@ class DirectoryProfileWindow(SmartDialog):
 
     Fields:
       - Profile name (QLineEdit)
-      - Directories list (QListWidget) with Add / Edit / Remove /
-        Add subdirs / Clear all buttons
+      - Members list (QListWidget): the directories, then the file lists,
+        with Add / Add File List / Edit / Remove / Add subdirs / Clear all
+        buttons
       - Done button
     """
 
@@ -58,6 +59,7 @@ class DirectoryProfileWindow(SmartDialog):
             self._profile = DirectoryProfile(
                 name=self._generate_profile_copy_name(copy_from_profile.name),
                 directories=list(copy_from_profile.directories),
+                file_lists=list(copy_from_profile.file_lists),
             )
         else:
             self._profile = profile if profile is not None else DirectoryProfile()
@@ -125,7 +127,7 @@ class DirectoryProfileWindow(SmartDialog):
         root.addLayout(name_row)
 
         # -- Directories --------------------------------------------------
-        dir_lbl = QLabel(_("Directories"))
+        dir_lbl = QLabel(_("Directories and File Lists"))
         dir_lbl.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
         root.addWidget(dir_lbl)
 
@@ -144,8 +146,15 @@ class DirectoryProfileWindow(SmartDialog):
         btn_col.setSpacing(4)
 
         add_btn = QPushButton(_("Add"))
+        add_btn.setToolTip(_("Add a directory"))
         add_btn.clicked.connect(self._add_directory)
         btn_col.addWidget(add_btn)
+
+        add_list_btn = QPushButton(_("Add File List…"))
+        add_list_btn.setToolTip(
+            _("Add a list file; rules of this profile then also apply while browsing that list"))
+        add_list_btn.clicked.connect(self._add_file_list)
+        btn_col.addWidget(add_list_btn)
 
         edit_btn = QPushButton(_("Edit"))
         edit_btn.clicked.connect(self._edit_directory)
@@ -208,9 +217,54 @@ class DirectoryProfileWindow(SmartDialog):
     # Directory list helpers
     # ------------------------------------------------------------------
     def _refresh_directory_list(self) -> None:
+        """Rows: the directories, then the file lists, marked as such."""
         self._dir_list.clear()
         for d in self._profile.directories:
             self._dir_list.addItem(d)
+        for list_path in self._profile.file_lists:
+            self._dir_list.addItem(_("File list: {0}").format(list_path))
+
+    def _file_list_index(self, row: int) -> int:
+        """Index in file_lists of member row *row*, or -1 for a directory row."""
+        index = row - len(self._profile.directories)
+        return index if 0 <= index < len(self._profile.file_lists) else -1
+
+    def _browse_file_list(self, title: str, initial_path: Optional[str] = None) -> Optional[str]:
+        if initial_path is None and self._profile.file_lists:
+            initial_path = self._profile.file_lists[-1]
+        initial_dir = os.path.dirname(initial_path) if initial_path else "."
+        path, _filter = QFileDialog.getOpenFileName(
+            self, title, initial_dir if os.path.isdir(initial_dir) else ".",
+            _("File lists (*.csv *.tsv *.json *.txt);;All files (*)"))
+        return path.strip() if path and path.strip() else None
+
+    def _add_file_list(self) -> None:
+        list_path = self._browse_file_list(_("Add File List"))
+        if not list_path:
+            return
+        if not os.path.isfile(list_path):
+            logger.error(_("Invalid file list: {0}").format(list_path))
+            return
+        if self._profile.index_of_file_list(list_path) >= 0:
+            logger.warning(_("File list {0} is already in the profile").format(list_path))
+            return
+        self._profile.file_lists.append(list_path)
+        self._refresh_directory_list()
+
+    def _edit_file_list(self, index: int, row: int) -> None:
+        new_path = self._browse_file_list(_("Edit File List"), self._profile.file_lists[index])
+        if not new_path:
+            return
+        if not os.path.isfile(new_path):
+            logger.error(_("Invalid file list: {0}").format(new_path))
+            return
+        existing = self._profile.index_of_file_list(new_path)
+        if existing >= 0 and existing != index:
+            logger.warning(_("File list {0} is already in the profile").format(new_path))
+            return
+        self._profile.file_lists[index] = new_path
+        self._refresh_directory_list()
+        self._dir_list.setCurrentRow(row)
 
     def _browse_directory(
         self, title: str = _("Select directory"), initial_dir: Optional[str] = None
@@ -242,6 +296,10 @@ class DirectoryProfileWindow(SmartDialog):
             logger.warning(_("No directory selected for editing"))
             return
         idx = self._dir_list.currentRow()
+        list_index = self._file_list_index(idx)
+        if list_index >= 0:
+            self._edit_file_list(list_index, idx)
+            return
         if idx >= len(self._profile.directories):
             return
 
@@ -262,31 +320,36 @@ class DirectoryProfileWindow(SmartDialog):
 
     def _remove_directory(self) -> None:
         rows = {self._dir_list.row(item) for item in self._dir_list.selectedItems()}
+        n_dirs = len(self._profile.directories)
+        n_rows = n_dirs + len(self._profile.file_lists)
         if not rows:
             cur = self._dir_list.currentRow()
-            if cur < 0 or cur >= len(self._profile.directories):
+            if cur < 0 or cur >= n_rows:
                 return
             rows = {cur}
-        n_dirs = len(self._profile.directories)
-        valid_rows = {r for r in rows if 0 <= r < n_dirs}
+        valid_rows = {r for r in rows if 0 <= r < n_rows}
         if not valid_rows:
             return
         if len(valid_rows) > 1:
             ok = self._app_actions.alert(
                 _("Remove Directories"),
-                _("Remove {0} selected directories from this profile?").format(len(valid_rows)),
+                _("Remove {0} selected entries from this profile?").format(len(valid_rows)),
                 kind="askokcancel",
             )
             if not ok:
                 return
         for idx in sorted(valid_rows, reverse=True):
-            del self._profile.directories[idx]
+            if idx >= n_dirs:
+                del self._profile.file_lists[idx - n_dirs]
+            else:
+                del self._profile.directories[idx]
         self._refresh_directory_list()
 
     def _clear_all_directories(self) -> None:
         self._profile.directories.clear()
+        self._profile.file_lists.clear()
         self._refresh_directory_list()
-        logger.info(_("Cleared all directories from the profile"))
+        logger.info(_("Cleared all directories and file lists from the profile"))
 
     def _add_subdirectories(self) -> None:
         parent_dir = self._browse_directory(_("Select directory to add subdirectories from"))
@@ -536,7 +599,8 @@ class DirectoryProfileWindow(SmartDialog):
             # rename, so the name must not be changed on the object first.
             DirectoryProfile.update_profile(
                 self._original_name,
-                DirectoryProfile(name=name, directories=list(self._profile.directories)),
+                DirectoryProfile(name=name, directories=list(self._profile.directories),
+                                 file_lists=list(self._profile.file_lists)),
             )
 
         self.close()

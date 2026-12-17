@@ -15,7 +15,7 @@ from __future__ import annotations
 import dataclasses
 import os
 import re
-from typing import Optional
+from typing import Callable, Optional
 
 from compare.action_callbacks import ActionCallbacks
 from compare.debounced_generate_queue import DebouncedGenerateQueue
@@ -44,6 +44,7 @@ from compare.classifier_pipeline import (
     PromptCondition,
     PrototypeCondition,
     BaseStemMatchCondition,
+    RecordColumnCondition,
     UnknownSuffixCondition,
     RelatedImageCondition,
     VarianceFromOriginalCondition,
@@ -246,6 +247,7 @@ def run_pipeline_with_context(
     processed_stems: Optional[set] = None,
     dry_run: bool = False,
     assume_seed: bool = False,
+    record_lookup: Optional[Callable[[str], Optional[dict]]] = None,
 ) -> PipelineFileResult:
     """
     Walk the pipeline nodes and return the ClassifierActionType to fire (None
@@ -314,6 +316,12 @@ def run_pipeline_with_context(
         marked done. With none, see _generate_missing_preferred. The seed-category guard then
         covers the whole group, and GENERATE for the preferred suffix is
         skipped as well.
+
+    record_lookup
+        Path -> row of the file list being run or browsed. Column conditions
+        and LLM question placeholders read the row of *image_path*, the
+        reached file, even when another file is evaluated in its place.
+        Without it they find no row.
     """
     ledger = _ledger_of(report)
     if not pipeline.is_active or not pipeline.nodes:
@@ -342,6 +350,7 @@ def run_pipeline_with_context(
         return PipelineFileResult()
 
     context = build_pipeline_context(pipeline, image_path, base_stem, assume_seed=assume_seed)
+    context = dataclasses.replace(context, record=_lookup_record(record_lookup, image_path))
     evaluated_path = context.evaluated_path
     if config.debug:
         logger.debug(
@@ -589,6 +598,17 @@ def run_pipeline_with_context(
     return _finish(
         pipeline.default_action if pipeline.default_action is not None else last_etc_action
     )
+
+
+def _lookup_record(record_lookup, path: str) -> Optional[dict]:
+    if record_lookup is None:
+        return None
+    try:
+        record = record_lookup(path)
+    except Exception:
+        logger.exception("Record lookup failed for %s", path)
+        return None
+    return record if isinstance(record, dict) else None
 
 
 def _ledger_of(report: Optional[PipelineRunReport]):
@@ -1069,7 +1089,10 @@ def _evaluate_untraced(
         return _eval_media_type(condition, image_path)
 
     if isinstance(condition, LLMQuestionCondition):
-        return _eval_llm_question_media(condition, image_path, node_name, report)
+        return _eval_llm_question_media(condition, image_path, node_name, report, context)
+
+    if isinstance(condition, RecordColumnCondition):
+        return _eval_record_column(condition, image_path, node_name, report, context)
 
     if isinstance(condition, LookaheadCondition):
         return _eval_lookahead(condition, image_path)
@@ -1359,6 +1382,12 @@ class LLMQuestionUnanswered(Exception):
     the node's on-no-match branch for every file while the server is down."""
 
 
+class RecordValueMissing(LLMQuestionUnanswered):
+    """A column condition or LLM question placeholder found no value, and
+    its when_missing is "end": the file's evaluation ends without an
+    action, the same way as for an unanswered question."""
+
+
 _unanswered_warned: set = set()
 
 
@@ -1368,10 +1397,16 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
     """End a file's evaluation on an unanswered LLM question, without an
     action. Warns once per pipeline per session; each file goes to the run
     report, and with record_node_verdicts gets a decision record marked
-    ``unanswered``, with the nodes evaluated so far."""
-    detail = _("Node {0}: the LLM got no answer ({1}); file left without an action.").format(
-        node_name, error)
-    if pipeline.name not in _unanswered_warned:
+    ``unanswered``, with the nodes evaluated so far. A missing list value
+    (RecordValueMissing) is marked ``record_missing`` and not logged: the
+    batch warns about absent columns when a list section starts."""
+    missing = isinstance(error, RecordValueMissing)
+    if missing:
+        detail = _("Node {0}: {1}; file left without an action.").format(node_name, error)
+    else:
+        detail = _("Node {0}: the LLM got no answer ({1}); file left without an action.").format(
+            node_name, error)
+    if not missing and pipeline.name not in _unanswered_warned:
         _unanswered_warned.add(pipeline.name)
         logger.warning(_("Pipeline {0}: {1}").format(pipeline.name, detail))
     if report is not None:
@@ -1383,26 +1418,73 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
                     pipeline.name, path, None, node_results or {}, node_scores or {},
                     context=context, llm_answers=llm_answers,
                 )
-                record["unanswered"] = True
+                record["record_missing" if missing else "unanswered"] = True
                 report.add_decision(record)
             except Exception:
                 logger.exception("Pipeline %r: failed to record decision for %s", pipeline.name, path)
     if ledger is not None:
-        ledger.decision_terminal(node_name, "llm_unanswered")
-    return PipelineFileResult(context=context, unanswered=True)
+        ledger.decision_terminal(node_name, "record_missing" if missing else "llm_unanswered")
+    return PipelineFileResult(context=context, unanswered=True, record_missing=missing)
+
+
+def _when_missing(when_missing: str, detail: str) -> tuple[bool, object]:
+    """The result a record condition's *when_missing* gives; raises
+    RecordValueMissing for "end"."""
+    from compare.classifier_pipeline_conditions import WHEN_MISSING_END, WHEN_MISSING_MATCH
+    if when_missing == WHEN_MISSING_END:
+        raise RecordValueMissing(detail)
+    return when_missing == WHEN_MISSING_MATCH, None
+
+
+def _eval_record_column(
+    condition: RecordColumnCondition, image_path: str, node_name: str,
+    report: Optional[PipelineRunReport], context: Optional[PipelineContext],
+) -> tuple[bool, object]:
+    """The reached file's row decides (S-4/S-5 of the file list design: the
+    row of the file in the list, also when another file is evaluated)."""
+    from compare.record_values import MISSING, NOT_A_NUMBER, evaluate_record_column, note_record_use
+
+    note_record_use()
+    record = context.record if context is not None else None
+    matched, score, problem = evaluate_record_column(condition, record)
+    if problem == MISSING:
+        if record is None:
+            detail = _("no list row for the file")
+        else:
+            detail = _("the list has no column {0}").format(condition.column)
+        return _when_missing(condition.when_missing, detail)
+    if problem == NOT_A_NUMBER and report is not None and report.note_once(("not_a_number", node_name)):
+        report.add("WARNING", node_name, image_path,
+                   _("Node {0}: column {1} holds {2!r}, which is not a number; the condition does not match "
+                     "(reported once per run).").format(node_name, condition.column, score))
+    return bool(matched), score
 
 
 def _eval_llm_question_media(
     condition: LLMQuestionCondition, image_path: str, node_name: str,
     report: Optional[PipelineRunReport] = None,
+    context: Optional[PipelineContext] = None,
 ) -> tuple[bool, object]:
     """Ask the question once about the whole file; dynamic media go as a
     video or sampled frames in one request, so the node's frame sampling does
     not apply. Raises LLMQuestionUnanswered when the question went
     unanswered, or was refused with on_refusal "end". An unclear reply is an
-    answer and does not match."""
+    answer and does not match.
+
+    Placeholders take the reached file's row; when one has no value the
+    question is not asked and when_missing holds."""
+    question = condition.question
+    if condition.placeholders():
+        from compare.classifier_pipeline_conditions import fill_question
+        from compare.record_values import note_record_use
+
+        note_record_use()
+        record = context.record if context is not None else None
+        question = fill_question(condition.question, (record or {}).get) if record is not None else None
+        if question is None:
+            return _when_missing(condition.when_missing, _("no list value for the question's placeholders"))
     errors: list[str] = []
-    result = _eval_llm_question(condition, image_path, node_name, errors, report)
+    result = _eval_llm_question(condition, image_path, node_name, errors, report, question=question)
     if errors:
         raise LLMQuestionUnanswered(errors[-1])
     return result
@@ -1410,16 +1492,18 @@ def _eval_llm_question_media(
 
 def _eval_llm_question(
     condition: LLMQuestionCondition, image_path: str, node_name: str, errors: list,
-    report: Optional[PipelineRunReport] = None,
+    report: Optional[PipelineRunReport] = None, *, question: Optional[str] = None,
 ) -> tuple[bool, object]:
     """Score is the answer's confidence where the server reports one. A
     refusal does what the condition's on_refusal says; ending the file's
     evaluation goes through *errors*, like an unanswered question. The answer
-    is noted in *report*."""
+    is noted in *report*. *question* is the text to ask, the condition's
+    when not given."""
     from compare.classifier_pipeline_conditions import ON_REFUSAL_END, ON_REFUSAL_MATCH
     from compare.llm_question import ask_about_media
     from extensions.llm import clean_response
-    outcome = ask_about_media(image_path, condition.question, model=condition.model)
+    asked = question if question is not None else condition.question
+    outcome = ask_about_media(image_path, asked, model=condition.model)
     if report is not None:
         report.note_llm_answer(
             node_name, image_path,
@@ -1427,6 +1511,7 @@ def _eval_llm_question(
             model=outcome.model, cached=outcome.cached,
             reply=clean_response(outcome.answer.raw) if outcome.answer is not None else outcome.error,
             attempts=outcome.attempts, attempt_kinds=outcome.attempt_kinds,
+            question=asked if asked != condition.question else "",
         )
     if outcome.answer is None:
         errors.append(outcome.error)
@@ -2065,7 +2150,10 @@ def _dispatch_action(
                 base_message=base_message, action_type=action_kind, is_manual=False,
             )
             try:
-                FileAction.add_file_action(move_fn, image_path, target_directory)
+                new_path = FileAction.add_file_action(move_fn, image_path, target_directory)
+                if (action_type == ClassifierActionType.MOVE and callbacks.moved_callback is not None
+                        and isinstance(new_path, str) and new_path):
+                    callbacks.moved_callback(image_path, new_path)
             except Exception as e:
                 logger.error(
                     "Pipeline %r: file action failed for %s -> %s: %s",

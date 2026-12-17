@@ -32,6 +32,10 @@ Profile *edited* (directories changed):
     after have an unchanged gating relationship and nothing cached under
     them can have gone stale.
 
+Profile *edited* (file lists changed):
+    Results cached while browsing file lists are dropped
+    (``invalidate_list_context_cache``); they live for the session only.
+
 Profile *removed*:
     Prevalidations and pipelines that referenced it keep its name and run
     nowhere until a profile of that name exists again, so only results
@@ -76,7 +80,7 @@ class DirectoryProfilesTab(QWidget):
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(6)
 
-        title = QLabel(_("Directory Profiles"))
+        title = QLabel(_("Profiles"))
         title.setStyleSheet(
             f"color: {AppStyle.FG_COLOR}; font-weight: bold; font-size: 13pt;"
         )
@@ -160,8 +164,12 @@ class DirectoryProfilesTab(QWidget):
         # Snapshot the profile's linked directories *before* the window edits
         # the profile object in-place.
         old_dirs = self._profile_linked_dirs(profile)
+        old_lists = {DirectoryProfile.normalize_list_path(p) for p in profile.file_lists}
 
         def _on_edited(*_args) -> None:
+            if {DirectoryProfile.normalize_list_path(p) for p in profile.file_lists} != old_lists:
+                ClassifierActionsManager.invalidate_list_context_cache(
+                    reason=f"file lists of profile '{profile.name}' edited")
             usage = ClassifierActionsManager.get_profile_usage(profile.name)
             if usage['prevalidations'] or usage['pipelines']:
                 new_dirs = self._profile_linked_dirs(profile)

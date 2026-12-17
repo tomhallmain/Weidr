@@ -459,7 +459,10 @@ class QtWindowMCPSession:
     # ------------------------------------------------------------------
     def run_pipeline(
         self, pipeline_name: str, profile_name: Optional[str] = None,
-        continue_without_teikr: bool = False,
+        continue_without_teikr: bool = False, *,
+        list_path: Optional[str] = None, path_column: Optional[str] = None,
+        filter_column: Optional[str] = None, filter_value: Optional[str] = None,
+        open_list: bool = False,
     ) -> dict:
         from compare.pipeline_profile_run import pipeline_runs
         from ui.image.media_details import MediaDetails
@@ -471,7 +474,18 @@ class QtWindowMCPSession:
             hide_callback=self._actions.hide_media,
             notify_callback=self._actions.title_notify,
             blur_callback=self._actions.request_media_blur,
+            list_path=list_path, path_column=path_column,
+            filter_column=filter_column, filter_value=filter_value,
+            use_open_list=open_list, open_list=self._open_list_snapshot,
+            follow_moves=self._actions.follow_file_list_moves,
         )
+
+    def _open_list_snapshot(self):
+        """The window's open file list as browsed, or None."""
+        from compare.pipeline_file_list_run import FileListSnapshot
+
+        file_list, paths = self._window.open_file_list_and_order()
+        return FileListSnapshot.of(file_list, paths) if file_list is not None else None
 
     def pipeline_status(self) -> dict:
         from compare.pipeline_profile_run import pipeline_runs
@@ -494,6 +508,8 @@ class QtWindowMCPSession:
             hide_callback=self._actions.hide_media,
             notify_callback=self._actions.title_notify,
             blur_callback=self._actions.request_media_blur,
+            open_list=self._open_list_snapshot,
+            follow_moves=self._actions.follow_file_list_moves,
         )
 
     def pipeline_history(self) -> dict:

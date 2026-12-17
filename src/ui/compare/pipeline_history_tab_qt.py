@@ -150,7 +150,7 @@ class PipelineHistoryTab(QWidget):
         status = _("Stopping…") if r.status is RunStatus.RUNNING and r.stop_requested else r.status.label()
         if r.status is RunStatus.RUNNING:
             progress = _("Dir {0}/{1} · {2}/{3} files").format(
-                min(r.directories_done + 1, len(r.directories)), len(r.directories),
+                min(r.directories_done + 1, r.sections_total), r.sections_total,
                 r.current_dir_done, r.current_dir_total)
             ended = format_run_time(r.updated_at)
         else:
@@ -185,6 +185,9 @@ class PipelineHistoryTab(QWidget):
     def _details_text(self, r: PipelineRunRecord) -> str:
         lines = [_("Directories at run time:")]
         lines.extend(f"  {d}" for d in r.directories)
+        if r.list_sources:
+            lines.append(_("File lists at run time:"))
+            lines.extend(f"  {s.list_path}" for s in r.list_sources)
         if r.current_directory and r.status is RunStatus.RUNNING:
             lines.append(_("Current directory: {0}").format(r.current_directory))
         if r.files_skipped:

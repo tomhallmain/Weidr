@@ -382,8 +382,13 @@ def tool_descriptors() -> list:
             "name": "run_pipeline",
             "description": (
                 "Run a classifier pipeline over every file in a directory profile's "
-                "directories, as the Pipelines tab's Run on Profile does. profile_name "
-                "defaults to the profile selected in that tab. Returns once started, with "
+                "directories, then its file lists, as the Pipelines tab's Run on Profile "
+                "does. profile_name defaults to the profile selected in that tab. To run "
+                "over a file list (CSV/TSV/JSON) instead, give list_path (optionally "
+                "path_column, filter_column and filter_value; files run in list order), or "
+                "open_list=true for the list the session is browsing, in its browsing order; "
+                "either excludes profile_name. A list run's column conditions read each "
+                "file's row. Returns once started, with "
                 "the run_id and warnings that include earlier runs on the same or "
                 "overlapping directories; read the pipeline_status resource for progress "
                 "and the final stats. Refused while any pipeline run (from the app or "
@@ -406,7 +411,10 @@ def tool_descriptors() -> list:
             "name": "resume_pipeline",
             "description": (
                 "Continue an unfinished (cancelled, failed or interrupted) pipeline run "
-                "over the directories it recorded, skipping files it already processed. "
+                "over the directories and file lists it recorded, skipping files it already "
+                "processed. A run over a file list continues over the list read again (the "
+                "session's open list when it is that list) and is refused when the list "
+                "changed by more than the files the run already processed. "
                 "run_id defaults to the newest resumable run (see the pipeline_history "
                 "resource). Refused if the pipeline was edited since that run. "
                 "continue_without_teikr works as for run_pipeline."
@@ -806,11 +814,21 @@ class MCPServerExtension:
             pipeline_name = arguments.get("pipeline_name")
             if not pipeline_name:
                 raise MCPToolError("run_pipeline needs a pipeline_name")
+            # Passed only when given, so a session without list support
+            # still serves profile runs.
+            list_kwargs = {
+                key: str(arguments[key])
+                for key in ("list_path", "path_column", "filter_column", "filter_value")
+                if arguments.get(key)
+            }
+            if arguments.get("open_list"):
+                list_kwargs["open_list"] = True
             try:
                 return session.run_pipeline(
                     str(pipeline_name),
                     profile_name=arguments.get("profile_name") or None,
                     continue_without_teikr=bool(arguments.get("continue_without_teikr", False)),
+                    **list_kwargs,
                 )
             except ValueError as e:
                 raise MCPToolError(str(e))
@@ -1132,10 +1150,16 @@ class MCPServerExtension:
         def run_pipeline(
             pipeline_name: str, profile_name: str | None = None,
             continue_without_teikr: bool = False,
+            list_path: str | None = None, path_column: str | None = None,
+            filter_column: str | None = None, filter_value: str | None = None,
+            open_list: bool = False,
         ) -> dict:
             return self.dispatch("run_pipeline", {
                 "pipeline_name": pipeline_name, "profile_name": profile_name,
                 "continue_without_teikr": continue_without_teikr,
+                "list_path": list_path, "path_column": path_column,
+                "filter_column": filter_column, "filter_value": filter_value,
+                "open_list": open_list,
             })
 
         @server.tool(name="stop_pipeline", description=described["stop_pipeline"])

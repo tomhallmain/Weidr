@@ -136,6 +136,11 @@ class HeadlessMCPSession:
             # raise HeadlessActionUnavailable out of skip_media() mid-next_file.
             "hide_media": self._hide_media,
             "run_image_generation": self._generate_for_callback,
+            # The browser's file list, if it browses one: prevalidation reads
+            # the list context and rows from these.
+            "get_open_list_path": self._open_list_path,
+            "get_open_list_record": self._open_list_record,
+            "get_open_file_list": self._open_file_list_and_order,
         })
         self._compare_manager = CompareManager(
             master=self._compare_master, app_actions=self._actions,
@@ -179,7 +184,10 @@ class HeadlessMCPSession:
     # ------------------------------------------------------------------
     def run_pipeline(
         self, pipeline_name: str, profile_name: Optional[str] = None,
-        continue_without_teikr: bool = False,
+        continue_without_teikr: bool = False, *,
+        list_path: Optional[str] = None, path_column: Optional[str] = None,
+        filter_column: Optional[str] = None, filter_value: Optional[str] = None,
+        open_list: bool = False,
     ) -> dict:
         from compare.pipeline_profile_run import pipeline_runs
 
@@ -190,7 +198,46 @@ class HeadlessMCPSession:
             hide_callback=self._hide_media,
             notify_callback=self._actions.title_notify,
             blur_callback=self._actions.request_media_blur,
+            list_path=list_path, path_column=path_column,
+            filter_column=filter_column, filter_value=filter_value,
+            use_open_list=open_list, open_list=self._open_list_snapshot,
+            follow_moves=self._follow_file_list_moves,
         )
+
+    # ------------------------------------------------------------------
+    # The browser's file list
+    # ------------------------------------------------------------------
+    def _open_file_list_and_order(self) -> tuple:
+        file_list = self._file_browser.file_list
+        if file_list is None:
+            return None, []
+        return file_list, list(self._file_browser.get_files())
+
+    def _open_list_path(self) -> Optional[str]:
+        file_list = self._file_browser.file_list
+        return file_list.list_path if file_list is not None else None
+
+    def _open_list_record(self, path: str) -> Optional[dict]:
+        file_list = self._file_browser.file_list
+        return file_list.record_for(path) if file_list is not None else None
+
+    def _open_list_snapshot(self):
+        from compare.pipeline_file_list_run import FileListSnapshot
+
+        file_list, paths = self._open_file_list_and_order()
+        return FileListSnapshot.of(file_list, paths) if file_list is not None else None
+
+    def _follow_file_list_moves(self, list_path: str, moves) -> None:
+        """The browsed list keeps files a run over it moved, with their
+        rows, as AppWindow.follow_file_list_moves does for a window."""
+        from files.file_browser import FileBrowser
+        from utils.path_utils import canonical_path
+
+        file_list = self._file_browser.file_list
+        if file_list is None or canonical_path(file_list.list_path) != canonical_path(list_path):
+            return
+        with FileBrowser.noting_moves(moves):
+            self._file_browser.refresh(removed_files=[old for old, _new in moves])
 
     def pipeline_status(self) -> dict:
         from compare.pipeline_profile_run import pipeline_runs
@@ -212,6 +259,8 @@ class HeadlessMCPSession:
             hide_callback=self._hide_media,
             notify_callback=self._actions.title_notify,
             blur_callback=self._actions.request_media_blur,
+            open_list=self._open_list_snapshot,
+            follow_moves=self._follow_file_list_moves,
         )
 
     def pipeline_history(self) -> dict:

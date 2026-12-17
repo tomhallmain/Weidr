@@ -119,6 +119,12 @@ NEUTRAL_RETURN_ACTIONS: Dict[str, Any] = {
     # caller in a Qt-free package is the "no groups left" fallback, which
     # ignores the return value.
     "show_next_media": False,
+    # The file list a window browses: none without one. A session that can
+    # browse a list supplies its own.
+    "get_open_list_path": None,
+    "get_open_list_record": None,
+    # A pair, built per call: a tuple value would come back as a list.
+    "get_open_file_list": lambda: (None, []),
 }
 
 # Not presentation: these navigate, mutate, persist, or report real state.
@@ -207,6 +213,8 @@ def _noop_stub(name: str) -> Callable[..., Any]:
 def _neutral_stub(name: str, value: Any) -> Callable[..., Any]:
     def _neutral(*_args, **_kwargs):
         logger.debug("neutral return for %s: %r", name, value)
+        if callable(value):
+            return value()
         return list(value) if isinstance(value, tuple) else value
     return _neutral
 

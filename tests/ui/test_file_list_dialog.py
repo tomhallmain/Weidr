@@ -491,8 +491,9 @@ class TestListModeScope:
         win, media_dir = window_with_dir
         seen = []
 
-        def _fake_prevalidate(media_path, get_base_dir_func, callbacks, force=False, early=False):
-            seen.append(get_base_dir_func())
+        def _fake_prevalidate(media_path, get_base_dir_func, callbacks, force=False, early=False,
+                              get_list_path_func=None, get_record_func=None):
+            seen.append((get_base_dir_func(), get_list_path_func and get_list_path_func()))
             return None
 
         monkeypatch.setattr(ClassifierActionsManager, "prevalidate_media",
@@ -502,13 +503,13 @@ class TestListModeScope:
         win.open_file_list(build_file_list(listed["csv"], config.file_types))
         seen.clear()
         win.compare_manager.skip_media(listed["y"])
-        assert seen == [None]
+        assert seen == [(None, listed["csv"])]
         assert win.get_base_dir() == media_dir
 
         win.close_file_list()
         seen.clear()
         win.compare_manager.skip_media(os.path.join(media_dir, "img01.png"))
-        assert seen == [media_dir]
+        assert seen == [(media_dir, None)]
 
     def test_title_and_entry_name_the_list_then_the_directory_again(
         self, window_with_dir, listed, qtbot

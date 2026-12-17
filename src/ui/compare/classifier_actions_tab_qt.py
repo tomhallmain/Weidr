@@ -61,15 +61,23 @@ class ClassifierActionsTab(QWidget):
         callbacks: ActionCallbacks,
         profile_name_or_path: Optional[str] = None,
         on_complete: Optional[Callable[[dict], None]] = None,
+        file_list_paths: Optional[list[str]] = None,
     ) -> None:
-        """Run a classifier action across *directory_paths*."""
+        """Run a classifier action across *directory_paths*, then the files of
+        the list files *file_list_paths* (a profile's lists), each file with
+        its own folder as base directory. A list that can't be read is
+        skipped with a warning."""
         media_paths = None
         prototype_only = classifier_action.use_prototype and not classifier_action.has_non_prototype_validation()
-        if not prototype_only:
+        if not prototype_only or file_list_paths:
             # ClassifierAction does no directory walking itself — only this layer
             # knows each directory's cached sort preference (app_info_cache), so
             # gathering happens here before handing the resolved list down.
+            # Listed files need the per-file sweep, which handles prototype-only
+            # rules as well.
             media_paths = ClassifierActionsManager.gather_sorted_media_paths(directory_paths)
+            if file_list_paths:
+                media_paths = media_paths + ClassifierActionsTab._listed_media_paths(file_list_paths)
         classifier_action.run(
             directory_paths,
             callbacks,
@@ -78,6 +86,25 @@ class ClassifierActionsTab(QWidget):
             media_paths=media_paths,
             on_complete=on_complete,
         )
+
+    @staticmethod
+    def _listed_media_paths(file_list_paths: list[str]) -> list[tuple]:
+        """(media_path, base_directory) pairs of the files of *file_list_paths*,
+        in list order, each file once."""
+        from compare.pipeline_file_list_run import profile_list_snapshots
+
+        snapshots, unreadable = profile_list_snapshots(file_list_paths)
+        for list_path, reason in unreadable:
+            logger.warning(_("File list {0} could not be read and is skipped: {1}").format(list_path, reason))
+        pairs: list[tuple] = []
+        seen = set()
+        for snapshot in snapshots:
+            for path in snapshot.paths:
+                key = os.path.normcase(os.path.normpath(path))
+                if key not in seen:
+                    seen.add(key)
+                    pairs.append((path, os.path.dirname(path)))
+        return pairs
 
     @staticmethod
     def _is_modify_window_valid() -> bool:
@@ -354,6 +381,13 @@ class ClassifierActionsTab(QWidget):
             return "\n".join(f"{p} - {c} " + _("directories") for p, c in sorted(parent_counts.items()))
         return "\n".join(f"  - {d}" for d in directories)
 
+    @staticmethod
+    def _format_file_lists_message(profile) -> str:
+        if not profile.file_lists:
+            return ""
+        return "\n\n" + _("File lists (after the directories):") + "\n" + "\n".join(
+            f"  - {p}" for p in profile.file_lists)
+
     def _run_single(self, classifier_action: ClassifierAction) -> None:
         if classifier_action.is_running:
             self._confirm_cancel(classifier_action)
@@ -373,6 +407,7 @@ class ClassifierActionsTab(QWidget):
             classifier_action.name
         )
         full = f"{msg}\n\n{self._format_directory_message(profile.directories)}"
+        full += self._format_file_lists_message(profile)
 
         if not qt_alert(self, _("Run Classifier Action"), full, kind="askokcancel"):
             return
@@ -383,6 +418,7 @@ class ClassifierActionsTab(QWidget):
             self._app_actions.prevalidation_callbacks_with_mark,
             profile.name,
             on_complete=self._notify_classifier_action_complete,
+            file_list_paths=list(profile.file_lists),
         )
         self._rebuild_rows()
 
@@ -438,6 +474,7 @@ class ClassifierActionsTab(QWidget):
             return
         directories = list(profile.directories)
         msg = _("Run pipeline '{0}' on profile '{1}'?").format(pipeline.name, profile.name)
+        msg += ClassifierPipelinesTab.profile_lists_note(profile)
         notes, plan = ClassifierPipelinesTab.history_notes(pipeline.name, directories)
         if notes:
             msg += "\n\n" + "\n".join(notes)
@@ -448,7 +485,8 @@ class ClassifierActionsTab(QWidget):
             ClassifierPipelinesTab.resume_run(self, self._app_actions, plan.resumable.run_id)
             return
         ClassifierPipelinesTab.start_batch_run(
-            self, self._app_actions, pipeline, directories, profile.name
+            self, self._app_actions, pipeline, directories, profile.name,
+            **ClassifierPipelinesTab.follow_open_list(self._app_actions, profile.file_lists),
         )
 
     def _run_all(self) -> None:
@@ -469,7 +507,7 @@ class ClassifierActionsTab(QWidget):
         full = (
             f"{msg}\n\n{_('Active actions:')}\n{action_list}"
             f"\n\n{_('Directories:')}\n{dir_list}"
-        )
+        ) + self._format_file_lists_message(profile)
 
         if not qt_alert(self, _("Run All Classifier Actions"), full, kind="askokcancel"):
             return
@@ -481,5 +519,6 @@ class ClassifierActionsTab(QWidget):
             ClassifierActionsTab.run_classifier_action(
                 ca, profile.directories, callbacks, profile.name,
                 on_complete=self._notify_classifier_action_complete,
+                file_list_paths=list(profile.file_lists),
             )
         self._rebuild_rows()

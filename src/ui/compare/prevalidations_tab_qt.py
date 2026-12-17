@@ -147,7 +147,7 @@ class PrevalidationModifyWindow(ClassifierActionModifyWindow):
         # -- Profile dropdown ---------------------------------------------
         row += 1
         grid.addWidget(
-            self._lbl(_("Directory Profile")), row, 0, Qt.AlignLeft
+            self._lbl(_("Profile")), row, 0, Qt.AlignLeft
         )
         self._profile_combo = QComboBox()
         profile_options = [""]
@@ -224,6 +224,7 @@ class PrevalidationsTab(QWidget):
     @staticmethod
     def clear_prevalidated_cache() -> None:
         ClassifierActionsManager.prevalidated_cache.clear()
+        ClassifierActionsManager.list_prevalidated_cache.clear()
         ClassifierActionsManager.directories_to_exclude.clear()
 
     @staticmethod

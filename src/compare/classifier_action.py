@@ -845,7 +845,9 @@ class ClassifierAction:
         # the sole enabled validation type. Any other enabled type (image
         # classifier, embedding, prompts, filename-contains, base-stem) needs
         # per-file OR-combined evaluation via the media_paths sweep below.
-        if self.use_prototype and not self.has_non_prototype_validation():
+        # Given media_paths (e.g. files of a profile's lists, which the batch
+        # path can't see), the sweep runs for prototype-only rules too.
+        if self.use_prototype and not self.has_non_prototype_validation() and media_paths is None:
             self._run_with_batch_prototype_validation(
                 directory_paths, callbacks, max_images_per_batch, on_complete=on_complete
             )
@@ -2197,13 +2199,13 @@ class Prevalidation(ClassifierAction):
             temp_profile = DirectoryProfile(name=self.profile_name, directories=[directory_path])
             # Registered so it can be reused by other prevalidations
             DirectoryProfile.add_profile(temp_profile)
-            logger.info(_("Created directory profile {0} for prevalidation {1} from its legacy run_on_folder setting").format(
+            logger.info(_("Created profile {0} for prevalidation {1} from its legacy run_on_folder setting").format(
                 self.profile_name, self.name))
             self.profile = temp_profile
         else:
             # Fails closed: applicable_prevalidations() matches no directory
             # for a named profile that does not resolve.
-            logger.error(_("Prevalidation {0} is scoped to directory profile {1}, which does not exist. "
+            logger.error(_("Prevalidation {0} is scoped to profile {1}, which does not exist. "
                            "It will not run until that profile exists again or the prevalidation "
                            "is saved with another profile.").format(self.name, self.profile_name))
 

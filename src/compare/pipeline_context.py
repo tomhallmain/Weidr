@@ -47,6 +47,9 @@ class PipelineContext:
     skip_reason: Optional[str] = None
     # Untranslated identifier of skip_reason, for the run's post-mortem report.
     skip_code: Optional[str] = None
+    # The reached file's row in the file list being run or browsed (column ->
+    # text); None without a list or when the file has no row there.
+    record: Optional[dict] = None
 
     @property
     def working_dir(self) -> str:
@@ -213,9 +216,12 @@ class PipelineFileResult:
     *evaluated* is True when the pipeline's nodes ran. *context* is None when
     the run ended before one was built (inactive pipeline, media type gate,
     stem group already done). *unanswered* is True when evaluation stopped
-    without a verdict because an LLM question got no answer.
+    without a verdict because an LLM question got no answer, or because a
+    list value was missing where its condition says "end"; *record_missing*
+    is then True as well.
     """
     action: Optional[object] = None
     context: Optional[PipelineContext] = None
     evaluated: bool = False
     unanswered: bool = False
+    record_missing: bool = False

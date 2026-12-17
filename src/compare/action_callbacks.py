@@ -15,3 +15,5 @@ class ActionCallbacks:
     blur_callback: Optional[Callable] = None
     generate_callback: Optional[Callable] = None
     scramble_callback: Optional[Callable] = None
+    # Called with (old path, new path) after a MOVE action moved a file.
+    moved_callback: Optional[Callable] = None

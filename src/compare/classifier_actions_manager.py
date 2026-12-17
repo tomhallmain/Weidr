@@ -13,7 +13,7 @@ import os
 import sys
 import threading
 import time
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 from compare.action_callbacks import ActionCallbacks
 from compare.classifier_action import ClassifierAction, Prevalidation
@@ -86,6 +86,11 @@ class ClassifierActionsManager:
     prevalidations: List['Prevalidation'] = []
     classifier_actions: List['ClassifierAction'] = []
     prevalidated_cache: Dict[str, Optional[ClassifierActionType]] = {}
+    # Results while browsing a file list, keyed (normalized list path, media
+    # path). Which rules apply there differs from browsing the file's
+    # directory, and the file buckets key results by file alone, so these
+    # are kept for the session only and never written to the buckets.
+    list_prevalidated_cache: Dict[Tuple[str, str], Optional[ClassifierActionType]] = {}
     user_prevalidation_overrides: set = set()
     # Held for every prevalidate_media/advise_media call: evaluations share
     # process-wide state (Lookahead.run_result) and models, so they never run
@@ -156,6 +161,7 @@ class ClassifierActionsManager:
         )
         invalidate_policy_caches()
         ClassifierActionsManager.prevalidated_cache.clear()
+        ClassifierActionsManager.list_prevalidated_cache.clear()
         ClassifierActionsManager.user_prevalidation_overrides.clear()
 
     @staticmethod
@@ -270,6 +276,17 @@ class ClassifierActionsManager:
         """
         logger.info("Prevalidation cache: session-cache + memo cleared (buckets preserved)")
         ClassifierActionsManager.prevalidated_cache.clear()
+        ClassifierActionsManager.list_prevalidated_cache.clear()
+        set_signature_memo(None)
+
+    @staticmethod
+    def invalidate_list_context_cache(*, reason: str = "") -> None:
+        """Drop the results cached while browsing file lists, e.g. after the
+        file lists of a profile changed. Profiles are part of the policy
+        signature, so its memo is recomputed too."""
+        if ClassifierActionsManager.list_prevalidated_cache:
+            logger.info("Prevalidation cache: file list results cleared — %s", reason)
+        ClassifierActionsManager.list_prevalidated_cache.clear()
         set_signature_memo(None)
 
     @staticmethod
@@ -305,6 +322,9 @@ class ClassifierActionsManager:
         for path in list(ClassifierActionsManager.prevalidated_cache.keys()):
             if os.path.normcase(os.path.normpath(os.path.dirname(path))) in norm_dirs:
                 del ClassifierActionsManager.prevalidated_cache[path]
+        # Profile-scoped objects in the list context are scoped by the
+        # profile's lists, which a directory eviction can't name.
+        ClassifierActionsManager.list_prevalidated_cache.clear()
         set_signature_memo(None)
 
     @staticmethod
@@ -349,6 +369,9 @@ class ClassifierActionsManager:
         forces a full eviction, since a global-scoped prevalidation/pipeline
         can affect any directory.
         """
+        # Scopes are given as directories; a profile's file lists aren't,
+        # so the session-only file list results are always dropped.
+        ClassifierActionsManager.list_prevalidated_cache.clear()
         if old_dirs is None or new_dirs is None:
             logger.info(
                 "Prevalidation cache: full eviction — %s (global-scoped prevalidation/pipeline affected)",
@@ -388,6 +411,9 @@ class ClassifierActionsManager:
         Either side being ``None`` means global scope (no profile) and
         forces a full eviction.
         """
+        # Scopes are given as directories; a profile's file lists aren't,
+        # so the session-only file list results are always dropped.
+        ClassifierActionsManager.list_prevalidated_cache.clear()
         if old_dirs is None or new_dirs is None:
             logger.info(
                 "Prevalidation cache: full eviction — %s (global-scoped prevalidation/pipeline affected)",
@@ -420,6 +446,9 @@ class ClassifierActionsManager:
         was global, an empty set means it was profile-scoped to a profile
         with no directories.
         """
+        # Scopes are given as directories; a profile's file lists aren't,
+        # so the session-only file list results are always dropped.
+        ClassifierActionsManager.list_prevalidated_cache.clear()
         if dirs is None:
             logger.info(
                 "Prevalidation cache: no eviction — %s"
@@ -541,8 +570,11 @@ class ClassifierActionsManager:
         callbacks: ActionCallbacks,
         force: bool = False,
         early: bool = False,
+        get_list_path_func: Optional[Callable[[], Optional[str]]] = None,
+        get_record_func: Optional[Callable[[str], Optional[dict]]] = None,
     ) -> Optional[ClassifierActionType]:
-        """Run active prevalidations for *media_path* while browsing *base_dir*.
+        """Run active prevalidations for *media_path* while browsing *base_dir*,
+        or the file list *get_list_path_func* returns (see below).
 
         Gating uses the app's current base directory (from *get_base_dir_func*), not
         the parent folder of *media_path*. Recursive subdirectory listing only
@@ -585,11 +617,80 @@ class ClassifierActionsManager:
           pipelines are not run. Either way the result is returned without
           being cached, so the normal call on arrival evaluates the file again
           and executes what was left. Every other matched action executes now.
+
+        - **File list:** While a file list is browsed (*get_list_path_func*
+          returns its path), no directory decides what runs: a profile-scoped
+          rule or pipeline runs when the list is among its profile's
+          ``file_lists``; a MOVE/COPY rule is skipped when its target is the
+          file's own directory; ``directories_to_exclude`` doesn't apply,
+          since the list selected the file. Results are cached in
+          ``list_prevalidated_cache`` per list, for the session only.
+          Pipelines read the file's row through *get_record_func*.
+
+        - **List rows:** A result that read a list row (a column condition or
+          an LLM question placeholder) is not cached at all; see
+          ``_evaluation_cacheable``.
         """
+        list_path = ClassifierActionsManager._list_path_from(get_list_path_func)
         with ClassifierActionsManager.evaluation_lock:
+            if list_path is not None:
+                return ClassifierActionsManager._prevalidate_listed_media_locked(
+                    media_path, list_path, callbacks, force=force, early=early,
+                    record_lookup=get_record_func,
+                )
             return ClassifierActionsManager._prevalidate_media_locked(
                 media_path, get_base_dir_func, callbacks, force=force, early=early
             )
+
+    @staticmethod
+    def _list_path_from(get_list_path_func) -> Optional[str]:
+        """The browsed list's path, or None when no list is browsed."""
+        if get_list_path_func is None:
+            return None
+        list_path = get_list_path_func()
+        return list_path if isinstance(list_path, str) and list_path else None
+
+    @staticmethod
+    def _prevalidate_listed_media_locked(
+        media_path,
+        list_path: str,
+        callbacks: ActionCallbacks,
+        force: bool = False,
+        early: bool = False,
+        record_lookup: Optional[Callable[[str], Optional[dict]]] = None,
+    ) -> Optional[ClassifierActionType]:
+        if not ClassifierActionsManager._prevalidations_initialized:
+            ClassifierActionsManager._prevalidations_post_init()
+        for lookahead in Lookahead.lookaheads:
+            lookahead.run_result = None
+
+        if not force and media_path in ClassifierActionsManager.user_prevalidation_overrides:
+            return None
+
+        cache = ClassifierActionsManager.list_prevalidated_cache
+        key = (DirectoryProfile.normalize_list_path(list_path), media_path)
+        if not force and key in cache:
+            return cache[key]
+
+        from compare.llm_question import track_llm_calls
+        from compare.record_values import track_record_use
+
+        with track_llm_calls() as llm_tracker, track_record_use() as record_tracker:
+            prevalidation_action, matched_prevalidation, early_result = (
+                ClassifierActionsManager._evaluate_prevalidations(
+                    media_path, None, callbacks, early, list_path=list_path,
+                    record_lookup=record_lookup)
+            )
+        if early_result is not _NO_EARLY_RESULT:
+            return early_result
+
+        if ClassifierActionsManager._evaluation_cacheable(
+            llm_tracker, record_tracker, prevalidation_action, matched_prevalidation, media_path
+        ):
+            cache[key] = prevalidation_action
+        else:
+            cache.pop(key, None)
+        return prevalidation_action
 
     @staticmethod
     def _prevalidate_media_locked(
@@ -625,22 +726,17 @@ class ClassifierActionsManager:
                 return cached_action
 
         from compare.llm_question import track_llm_calls
+        from compare.record_values import track_record_use
 
-        with track_llm_calls() as llm_tracker:
+        with track_llm_calls() as llm_tracker, track_record_use() as record_tracker:
             prevalidation_action, matched_prevalidation, early_result = (
                 ClassifierActionsManager._evaluate_prevalidations(media_path, base_dir, callbacks, early)
             )
         if early_result is not _NO_EARLY_RESULT:
             return early_result
 
-        # A rule whose LLM question went unanswered, or got a refusal or an
-        # unclear reply, may match on the next pass, so neither outcome is
-        # cached then.
-        if (
-            llm_tracker.cacheable
-            and ClassifierActionsManager._should_persist_prevalidation_cache(
-                prevalidation_action, matched_prevalidation, media_path
-            )
+        if ClassifierActionsManager._evaluation_cacheable(
+            llm_tracker, record_tracker, prevalidation_action, matched_prevalidation, media_path
         ):
             ClassifierActionsManager.prevalidated_cache[media_path] = prevalidation_action
             pv_sig = ClassifierActionsManager.get_prevalidation_signature()
@@ -656,14 +752,31 @@ class ClassifierActionsManager:
         return prevalidation_action
 
     @staticmethod
-    def _evaluate_prevalidations(media_path, base_dir, callbacks: ActionCallbacks, early: bool):
+    def _evaluate_prevalidations(media_path, base_dir, callbacks: ActionCallbacks, early: bool,
+                                 list_path: Optional[str] = None, record_lookup=None):
         """Run the applicable prevalidations, then pipelines if none matched.
+        With *list_path* (a browsed file list), *base_dir* is ignored and
+        actions take the file's own directory as their base directory, as in
+        a pipeline run over a list.
 
         Returns (action, matched prevalidation, early result); the early
         result is _NO_EARLY_RESULT unless early mode returns before caching."""
+        if list_path is not None:
+            base_dir = os.path.dirname(media_path)
+            applicable = ClassifierActionsManager.applicable_prevalidations(
+                media_path, None, list_path=list_path)
+        else:
+            applicable = ClassifierActionsManager.applicable_prevalidations(media_path, base_dir)
+
+        def _pipelines():
+            if list_path is not None:
+                return ClassifierActionsManager.applicable_prevalidation_pipelines(
+                    media_path, None, list_path=list_path)
+            return ClassifierActionsManager.applicable_prevalidation_pipelines(media_path, base_dir)
+
         prevalidation_action = None
         matched_prevalidation: Optional[Prevalidation] = None
-        for prevalidation in ClassifierActionsManager.applicable_prevalidations(media_path, base_dir):
+        for prevalidation in applicable:
             deferred = early and prevalidation.action in EARLY_DEFERRED_ACTION_TYPES
             prevalidation_action = prevalidation.run_on_media_path(
                 media_path,
@@ -678,17 +791,20 @@ class ClassifierActionsManager:
                 break
 
         if prevalidation_action is None and early:
-            if ClassifierActionsManager.applicable_prevalidation_pipelines(media_path, base_dir):
+            if _pipelines():
                 return None, None, None
         elif prevalidation_action is None:
             try:
                 from compare.classifier_pipeline_runner import run_pipeline
-                for pipeline in ClassifierActionsManager.applicable_prevalidation_pipelines(media_path, base_dir):
+                # Only a browsed list has rows; passed only then.
+                record_kwargs = {"record_lookup": record_lookup} if record_lookup is not None else {}
+                for pipeline in _pipelines():
                     pipeline_action = run_pipeline(
                         pipeline,
                         media_path,
                         callbacks,
                         base_directory=base_dir,
+                        **record_kwargs,
                     )
                     if pipeline_action is not None:
                         prevalidation_action = pipeline_action
@@ -707,9 +823,21 @@ class ClassifierActionsManager:
         return False, None
 
     @staticmethod
-    def applicable_prevalidations(media_path: str, base_dir: Optional[str]) -> List['Prevalidation']:
+    def applicable_prevalidations(media_path: str, base_dir: Optional[str], *,
+                                  list_path: Optional[str] = None) -> List['Prevalidation']:
         """Prevalidations that would run for *media_path* while browsing *base_dir*,
-        in evaluation order (gating as described on :meth:`prevalidate_media`)."""
+        or the file list *list_path*, in evaluation order (gating as described
+        on :meth:`prevalidate_media`)."""
+        if list_path is not None:
+            media_dir = DirectoryProfile.normalize_directory(os.path.dirname(media_path))
+            return [
+                prevalidation for prevalidation in ClassifierActionsManager.prevalidations
+                if prevalidation.is_active and prevalidation.can_run
+                and not (prevalidation.is_move_action()
+                         and DirectoryProfile.normalize_directory(prevalidation.action_modifier) == media_dir)
+                and ClassifierActionsManager.list_scope_allows(prevalidation, list_path)
+                and prevalidation.media_type_allowed(media_path)
+            ]
         normalized_base_dir = DirectoryProfile.normalize_directory(base_dir)
         return [
             prevalidation for prevalidation in ClassifierActionsManager.prevalidations
@@ -720,9 +848,18 @@ class ClassifierActionsManager:
         ]
 
     @staticmethod
-    def applicable_prevalidation_pipelines(media_path: str, base_dir: Optional[str]) -> list:
-        """Prevalidation pipelines that would run for *media_path* while browsing *base_dir*."""
+    def applicable_prevalidation_pipelines(media_path: str, base_dir: Optional[str], *,
+                                           list_path: Optional[str] = None) -> list:
+        """Prevalidation pipelines that would run for *media_path* while
+        browsing *base_dir*, or the file list *list_path*."""
         from compare.classifier_pipeline import ClassifierPipelines
+        if list_path is not None:
+            return [
+                pipeline for pipeline in ClassifierPipelines.get_prevalidation_pipelines()
+                if pipeline.is_active
+                and ClassifierActionsManager.list_scope_allows(pipeline, list_path)
+                and pipeline.media_type_allowed(media_path)
+            ]
         normalized_base_dir = DirectoryProfile.normalize_directory(base_dir)
         return [
             pipeline for pipeline in ClassifierPipelines.get_prevalidation_pipelines()
@@ -746,6 +883,18 @@ class ClassifierActionsManager:
         if obj.profile is None:
             return True
         return obj.profile.contains_normalized_directory(normalized_base_dir)
+
+    @staticmethod
+    def list_scope_allows(obj, list_path: str) -> bool:
+        """Whether a Prevalidation or PrevalidationPipeline's profile scope
+        admits browsing the file list *list_path*: global objects always,
+        profile-scoped ones when the list is among their profile's
+        ``file_lists``. The profile's directories don't count here."""
+        if ClassifierActionsManager.profile_scope_unresolved(obj):
+            return False
+        if obj.profile is None:
+            return True
+        return obj.profile.contains_file_list(list_path)
 
     @staticmethod
     def profile_scope_unresolved(obj) -> bool:
@@ -911,6 +1060,20 @@ class ClassifierActionsManager:
         )
 
     @staticmethod
+    def _evaluation_cacheable(llm_tracker, record_tracker, action, matched_prevalidation,
+                              media_path: str) -> bool:
+        """Whether a prevalidation result may be cached: the one place that
+        decides. Not when an LLM question went unanswered or got a refusal
+        or an unclear reply (the next pass may get an answer), nor when the
+        result read a list row (the same file can come out differently in
+        another list or without one; a key with list path and row could
+        replace this), nor for actions that moved the file away."""
+        if not llm_tracker.cacheable or record_tracker.used:
+            return False
+        return ClassifierActionsManager._should_persist_prevalidation_cache(
+            action, matched_prevalidation, media_path)
+
+    @staticmethod
     def _should_persist_prevalidation_cache(
         action: Optional[ClassifierActionType],
         matched_prevalidation: Optional[Prevalidation],
@@ -1069,17 +1232,19 @@ class ClassifierActionsManager:
         set_signature_memo(None)
         if not changed:
             return
+        ClassifierActionsManager.invalidate_list_context_cache(
+            reason=f"profile '{profile.name}' {event}")
 
         names = ", ".join(obj.name for obj in changed)
         if event == PROFILE_REMOVED:
-            logger.warning(_("Directory profile {0} was removed. These prevalidations and pipelines are "
+            logger.warning(_("Profile {0} was removed. These prevalidations and pipelines are "
                              "scoped to it and will not run until it exists again or they are saved with "
                              "another profile: {1}").format(profile.name, names))
         elif event == PROFILE_RENAMED:
-            logger.info(_("Directory profile {0} renamed to {1}; updated: {2}").format(
+            logger.info(_("Profile {0} renamed to {1}; updated: {2}").format(
                 old_name, profile.name, names))
         else:
-            logger.info(_("Directory profile {0} added; now applies to: {1}").format(profile.name, names))
+            logger.info(_("Profile {0} added; now applies to: {1}").format(profile.name, names))
 
         if affected_dirs:
             ClassifierActionsManager.invalidate_for_directories(affected_dirs)
@@ -1089,7 +1254,7 @@ class ClassifierActionsManager:
             try:
                 ClassifierPipelines.store()
             except Exception:
-                logger.exception(_("Could not store pipelines after a directory profile change."))
+                logger.exception(_("Could not store pipelines after a profile change."))
 
     @staticmethod
     def get_prevalidation_by_name(name: str) -> 'Prevalidation':

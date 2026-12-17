@@ -36,6 +36,10 @@ from extensions.llm.types import (
     Usage,
 )
 from extensions.llm.yes_no import (
+    KIND_NO,
+    KIND_REFUSAL,
+    KIND_UNCLEAR,
+    KIND_YES,
     YesNo,
     normalize_expected,
     normalize_min_confidence,
@@ -70,6 +74,10 @@ __all__ = [
     "TokenLogprob",
     "Usage",
     "YesNo",
+    "KIND_YES",
+    "KIND_NO",
+    "KIND_UNCLEAR",
+    "KIND_REFUSAL",
     "clean_response",
     "extract_json_object",
     "get_json_value",

@@ -242,6 +242,8 @@ def write_pipeline_run_dump(
                 }
                 for m in report.messages()
             ],
+            # Per LLM question node and model: answers by kind.
+            "llm_answers": report.llm_answer_counts(),
             # Empty unless the pipeline sets record_node_verdicts; one entry
             # per evaluated file, already JSON-ready (see
             # compare.pipeline_decision_record).
@@ -415,7 +417,8 @@ def run_pipeline_over_directories(
     # None disables the stem-group gate entirely (every file evaluated).
     processed_stems = set() if pipeline.dedupe_stem_groups else None
     cancelled = False
-    from compare.llm_question import cancel_scope
+    from compare.llm_question import cancel_scope, history_scope
+    run_id = run_control.run_id if run_control is not None else ""
     from extensions.llm import CancelToken
     llm_cancel = CancelToken()
     if run_control is not None:
@@ -467,7 +470,7 @@ def run_pipeline_over_directories(
             ledger.file_started(image_path)
             try:
                 msg_snapshot = report.message_count()
-                with cancel_scope(llm_cancel):
+                with cancel_scope(llm_cancel), history_scope(run_id=run_id, pipeline=pipeline.name):
                     outcome = run_pipeline_with_context(
                         pipeline, image_path, callbacks,
                         base_directory=directory, report=report,
@@ -535,6 +538,10 @@ def run_pipeline_over_directories(
     )
     summary = report.format_completion_report(stats)
     logger.info("\n%s", summary)
+    refusals = report.llm_refusal_count()
+    if refusals:
+        logger.info(_("Pipeline {0}: the model declined to answer {1} LLM question(s); "
+                      "see the run report.").format(pipeline.name, refusals))
     dispatch_generate_batch()   # flush generate remainder
     execute_scramble_batch()    # flush scramble remainder
     from compare.pipeline_run_control import CANCEL_SHUTDOWN

@@ -12,11 +12,14 @@ from compare.llm_question import (
     SYSTEM_PROMPT,
     ask_about_media,
     clear_llm_question_cache,
+    history_scope,
     track_llm_calls,
 )
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable
 from extensions.llm.types import BackendCapabilities, Delta, Final
 from tests.unit.llm.fakes import FakeBackend, text_script
+from utils.config import config
+from utils.llm_config import DEFAULT_LLM_TASK_CONTEXT, llm_cache_signature, with_task_context
 
 
 @pytest.fixture
@@ -50,7 +53,7 @@ def test_yes_answer(image, use_backend):
     assert outcome.answer.answer is True
     assert not outcome.cached
     req = backend.calls[0]["req"]
-    assert req.messages[0].text == SYSTEM_PROMPT
+    assert req.messages[0].text == with_task_context(SYSTEM_PROMPT)
     user = req.messages[1]
     assert user.text == "Is it a cat?"
     assert [p.kind for p in user.media_parts] == ["image"]
@@ -136,7 +139,138 @@ def test_unclear_reply_is_an_answer_without_yes_or_no(image, use_backend):
     with track_llm_calls() as tracker:
         outcome = ask_about_media(image, "q")
     assert outcome.answer is not None and outcome.answer.answer is None
+    assert not outcome.answer.refused
     assert tracker.unanswered == 0
+    assert tracker.unreadable == 1
+    assert not tracker.cacheable
+
+
+def test_task_context_follows_the_config(image, use_backend, monkeypatch):
+    backend = use_backend(text_script("Yes"), text_script("Yes"), text_script("Yes"))
+    monkeypatch.setattr(config, "llm_task_context", None, raising=False)
+    ask_about_media(image, "q")
+    assert backend.calls[0]["req"].messages[0].text == SYSTEM_PROMPT + "\n\n" + DEFAULT_LLM_TASK_CONTEXT
+
+    monkeypatch.setattr(config, "llm_task_context", "  ", raising=False)
+    second = ask_about_media(image, "q")
+    assert not second.cached
+    assert backend.calls[1]["req"].messages[0].text == SYSTEM_PROMPT
+
+    monkeypatch.setattr(config, "llm_task_context", "Own photos.", raising=False)
+    ask_about_media(image, "q")
+    assert backend.calls[2]["req"].messages[0].text.endswith("\n\nOwn photos.")
+
+
+def test_cache_signature_follows_the_task_context(monkeypatch):
+    monkeypatch.setattr(config, "llm_task_context", None, raising=False)
+    before = llm_cache_signature()
+    monkeypatch.setattr(config, "llm_task_context", "Own photos.", raising=False)
+    assert llm_cache_signature() != before
+
+
+def test_history_scopes_tag_the_request(image, use_backend):
+    backend = use_backend(text_script("Yes"), text_script("Yes"))
+    with history_scope(run_id="r1", pipeline="p"):
+        with history_scope(node="n1"):
+            ask_about_media(image, "first?")
+    ask_about_media(image, "second?")
+    assert backend.calls[0]["req"].history_tags == {"run_id": "r1", "pipeline": "p", "node": "n1"}
+    assert backend.calls[1]["req"].history_tags is None
+
+
+def test_outcome_names_the_model(image, use_backend):
+    use_backend(text_script("Yes"))
+    assert ask_about_media(image, "q", model="m2").model == "m2"
+    cached = ask_about_media(image, "q", model="m2")
+    assert cached.cached and cached.model == "m2"
+
+
+@pytest.fixture
+def retries(monkeypatch):
+    def set_retries(count=1, temperature=0.7, model=""):
+        monkeypatch.setattr(config, "llm_refusal_retries", count, raising=False)
+        monkeypatch.setattr(config, "llm_refusal_retry_temperature", temperature, raising=False)
+        monkeypatch.setattr(config, "llm_refusal_retry_model", model, raising=False)
+    return set_retries
+
+
+def test_refusal_is_asked_again_as_a_new_request(image, use_backend, retries):
+    retries(1, 0.7)
+    backend = use_backend(text_script("I'm sorry, but I can't help with that."), text_script("No"))
+    outcome = ask_about_media(image, "q")
+    assert outcome.answer.answer is False
+    assert (outcome.attempts, outcome.attempt_kinds) == (2, ("refusal", "no"))
+    first, second = (c["req"] for c in backend.calls)
+    assert (first.temperature, second.temperature) == (0, 0.7)
+    assert [m.text for m in second.messages] == [m.text for m in first.messages]
+    assert second.session_id is None
+
+
+def test_retry_can_use_another_model(image, use_backend, retries):
+    retries(1, model="other")
+    backend = use_backend(text_script("unsure"), text_script("Yes"))
+    outcome = ask_about_media(image, "q", model="m")
+    assert [c["req"].model for c in backend.calls] == ["m", "other"]
+    assert outcome.model == "other"
+
+
+def test_retries_end_after_the_limit(image, use_backend, retries):
+    retries(2)
+    backend = use_backend(text_script("unsure"), text_script("unsure"), text_script("unsure"), text_script("Yes"))
+    with track_llm_calls() as tracker:
+        outcome = ask_about_media(image, "q")
+    assert outcome.answer.answer is None and outcome.attempts == 3
+    assert len(backend.calls) == 3
+    assert (tracker.model_calls, tracker.unreadable) == (3, 1)
+
+
+def test_answers_and_failures_are_not_asked_again(image, use_backend, retries):
+    from extensions.llm import LLMResponseException
+
+    retries(3)
+    backend = use_backend(text_script("Yes"), [LLMResponseException("down")])
+    assert ask_about_media(image, "q").attempts == 1
+    assert ask_about_media(image, "other q").answer is None
+    assert len(backend.calls) == 2
+
+
+def test_retried_answer_is_cached_only_for_runs_with_retries(image, use_backend, retries):
+    retries(1)
+    backend = use_backend(text_script("unsure"), text_script("Yes"), text_script("No"))
+    ask_about_media(image, "q")
+    again = ask_about_media(image, "q")
+    assert again.cached and again.attempts == 2 and len(backend.calls) == 2
+    retries(0)
+    assert ask_about_media(image, "q").answer.answer is False
+    assert len(backend.calls) == 3
+
+
+def test_refusal_is_not_read_as_no(image, use_backend):
+    use_backend(text_script("No, I can't help with that."))
+    outcome = ask_about_media(image, "q")
+    assert outcome.answer.answer is None
+    assert outcome.answer.refused
+    assert outcome.answer.kind == "refusal"
+
+
+@pytest.mark.parametrize("reply", ["I'm sorry, but I can't assist with this.", "unsure"])
+def test_refusals_and_unclear_replies_are_asked_again(image, use_backend, reply):
+    backend = use_backend(text_script(reply), text_script("Yes"))
+    assert ask_about_media(image, "q").answer.answer is None
+    second = ask_about_media(image, "q")
+    assert not second.cached and second.answer.answer is True
+    assert len(backend.calls) == 2
+
+
+def test_each_question_is_one_stateless_request(image, use_backend):
+    backend = use_backend(text_script("No."), text_script("Yes"))
+    ask_about_media(image, "first?")
+    ask_about_media(image, "second?")
+    for call in backend.calls:
+        req = call["req"]
+        assert [m.role for m in req.messages] == ["system", "user"]
+        assert req.session_id is None
+    assert "first?" not in backend.calls[1]["req"].messages[1].text
 
 
 def test_llm_switched_off(image, monkeypatch):

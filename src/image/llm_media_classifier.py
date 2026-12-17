@@ -23,6 +23,7 @@ import numpy as np
 from extensions.llm import GenerationRequest, LLMGenerationCancelled, LLMResponseException, Message
 from extensions.llm.client import PRIORITY_BACKGROUND
 from extensions.llm.json_extract import find_key
+from extensions.llm.refusal import REPLY_UNCLEAR, reply_kind
 from extensions.llm.types import TokenLogprob
 from extensions.llm.yes_no import answer_start_index
 from image.image_classifier import BaseImageClassifier
@@ -62,6 +63,18 @@ class LLMClassificationNoResult(Exception):
 class LLMClassificationUnavailable(LLMClassificationNoResult):
     """The model could not be asked or did not answer: LLM switched off,
     server down, timeout, cancellation. A later pass may succeed."""
+
+
+class LLMClassificationFallback(Exception):
+    """The answer was a refusal or named no category, and the classifier's
+    fallback category stands in. *scores* (category -> score) count for this
+    evaluation only: they are never cached, so a later pass asks again.
+    *reply_kind* is REPLY_REFUSAL or REPLY_UNCLEAR."""
+
+    def __init__(self, scores: Dict[str, float], reply_kind: str):
+        super().__init__(reply_kind)
+        self.scores = scores
+        self.reply_kind = reply_kind
 
 
 class LLMClassificationUnclear(LLMClassificationNoResult):
@@ -134,6 +147,10 @@ class LLMClassifierTestResult:
     raw_text: str
     from_logprobs: bool
     seconds: float
+    # REPLY_REFUSAL or REPLY_UNCLEAR when the fallback category stands in.
+    fallback_reason: str = ""
+    # Requests made, retries included.
+    attempts: int = 1
 
     def ranked(self) -> list[tuple[str, float]]:
         return sorted(self.scores.items(), key=lambda item: item[1], reverse=True)
@@ -171,36 +188,105 @@ class LLMMediaClassifier(BaseImageClassifier):
 
     def classify(self, media_path: str) -> Dict[str, float]:
         """Category -> score for *media_path*. Raises LLMClassificationUnavailable
-        or LLMClassificationUnclear instead of inventing scores."""
-        from compare.llm_question import _note_model_call, _note_unanswered, scoped_cancel_token
+        or LLMClassificationUnclear instead of inventing scores, and
+        LLMClassificationFallback with the fallback category's scores."""
+        from compare.llm_question import (
+            _note_model_call,
+            _note_unanswered,
+            _note_unreadable,
+            scoped_cancel_token,
+        )
 
         try:
-            result = self._ask(media_path, scoped_cancel_token(), _note_model_call)
+            result, scores, _from_logprobs, reason, _attempts = self._ask_with_retries(
+                media_path, scoped_cancel_token(), _note_model_call)
         except LLMClassificationUnavailable:
             _note_unanswered()
             raise
-        return self._scores(result)[0]
+        if scores is not None:
+            return scores
+        _note_unreadable()
+        raise LLMClassificationFallback(self._fallback_scores(result), reason)
 
     def test(self, media_path: str) -> LLMClassifierTestResult:
-        """Classify *media_path* once, outside any cache and run, with the
-        details the model manager shows."""
+        """Classify *media_path* as a run would, retries included, outside any
+        cache and run, with the details the model manager shows."""
         started = time.monotonic()
-        result = self._ask(media_path, None, lambda: None)
+        result, scores, from_logprobs, reason, attempts = self._ask_with_retries(
+            media_path, None, lambda: None)
         seconds = time.monotonic() - started
-        scores, from_logprobs = self._scores(result)
+        if scores is None:
+            scores = self._fallback_scores(result)
         chosen = max(self.model_categories, key=lambda name: scores[name])
-        return LLMClassifierTestResult(scores, chosen, result.raw_text or result.text or "", from_logprobs, seconds)
+        return LLMClassifierTestResult(scores, chosen, result.raw_text or result.text or "", from_logprobs, seconds,
+                                       reason, attempts)
 
-    def _scores(self, result) -> tuple[Dict[str, float], bool]:
-        """Scores of a generation result and whether they come from logprobs.
-        Raises LLMClassificationUnclear when the answer names no category."""
-        categories = self.model_categories
-        scores = scores_from_logprobs(result.logprobs, categories)
+    def _ask_with_retries(self, media_path: str, cancel, note_model_call):
+        """``(result, scores, from_logprobs, reason, attempts)`` of the last
+        request. *scores* is None, with REPLY_REFUSAL or REPLY_UNCLEAR as
+        *reason*, when no reply named a category. A refusal or unreadable
+        reply is asked again per the llm_refusal_retry settings, as a new
+        request; a failed retry leaves the reply already read. Raises
+        LLMClassificationUnavailable when the first request fails."""
+        from utils.llm_config import refusal_retry
+
+        retry = refusal_retry()
+        result = None
+        reason = ""
+        attempts = 0
+        for attempt in range(1 + retry.retries):
+            if attempt and cancel is not None and cancel.is_cancelled:
+                raise LLMClassificationUnavailable(_("Cancelled"))
+            try:
+                if attempt == 0:
+                    reply = self._ask(media_path, cancel, note_model_call)
+                else:
+                    reply = self._ask(media_path, cancel, note_model_call,
+                                      model=retry.model, temperature=retry.temperature)
+            except LLMClassificationUnavailable as e:
+                if attempt == 0 or (cancel is not None and cancel.is_cancelled):
+                    raise
+                logger.debug("LLM classifier %s: retry on %s failed: %s", self.model_name, media_path, e)
+                break
+            result = reply
+            attempts += 1
+            scores, from_logprobs, reason = self._read(result)
+            if scores is not None:
+                return result, scores, from_logprobs, "", attempts
+        return result, None, False, reason, attempts
+
+    def _scores(self, result) -> tuple[Dict[str, float], bool, str]:
+        """Scores of a generation result, whether they come from logprobs, and
+        why the fallback category stands in (empty when it does not). Raises
+        LLMClassificationUnclear when the answer names no category and there
+        is no fallback category."""
+        scores, from_logprobs, reason = self._read(result)
         if scores is not None:
-            return scores, True
-        chosen = parse_category(result.text, categories) or self.fallback_category
-        if chosen is not None:
-            return one_hot(categories, chosen), False
+            return scores, from_logprobs, ""
+        return self._fallback_scores(result), False, reason
+
+    def _read(self, result) -> tuple[Optional[Dict[str, float]], bool, str]:
+        """Scores of a generation result and whether they come from logprobs;
+        or None and REPLY_REFUSAL or REPLY_UNCLEAR. A refusal is recognized
+        before any category letter is read, so "I can't ..." is not taken
+        for category I."""
+        categories = self.model_categories
+        reason = reply_kind(result.text)
+        if reason is None:
+            scores = scores_from_logprobs(result.logprobs, categories)
+            if scores is not None:
+                return scores, True, ""
+            chosen = parse_category(result.text, categories)
+            if chosen is not None:
+                return one_hot(categories, chosen), False, ""
+            reason = REPLY_UNCLEAR
+        return None, False, reason
+
+    def _fallback_scores(self, result) -> Dict[str, float]:
+        """The fallback category's scores; raises LLMClassificationUnclear
+        without a fallback category."""
+        if self.fallback_category:
+            return one_hot(self.model_categories, self.fallback_category)
         with self._lock:
             first = not self._unclear_logged
             self._unclear_logged = True
@@ -210,27 +296,29 @@ class LLMMediaClassifier(BaseImageClassifier):
         raise LLMClassificationUnclear(
             _("The LLM answer names no category: {0}").format((result.text or "").strip()[:200]))
 
-    def _ask(self, media_path: str, cancel, note_model_call):
-        from utils.llm_config import PURPOSE_CLASSIFIER, get_llm_client
+    def _ask(self, media_path: str, cancel, note_model_call, *, model: str = "", temperature: float = 0):
+        from compare.llm_question import scoped_history_tags
+        from utils.llm_config import PURPOSE_CLASSIFIER, get_llm_client, with_task_context
         from utils.llm_media import media_attachment
 
         if cancel is not None and cancel.is_cancelled:
             raise LLMClassificationUnavailable(_("Cancelled"))
         try:
             client = get_llm_client(PURPOSE_CLASSIFIER)
-            model = self.model or client.settings.model
+            model = model or self.model or client.settings.model
             attachment = media_attachment(media_path, client)
             caps = client.backend.capabilities
             thinking = client.is_thinking_model(model) if model else client.settings.thinking_model is True
             text = build_user_text(self.model_categories, self.category_descriptions, self.instructions)
             req = GenerationRequest(
-                [Message.system(SYSTEM_PROMPT), Message.user(text, *attachment.parts)],
+                [Message.system(with_task_context(SYSTEM_PROMPT)), Message.user(text, *attachment.parts)],
                 model=model or None,
                 max_tokens=REASONING_MODEL_MAX_TOKENS if thinking else MAX_ANSWER_TOKENS,
-                temperature=0,
+                temperature=temperature,
                 stream=False,
                 reasoning_effort="none" if caps.reasoning_effort else None,
                 top_logprobs=len(self.model_categories) if caps.logprobs else None,
+                history_tags=scoped_history_tags(),
             )
             note_model_call()
             return client.generate(req, cancel=cancel, priority=PRIORITY_BACKGROUND, redundancy_policy=None)

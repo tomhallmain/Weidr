@@ -7,7 +7,7 @@ travel with the text; each backend maps them to its own wire format.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 ROLE_SYSTEM = "system"
 ROLE_USER = "user"
@@ -146,6 +146,9 @@ class GenerationRequest:
     top_logprobs: Optional[int] = None
     # Lets a server keep a conversation on one slot and reuse its cache.
     session_id: Optional[str] = None
+    # Written with the request to the prompt/response history (e.g. the
+    # pipeline run and node that asked); never sent to the server.
+    history_tags: Optional[Dict[str, str]] = None
 
     def __post_init__(self) -> None:
         if not self.messages:

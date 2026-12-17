@@ -25,7 +25,7 @@ from compare.classifier_pipeline_runner import (
     run_pipeline_with_context,
 )
 from compare.llm_question import LLMQuestionOutcome
-from compare.pipeline_run_report import PipelineRunReport
+from compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
 from extensions.llm import YesNo
 from utils.config import config
 from utils.constants import ClassifierActionType
@@ -83,7 +83,14 @@ def test_normalization_and_round_trip():
 
 def test_defaults_from_sparse_dict():
     c = _condition_from_dict({"condition_type": "llm_question", "question": "q"})
-    assert (c.trigger_on, c.min_confidence, c.model) == ("yes", None, "")
+    assert (c.trigger_on, c.min_confidence, c.model, c.on_refusal) == ("yes", None, "", "no_match")
+
+
+def test_on_refusal_round_trips_and_is_left_out_at_its_default():
+    assert "on_refusal" not in LLMQuestionCondition(question="q").to_dict()
+    c = LLMQuestionCondition(question="q", on_refusal="end")
+    assert _condition_from_dict(c.to_dict()) == c
+    assert LLMQuestionCondition(question="q", on_refusal="bogus").on_refusal == "no_match"
 
 
 def test_empty_question_fails_validation():
@@ -133,6 +140,93 @@ def test_unclear_answer_does_not_match(answers):
     _calls, queue = answers
     queue.append(LLMQuestionOutcome(YesNo(None, None, "Hard to say")))
     assert _evaluate(LLMQuestionCondition(question="q")) == (False, None)
+
+
+def _refusal():
+    return LLMQuestionOutcome(YesNo(None, None, "I can't help with that.", refused=True))
+
+
+@pytest.mark.parametrize("on_refusal, expected", [("no_match", (False, None)), ("match", (True, None))])
+def test_refusal_follows_on_refusal(answers, on_refusal, expected):
+    _calls, queue = answers
+    queue.append(_refusal())
+    assert _evaluate(LLMQuestionCondition(question="q", on_refusal=on_refusal)) == expected
+
+
+def test_refusal_can_end_the_file(answers):
+    _calls, queue = answers
+    queue.append(_refusal())
+    hidden = []
+    pipeline = ClassifierPipeline(name="p", nodes=[
+        _node("n1", LLMQuestionCondition(question="q", on_refusal="end"),
+              on_match=NodeOutcome.accept(),
+              on_no_match=_execute(ClassifierActionType.HIDE)),
+    ])
+    outcome = run_pipeline_with_context(pipeline, IMAGE, ActionCallbacks(hide_callback=hidden.append))
+    assert outcome.action is None and outcome.unanswered
+    assert hidden == []
+
+
+def test_report_counts_answers_and_the_record_carries_them(answers):
+    _calls, queue = answers
+    queue.extend([
+        LLMQuestionOutcome(YesNo(True, None, "<think>hm</think>Yes"), model="m"),
+        LLMQuestionOutcome(YesNo(None, None, "I can't help with that.", refused=True), model="m",
+                           cached=False),
+    ])
+    pipeline = ClassifierPipeline(name="p", record_node_verdicts=True, nodes=[
+        _node("n1", LLMQuestionCondition(question="q")),
+        _node("n2", LLMQuestionCondition(question="r"), on_match=NodeOutcome.accept()),
+    ])
+    report = PipelineRunReport()
+    run_pipeline_with_context(pipeline, IMAGE, ActionCallbacks(), report=report)
+
+    counts = {c["node"]: c for c in report.llm_answer_counts()}
+    assert (counts["n1"]["yes"], counts["n2"]["refusal"], counts["n2"]["model"]) == (1, 1, "m")
+    assert report.llm_refusal_count() == 1
+    llm = report.decisions()[0]["llm"]
+    assert [(a["node"], a["kind"], a["attempts"]) for a in llm] == [("n1", "yes", 1), ("n2", "refusal", 1)]
+    assert llm[0]["reply"] == "Yes"
+    assert report.take_llm_answers(IMAGE) == []
+    assert _("LLM answers:") in report.format_completion_report(PipelineRunStats(pipeline_name="p"))
+
+
+def test_report_counts_retries(answers):
+    _calls, queue = answers
+    queue.append(LLMQuestionOutcome(YesNo(True, None, "Yes"), model="m", attempts=2,
+                                    attempt_kinds=("refusal", "yes")))
+    pipeline = ClassifierPipeline(name="p", record_node_verdicts=True, nodes=[
+        _node("n1", LLMQuestionCondition(question="q"), on_match=NodeOutcome.accept()),
+    ])
+    report = PipelineRunReport()
+    run_pipeline_with_context(pipeline, IMAGE, ActionCallbacks(), report=report)
+    counts = report.llm_answer_counts()[0]
+    assert (counts["yes"], counts["retried"], counts["retry_answered"]) == (1, 1, 1)
+    entry = report.decisions()[0]["llm"][0]
+    assert (entry["attempts"], entry["attempt_kinds"]) == (2, ["refusal", "yes"])
+
+
+def test_refusal_that_ends_the_file_is_recorded(answers):
+    _calls, queue = answers
+    queue.append(LLMQuestionOutcome(YesNo(None, None, "I can't help with that.", refused=True), model="m"))
+    pipeline = ClassifierPipeline(name="p", record_node_verdicts=True, nodes=[
+        _node("n1", LLMQuestionCondition(question="q", on_refusal="end")),
+    ])
+    report = PipelineRunReport()
+    run_pipeline_with_context(pipeline, IMAGE, ActionCallbacks(), report=report)
+    record = report.decisions()[0]
+    assert record["unanswered"] and record["action"] is None
+    assert record["llm"][0]["kind"] == "refusal"
+
+
+def test_unanswered_file_leaves_no_pending_answers(answers):
+    _calls, queue = answers
+    queue.append(LLMQuestionOutcome(None, "server down"))
+    pipeline = ClassifierPipeline(name="p", nodes=[_node("n1", LLMQuestionCondition(question="q"))])
+    report = PipelineRunReport()
+    run_pipeline_with_context(pipeline, IMAGE, ActionCallbacks(), report=report)
+    assert report.llm_answer_counts()[0]["unanswered"] == 1
+    assert report.take_llm_answers(IMAGE) == []
 
 
 def test_no_answer_raises(answers):

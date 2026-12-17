@@ -128,6 +128,14 @@ class ClassifierPredictionCache:
             if self._rows.get(model_key, {}).pop(location[0], None) is not None:
                 self._dirty = True
 
+    def discard_model(self, model_key: str) -> int:
+        """Forget every stored score of *model_key*; returns how many."""
+        with self._lock:
+            removed = len(self._rows.pop(model_key, {}) or {})
+            if removed:
+                self._dirty = True
+        return removed
+
     def clear(self) -> None:
         with self._lock:
             self._rows = {}

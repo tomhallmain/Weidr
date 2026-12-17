@@ -140,6 +140,10 @@ class Config:
         "llm_audio_language":                  str,
         "llm_audio_timeout_seconds":           float,
         "llm_audio_max_seconds":               float,
+        "llm_task_context":                    str,
+        "llm_refusal_retries":                 int,
+        "llm_refusal_retry_temperature":       float,
+        "llm_refusal_retry_model":             str,
     }
 
     @staticmethod
@@ -408,6 +412,15 @@ class Config:
         self.llm_audio_language = "en"
         self.llm_audio_timeout_seconds = 60.0
         self.llm_audio_max_seconds = 30.0
+        # Text added to the instructions of LLM questions and LLM classifiers.
+        # None: the built-in text (utils.llm_config); "": none.
+        self.llm_task_context = None
+        # Asked again, as a new request, after a refusal or an unreadable
+        # reply: how often (0-3), at which temperature, and with which model
+        # (empty: the same).
+        self.llm_refusal_retries = 1
+        self.llm_refusal_retry_temperature = 0.7
+        self.llm_refusal_retry_model = ""
         self.gimp_exe_loc = "gimp-2.10"
         # Unset by default: GIMP inherits Weidr's own resolved locale (self.locale /
         # os.environ["LANG"]) unless a GIMP-specific locale is explicitly configured.
@@ -602,6 +615,10 @@ class Config:
                 ("llm_audio_language", str),
                 ("llm_audio_timeout_seconds", float),
                 ("llm_audio_max_seconds", float),
+                ("llm_task_context", str),
+                ("llm_refusal_retries", int),
+                ("llm_refusal_retry_temperature", float),
+                ("llm_refusal_retry_model", str),
             ):
                 if name in self.dict:
                     self.set_values(value_type, name)

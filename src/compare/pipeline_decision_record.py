@@ -56,6 +56,7 @@ def build_decision_record(
     node_scores: dict,
     *,
     context=None,
+    llm_answers: Optional[list] = None,
 ) -> dict:
     """Build one file's decision record.
 
@@ -75,6 +76,9 @@ def build_decision_record(
     disabled) are simply absent from the record rather than recorded as
     no-match: "did not run" and "ran and did not match" are different facts and
     conflating them would misrepresent the run.
+
+    *llm_answers* are the file's LLM question answers in the order asked (see
+    PipelineRunReport.note_llm_answer), stored under ``llm`` when there are any.
     """
     verdicts: dict[str, dict] = {}
     for node_name, matched in node_results.items():
@@ -89,6 +93,8 @@ def build_decision_record(
         "action": getattr(action, "value", None),
         "node_verdicts": verdicts,
     }
+    if llm_answers:
+        record["llm"] = [dict(a) for a in llm_answers]
     if context is not None and context.substituted:
         record["reached_path"] = context.reached_path
         record["seed_path"] = context.seed_path

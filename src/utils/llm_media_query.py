@@ -30,8 +30,9 @@ def ask_yes_no(media_path: str, question: str, model: str = "", use_cache: bool 
     """Ask *question* about the whole file, as an LLM question rule does.
 
     "answer" is "yes", "no", or null when there was no answer ("error" set)
-    or the reply was neither ("unclear" true). "confidence" is the
-    probability of the answer where the server reports logprobs.
+    or the reply was neither ("unclear" true; "refused" true as well when
+    the model declined). "confidence" is the probability of the answer where
+    the server reports logprobs.
     """
     from compare.llm_question import ask_about_media
 
@@ -41,9 +42,14 @@ def ask_yes_no(media_path: str, question: str, model: str = "", use_cache: bool 
         "media_path": media_path,
         "answer": None,
         "unclear": False,
+        "refused": False,
         "confidence": None,
         "raw": None,
         "cached": outcome.cached,
+        # Requests made: more than 1 when a refusal or an unclear reply was
+        # asked again; "model" is the one that gave the last reply.
+        "attempts": outcome.attempts,
+        "model": outcome.model or None,
         "seconds": round(outcome.seconds, 2) if outcome.seconds else None,
         "error": outcome.error or None,
     }
@@ -52,6 +58,7 @@ def ask_yes_no(media_path: str, question: str, model: str = "", use_cache: bool 
         result.update(
             answer=None if verdict is None else ("yes" if verdict else "no"),
             unclear=verdict is None,
+            refused=outcome.answer.refused,
             confidence=outcome.answer.confidence,
             raw=outcome.answer.raw,
         )

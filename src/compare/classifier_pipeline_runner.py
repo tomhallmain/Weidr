@@ -20,6 +20,7 @@ from typing import Optional
 from compare.action_callbacks import ActionCallbacks
 from compare.debounced_generate_queue import DebouncedGenerateQueue
 from compare.dynamic_media_sampling import FrameSampling, match_media
+from compare.llm_question import history_scope
 from compare.pipeline_context import PipelineContext, PipelineFileResult, build_pipeline_context
 from compare.pipeline_decision_record import build_decision_record
 from compare.pipeline_post_mortem import ConditionTrace, condition_label as _condition_label
@@ -401,12 +402,13 @@ def run_pipeline_with_context(
         routed through it: no node ran for those files, so there is no verdict
         to record and a record would imply an evaluation that never happened.
         """
+        llm_answers = report.take_llm_answers(evaluated_path) if report is not None else []
         if pipeline.record_node_verdicts and report is not None:
             try:
                 report.add_decision(
                     build_decision_record(
                         pipeline.name, evaluated_path, action, node_results, node_scores,
-                        context=context,
+                        context=context, llm_answers=llm_answers,
                     )
                 )
             except Exception:
@@ -492,7 +494,8 @@ def run_pipeline_with_context(
                     trace=trace,
                 )
             except LLMQuestionUnanswered as e:
-                return _end_unanswered(pipeline, node.name, evaluated_path, e, context, report, ledger)
+                return _end_unanswered(pipeline, node.name, evaluated_path, e, context, report, ledger,
+                                       node_results=node_results, node_scores=node_scores)
             except Exception as e:
                 logger.exception(
                     "Pipeline %r: error in node %r on %s — treating as no-match",
@@ -966,24 +969,27 @@ def _evaluate_condition(
 
     *trace*, when given, records this condition's result, and through
     composites and groups every sub-condition's, for the post-mortem.
+    LLM requests made for the condition carry *node_name* into the
+    prompt/response history.
     """
     kwargs = dict(
         node_name=node_name, report=report, pipeline_categories=pipeline_categories,
         is_seed=is_seed, output_root=output_root, sampling=sampling, context=context,
     )
-    if trace is None:
-        return _evaluate_untraced(
-            condition, image_path, node_results, node_scores, base_directory, **kwargs)
-    trace.enter()
-    try:
-        result = _evaluate_untraced(
-            condition, image_path, node_results, node_scores, base_directory,
-            trace=trace, **kwargs)
-    except Exception as e:
-        trace.leave(condition, None, None, error=f"{type(e).__name__}: {e}")
-        raise
-    trace.leave(condition, result[0], result[1])
-    return result
+    with history_scope(node=node_name):
+        if trace is None:
+            return _evaluate_untraced(
+                condition, image_path, node_results, node_scores, base_directory, **kwargs)
+        trace.enter()
+        try:
+            result = _evaluate_untraced(
+                condition, image_path, node_results, node_scores, base_directory,
+                trace=trace, **kwargs)
+        except Exception as e:
+            trace.leave(condition, None, None, error=f"{type(e).__name__}: {e}")
+            raise
+        trace.leave(condition, result[0], result[1])
+        return result
 
 
 def _evaluate_untraced(
@@ -1063,7 +1069,7 @@ def _evaluate_untraced(
         return _eval_media_type(condition, image_path)
 
     if isinstance(condition, LLMQuestionCondition):
-        return _eval_llm_question_media(condition, image_path, node_name)
+        return _eval_llm_question_media(condition, image_path, node_name, report)
 
     if isinstance(condition, LookaheadCondition):
         return _eval_lookahead(condition, image_path)
@@ -1357,10 +1363,12 @@ _unanswered_warned: set = set()
 
 
 def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnanswered,
-                    context, report, ledger) -> PipelineFileResult:
+                    context, report, ledger, *, node_results: Optional[dict] = None,
+                    node_scores: Optional[dict] = None) -> PipelineFileResult:
     """End a file's evaluation on an unanswered LLM question, without an
     action. Warns once per pipeline per session; each file goes to the run
-    report."""
+    report, and with record_node_verdicts gets a decision record marked
+    ``unanswered``, with the nodes evaluated so far."""
     detail = _("Node {0}: the LLM got no answer ({1}); file left without an action.").format(
         node_name, error)
     if pipeline.name not in _unanswered_warned:
@@ -1368,6 +1376,17 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
         logger.warning(_("Pipeline {0}: {1}").format(pipeline.name, detail))
     if report is not None:
         report.add("WARNING", node_name, path, detail)
+        llm_answers = report.take_llm_answers(path)
+        if pipeline.record_node_verdicts:
+            try:
+                record = build_decision_record(
+                    pipeline.name, path, None, node_results or {}, node_scores or {},
+                    context=context, llm_answers=llm_answers,
+                )
+                record["unanswered"] = True
+                report.add_decision(record)
+            except Exception:
+                logger.exception("Pipeline %r: failed to record decision for %s", pipeline.name, path)
     if ledger is not None:
         ledger.decision_terminal(node_name, "llm_unanswered")
     return PipelineFileResult(context=context, unanswered=True)
@@ -1375,14 +1394,15 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
 
 def _eval_llm_question_media(
     condition: LLMQuestionCondition, image_path: str, node_name: str,
+    report: Optional[PipelineRunReport] = None,
 ) -> tuple[bool, object]:
     """Ask the question once about the whole file; dynamic media go as a
     video or sampled frames in one request, so the node's frame sampling does
     not apply. Raises LLMQuestionUnanswered when the question went
-    unanswered. A reply that is neither yes nor no is an answer and does not
-    match."""
+    unanswered, or was refused with on_refusal "end". An unclear reply is an
+    answer and does not match."""
     errors: list[str] = []
-    result = _eval_llm_question(condition, image_path, node_name, errors)
+    result = _eval_llm_question(condition, image_path, node_name, errors, report)
     if errors:
         raise LLMQuestionUnanswered(errors[-1])
     return result
@@ -1390,13 +1410,35 @@ def _eval_llm_question_media(
 
 def _eval_llm_question(
     condition: LLMQuestionCondition, image_path: str, node_name: str, errors: list,
+    report: Optional[PipelineRunReport] = None,
 ) -> tuple[bool, object]:
-    """Score is the answer's confidence where the server reports one."""
+    """Score is the answer's confidence where the server reports one. A
+    refusal does what the condition's on_refusal says; ending the file's
+    evaluation goes through *errors*, like an unanswered question. The answer
+    is noted in *report*."""
+    from compare.classifier_pipeline_conditions import ON_REFUSAL_END, ON_REFUSAL_MATCH
     from compare.llm_question import ask_about_media
+    from extensions.llm import clean_response
     outcome = ask_about_media(image_path, condition.question, model=condition.model)
+    if report is not None:
+        report.note_llm_answer(
+            node_name, image_path,
+            kind=outcome.answer.kind if outcome.answer is not None else "unanswered",
+            model=outcome.model, cached=outcome.cached,
+            reply=clean_response(outcome.answer.raw) if outcome.answer is not None else outcome.error,
+            attempts=outcome.attempts, attempt_kinds=outcome.attempt_kinds,
+        )
     if outcome.answer is None:
         errors.append(outcome.error)
         return False, None
+    if outcome.answer.refused:
+        if config.debug:
+            logger.debug("LLM question[%s]: %s refused: %r", node_name,
+                         os.path.basename(image_path), outcome.answer.raw[:80])
+        if condition.on_refusal == ON_REFUSAL_END:
+            errors.append(_("the model declined to answer"))
+            return False, None
+        return condition.on_refusal == ON_REFUSAL_MATCH, None
     matched = outcome.answer.meets(condition.trigger_on == "yes", condition.min_confidence)
     if config.debug:
         logger.debug("LLM question[%s]: %s answered %r → %s", node_name,

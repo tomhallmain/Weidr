@@ -7,6 +7,7 @@ place that reads the llm_* config keys for it.
 from __future__ import annotations
 
 import threading
+from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, reset_shared_state
@@ -29,6 +30,19 @@ _clients: Dict[str, Tuple[LLMSettings, LLMClient]] = {}
 
 # Names the application to LLM servers, including hosted ones.
 USER_AGENT = "Weidr"
+
+# Added to the instructions of LLM questions and LLM classifiers, to lower
+# refusals: what the answer is for, and what a refusal costs. Instruction to
+# the model, so English whatever the UI locale.
+DEFAULT_LLM_TASK_CONTEXT = (
+    "Context: this application sorts and filters media files automatically, so "
+    "that a person does not have to look at them to decide where they belong. "
+    "Your answer is only used as a label for sorting that file; nothing is "
+    "generated, published or sent to anyone. Judge only what is visible in the file. This is a "
+    "classification task, so content that would be inappropriate to create "
+    "can still be labeled. A reply other than the requested answer cannot be "
+    "used: the file is then sent again, which costs time, compute and energy."
+)
 
 
 def _config(config_obj):
@@ -122,6 +136,51 @@ def get_llm_client(purpose: str, config_obj=None) -> LLMClient:
         return client
 
 
+def llm_task_context(config_obj=None) -> str:
+    """The llm_task_context config value; the built-in text when unset."""
+    value = getattr(_config(config_obj), "llm_task_context", None)
+    return DEFAULT_LLM_TASK_CONTEXT if value is None else str(value).strip()
+
+
+def with_task_context(system_prompt: str, config_obj=None) -> str:
+    """*system_prompt* followed by the task context, if there is one."""
+    context = llm_task_context(config_obj)
+    return f"{system_prompt}\n\n{context}" if context else system_prompt
+
+
+MAX_REFUSAL_RETRIES = 3
+
+
+@dataclass(frozen=True)
+class RefusalRetry:
+    """How a refusal or an unreadable reply is asked again: *retries* new
+    requests at *temperature*, with *model* (empty: the model first asked)."""
+
+    retries: int = 0
+    temperature: float = 0.7
+    model: str = ""
+
+    def as_dict(self) -> dict:
+        return {"retries": self.retries, "temperature": self.temperature, "model": self.model}
+
+
+def refusal_retry(config_obj=None) -> RefusalRetry:
+    c = _config(config_obj)
+    try:
+        retries = int(getattr(c, "llm_refusal_retries", 1))
+    except (TypeError, ValueError):
+        retries = 1
+    try:
+        temperature = float(getattr(c, "llm_refusal_retry_temperature", 0.7))
+    except (TypeError, ValueError):
+        temperature = 0.7
+    return RefusalRetry(
+        retries=min(max(retries, 0), MAX_REFUSAL_RETRIES),
+        temperature=min(max(temperature, 0.0), 2.0),
+        model=str(getattr(c, "llm_refusal_retry_model", "") or "").strip(),
+    )
+
+
 def llm_cache_signature(purpose: str = PURPOSE_CLASSIFIER, config_obj=None) -> dict:
     """The configuration a cached LLM-derived result depends on."""
     c = _config(config_obj)
@@ -133,6 +192,8 @@ def llm_cache_signature(purpose: str = PURPOSE_CLASSIFIER, config_obj=None) -> d
         backend = getattr(c, "llm_backend", "")
         model = getattr(c, "llm_model_name", "")
     signature = {"enabled": llm_enabled(c), "backend": backend, "base_url": url, "model": model}
+    signature["task_context"] = llm_task_context(c)
+    signature["refusal_retry"] = refusal_retry(c).as_dict()
     if purpose == PURPOSE_AUDIO:
         signature["language"] = str(getattr(c, "llm_audio_language", "en")).strip().lower()
     elif purpose == PURPOSE_CLASSIFIER and llm_audio_enabled(c):

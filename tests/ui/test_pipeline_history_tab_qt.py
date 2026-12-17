@@ -191,6 +191,35 @@ def test_remove_after_confirmation(qtbot, alerts):
     assert tab._table.rowCount() == 0
 
 
+def test_export_refused_and_unclear(qtbot, alerts, monkeypatch, tmp_path):
+    import json
+
+    import ui.compare.pipeline_history_tab_qt as _mod
+    from utils.translations import _
+
+    dump = tmp_path / "run.json"
+    dump.write_text(json.dumps({"pipeline": {"record_node_verdicts": True}, "decisions": [
+        {"path": "/a.png", "llm": [{"node": "n1", "kind": "refusal", "model": "m", "reply": "no", "attempts": 2}]},
+    ]}), encoding="utf-8")
+    record = PipelineRunRecord.new("P", ["/data"], profile_name=None, source="gui",
+                                   owner=pipeline_run_history.owner)
+    pipeline_run_history.add_run(record)
+    out = tmp_path / "out.csv"
+    monkeypatch.setattr(_mod.QFileDialog, "getSaveFileName", lambda *a, **k: (str(out), ""))
+    tab = _make_tab(qtbot)
+    _select(tab, record.run_id)
+    assert not tab._export_llm_btn.isEnabled()
+
+    pipeline_run_history.finish_run(record.run_id, RunStatus.COMPLETED, dump_path=str(dump),
+                                    counters=RunCheckpoint(files_evaluated=1))
+    tab.refresh()
+    _select(tab, record.run_id)
+    assert tab._export_llm_btn.isEnabled()
+    tab._export_llm_selected()
+    assert alerts[-1][0] == _("Wrote {0} row(s) to {1}.").format(1, str(out))
+    assert out.read_text(encoding="utf-8").splitlines()[1].startswith("/a.png,n1,refusal")
+
+
 def test_selection_is_kept_across_refresh(qtbot):
     a = _seed("A", started=1.0)
     _seed("B", started=2.0)

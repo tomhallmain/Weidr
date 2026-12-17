@@ -21,6 +21,12 @@ class PipelineMessage:
     data: Optional[Any] = None
 
 
+# Kinds of LLM question answers the report counts.
+LLM_ANSWER_KINDS = ("yes", "no", "unclear", "refusal", "unanswered")
+# Length the visible reply is cut to in a decision record.
+LLM_REPLY_RECORD_CHARS = 300
+
+
 @dataclass
 class PipelineRunStats:
     """Aggregate counters for a single batch pipeline run."""
@@ -61,6 +67,10 @@ class PipelineRunReport:
         # under thousands of routine lines.  The completion report shows only a
         # count; the full records go to the run dump.
         self._decisions: list[dict] = []
+        # (node, model) -> counts per LLM answer kind, plus "cached".
+        self._llm_counts: dict[tuple[str, str], dict[str, int]] = {}
+        # path -> that file's LLM answers until its decision record takes them.
+        self._llm_answers: dict[str, list[dict]] = {}
         self._lock = Lock()
         # A batch run's post-mortem ledger (compare.pipeline_post_mortem),
         # which the runner reports to through this report; None elsewhere.
@@ -100,6 +110,53 @@ class PipelineRunReport:
             self.ledger.message_added(index, image_path)
         return index
 
+    def note_llm_answer(self, node: str, path: str, *, kind: str, model: str = "",
+                        cached: bool = False, reply: str = "", attempts: int = 1,
+                        attempt_kinds: tuple = ()) -> None:
+        """Count one LLM question answer; *kind* is one of LLM_ANSWER_KINDS,
+        the final one when the question was asked again (*attempts* > 1,
+        *attempt_kinds* the kind of each reply). *model* is the one that
+        gave the final reply."""
+        with self._lock:
+            counts = self._llm_counts.setdefault((node, model), {})
+            counts[kind] = counts.get(kind, 0) + 1
+            if cached:
+                counts["cached"] = counts.get("cached", 0) + 1
+            if attempts > 1 and not cached:
+                counts["retried"] = counts.get("retried", 0) + 1
+                if kind in ("yes", "no"):
+                    counts["retry_answered"] = counts.get("retry_answered", 0) + 1
+            entry = {
+                "node": node,
+                "kind": kind,
+                "reply": reply[:LLM_REPLY_RECORD_CHARS],
+                "model": model,
+                "cached": cached,
+                "attempts": attempts,
+            }
+            if attempt_kinds and len(attempt_kinds) > 1:
+                entry["attempt_kinds"] = list(attempt_kinds)
+            self._llm_answers.setdefault(path, []).append(entry)
+
+    def take_llm_answers(self, path: str) -> list[dict]:
+        """The LLM answers noted for *path* since the last call, in order."""
+        with self._lock:
+            return self._llm_answers.pop(path, [])
+
+    def llm_answer_counts(self) -> list[dict]:
+        """Per node and model: counts per answer kind, from the cache, asked
+        again, and answered yes or no when asked again."""
+        with self._lock:
+            return [
+                {"node": node, "model": model,
+                 **{k: counts.get(k, 0) for k in (*LLM_ANSWER_KINDS, "cached", "retried", "retry_answered")}}
+                for (node, model), counts in sorted(self._llm_counts.items())
+            ]
+
+    def llm_refusal_count(self) -> int:
+        with self._lock:
+            return sum(c.get("refusal", 0) for c in self._llm_counts.values())
+
     def add_decision(self, record: dict) -> None:
         """Record one file's pipeline decision (see compare.pipeline_decision_record)."""
         with self._lock:
@@ -133,6 +190,8 @@ class PipelineRunReport:
         with self._lock:
             self._messages.clear()
             self._decisions.clear()
+            self._llm_counts.clear()
+            self._llm_answers.clear()
 
     def format_seed_summary(
         self,
@@ -243,6 +302,23 @@ class PipelineRunReport:
                 )
             lines.append("")
             lines.append(gen_line)
+
+        llm_counts = self.llm_answer_counts()
+        if llm_counts:
+            lines.append("")
+            lines.append(_("LLM answers:"))
+            for c in llm_counts:
+                lines.append(
+                    _("  {0} ({1}): {2} yes, {3} no, {4} unclear, {5} refused, {6} unanswered; "
+                      "{7} from the cache").format(
+                        c["node"], c["model"] or _("server default"), c["yes"], c["no"],
+                        c["unclear"], c["refusal"], c["unanswered"], c["cached"])
+                )
+                if c["retried"]:
+                    lines.append(
+                        _("    asked again: {0}, then answered yes or no: {1}").format(
+                            c["retried"], c["retry_answered"])
+                    )
 
         decision_count = self.decision_count()
         if decision_count:

@@ -54,6 +54,7 @@ from compare.classifier_pipeline import (
     RelatedImageCondition,
     VarianceFromOriginalCondition,
 )
+from compare.classifier_pipeline_conditions import ON_REFUSAL_END, ON_REFUSAL_MATCH, ON_REFUSAL_NO_MATCH
 from files.directory_profile import DirectoryProfile
 from lib.multi_display_qt import SmartDialog
 from lib.qt_alert import qt_alert
@@ -848,6 +849,17 @@ class _LLMQuestionPanel(QWidget):
         self._model.textChanged.connect(self._on_changed)
         form.addRow(_("Model:"), self._model)
 
+        self._on_refusal = QComboBox()
+        self._on_refusal.addItem(_("No match"), ON_REFUSAL_NO_MATCH)
+        self._on_refusal.addItem(_("Match"), ON_REFUSAL_MATCH)
+        self._on_refusal.addItem(_("End without action"), ON_REFUSAL_END)
+        self._on_refusal.setToolTip(
+            _("What the node does when the model declines to answer. End without action leaves "
+              "the file as an unanswered question does.")
+        )
+        self._on_refusal.currentIndexChanged.connect(self._on_changed)
+        form.addRow(_("On refusal:"), self._on_refusal)
+
     def load(self, condition) -> None:
         if not isinstance(condition, LLMQuestionCondition):
             condition = LLMQuestionCondition()
@@ -855,6 +867,7 @@ class _LLMQuestionPanel(QWidget):
         self._trigger_on.setCurrentIndex(0 if condition.trigger_on == "yes" else 1)
         self._min_confidence.setValue(condition.min_confidence or 0.0)
         self._model.setText(condition.model)
+        self._on_refusal.setCurrentIndex(max(0, self._on_refusal.findData(condition.on_refusal)))
 
     def get_condition(self) -> LLMQuestionCondition:
         confidence = self._min_confidence.value()
@@ -863,6 +876,7 @@ class _LLMQuestionPanel(QWidget):
             trigger_on=self._trigger_on.currentData() or "yes",
             min_confidence=confidence if confidence > 0 else None,
             model=self._model.text(),
+            on_refusal=self._on_refusal.currentData() or ON_REFUSAL_NO_MATCH,
         )
 
 

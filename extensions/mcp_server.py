@@ -348,11 +348,14 @@ def tool_descriptors() -> list:
                 "(default: the current one), as a classifier rule's LLM question does: "
                 "the file goes as a whole (one image, a whole video where the server "
                 "reads video, else up to 8 frames or pages in one request). answer is "
-                "yes, no, or null with unclear=true (the reply was neither) or with "
-                "error set (no answer: LLM switched off, server unreachable). Audio "
+                "yes, no, or null with unclear=true (the reply was neither; refused=true "
+                "too when the model declined) or with "
+                "error set (no answer: LLM switched off, server unreachable). A refusal "
+                "or unclear reply is asked again as configured (llm_refusal_retries); "
+                "attempts counts the requests, model names the one that answered. Audio "
                 "files go to the audio service when it is configured, with the start "
                 "of the soundtrack. confidence is the answer's probability where the "
-                "server reports one (logprobs, or the audio service). Answers are cached per file version, question and model; "
+                "server reports one (logprobs, or the audio service). Yes and no answers are cached per file version, question and model; "
                 "use_cache=false asks again. Nothing is moved or marked."
             ),
         },

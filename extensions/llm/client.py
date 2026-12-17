@@ -474,6 +474,8 @@ class LLMClient:
             "truncated": result.truncated,
             "truncation_reason": result.truncation_reason,
         }
+        if req.history_tags:
+            entry["tags"] = dict(req.history_tags)
         with self._history_lock:
             self._history.append(entry)
             del self._history[:-HISTORY_MAX_ITEMS]

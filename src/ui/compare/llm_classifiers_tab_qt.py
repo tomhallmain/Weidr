@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from compare.classifier_actions_manager import ClassifierActionsManager
+from extensions.llm.refusal import REPLY_REFUSAL
 from image.image_classifier_manager import image_classifier_manager
 from image.image_classifier_model_config import (
     LLM_BACKEND,
@@ -247,6 +248,11 @@ class LLMClassifiersTab(QWidget):
         self._test_btn = QPushButton(_("Test on Current Media"))
         self._test_btn.clicked.connect(self._test_selected)
         btn_row.addWidget(self._test_btn)
+        discard_btn = QPushButton(_("Discard Stored Scores"))
+        discard_btn.setToolTip(_("Forget the scores stored for the selected classifier, so every file is "
+                                 "asked again."))
+        discard_btn.clicked.connect(self._discard_scores_selected)
+        btn_row.addWidget(discard_btn)
         btn_row.addStretch()
         layout.addLayout(btn_row)
         self.refresh()
@@ -318,6 +324,22 @@ class LLMClassifiersTab(QWidget):
         if self._persist(remove_entry(list(config.image_classifier_models), name)):
             self._app_actions.success(_("Removed LLM classifier '{0}'.").format(name))
 
+    def _discard_scores_selected(self) -> None:
+        entry = self._selected_entry()
+        if entry is None:
+            return
+        name = str(entry.get("model_name", ""))
+        if not self._app_actions.alert(
+            _("Discard Stored Scores?"),
+            _("Forget all stored scores of the LLM classifier '{0}'? Every file is asked again "
+              "the next time the classifier runs.").format(name),
+            kind="askokcancel",
+            master=self,
+        ):
+            return
+        removed = image_classifier_manager.discard_stored_predictions(name)
+        self._app_actions.success(_("Discarded {0} stored scores of '{1}'.").format(removed, name))
+
     def _test_selected(self) -> None:
         entry = self._selected_entry()
         if entry is None:
@@ -361,11 +383,20 @@ def format_test_result(name: str, media_path: str, result) -> str:
         "",
         _("Chosen category: {0}").format(result.chosen),
         _("Duration: {0:.1f} s").format(result.seconds),
+        _("Requests: {0} (asked again after a refusal or an unreadable answer)").format(result.attempts)
+        if result.attempts > 1 else _("Requests: 1"),
         _("Scores from token probabilities") if result.from_logprobs
         else _("No token probabilities: the chosen category scores 1.0"),
         "",
         _("Scores (ranked):"),
     ]
     lines.extend(f"  {cat}: {score:.4f}  ({score * 100:.1f}%)" for cat, score in result.ranked())
-    lines.extend(["", _("Raw answer:"), result.raw_text])
+    if result.fallback_reason == REPLY_REFUSAL:
+        lines.extend(["", _("The model declined to classify the file; the fallback category stands in "
+                            "and is not cached.")])
+    elif result.fallback_reason:
+        lines.extend(["", _("The answer named no category; the fallback category stands in "
+                            "and is not cached.")])
+    lines.extend(["", _("Raw answer (last request):") if result.attempts > 1 else _("Raw answer:"),
+                  result.raw_text])
     return "\n".join(lines)

@@ -65,6 +65,13 @@ def test_unclear_and_unanswered(image, answers):
     assert (result["answer"], result["unclear"], result["error"]) == (None, False, "down")
 
 
+def test_refusal_is_unclear_and_refused(image, answers):
+    _calls, queue = answers
+    queue.append(LLMQuestionOutcome(YesNo(None, None, "I can't help with that.", refused=True)))
+    result = ask_yes_no(image, "q")
+    assert (result["answer"], result["unclear"], result["refused"]) == (None, True, True)
+
+
 @pytest.mark.parametrize("path, question", [("/no/such/file.png", "q"), (None, "q"), ("IMAGE", "  ")])
 def test_wrong_input_raises(image, answers, path, question):
     with pytest.raises(ValueError):

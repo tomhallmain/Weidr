@@ -1678,7 +1678,7 @@ class ImageClassifierWrapper:
     def _llm_signature(self) -> str:
         from extensions.llm import LLMResponseException
         from image.llm_media_classifier import LLMClassificationUnavailable
-        from utils.llm_config import PURPOSE_CLASSIFIER, llm_settings_from_config
+        from utils.llm_config import PURPOSE_CLASSIFIER, llm_settings_from_config, llm_task_context, refusal_retry
 
         try:
             settings = llm_settings_from_config(PURPOSE_CLASSIFIER)
@@ -1690,7 +1690,14 @@ class ImageClassifierWrapper:
             "model": self.llm_options.get("model") or settings.model,
             "base_url": settings.resolved_base_url,
             "image_max_dim": settings.image_max_dim,
+            "task_context": llm_task_context(),
+            "refusal_retry": refusal_retry().as_dict(),
         })
+
+    @staticmethod
+    def persisted_model_key(model_name: str) -> str:
+        """The key a classifier's scores are stored under in classifier_prediction_cache."""
+        return f"image:{model_name}"
 
     def _persisted_prediction_key(self) -> tuple:
         """(model key, settings signature) for classifier_prediction_cache."""
@@ -1701,7 +1708,7 @@ class ImageClassifierWrapper:
             if signature != self._prediction_signature:
                 self.predictions_cache.clear()
                 self._prediction_signature = signature
-            return f"image:{self.model_name}", signature
+            return self.persisted_model_key(self.model_name), signature
         if self._prediction_signature is None:
             self._prediction_signature = model_signature({
                 "location": self.model_location,
@@ -1710,7 +1717,7 @@ class ImageClassifierWrapper:
                 "model_kwargs": self.model_kwargs,
                 "input_shape": self.input_shape,
             })
-        return f"image:{self.model_name}", self._prediction_signature
+        return self.persisted_model_key(self.model_name), self._prediction_signature
 
     @staticmethod
     def input_image_path(media_path: str) -> str:
@@ -1747,8 +1754,17 @@ class ImageClassifierWrapper:
 
         if self.classifier is None:
             raise ValueError("Classifier not initialized")
-        
-        predictions = self.classifier.predict_image(image_path)
+
+        if self.is_llm:
+            from image.llm_media_classifier import LLMClassificationFallback
+            try:
+                predictions = self.classifier.predict_image(image_path)
+            except LLMClassificationFallback as e:
+                # Fallback scores stand in for a refusal or an unreadable
+                # answer; caching them would keep a later pass from asking.
+                return dict(e.scores)
+        else:
+            predictions = self.classifier.predict_image(image_path)
         classed_predictions = map_scores_to_categories(
             predictions[0], self.model_categories, self.model_name, log=logger)
         

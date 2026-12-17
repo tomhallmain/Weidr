@@ -205,6 +205,16 @@ class TestPredictionCacheAccess:
         cache.clear()
         assert cache.entry_count() == 0
 
+    def test_discard_model_leaves_other_models(self, files):
+        media, model = files
+        cache = ClassifierPredictionCache()
+        cache.put("image:m", "sig", model, media, SCORES)
+        cache.put("image:other", "sig", model, media, SCORES)
+        assert cache.discard_model("image:m") == 1
+        assert cache.get("image:m", "sig", model, media) is None
+        assert cache.get("image:other", "sig", model, media) is not None
+        assert cache.discard_model("image:missing") == 0
+
     def test_model_signature_stable_and_sensitive(self):
         a = model_signature({"location": "/m", "categories": ["x", "y"]})
         assert a == model_signature({"categories": ["x", "y"], "location": "/m"})

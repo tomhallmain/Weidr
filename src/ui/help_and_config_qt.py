@@ -737,6 +737,9 @@ class HelpAndConfig(SmartDialog):
             ("_le_llm_context_length",           "llm_context_length"),
             ("_le_llm_keep_alive",               "llm_keep_alive"),
             ("_le_llm_daily_limit",              "llm_daily_request_limit"),
+            ("_le_llm_refusal_retries",          "llm_refusal_retries"),
+            ("_le_llm_refusal_retry_temperature", "llm_refusal_retry_temperature"),
+            ("_le_llm_refusal_retry_model",      "llm_refusal_retry_model"),
             ("_le_llm_audio_base_url",           "llm_audio_base_url"),
             ("_le_llm_audio_timeout",            "llm_audio_timeout_seconds"),
             ("_le_llm_audio_max_seconds",        "llm_audio_max_seconds"),
@@ -919,6 +922,20 @@ class HelpAndConfig(SmartDialog):
         )
         self._cb_llm_track = self._add_checkbox_row(
             _("Keep a Prompt/Response History File"), config.llm_track_prompts_and_responses,
+        )
+
+        self._add_sub_section_title(_("Refusals and Unclear Answers"))
+        self._le_llm_refusal_retries = self._add_entry_row(
+            _("Times to Ask Again (0-3)"), str(config.llm_refusal_retries),
+        )
+        self._le_llm_refusal_retries.setToolTip(
+            _("A classifier question or LLM classifier whose answer was a refusal or unreadable is "
+              "sent again as a new request, without the earlier answer."))
+        self._le_llm_refusal_retry_temperature = self._add_entry_row(
+            _("Temperature When Asking Again"), str(config.llm_refusal_retry_temperature),
+        )
+        self._le_llm_refusal_retry_model = self._add_entry_row(
+            _("Model When Asking Again (blank = same model)"), str(config.llm_refusal_retry_model or ""),
         )
 
         self._add_sub_section_title(_("Audio Service (systemone)"))

@@ -9,7 +9,14 @@ from typing import Iterable, Optional, Sequence
 
 from extensions.llm.json_extract import extract_json_object, find_key
 from extensions.llm.postprocess import clean_response, thinking_tag_pairs
+from extensions.llm.refusal import REPLY_REFUSAL, REPLY_UNCLEAR, reply_kind
 from extensions.llm.types import TokenLogprob
+
+# What a reply was read as (YesNo.kind).
+KIND_YES = "yes"
+KIND_NO = "no"
+KIND_UNCLEAR = REPLY_UNCLEAR
+KIND_REFUSAL = REPLY_REFUSAL
 
 # Matched against the casefolded word with its accents kept ("sí" and "si"
 # both appear because models write either).
@@ -50,13 +57,24 @@ def normalize_min_confidence(value) -> Optional[float]:
 
 @dataclass(frozen=True)
 class YesNo:
-    """*answer* is None when the reply could not be read as yes or no.
+    """*answer* is None when the reply could not be read as yes or no;
+    *refused* tells a refusal apart from an unclear reply then.
     *confidence* is the probability of *answer*, when the backend supplied
     token probabilities."""
 
     answer: Optional[bool]
     confidence: Optional[float] = None
     raw: str = ""
+    refused: bool = False
+
+    @property
+    def kind(self) -> str:
+        """KIND_YES, KIND_NO, KIND_UNCLEAR or KIND_REFUSAL."""
+        if self.answer is True:
+            return KIND_YES
+        if self.answer is False:
+            return KIND_NO
+        return KIND_REFUSAL if self.refused else KIND_UNCLEAR
 
     def meets(self, expected: bool, min_confidence: Optional[float] = None) -> bool:
         """True if the answer is *expected*, with at least *min_confidence*
@@ -169,7 +187,9 @@ def _first_word(token: str) -> str:
 def parse_yes_no(text: str, logprobs: Optional[Sequence[TokenLogprob]] = None) -> YesNo:
     """Read a yes/no answer from *text*.
 
-    Tries a JSON object first, then the first word, then (for short replies)
+    Tries a JSON object first. Then a refusal or a statement that the
+    content cannot be made out gives no answer, so "No, I can't help with
+    that" is not read as no. Then the first word, then (for short replies)
     any yes/no word as long as only one of the two occurs. Reasoning in
     thinking tags is ignored.
     """
@@ -177,6 +197,9 @@ def parse_yes_no(text: str, logprobs: Optional[Sequence[TokenLogprob]] = None) -
     visible = clean_response(raw)
     answer = _json_answer(visible)
     if answer is None:
+        kind = reply_kind(visible)
+        if kind is not None:
+            return YesNo(answer=None, raw=raw, refused=kind == REPLY_REFUSAL)
         answer = _text_answer(visible)
     confidence = None
     if answer is not None and logprobs:

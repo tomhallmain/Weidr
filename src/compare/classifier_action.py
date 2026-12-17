@@ -210,6 +210,7 @@ class ClassifierAction:
     _model_strategy_positives: Optional[frozenset] = field(init=False, default=None)
     _llm_error_logged: bool = field(init=False, default=False)
     _llm_unclear_logged: bool = field(init=False, default=False)
+    _llm_refused_logged: bool = field(init=False, default=False)
     _llm_classifier_logged: bool = field(init=False, default=False)
     # Set while a media sweep runs; cancel_run() cancels it.
     _run_cancel: object = field(init=False, default=None, repr=False)
@@ -261,6 +262,7 @@ class ClassifierAction:
         self._blocked_run_logged = False
         self._llm_error_logged = False
         self._llm_unclear_logged = False
+        self._llm_refused_logged = False
         self._llm_classifier_logged = False
         self._invalidate_model_strategy_cache()
 
@@ -491,8 +493,8 @@ class ClassifierAction:
 
     def _check_llm_question(self, media_path: str, _detail_out: Optional[list] = None) -> bool:
         """Ask the LLM question about *media_path* as a whole. No answer (LLM
-        off, unreachable, unreadable reply) counts as no match, so a rule
-        never acts on a failed call."""
+        off, unreachable, refusal, unreadable reply) counts as no match, so a
+        rule never acts on a failed call."""
         from compare.llm_question import ask_about_media
 
         outcome = ask_about_media(media_path, self.llm_question, model=self.llm_model)
@@ -501,6 +503,12 @@ class ClassifierAction:
                 logger.warning(_("The LLM question of \"{0}\" got no answer: {1}").format(
                     self.name, outcome.error))
                 self._llm_error_logged = True
+            return False
+        if outcome.answer.refused:
+            if not self._llm_refused_logged:
+                logger.warning(_("The model declined to answer the LLM question of \"{0}\": {1}").format(
+                    self.name, outcome.answer.raw[:200]))
+                self._llm_refused_logged = True
             return False
         if outcome.answer.answer is None:
             if not self._llm_unclear_logged:

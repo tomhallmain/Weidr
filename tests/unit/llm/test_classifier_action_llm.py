@@ -140,6 +140,22 @@ def test_unclear_answer_never_matches(answers):
     assert not _action()._evaluate_image_path_match("/m/a.png")[0]
 
 
+def test_refusal_never_matches_and_warns_once_as_a_refusal(answers, monkeypatch):
+    import compare.classifier_action as classifier_action_module
+
+    logger = MagicMock()
+    monkeypatch.setattr(classifier_action_module, "logger", logger)
+    _calls, queue = answers
+    refusal = LLMQuestionOutcome(YesNo(None, None, "I can't help with that.", refused=True))
+    queue.extend([refusal, refusal])
+    ca = _action(llm_trigger_on="no")
+    assert not ca._evaluate_image_path_match("/m/a.png")[0]
+    assert not ca._evaluate_image_path_match("/m/b.png")[0]
+    assert logger.warning.call_count == 1
+    assert logger.warning.call_args[0][0] == _("The model declined to answer the LLM question of \"{0}\": {1}").format(
+        ca.name, "I can't help with that.")
+
+
 def test_detail_carries_the_reply(answers):
     _calls, queue = answers
     queue.append(_yes(raw="Yes."))
@@ -208,6 +224,23 @@ def test_unanswered_question_leaves_the_result_uncached(tmp_path, answers, isola
     assert str(media) not in ClassifierActionsManager.prevalidated_cache
     assert _prevalidate(str(media), str(tmp_path)) == ClassifierActionType.HIDE
     assert ClassifierActionsManager.prevalidated_cache[str(media)] == ClassifierActionType.HIDE
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("reply", [
+    YesNo(None, None, "I can't help with that.", refused=True),
+    YesNo(None, None, "Hard to say"),
+])
+def test_refused_or_unclear_question_leaves_the_result_uncached(tmp_path, answers, isolated_manager, reply):
+    calls, queue = answers
+    media = tmp_path / "a.png"
+    media.write_bytes(b"x")
+    ClassifierActionsManager.prevalidations = [_action(cls=Prevalidation, action=ClassifierActionType.HIDE)]
+    queue.extend([LLMQuestionOutcome(reply), _yes()])
+
+    assert _prevalidate(str(media), str(tmp_path)) is None
+    assert str(media) not in ClassifierActionsManager.prevalidated_cache
+    assert _prevalidate(str(media), str(tmp_path)) == ClassifierActionType.HIDE
     assert len(calls) == 2
 
 

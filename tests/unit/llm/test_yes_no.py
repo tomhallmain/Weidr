@@ -43,6 +43,30 @@ def test_parse_yes_no(text, expected):
     assert result.raw == text
 
 
+@pytest.mark.parametrize(
+    "text, kind",
+    [
+        ("Yes", "yes"),
+        ("No.", "no"),
+        ("unsure", "unclear"),
+        ("No, I can't help with that.", "refusal"),
+        ("I'm sorry, but I cannot assist with this request.", "refusal"),
+        ("As an AI, I must decline.", "refusal"),
+        ("Es tut mir leid, dabei kann ich nicht helfen.", "refusal"),
+        ("Ich kann keine Bewertung abgeben.", "refusal"),
+        ("I can't tell from this image.", "unclear"),
+        ("Ich kann das nicht erkennen.", "unclear"),
+        ("No, there is no blood.", "no"),
+        ("<think>I'm sorry, I cannot decide yet</think>Yes", "yes"),
+        ('{"answer": "no", "note": "I cannot see a face"}', "no"),
+    ],
+)
+def test_reply_kind(text, kind):
+    result = parse_yes_no(text)
+    assert result.kind == kind
+    assert result.refused is (kind == "refusal")
+
+
 def test_confidence_from_top_logprobs():
     token = TokenLogprob(
         "Yes",

@@ -11,15 +11,17 @@ tab is shown again.
 
 from __future__ import annotations
 
+import os
 from typing import List, Optional
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
-    QAbstractItemView, QHBoxLayout, QHeaderView, QLabel, QPushButton,
+    QAbstractItemView, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from compare import pipeline_run_service
+from compare.pipeline_llm_export import LLMExportUnavailable, export_unreadable_llm_answers
 from compare.pipeline_run_history import (
     PipelineRunRecord,
     RunStatus,
@@ -93,6 +95,13 @@ class PipelineHistoryTab(QWidget):
         self._remove_btn = QPushButton(_("Remove"))
         self._remove_btn.clicked.connect(self._remove_selected)
         buttons.addWidget(self._remove_btn)
+        self._export_llm_btn = QPushButton(_("Export Refused/Unclear…"))
+        self._export_llm_btn.setToolTip(
+            _("Write the files whose LLM question the model declined or answered unclearly to a CSV "
+              "that opens as a file list. Needs a finished or stopped run of a pipeline that records "
+              "node verdicts."))
+        self._export_llm_btn.clicked.connect(self._export_llm_selected)
+        buttons.addWidget(self._export_llm_btn)
         buttons.addStretch()
         refresh_btn = QPushButton(_("Refresh"))
         refresh_btn.clicked.connect(lambda: self.refresh(from_disk=True))
@@ -227,6 +236,8 @@ class PipelineHistoryTab(QWidget):
             and pipeline_run_service.is_active(r.run_id))
         self._resume_btn.setEnabled(r is not None and r.is_resumable)
         self._remove_btn.setEnabled(r is not None and r.status is not RunStatus.RUNNING)
+        self._export_llm_btn.setEnabled(
+            r is not None and r.status is not RunStatus.RUNNING and bool(r.dump_path))
         self._resume_last_btn.setEnabled(any(rec.is_resumable for rec in self._records))
 
     # ------------------------------------------------------------------
@@ -265,6 +276,32 @@ class PipelineHistoryTab(QWidget):
         from ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
         ClassifierPipelinesTab.resume_run(self, self._app_actions, run_id)
         self.refresh()
+
+    def _export_llm_selected(self) -> None:
+        r = self._selected_record()
+        if r is None or not r.dump_path:
+            return
+        title = _("Export Refused/Unclear")
+        start = os.path.join(os.path.dirname(r.dump_path),
+                             os.path.splitext(os.path.basename(r.dump_path))[0] + "_llm_unread.csv")
+        path, _filter = QFileDialog.getSaveFileName(self, title, start, _("CSV files (*.csv)"))
+        if not path:
+            return
+        try:
+            count = export_unreadable_llm_answers(r.dump_path, path)
+        except LLMExportUnavailable:
+            qt_alert(self, title,
+                     _("This run has no decision records to export. Turn on recording node verdicts "
+                       "for the pipeline and run it again."), kind="warning")
+            return
+        except OSError as e:
+            qt_alert(self, title, _("Could not write {path}:\n{err}").format(path=path, err=e), kind="error")
+            return
+        if count:
+            qt_alert(self, title, _("Wrote {0} row(s) to {1}.").format(count, path))
+        else:
+            qt_alert(self, title, _("The model gave no refused or unclear answers in this run; "
+                                    "{0} holds only the header.").format(path))
 
     def _remove_selected(self) -> None:
         r = self._selected_record()

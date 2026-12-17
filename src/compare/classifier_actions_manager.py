@@ -633,10 +633,11 @@ class ClassifierActionsManager:
         if early_result is not _NO_EARLY_RESULT:
             return early_result
 
-        # A rule whose LLM question went unanswered may match on the next
-        # pass, so neither outcome is cached then.
+        # A rule whose LLM question went unanswered, or got a refusal or an
+        # unclear reply, may match on the next pass, so neither outcome is
+        # cached then.
         if (
-            llm_tracker.unanswered == 0
+            llm_tracker.cacheable
             and ClassifierActionsManager._should_persist_prevalidation_cache(
                 prevalidation_action, matched_prevalidation, media_path
             )
@@ -646,7 +647,8 @@ class ClassifierActionsManager:
             bucket.set((media_path,), prevalidation_action, pv_sig)
         else:
             # Non-cacheable action (MOVE, COPY, DELETE) was triggered, or an
-            # LLM question went unanswered -- evict both caches so a stale
+            # LLM question went unanswered or got no readable answer -- evict
+            # both caches so a stale
             # session-cache entry cannot shadow the cleared bucket on the
             # next evaluation of this path.
             ClassifierActionsManager.prevalidated_cache.pop(media_path, None)

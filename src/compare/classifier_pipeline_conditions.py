@@ -277,42 +277,65 @@ class FilenameContainsCondition:
         return _("FilenameContains") + f"([{terms}], {cs})"
 
 
+# What an LLMQuestionCondition does when the model declines to answer.
+ON_REFUSAL_NO_MATCH = "no_match"
+ON_REFUSAL_MATCH = "match"
+# End the file's evaluation without an action, as for an unanswered question.
+ON_REFUSAL_END = "end"
+ON_REFUSAL_VALUES = (ON_REFUSAL_NO_MATCH, ON_REFUSAL_MATCH, ON_REFUSAL_END)
+
+
 @dataclass
 class LLMQuestionCondition:
     """Asks the classifier LLM a yes/no question about the image. Matches
     when the answer is *trigger_on* with at least *min_confidence*, where the
-    server reports token probabilities; no answer never matches."""
+    server reports token probabilities. An unclear reply never matches; a
+    refusal does what *on_refusal* says."""
     condition_type: ClassVar[str] = "llm_question"
 
     question: str = ""
     trigger_on: str = "yes"
     min_confidence: Optional[float] = None
     model: str = ""
+    on_refusal: str = ON_REFUSAL_NO_MATCH
 
     def __post_init__(self):
         self.question = (self.question or "").strip()
         self.trigger_on = normalize_expected(self.trigger_on)
         self.min_confidence = normalize_min_confidence(self.min_confidence)
         self.model = (self.model or "").strip()
+        if self.on_refusal not in ON_REFUSAL_VALUES:
+            self.on_refusal = ON_REFUSAL_NO_MATCH
 
     def to_dict(self) -> dict:
-        return {
+        d = {
             "condition_type": self.condition_type,
             "question": self.question,
             "trigger_on": self.trigger_on,
             "min_confidence": self.min_confidence,
             "model": self.model,
         }
+        # Left out at its default, so pipelines saved before it existed keep
+        # their fingerprint and stay resumable.
+        if self.on_refusal != ON_REFUSAL_NO_MATCH:
+            d["on_refusal"] = self.on_refusal
+        return d
 
     def _short_question(self) -> str:
         return self.question if len(self.question) <= 40 else self.question[:39] + "…"
 
     def summary(self) -> str:
-        return f"LLMQuestion({self._short_question()!r} → {self.trigger_on})"
+        refusal = "" if self.on_refusal == ON_REFUSAL_NO_MATCH else f", refusal → {self.on_refusal}"
+        return f"LLMQuestion({self._short_question()!r} → {self.trigger_on}{refusal})"
 
     def display_summary(self) -> str:
         answer = _("yes") if self.trigger_on == "yes" else _("no")
-        return _("LLM Question") + f"({self._short_question()} → {answer})"
+        refusal = ""
+        if self.on_refusal == ON_REFUSAL_MATCH:
+            refusal = ", " + _("refusal matches")
+        elif self.on_refusal == ON_REFUSAL_END:
+            refusal = ", " + _("refusal ends")
+        return _("LLM Question") + f"({self._short_question()} → {answer}{refusal})"
 
 
 @dataclass

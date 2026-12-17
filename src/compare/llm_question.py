@@ -5,9 +5,9 @@ video, else sampled frames or pages in one message. Audio files go to the
 audio service instead, which answers with the probability of yes.
 
 Used by the LLM question validation of ClassifierAction and Prevalidation.
-Answers are cached per file version, question and server, so several rules
-with the same question, and repeated passes over the same file, cost one
-model call.
+Yes and no answers are cached per file version, question and server, so
+several rules with the same question, and repeated passes over the same
+file, cost one model call. A refusal or an unclear reply is asked again.
 """
 
 from __future__ import annotations
@@ -32,7 +32,15 @@ from extensions.llm import (
 )
 from extensions.llm.client import PRIORITY_BACKGROUND
 from utils.audio_media import is_audio_for_display
-from utils.llm_config import PURPOSE_AUDIO, PURPOSE_CLASSIFIER, get_llm_client, llm_audio_enabled
+from utils.llm_config import (
+    PURPOSE_AUDIO,
+    PURPOSE_CLASSIFIER,
+    get_llm_client,
+    llm_audio_enabled,
+    llm_task_context,
+    refusal_retry,
+    with_task_context,
+)
 from utils.llm_media import audio_attachment, media_attachment
 from utils.logging_setup import get_logger
 from utils.translations import _
@@ -68,10 +76,25 @@ class LLMQuestionOutcome:
     error: str = ""
     seconds: float = 0.0
     cached: bool = False
+    # The model that answered; empty when it is unknown (no answer, server
+    # default).
+    model: str = ""
+    # Requests made, the first one included; from the cache, those made when
+    # the answer was stored.
+    attempts: int = 1
+    # Kind of each reply read (KIND_YES, ...), in order; empty from the cache.
+    attempt_kinds: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class _CachedAnswer:
+    answer: YesNo
+    model: str
+    attempts: int
 
 
 _cache_lock = threading.Lock()
-_cache: "OrderedDict[Tuple, YesNo]" = OrderedDict()
+_cache: "OrderedDict[Tuple, _CachedAnswer]" = OrderedDict()
 
 
 class LLMCallTracker:
@@ -82,7 +105,15 @@ class LLMCallTracker:
 
     def __init__(self) -> None:
         self.unanswered = 0
+        # Replies that were a refusal or neither yes nor no (or, for an LLM
+        # classifier, named no category). A later pass, or a retry, may get
+        # an answer, so a result depending on one is not cached either.
+        self.unreadable = 0
         self.model_calls = 0
+
+    @property
+    def cacheable(self) -> bool:
+        return self.unanswered == 0 and self.unreadable == 0
 
 
 _local = threading.local()
@@ -104,6 +135,11 @@ def track_llm_calls() -> Iterator[LLMCallTracker]:
 def _note_unanswered() -> None:
     for tracker in getattr(_local, "trackers", ()):
         tracker.unanswered += 1
+
+
+def _note_unreadable() -> None:
+    for tracker in getattr(_local, "trackers", ()):
+        tracker.unreadable += 1
 
 
 def _note_model_call() -> None:
@@ -128,6 +164,23 @@ def scoped_cancel_token() -> Optional[CancelToken]:
     return getattr(_local, "cancel", None)
 
 
+@contextmanager
+def history_scope(**tags: str) -> Iterator[None]:
+    """Requests sent on this thread inside the block carry *tags* (added to
+    those of enclosing scopes) into the prompt/response history."""
+    previous = getattr(_local, "history_tags", None)
+    _local.history_tags = {**(previous or {}), **{k: str(v) for k, v in tags.items() if v}}
+    try:
+        yield
+    finally:
+        _local.history_tags = previous
+
+
+def scoped_history_tags() -> Optional[dict]:
+    tags = getattr(_local, "history_tags", None)
+    return dict(tags) if tags else None
+
+
 def clear_llm_question_cache() -> None:
     with _cache_lock:
         _cache.clear()
@@ -139,18 +192,20 @@ def _cache_key(media_path: str, question: str, model: str, base_url: str) -> Opt
     except OSError:
         return None
     return (os.path.normcase(os.path.abspath(media_path)), st.st_mtime_ns, st.st_size,
-            question, model, base_url)
+            question, model, base_url, llm_task_context())
 
 
-def _cache_get(key) -> Optional[YesNo]:
+def _cache_get(key, *, allow_retried: bool) -> Optional[_CachedAnswer]:
+    """The stored answer for *key*; one got by a retry only if *allow_retried*."""
     with _cache_lock:
-        answer = _cache.get(key)
-        if answer is not None:
-            _cache.move_to_end(key)
-        return answer
+        entry = _cache.get(key)
+        if entry is None or (entry.attempts > 1 and not allow_retried):
+            return None
+        _cache.move_to_end(key)
+        return entry
 
 
-def _cache_put(key, answer: YesNo) -> None:
+def _cache_put(key, answer: _CachedAnswer) -> None:
     with _cache_lock:
         _cache[key] = answer
         _cache.move_to_end(key)
@@ -180,6 +235,8 @@ def ask_about_media(
         outcome = _ask(media_path, question, model, cancel, use_cache)
     if outcome.answer is None:
         _note_unanswered()
+    elif outcome.answer.answer is None:
+        _note_unreadable()
     return outcome
 
 
@@ -200,29 +257,46 @@ def _ask(
         return LLMQuestionOutcome(
             None, _("LLM questions about audio need the audio service, which is switched off"))
     started = time.monotonic()
+    retry = refusal_retry()
     try:
         client = get_llm_client(PURPOSE_AUDIO if audio else PURPOSE_CLASSIFIER)
         model = (model or "").strip() or client.settings.model
         key = _cache_key(media_path, question, model, client.settings.resolved_base_url)
         if use_cache and key is not None:
-            cached = _cache_get(key)
+            cached = _cache_get(key, allow_retried=retry.retries > 0)
             if cached is not None:
-                return LLMQuestionOutcome(cached, cached=True)
+                return LLMQuestionOutcome(cached.answer, cached=True, model=cached.model or model,
+                                          attempts=cached.attempts)
 
         attachment = (audio_attachment if audio else media_attachment)(media_path, client)
-        caps = client.backend.capabilities
-        thinking = client.is_thinking_model(model) if model else client.settings.thinking_model is True
-        req = GenerationRequest(
-            [Message.system(SYSTEM_PROMPT), Message.user(question, *attachment.parts)],
-            model=model or None,
-            max_tokens=REASONING_MODEL_MAX_TOKENS if thinking else MAX_ANSWER_TOKENS,
-            temperature=0,
-            stream=False,
-            reasoning_effort="none" if caps.reasoning_effort else None,
-            top_logprobs=TOP_LOGPROBS if caps.logprobs else None,
-        )
-        _note_model_call()
-        result = client.generate(req, cancel=cancel, priority=PRIORITY_BACKGROUND, redundancy_policy=None)
+        messages = [Message.system(with_task_context(SYSTEM_PROMPT)), Message.user(question, *attachment.parts)]
+        # The audio service has its own models; a retry there keeps the model.
+        retry_model = model if audio else (retry.model or model)
+        kinds: List[str] = []
+        answer = None
+        answered_by = model
+        for attempt in range(1 + retry.retries):
+            if attempt and cancel is not None and cancel.is_cancelled:
+                return LLMQuestionOutcome(None, _("Cancelled"), time.monotonic() - started)
+            attempt_model = model if attempt == 0 else retry_model
+            try:
+                result = _generate(client, messages, attempt_model,
+                                   0 if attempt == 0 else retry.temperature, cancel)
+            except LLMGenerationCancelled:
+                raise
+            except Exception as e:
+                if attempt == 0:
+                    raise
+                # A failed retry leaves the reply already read.
+                logger.debug("LLM question retry on %s failed: %s", media_path, e)
+                break
+            answer = _read_answer(result)
+            answered_by = result.model or attempt_model
+            kinds.append(answer.kind)
+            logger.debug("LLM question on %s (attempt %d): %r -> %s",
+                         media_path, attempt + 1, result.text, answer.kind)
+            if answer.answer is not None:
+                break
     except LLMGenerationCancelled:
         return LLMQuestionOutcome(None, _("Cancelled"), time.monotonic() - started)
     except LLMResponseException as e:
@@ -232,11 +306,31 @@ def _ask(
         logger.debug("LLM question on %s failed: %s", media_path, e, exc_info=True)
         return LLMQuestionOutcome(None, str(e), time.monotonic() - started)
 
+    # A refusal or an unclear reply is asked again next time.
+    if key is not None and answer.answer is not None:
+        _cache_put(key, _CachedAnswer(answer, answered_by, len(kinds)))
+    return LLMQuestionOutcome(answer, seconds=time.monotonic() - started, model=answered_by,
+                              attempts=len(kinds), attempt_kinds=tuple(kinds))
+
+
+def _generate(client, messages, model: str, temperature: float, cancel):
+    caps = client.backend.capabilities
+    thinking = client.is_thinking_model(model) if model else client.settings.thinking_model is True
+    req = GenerationRequest(
+        messages,
+        model=model or None,
+        max_tokens=REASONING_MODEL_MAX_TOKENS if thinking else MAX_ANSWER_TOKENS,
+        temperature=temperature,
+        stream=False,
+        reasoning_effort="none" if caps.reasoning_effort else None,
+        top_logprobs=TOP_LOGPROBS if caps.logprobs else None,
+        history_tags=scoped_history_tags(),
+    )
+    _note_model_call()
+    return client.generate(req, cancel=cancel, priority=PRIORITY_BACKGROUND, redundancy_policy=None)
+
+
+def _read_answer(result) -> YesNo:
     if result.yes_probability is not None:
-        answer = yes_no_from_probability(result.yes_probability)
-    else:
-        answer = parse_yes_no(result.raw_text, result.logprobs)
-    if key is not None:
-        _cache_put(key, answer)
-    logger.debug("LLM question on %s: %r -> %s", media_path, result.text, answer.answer)
-    return LLMQuestionOutcome(answer, seconds=time.monotonic() - started)
+        return yes_no_from_probability(result.yes_probability)
+    return parse_yes_no(result.raw_text, result.logprobs)

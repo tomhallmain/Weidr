@@ -305,6 +305,18 @@ def test_history_records_media_by_path_only(tmp_path):
     assert item["response"] == "<think>r</think>Yes"
 
 
+def test_history_records_tags(tmp_path):
+    settings = LLMSettings(model="m", track_prompts_and_responses=True, history_dir=str(tmp_path))
+    client, _ = _client(text_script("Yes"), text_script("No"), settings=settings)
+    req = _req()
+    req.history_tags = {"run_id": "r1", "node": "n1"}
+    client.generate(req)
+    client.generate(_req())
+    items = json.load(open(client.history_file(), encoding="utf-8"))["items"]
+    assert items[0]["tags"] == {"run_id": "r1", "node": "n1"}
+    assert "tags" not in items[1]
+
+
 def test_no_history_without_tracking(tmp_path):
     # Its own directory: the root conftest puts cache/configs/logs in tmp_path.
     history_dir = tmp_path / "history"

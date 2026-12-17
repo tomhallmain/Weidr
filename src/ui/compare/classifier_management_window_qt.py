@@ -518,7 +518,9 @@ class ClassifierActionModifyWindow(SmartDialog):
             self._llm_test_label.setText(_("No answer: {0}").format(outcome.error))
             return
         answer = outcome.answer
-        if answer.answer is None:
+        if answer.refused:
+            reply = _("refused")
+        elif answer.answer is None:
             reply = _("unclear")
         else:
             reply = _("yes") if answer.answer else _("no")

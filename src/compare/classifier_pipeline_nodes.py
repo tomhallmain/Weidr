@@ -95,6 +95,7 @@ def _condition_from_dict(d: dict):
             trigger_on=d.get("trigger_on", "yes"),
             min_confidence=d.get("min_confidence"),
             model=d.get("model", ""),
+            on_refusal=d.get("on_refusal"),
         )
     if ct == "always":
         return AlwaysCondition()

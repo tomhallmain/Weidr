@@ -155,6 +155,18 @@ class ImageClassifierManager:
             )
         return classifier
 
+    def discard_stored_predictions(self, model_name: str) -> int:
+        """Forget the session and persisted scores of *model_name*, e.g. an
+        LLM classifier's scores that may stem from refusals. Returns how many
+        persisted scores were removed."""
+        from image.classifier_prediction_cache import classifier_prediction_cache
+
+        key = self.resolve_registered_model_name(model_name) or model_name
+        classifier = self.classifiers.get(key)
+        if classifier is not None:
+            classifier.predictions_cache.clear()
+        return classifier_prediction_cache.discard_model(ImageClassifierWrapper.persisted_model_key(key))
+
     def is_llm_classifier(self, model_name: Optional[str]) -> bool:
         """Whether *model_name* is registered as an LLM classifier; reads the
         configuration only, so no model is loaded."""

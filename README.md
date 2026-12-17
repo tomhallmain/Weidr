@@ -143,6 +143,8 @@ The dialog reports how many rows were found, missing (the missing paths can be c
 
 For a file from a CSV/TSV list, the media details window shows its row: every column with its value, and buttons to copy, open, or open the folder of values that are existing files. Moving marked files (and undoing the move), or a pipeline run over the list, keeps them in the list with their row, and the details note where a moved file was listed. **Export list…** writes the files currently browsed to a new CSV: a `current_path` column followed by the list's columns. The list file itself is never modified.
 
+Searches and group compares in a window browsing a list run over the listed files; the groups location filter then counts each folder as a location.
+
 In the thumbnail grid, hovering over a file shows its row. Lists open when Weidr closes are reopened at the next start, with their path column, filter and sort; a file moved while the list was open comes back as missing, since the list file still names its old path (export the list to keep the new paths).
 
 ---

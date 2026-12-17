@@ -4,7 +4,7 @@ import os
 import re
 import time
 from enum import Enum
-from typing import Callable
+from typing import Callable, Iterable
 
 from image.image_data_extractor import image_data_extractor
 from utils.config import config
@@ -1053,6 +1053,21 @@ def find_files_by_separated_suffix(directory: str, base_stem: str, suffix: str) 
         key=lambda st: (st != exact, st),
     )
     return [os.path.join(directory, name) for st in stems for name in index[st]]
+
+
+def filter_files_by_base_stem(paths: Iterable[str], base_stem: str) -> list[str]:
+    """The files of *paths* whose stem starts with *base_stem*, by the rule of
+    find_files_by_base_stem, sorted the same way."""
+    last_category = (
+        _get_char_category(base_stem[-1]) if base_stem else _CharCategory.OTHER
+    )
+    matching = [
+        p for p in paths
+        if _check_base_stem_boundary(
+            os.path.splitext(os.path.basename(p))[0], base_stem, last_category)
+    ]
+    matching.sort(key=lambda x: os.path.basename(x).lower())
+    return matching
 
 
 def find_files_by_base_stem(

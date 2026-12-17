@@ -1415,7 +1415,7 @@ class CompareManager:
 
     def snapshot(self, args: "CompareArgs") -> "CompareHistory":
         """Capture current configuration as a CompareHistory entry."""
-        from compare.compare_history import CompareHistory
+        from compare.compare_history import CompareHistory, list_entry
         from compare.compare_filters import filter_to_dict
         from datetime import datetime
         instances = [
@@ -1438,6 +1438,8 @@ class CompareManager:
             filter_dict=filter_to_dict(self._data_filter),
             run_settings=self._current_run_settings(),
             file_filter=args.file_filter or None,
+            file_list=(list_entry(args.file_list, args.file_list_setup)
+                       if args.file_list else None),
         )
 
     def apply_snapshot(self, h: "CompareHistory") -> None:

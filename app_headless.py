@@ -670,6 +670,16 @@ class HeadlessMCPSession:
 
     def _start_compare(self, compare_mode: CompareMode, compare_args: CompareArgs,
                        complement: bool = False) -> None:
+        """With a file list open, the compare runs over the listed files, in
+        the cache directory all list compares share."""
+        from utils.utils import Utils
+
+        listed = self._file_browser.listed_files()
+        if listed is not None:
+            if not listed:
+                raise ValueError("the open file list has no files to compare")
+            compare_args.use_browsed_list(listed, self._file_browser.list_setup())
+            compare_args.base_dir = Utils.get_no_directory_compare_cache_dir()
         try:
             self._runner.start(
                 self._run_compare_task, [compare_mode, compare_args, complement],

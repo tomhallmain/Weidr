@@ -525,6 +525,42 @@ def test_open_file_list_browses_in_list_order(tmp_path):
     assert state["kind"] == "file_list" and state["can_close"] is True
 
 
+def test_compares_run_over_the_open_list(tmp_path):
+    from utils.utils import Utils
+
+    session = _session(tmp_path)
+    _png(tmp_path / "c.png")
+    list_path, a, b = _write_csv_list(tmp_path)
+    session.open_file_list(list_path, path_column="file")
+    with patch.object(session._runner, "start") as start:
+        session.run_compare("CLIP_EMBEDDING", False)
+        session.run_search("CLIP_EMBEDDING", search_text="cat")
+    for call in start.call_args_list:
+        args = call.args[1][1]
+        assert sorted(args.file_list) == sorted([a, b])
+        assert args.base_dir == Utils.get_no_directory_compare_cache_dir()
+
+
+def test_compare_without_a_list_scans_the_directory(tmp_path):
+    session = _session(tmp_path)
+    with patch.object(session._runner, "start") as start:
+        session.run_compare("CLIP_EMBEDDING", False)
+    args = start.call_args.args[1][1]
+    assert args.file_list == []
+    assert args.base_dir == session._base_dir
+
+
+def test_compare_over_a_list_without_files_is_refused(tmp_path):
+    session = _session(tmp_path)
+    list_path, _a, _b = _write_csv_list(tmp_path)
+    session.open_file_list(list_path, path_column="file")
+    with patch.object(session._file_browser, "listed_files", return_value=[]), \
+            patch.object(session._runner, "start") as start:
+        with pytest.raises(ValueError):
+            session.run_compare("CLIP_EMBEDDING", False)
+    start.assert_not_called()
+
+
 def test_open_file_list_refusal(tmp_path):
     session = _session(tmp_path)
     with pytest.raises(ValueError):

@@ -519,6 +519,20 @@ class TestExplicitFileList:
         # NAME sort still applies, like any other browsing mode.
         assert [os.path.basename(f) for f in fb.get_files()] == ["a.png", "b.png"]
 
+    def test_listed_files_are_the_browsed_files(self, tmp_path):
+        """The corpus a compare in this window runs over."""
+        a, b = str(tmp_path / "a.png"), str(tmp_path / "b.png")
+        _make_png(a)
+        _make_png(b)
+        fb = FileBrowser(directory=str(tmp_path))
+        assert fb.listed_files() is None
+        fb.enable_explicit_file_list([b, str(tmp_path / "missing.png")])
+        assert fb.listed_files() == [b]
+
+    def test_json_config_list_is_not_listed(self, tmp_path):
+        fb = FileBrowser(directory=str(tmp_path), use_file_paths_json=True)
+        assert fb.listed_files() is None
+
     def test_writes_no_file_list_to_disk(self, tmp_path, monkeypatch):
         """The list lives on the instance, so nothing is left behind to clean up."""
         a = str(tmp_path / "a.png")
@@ -641,6 +655,20 @@ class TestDialogFileList:
         assert fb.record_for(files[1]) == {"path": files[1], "score": "10"}
         assert fb.get_index_details() == _("FILE_BROWSER_INDEX_DETAILS").format(
             fb.file_cursor + 1, 3, _("list order"), Sort.ASC.get_text())
+
+    def test_list_setup_names_the_open_list(self, listed):
+        """What a compare history entry records about the list."""
+        base, file_list = listed
+        fb = FileBrowser(base)
+        assert fb.list_setup() is None
+
+        fb.enable_file_list(file_list, ListSort(column="score", descending=True))
+        setup = fb.list_setup()
+        assert setup["list_path"] == file_list.list_path
+        assert setup["list_sort"] == {"column": "score", "descending": True}
+
+        fb.disable_file_list()
+        assert fb.list_setup() is None
 
     def test_column_sort_and_reverse_list_order(self, listed):
         base, file_list = listed

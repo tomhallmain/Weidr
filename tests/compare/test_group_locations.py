@@ -75,6 +75,15 @@ class TestLocationOf:
             str(tmp_path / "elsewhere"))
         assert spans_locations([outside, inside], base, LEVELS_1_1)
 
+    def test_outside_folders_ignore_the_levels(self, tmp_path, base):
+        """A file-list compare's base directory is a cache directory, so all
+        its files are outside it: each folder is a location at any levels."""
+        one = str(tmp_path / "x" / "deep" / "1.jpg")
+        two = str(tmp_path / "y" / "deep" / "2.jpg")
+        assert location_of(one, base, LEVELS_2_2) == os.path.normpath(str(tmp_path / "x" / "deep"))
+        assert spans_locations([one, two], base, LEVELS_2_2)
+        assert not spans_locations([one, str(tmp_path / "x" / "deep" / "3.jpg")], base, LEVELS_2_2)
+
 
 class TestLocationKeyCase:
     def test_keys_compare_through_normcase(self, base, monkeypatch):

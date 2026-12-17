@@ -95,7 +95,7 @@ You can change extension lists in `config.json` or the **type configuration** wi
 
 **Not in defaults:** Camera RAW (`.cr2`, `.nef`, `.dng`, etc.) and other legacy/scientific-imaging extensions (JPEG 2000, Netpbm, `.qoi`, `.xpm`, `.sgi`/`.rgb`/`.rgba`); add an extension to `image_types` if you want them in browse (decode may still need extra libraries — RAW in particular needs a dedicated develop pipeline, not just an extension).
 
-**Go to file** can open paths outside `file_types`; browse and compare gathering respect the configured lists.
+**Go to file** can open paths outside `file_types`; browse and compare gathering respect the configured lists. Its related-file search looks in a target directory, or in a saved file list picked under **Saved file lists** in the Target Directories window; editing the field or picking a directory returns to a directory.
 
 `media_volume_use_eq` controls how per-instance video volume is applied. When `true` (default), an audio equalizer preamp is used to give each player its own independent volume level. When `false`, the legacy `audio_set_volume` call is used instead, which is global across all players but has no equalizer drawbacks (preamp floor, slight transition delay).
 
@@ -180,7 +180,7 @@ Seeds can be renamed, tagged, deprecated (hidden from use but kept for reference
 
 ## Compare Settings Window
 
-Open with **Compare Settings** in the sidebar or `Ctrl+Shift+C`. A compare can run up to 10 instances (e.g. CLIP plus color matching), each with its own settings, combined by **AND** (a file must match every instance), **OR** (any instance) or **WEIGHTED** (scores weighted per instance). Filters set here are applied to the files before comparison. **Recent Analyses** reloads an earlier setup; **Reset to Default** returns to a single CLIP instance with no filters.
+Open with **Compare Settings** in the sidebar or `Ctrl+Shift+C`. A compare can run up to 10 instances (e.g. CLIP plus color matching), each with its own settings, combined by **AND** (a file must match every instance), **OR** (any instance) or **WEIGHTED** (scores weighted per instance). Filters set here are applied to the files before comparison. **Recent Analyses** reloads an earlier setup (an entry for a compare over a file list names the list, and loading it applies its settings only, without reopening the list); **Reset to Default** returns to a single CLIP instance with no filters.
 
 ---
 

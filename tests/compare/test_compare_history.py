@@ -1,9 +1,11 @@
 """CompareHistory / CompareRunSettings persistence."""
 
 from compare.compare_args import CompareArgs
-from compare.compare_history import CompareHistory, CompareRunSettings
+from compare.compare_history import CompareHistory, CompareRunSettings, list_entry
+from files.file_list_settings import describe_setup
 from compare.compare_manager import CompareManager, CombinationLogic
 from utils.constants import CompareMode
+from utils.translations import _
 
 
 def test_run_settings_round_trip_json():
@@ -125,3 +127,71 @@ def test_history_json_identity_includes_run_settings():
         run_settings=CompareRunSettings(use_matrix_comparison=True),
     )
     assert h1._identity_key() != h2._identity_key()
+
+
+# ----------------------------------------------------------------------
+# Compares over a browsed list
+# ----------------------------------------------------------------------
+_SETUP = {"list_path": "/lists/shots.csv", "path_column": "path", "filter_column": None,
+          "filter_value": None, "list_sort": None}
+
+
+def _list_history(files, setup, timestamp="t"):
+    return CompareHistory(
+        directory="/cache/no_dir", timestamp=timestamp,
+        instances=[{"compare_mode": CompareMode.CLIP_EMBEDDING.value}],
+        combination_logic=CombinationLogic.AND.value, filter_dict=None,
+        file_list=list_entry(files, setup))
+
+
+def test_snapshot_records_the_browsed_list():
+    args = CompareArgs(base_dir="/cache/no_dir")
+    args.use_browsed_list(["/x/a.png", "/x/b.png"], dict(_SETUP))
+    snap = CompareManager().snapshot(args)
+    assert snap.file_list["count"] == 2
+    assert snap.file_list["setup"] == _SETUP
+
+
+def test_directory_snapshot_has_no_list():
+    snap = CompareManager().snapshot(CompareArgs(base_dir="/data/photos"))
+    assert snap.file_list is None
+
+
+def test_list_entry_round_trips_via_json():
+    h = _list_history(["/x/a.png"], dict(_SETUP))
+    h2 = CompareHistory.from_json(h.to_json())
+    assert h2.file_list == h.file_list
+    assert h2._identity_key() == h._identity_key()
+
+
+def test_entry_without_list_still_loads():
+    h = CompareHistory.from_json({
+        "directory": "/tmp", "timestamp": "t", "instances": [],
+        "combination_logic": "AND", "filter_dict": None,
+    })
+    assert h is not None
+    assert h.file_list is None
+
+
+def test_two_lists_with_the_same_settings_are_kept_apart():
+    other = dict(_SETUP, list_path="/lists/other.csv")
+    assert (_list_history(["/x/a.png"], dict(_SETUP))._identity_key()
+            != _list_history(["/x/a.png"], other)._identity_key())
+    assert (_list_history(["/x/a.png"], None)._identity_key()
+            != _list_history(["/x/b.png"], None)._identity_key())
+
+
+def test_a_setup_is_the_same_entry_when_its_files_change():
+    assert (_list_history(["/x/a.png"], dict(_SETUP), "t1")._identity_key()
+            == _list_history(["/x/a.png", "/x/b.png"], dict(_SETUP), "t2")._identity_key())
+
+
+def test_label_names_the_list_setup():
+    label = _list_history(["/x/a.png"], dict(_SETUP)).label()
+    assert label.startswith(_("File list: {0}").format(describe_setup(_SETUP)))
+    assert "no_dir" not in label
+
+
+def test_label_of_a_list_without_setup_gives_its_size():
+    label = _list_history(["/x/a.png", "/x/b.png"], None).label()
+    assert label.startswith(_("File list of {0} files").format(2))

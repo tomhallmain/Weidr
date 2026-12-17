@@ -1,11 +1,19 @@
+import hashlib
+import os
 from copy import deepcopy
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Iterable, List, Optional
 
 from utils.config import config
 from utils.constants import CompareMode, Mode
 
 if TYPE_CHECKING:
     from compare.compare_filters import CompareFilter
+
+
+def file_list_signature(files: Iterable[str]) -> str:
+    """Short stable hash of a set of files, independent of their order."""
+    keys = sorted({os.path.normcase(os.path.abspath(f)) for f in files})
+    return hashlib.sha256("\n".join(keys).encode("utf-8")).hexdigest()[:12]
 
 
 class CompareArgs:
@@ -40,6 +48,9 @@ class CompareArgs:
         self.app_actions = app_actions
         self.data_filter: Optional['CompareFilter'] = None
         self.file_list: list[str] = []
+        # The list setup (file_list_settings.list_state) file_list came from,
+        # when a window browses a list opened from a list file.
+        self.file_list_setup: Optional[dict] = None
         # Embedding-seed-library search inputs -- already-computed vectors
         # appended alongside whatever positive_embeddings/negative_embeddings
         # search_multimodal() builds from search_media_path/search_text, so a
@@ -63,14 +74,27 @@ class CompareArgs:
                 and _empty(self.search_text_negative) and _empty(self.negative_search_media_path)
                 and not self.positive_seed_vectors and not self.negative_seed_vectors)
 
+    def use_browsed_list(self, listed: Optional[List[str]],
+                         setup: Optional[dict] = None) -> None:
+        """Make *listed*, the files a window or session browses from a list,
+        this compare's corpus, unless a corpus is set already. None: not
+        browsing a list. *setup* is the list's list_state, if it has one."""
+        if not self.file_list and listed:
+            self.file_list = list(listed)
+            self.file_list_setup = setup
+
     def _is_new_data_request_required(self, other):
         from compare.compare_filters import filter_signature
         return (self.threshold != other.threshold
+                or self._file_list_key() != other._file_list_key()
                 or self.counter_limit != other.counter_limit
                 or self.file_filter != other.file_filter
                 or self.recursive != other.recursive
                 or filter_signature(self.data_filter) != filter_signature(other.data_filter)
                 or (not self.overwrite and other.overwrite))
+
+    def _file_list_key(self) -> Optional[str]:
+        return file_list_signature(self.file_list) if self.file_list else None
 
     def clone(self):
         clone = CompareArgs()

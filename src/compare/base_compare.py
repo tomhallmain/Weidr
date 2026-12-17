@@ -91,9 +91,17 @@ class BaseCompare:
 
     @property
     def checkpoint_filter_key(self):
-        """Data-filter part of this compare's checkpoint file name (None if unfiltered)."""
+        """Data-filter part of this compare's checkpoint file name, with the
+        list's signature for a file-list compare: all list compares share one
+        base directory. None for an unfiltered directory compare."""
+        from compare.compare_args import file_list_signature
         from compare.compare_filters import filter_signature
-        return filter_signature(getattr(self.args, "data_filter", None))
+        key = filter_signature(getattr(self.args, "data_filter", None))
+        file_list = getattr(self.args, "file_list", None)
+        if file_list:
+            list_key = "l" + file_list_signature(file_list)
+            key = f"{key}_{list_key}" if key else list_key
+        return key
 
     def is_runnable(self):
         return True
@@ -259,9 +267,8 @@ class BaseCompare:
         To override the default file inclusion behavior, pass a gather_files_func to the Compare object.
         '''
         if self.args.file_list:
-            # Explicit file list (e.g. FileActionsWindow's "Search in New
-            # Window") bypasses the directory scan entirely. base_dir is still
-            # used for the embedding cache path (CompareData) even here.
+            # A list compare (a window or session browsing a list) skips the
+            # directory scan; base_dir still holds the embedding cache.
             self.files = list(self.args.file_list)
         elif self.gather_files_func:
             exts = config.image_types

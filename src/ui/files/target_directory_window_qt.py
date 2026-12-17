@@ -12,8 +12,12 @@ from typing import Callable, Optional
 
 from PySide6.QtWidgets import QWidget
 
+from files.file_list_settings import (
+    clear_setups, list_state, open_saved_setup, remove_setup, saved_setups,
+)
 from files.target_directories import TargetDirectories
 from ui.files.directory_picker_dialog import DirectoryPickerDialog
+from utils.config import config
 from utils.translations import _
 
 
@@ -23,7 +27,10 @@ class TargetDirectoryWindow(DirectoryPickerDialog):
 
     Backed by ``TargetDirectories.recent_directories`` (persisted
     under a separate cache key from the main recent-directories list).
-    Calls ``callback(directory)`` on selection.
+    Calls ``callback(directory)`` on selection. With *list_callback*, it
+    also offers the saved file list setups and calls
+    ``list_callback(file_list, state)`` with a loaded list and its
+    ``file_list_settings.list_state``.
     """
 
     # Delegate class-level state to the data module
@@ -57,11 +64,14 @@ class TargetDirectoryWindow(DirectoryPickerDialog):
         master: QWidget,
         callback: Optional[Callable[[str], None]] = None,
         initial_dir: Optional[str] = None,
+        list_callback: Optional[Callable[[object, dict], None]] = None,
     ) -> None:
         # Ensure backing list is loaded
         TargetDirectories.load_recent_directories()
 
         self._callback = callback
+        # Set before the base class builds the saved lists section.
+        self._list_callback = list_callback
         self._initial_dir = initial_dir
 
         super().__init__(
@@ -96,6 +106,26 @@ class TargetDirectoryWindow(DirectoryPickerDialog):
         if directory in TargetDirectories.recent_directories:
             TargetDirectories.recent_directories.remove(directory)
             TargetDirectories.save_recent_directories()
+
+    def _get_saved_lists(self) -> list[dict]:
+        return saved_setups() if self._list_callback else []
+
+    def _on_saved_list_selected(self, state: dict) -> bool:
+        loaded = open_saved_setup(state, config.file_types)
+        if loaded is None:
+            from lib.qt_alert import qt_alert
+            qt_alert(self, _("File List"),
+                     _("Could not open the file list {0}.").format(state["list_path"]), kind="error")
+            return False
+        file_list, list_sort = loaded
+        self._list_callback(file_list, list_state(file_list, list_sort))
+        return True
+
+    def _remove_saved_list(self, state: dict) -> None:
+        remove_setup(state)
+
+    def _clear_saved_lists(self) -> None:
+        clear_setups()
 
     def _browse_dialog_title(self) -> str:
         return _("Select directory to search for related files")

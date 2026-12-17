@@ -26,7 +26,9 @@ from PySide6.QtWidgets import (
     QProgressBar, QPushButton, QVBoxLayout, QWidget,
 )
 
-from files.related_image import extract_filename_base_stem, find_files_by_base_stem
+from files.related_image import (
+    extract_filename_base_stem, filter_files_by_base_stem, find_files_by_base_stem,
+)
 from ui.files.marked_file_mover_qt import MarkedFiles
 from files.file_action import FileAction
 from lib.multi_display_qt import SmartDialog
@@ -138,6 +140,10 @@ class GoToFile(SmartDialog):
         GoToFile._instance = self
         self._fallback_app_actions = app_actions
         self._loading_bar: Optional[QProgressBar] = None
+        # A saved file list picked in the Target Directories window: searched
+        # in place of the target directory until the field is edited or a
+        # directory is picked.
+        self._target_list = None
 
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 10, 10, 10)
@@ -275,6 +281,7 @@ class GoToFile(SmartDialog):
             f"color: {AppStyle.FG_COLOR}; background: {AppStyle.BG_INPUT}; "
             f"border: 1px solid {AppStyle.BORDER_COLOR}; padding: 2px 4px;"
         )
+        self._target_dir_entry.textEdited.connect(self._drop_target_list)
         dir_row.addWidget(self._target_dir_entry, 1)
 
         browse_dir_btn = QPushButton(_("Browse..."))
@@ -513,6 +520,7 @@ class GoToFile(SmartDialog):
         from ui.files.target_directory_window_qt import TargetDirectoryWindow
 
         def on_directory_selected(directory: str) -> None:
+            self._target_list = None
             self._target_dir_entry.setText(directory)
             GoToFile.last_target_directory = directory
             GoToFile.save_persisted_data()
@@ -528,12 +536,27 @@ class GoToFile(SmartDialog):
         TargetDirectoryWindow(
             master=self,
             callback=on_directory_selected,
+            list_callback=self._on_target_list_selected,
             initial_dir=(
                 self._app_actions.get_base_dir()
                 if hasattr(self._app_actions, "get_base_dir")
                 else "."
             ),
         ).show()
+
+    def _on_target_list_selected(self, file_list, state: dict) -> None:
+        from files.file_list_settings import describe_setup
+
+        self._target_list = file_list
+        self._target_dir_entry.setText(_("File list: {0}").format(describe_setup(state)))
+        if self._base_id_entry.text().strip():
+            self.find_related_files()
+        else:
+            self.raise_()
+            self.activateWindow()
+
+    def _drop_target_list(self, _text: str = "") -> None:
+        self._target_list = None
 
     def get_current_media_filename(self) -> None:
         """Get the current media filename and populate the fields."""
@@ -545,7 +568,7 @@ class GoToFile(SmartDialog):
                 # Base ID auto-extracted via textChanged signal
 
                 target_dir = self._target_dir_entry.text().strip()
-                if target_dir and os.path.isdir(target_dir):
+                if self._target_list is not None or (target_dir and os.path.isdir(target_dir)):
                     self.find_related_files()
                 else:
                     self._app_actions.toast(
@@ -574,6 +597,11 @@ class GoToFile(SmartDialog):
                 _("Please enter a base ID or extract it from a filename.")
             )
             return
+        if self._target_list is not None:
+            GoToFile.last_base_id = base_id
+            GoToFile.save_persisted_data()
+            self._show_related_files(self._related_files_in_list(base_id), base_id, target_dir)
+            return
         if not target_dir:
             self._app_actions.toast(
                 _("Please select a target directory to search in.")
@@ -592,9 +620,19 @@ class GoToFile(SmartDialog):
 
         TargetDirectoryWindow.add_recent_directory(target_dir)
 
-        matching_files = self._find_matching_files(target_dir, base_id)
+        self._show_related_files(self._find_matching_files(target_dir, base_id), base_id, target_dir)
 
-        # Update results
+    def _related_files_in_list(self, base_id: str) -> list[str]:
+        """Related files among the target list's existing files, then in
+        config.directories_to_search_for_related_images."""
+        listed = filter_files_by_base_stem(
+            (p for p in self._target_list.paths if os.path.isfile(p)), base_id)
+        seen = {os.path.normcase(os.path.abspath(p)) for p in listed}
+        extra = [p for p in self._find_matching_files("", base_id)
+                 if os.path.normcase(os.path.abspath(p)) not in seen]
+        return listed + extra
+
+    def _show_related_files(self, matching_files: list[str], base_id: str, searched: str) -> None:
         self._results_list.clear()
         if matching_files:
             for fp in matching_files:
@@ -605,7 +643,7 @@ class GoToFile(SmartDialog):
         else:
             self._update_status(
                 _('No related filenames found with base ID "{0}" in {1}').format(
-                    base_id, target_dir
+                    base_id, searched
                 ),
                 warn=True,
             )

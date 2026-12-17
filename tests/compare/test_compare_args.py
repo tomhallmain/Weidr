@@ -119,6 +119,56 @@ class TestIsNewDataRequestRequired:
         b.overwrite = False
         assert a._is_new_data_request_required(b) is False
 
+    def test_different_file_list_returns_true(self):
+        a = self._base()
+        a.file_list = ["/l/a.png", "/l/b.png"]
+        b = self._base()
+        b.file_list = ["/l/a.png", "/l/c.png"]
+        assert a._is_new_data_request_required(b) is True
+
+    def test_list_after_directory_returns_true(self):
+        a = self._base()
+        b = self._base()
+        b.file_list = ["/l/a.png"]
+        assert a._is_new_data_request_required(b) is True
+
+    def test_same_files_in_another_order_returns_false(self):
+        a = self._base()
+        a.file_list = ["/l/a.png", "/l/b.png"]
+        b = self._base()
+        b.file_list = ["/l/b.png", "/l/a.png"]
+        assert a._is_new_data_request_required(b) is False
+
+
+class TestUseBrowsedList:
+    def test_browsed_list_becomes_the_corpus(self):
+        args = CompareArgs()
+        args.use_browsed_list(["/l/a.png"])
+        assert args.file_list == ["/l/a.png"]
+
+    def test_explicit_corpus_is_kept(self):
+        args = CompareArgs()
+        args.file_list = ["/s/x.png"]
+        args.use_browsed_list(["/l/a.png"])
+        assert args.file_list == ["/s/x.png"]
+
+    def test_not_browsing_a_list_changes_nothing(self):
+        args = CompareArgs()
+        args.use_browsed_list(None)
+        assert args.file_list == []
+        assert args.file_list_setup is None
+
+    def test_setup_comes_with_the_browsed_list(self):
+        args = CompareArgs()
+        args.use_browsed_list(["/l/a.png"], {"list_path": "/l/list.csv"})
+        assert args.file_list_setup == {"list_path": "/l/list.csv"}
+
+    def test_explicit_corpus_takes_no_setup(self):
+        args = CompareArgs()
+        args.file_list = ["/s/x.png"]
+        args.use_browsed_list(["/l/a.png"], {"list_path": "/l/list.csv"})
+        assert args.file_list_setup is None
+
 
 class TestDefaults:
     def test_default_mode_is_group(self):

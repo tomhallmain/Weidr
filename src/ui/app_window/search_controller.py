@@ -324,9 +324,11 @@ class SearchController:
         self, compare_args: CompareArgs, find_duplicates: bool,
         on_success: Optional[Callable[[], None]] = None,
     ) -> None:
-        """Actually enqueue the compare after debounce."""
+        """Actually enqueue the compare after debounce. A window browsing a
+        list compares the listed files, however the compare was started."""
         if not self._validate_run():
             return
+        compare_args.use_browsed_list(self._fb.listed_files(), self._fb.list_setup())
         compare_args.find_duplicates = find_duplicates
         self._run_with_progress(self._run_compare, args=[compare_args], on_success=on_success)
 
@@ -399,15 +401,10 @@ class SearchController:
         args.recursive = self._fb.recursive
 
         if args.file_list:
-            # A file-list search (e.g. FileActionsWindow's "Search in New
-            # Window", set via SearchController.set_search(file_list=...))
-            # has no real base_dir -- its corpus spans wherever the files
-            # actually live, not one directory. AppWindow.get_base_dir()
-            # stays None/whatever it already was (never touched here) so
-            # prevalidation's directory-profile matching is unaffected. But
-            # self.base_dir is used pervasively as a real path throughout the
-            # compare engine itself, so it still needs a real, designated
-            # directory to key its own cache off of.
+            # A list compare has no base directory: its files can be anywhere.
+            # The compare engine uses base_dir as a real path for its caches,
+            # so list compares share a designated one; AppWindow.get_base_dir()
+            # stays as it is for prevalidation's profile matching.
             args.base_dir = Utils.get_no_directory_compare_cache_dir()
 
         # Settings still on the controller / sidebar -- set before
@@ -428,6 +425,13 @@ class SearchController:
 
     def _validate_run(self) -> bool:
         """Validate that the current state allows running a compare."""
+        listed = self._fb.listed_files()
+        if listed is not None:
+            if listed:
+                return True
+            self._app.notification_ctrl.alert(
+                _("No files to compare"), _("The list this window browses has no files."), kind="error")
+            return False
         base_dir = self._app.get_base_dir()
         if not base_dir or base_dir == "" or base_dir == ".":
             ok = self._app.notification_ctrl.alert(

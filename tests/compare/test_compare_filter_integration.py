@@ -265,3 +265,19 @@ class TestClassifierDataFilter:
         f = ClassifierFilter(classifier_name="colors", categories=["red"])
         cc.args.data_filter = f
         assert cc.checkpoint_filter_key == filter_signature(f)
+
+    def test_checkpoint_key_follows_the_file_list(self, compare_colors_dir):
+        """List compares share a base directory, so each list needs its own
+        checkpoint name; the same files in another order keep it."""
+        from compare.compare_args import file_list_signature
+        from compare.compare_filters import ClassifierFilter, filter_signature
+        cc = _make_compare(compare_colors_dir["dir"])
+        cc.args.file_list = ["/l/a.png", "/l/b.png"]
+        first = cc.checkpoint_filter_key
+        assert first == "l" + file_list_signature(["/l/b.png", "/l/a.png"])
+        cc.args.file_list = ["/l/a.png", "/l/c.png"]
+        assert cc.checkpoint_filter_key != first
+        f = ClassifierFilter(classifier_name="colors", categories=["red"])
+        cc.args.data_filter = f
+        assert cc.checkpoint_filter_key == (
+            filter_signature(f) + "_l" + file_list_signature(cc.args.file_list))

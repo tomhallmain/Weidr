@@ -209,6 +209,20 @@ class TestFilteredCheckpoints:
         assert loaded.is_complete is True
         assert loaded.files_grouped == {0: 0.5}
 
+    def test_two_lists_keep_their_own_checkpoints(self, tmp_path):
+        """List compares share one base directory; the list signature in the
+        key keeps a second list from meeting the first one's checkpoint."""
+        from compare.compare_args import file_list_signature
+        first, second = ["/l/a.jpg", "/l/b.jpg"], ["/m/c.jpg"]
+        key_first = "l" + file_list_signature(first)
+        key_second = "l" + file_list_signature(second)
+        cr = CompareResult(str(tmp_path), first, filter_key=key_first)
+        cr.is_complete = True
+        cr.store()
+
+        assert CompareResult.load(str(tmp_path), second, filter_key=key_second).is_complete is False
+        assert CompareResult.load(str(tmp_path), first, filter_key=key_first).is_complete is True
+
     def test_loaded_pickle_without_filter_key_attribute_stores_to_requested_path(self, tmp_path):
         files = ["a.jpg"]
         cr = CompareResult(str(tmp_path), files, filter_key="abc123")

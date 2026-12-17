@@ -425,6 +425,14 @@ class FileBrowser:
         self._incremental_refresh_armed = self._use_incremental_on_full_refresh
         return self.refresh()
 
+    def listed_files(self) -> Optional[List[str]]:
+        """The files browsed from an explicit list (a File List dialog list,
+        a "Search in New Window" window) that exist; None when browsing a
+        directory or the config's JSON list."""
+        if self._explicit_files is None:
+            return None
+        return [f for f in self.get_files() if os.path.isfile(f)]
+
     @property
     def file_list(self) -> Optional[FileList]:
         """The list opened with enable_file_list(), if one is open."""
@@ -434,6 +442,14 @@ class FileBrowser:
     def list_sort(self) -> Optional[ListSort]:
         """The open list's sort; None when sort_by orders the list instead."""
         return self._list_sort
+
+    def list_setup(self) -> Optional[dict]:
+        """The open list's file_list_settings.list_state, or None when no list
+        was opened with enable_file_list()."""
+        if self._file_list is None:
+            return None
+        from files.file_list_settings import list_state
+        return list_state(self._file_list, self._list_sort)
 
     def enable_file_list(self, file_list: FileList,
                          list_sort: Optional[ListSort] = ListSort()) -> List[str]:

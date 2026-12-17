@@ -8,6 +8,10 @@ Each CompareHistory entry snapshots CompareManager state for a directory:
 - ``run_settings``: global options applied to :class:`compare.compare_args.CompareArgs`
   on each run (overwrite, checkpoints, matrix path, threshold, file limit).
 - ``combination_logic`` / ``filter_dict``: composite logic and pre-filter tree.
+- ``file_list``: for a compare over a browsed list, its file signature and
+  count, and its list setup when it was opened from a list file. All list
+  compares share one base directory, so this tells their entries apart.
+  Loading an entry applies its settings only; it doesn't reopen the list.
 
 CompareArgs itself is not stored in history; it is built at run time (base_dir,
 search media, listener, app_actions, …) and receives ``run_settings`` via
@@ -63,6 +67,25 @@ class CompareRunSettings:
         )
 
 
+def list_entry(files: List[str], setup: Optional[dict]) -> dict:
+    """The file_list of a history entry for a compare over *files*; *setup* is
+    their list's file_list_settings.list_state, or None."""
+    from compare.compare_args import file_list_signature
+    return {"signature": file_list_signature(files), "count": len(files), "setup": setup}
+
+
+def _valid_list_entry(data) -> Optional[dict]:
+    """data as a file_list entry, or None when absent or unusable."""
+    if not isinstance(data, dict) or not isinstance(data.get("signature"), str):
+        return None
+    setup = data.get("setup")
+    if not (isinstance(setup, dict) and isinstance(setup.get("list_path"), str)):
+        setup = None
+    count = data.get("count")
+    return {"signature": data["signature"],
+            "count": count if isinstance(count, int) else None, "setup": setup}
+
+
 @dataclass
 class CompareHistory:
     """Snapshot of a CompareManager configuration tied to an analysis directory."""
@@ -74,6 +97,8 @@ class CompareHistory:
     filter_dict: Optional[dict]  # serialized filter tree, or None
     run_settings: CompareRunSettings = field(default_factory=CompareRunSettings)
     file_filter: Optional[str] = None  # sidebar file-filter pattern string
+    # {"signature", "count", "setup"}: see list_entry()
+    file_list: Optional[dict] = None
 
     # ------------------------------------------------------------------
     # Serialization
@@ -87,6 +112,7 @@ class CompareHistory:
             "filter_dict": self.filter_dict,
             "run_settings": self.run_settings.to_json(),
             "file_filter": self.file_filter,
+            "file_list": self.file_list,
         }
 
     @classmethod
@@ -106,6 +132,7 @@ class CompareHistory:
                 filter_dict=d.get("filter_dict"),
                 run_settings=run_settings,
                 file_filter=d.get("file_filter") or d.get("inclusion_pattern") or None,
+                file_list=_valid_list_entry(d.get("file_list")),
             )
         except (KeyError, TypeError, AttributeError):
             return None
@@ -116,8 +143,11 @@ class CompareHistory:
     def label(self) -> str:
         """Short human-readable label for the history list."""
         from utils.utils import Utils
-        dir_raw = Utils.get_relative_dirpath(self.directory, levels=2) or self.directory
-        dir_display = Utils.get_centrally_truncated_string(dir_raw, 34)
+        if self.file_list is not None:
+            dir_display = Utils.get_centrally_truncated_string(self._list_label(), 48)
+        else:
+            dir_raw = Utils.get_relative_dirpath(self.directory, levels=2) or self.directory
+            dir_display = Utils.get_centrally_truncated_string(dir_raw, 34)
         modes = ", ".join(i.get("compare_mode", "?") for i in self.instances)
         logic = self.combination_logic
         if len(self.instances) > 1:
@@ -128,10 +158,29 @@ class CompareHistory:
             base += f"  | {self.file_filter}"
         return base
 
+    def _list_label(self) -> str:
+        from utils.translations import _
+        setup = self.file_list.get("setup")
+        if setup is not None:
+            from files.file_list_settings import describe_setup
+            return _("File list: {0}").format(describe_setup(setup))
+        count = self.file_list.get("count")
+        return _("File list of {0} files").format("?" if count is None else count)
+
+    def _list_identity(self):
+        """A list setup names its list across changes to the list file; a
+        list without one is known by its files."""
+        if self.file_list is None:
+            return None
+        setup = self.file_list.get("setup")
+        return {"setup": setup} if setup is not None else {
+            "signature": self.file_list.get("signature")}
+
     def _identity_key(self) -> str:
         """JSON key for deduplication — everything except the timestamp."""
         return json.dumps({
             "directory": self.directory,
+            "file_list": self._list_identity(),
             "instances": self.instances,
             "combination_logic": self.combination_logic,
             "filter_dict": self.filter_dict,

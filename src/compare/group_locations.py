@@ -6,7 +6,10 @@ A file's location is a range of its directory levels under the base directory,
 counted from 1 (the base directory's immediate subfolders). For
 <base>/A/B/C/f.jpg: levels 1-1 give "A", 2-2 "B", 1-2 "A/B", 1-all "A/B/C".
 A file shallower than the range gets a shorter key, down to the empty key.
-Keys compare case-insensitively wherever the OS does (os.path.normcase).
+A file outside the base directory has its folder as its location, whatever
+the levels: so in a file-list compare, whose base directory is a cache
+directory, each folder is a location. Keys compare case-insensitively
+wherever the OS does (os.path.normcase).
 """
 from __future__ import annotations
 
@@ -60,26 +63,28 @@ class LocationFilter:
         return _("levels {0}–{1}").format(self.start_level, self.end_level)
 
 
-def _folder_parts(path: str, base_dir: str) -> Tuple[str, ...]:
-    """The file's folder as path parts relative to base_dir. A file outside
-    base_dir (or on another drive) gets its absolute folder as a single part,
-    so it still counts as a location of its own."""
+def _folder_parts(path: str, base_dir: str) -> Optional[Tuple[str, ...]]:
+    """The file's folder as path parts relative to base_dir; None for a file
+    outside base_dir (or on another drive)."""
     folder = os.path.dirname(os.path.abspath(path))
     base = os.path.abspath(base_dir)
     try:
         rel = os.path.relpath(folder, base)
     except ValueError:
-        return (os.path.normpath(folder),)
+        return None
     if rel == os.curdir:
         return ()
     if rel == os.pardir or rel.startswith(os.pardir + os.sep):
-        return (os.path.normpath(folder),)
+        return None
     return tuple(part for part in rel.split(os.sep) if part and part != os.curdir)
 
 
 def location_of(path: str, base_dir: str, location_filter: LocationFilter) -> str:
-    """Display form of the file's location: the selected levels joined by '/'."""
+    """Display form of the file's location: the selected levels joined by
+    '/', or the absolute folder of a file outside base_dir."""
     parts = _folder_parts(path, base_dir)
+    if parts is None:
+        return os.path.normpath(os.path.dirname(os.path.abspath(path)))
     start = location_filter.start_level - 1
     end = location_filter.end_level
     return "/".join(parts[start:end])

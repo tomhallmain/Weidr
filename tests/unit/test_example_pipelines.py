@@ -111,3 +111,28 @@ class TestPackAndExtract:
         example_pipelines.ensure_extracted(str(dest), archive)
         assert not (tmp_path / "escape.json").exists()
         assert sorted(p.name for p in dest.iterdir() if p.suffix == ".json") == ["ok.json"]
+
+
+class TestExtractMissing:
+    def test_creates_the_directory_and_marks_it(self, paths):
+        source, dest, archive = paths
+        example_pipelines.pack(str(source), archive)
+        assert example_pipelines.extract_missing(str(dest), archive) == ["one.json", "two.json"]
+        assert _files(dest) == _files(source)
+        assert example_pipelines.ensure_extracted(str(dest), archive) is False
+
+    def test_keeps_files_already_there_and_does_not_mark(self, paths):
+        source, dest, archive = paths
+        example_pipelines.pack(str(source), archive)
+        dest.mkdir()
+        (dest / "one.json").write_text("edited", encoding="utf-8")
+        (dest / "new.json").write_text("{}", encoding="utf-8")
+        assert example_pipelines.extract_missing(str(dest), archive) == ["two.json"]
+        assert (dest / "one.json").read_text(encoding="utf-8") == "edited"
+        assert (dest / "new.json").exists()
+        assert not (dest / example_pipelines.SOURCE_MARKER_FILE).exists()
+
+    def test_missing_archive_writes_nothing(self, tmp_path):
+        dest = tmp_path / "dest"
+        assert example_pipelines.extract_missing(str(dest), str(tmp_path / "missing.enc")) == []
+        assert not dest.exists()

@@ -5,7 +5,9 @@ directory, utils.repo_paths.user_root()) into the encrypted archive the app
 extracts them from (assets/example_pipelines.enc in the repo).
 
 Edit or add the JSON files there, then run this and commit the archive; the
-JSON files themselves are not tracked. Every file must load as a
+JSON files themselves are not tracked. Archived files missing from the
+directory are extracted into it first (creating it), so files added to a
+directory the app never filled do not drop the archived ones from the archive. Every file must load as a
 pipeline, or nothing is written. After writing, the archive is decrypted again
 and compared with the files.
 
@@ -77,6 +79,15 @@ def main() -> int:
     parser.add_argument("--dry-run", "-n", action="store_true",
                         help="Report what would change without writing the archive.")
     args = parser.parse_args()
+
+    directory = example_pipelines.EXAMPLE_PIPELINES_DIRECTORY
+    try:
+        extracted = example_pipelines.extract_missing()
+    except Exception as e:
+        print(f"The archive {example_pipelines.EXAMPLE_PIPELINES_ARCHIVE} could not be read ({e}).")
+        return 1
+    if extracted:
+        print(f"Extracted from the archive into {directory}: {', '.join(extracted)}")
 
     current = _current_files()
     if not current:

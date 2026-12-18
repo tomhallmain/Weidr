@@ -107,6 +107,31 @@ def _write_marker(directory: str, digest: str) -> None:
         f.write(digest + "\n")
 
 
+def extract_missing(directory: Optional[str] = None, archive: Optional[str] = None) -> list[str]:
+    """Write the files of *archive* that *directory* lacks, creating it when
+    needed; files already there are left as they are. When every archived
+    file was written, the directory is marked as extracted from *archive*.
+    Returns the names written. Raises like read_archive when *archive*
+    exists but cannot be read; a missing archive writes nothing."""
+    directory = directory or EXAMPLE_PIPELINES_DIRECTORY
+    archive = archive or EXAMPLE_PIPELINES_ARCHIVE
+    if not os.path.isfile(archive):
+        return []
+    files = read_archive(archive)
+    os.makedirs(directory, exist_ok=True)
+    written = []
+    for name, content in files.items():
+        path = os.path.join(directory, name)
+        if os.path.exists(path):
+            continue
+        with open(path, "wb") as f:
+            f.write(content)
+        written.append(name)
+    if len(written) == len(files):
+        _write_marker(directory, _sha256_of_file(archive))
+    return sorted(written)
+
+
 def ensure_extracted(directory: Optional[str] = None, archive: Optional[str] = None) -> bool:
     """Extract *archive* into *directory* unless the files there came from
     this same archive. Returns True when files were extracted. A missing or

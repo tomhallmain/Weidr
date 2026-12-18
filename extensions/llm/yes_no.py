@@ -17,6 +17,15 @@ KIND_YES = "yes"
 KIND_NO = "no"
 KIND_UNCLEAR = REPLY_UNCLEAR
 KIND_REFUSAL = REPLY_REFUSAL
+# The model said it can't decide, where the question allows that answer.
+KIND_UNSURE = "unsure"
+
+# The word a question that allows it is answered with when the model can't
+# decide.
+UNSURE_WORD = "unsure"
+# A token holding at least this much of UNSURE_WORD counts as its start when
+# probabilities are compared: tokenizers can split the word ("uns" + "ure").
+_UNSURE_PREFIX_MIN = 3
 
 # Matched against the casefolded word with its accents kept ("sí" and "si"
 # both appear because models write either).
@@ -58,23 +67,31 @@ def normalize_min_confidence(value) -> Optional[float]:
 @dataclass(frozen=True)
 class YesNo:
     """*answer* is None when the reply could not be read as yes or no;
-    *refused* tells a refusal apart from an unclear reply then.
-    *confidence* is the probability of *answer*, when the backend supplied
-    token probabilities."""
+    *refused* tells a refusal apart from an unclear reply then, and *unsure*
+    a reply of "unsure" to a question that allows it. *confidence* is the
+    probability of *answer*, when the backend supplied token probabilities."""
 
     answer: Optional[bool]
     confidence: Optional[float] = None
     raw: str = ""
     refused: bool = False
+    unsure: bool = False
 
     @property
     def kind(self) -> str:
-        """KIND_YES, KIND_NO, KIND_UNCLEAR or KIND_REFUSAL."""
+        """KIND_YES, KIND_NO, KIND_UNSURE, KIND_UNCLEAR or KIND_REFUSAL."""
         if self.answer is True:
             return KIND_YES
         if self.answer is False:
             return KIND_NO
+        if self.unsure:
+            return KIND_UNSURE
         return KIND_REFUSAL if self.refused else KIND_UNCLEAR
+
+    @property
+    def final(self) -> bool:
+        """Yes, no or unsure: an answer that asking again would not improve."""
+        return self.answer is not None or self.unsure
 
     def meets(self, expected: bool, min_confidence: Optional[float] = None) -> bool:
         """True if the answer is *expected*, with at least *min_confidence*
@@ -92,6 +109,15 @@ def yes_no_from_probability(probability: float) -> YesNo:
     p = min(1.0, max(0.0, float(probability)))
     answer = p >= 0.5
     return YesNo(answer, p if answer else 1.0 - p, f"yes={p:.4f}")
+
+
+def is_unsure_word(word: str) -> bool:
+    return word.strip().casefold() == UNSURE_WORD
+
+
+def _starts_unsure(word: str) -> bool:
+    w = word.strip().casefold()
+    return len(w) >= _UNSURE_PREFIX_MIN and UNSURE_WORD.startswith(w)
 
 
 def word_answer(word: str) -> Optional[bool]:
@@ -112,17 +138,29 @@ def _value_answer(value) -> Optional[bool]:
     return None
 
 
-def _json_answer(text: str) -> Optional[bool]:
+def _json_value(text: str):
+    """The answer value of a JSON object in *text*, or None."""
     obj = extract_json_object(text)
     if not obj:
         return None
     for key in ANSWER_KEYS:
         found = find_key(obj, key)
         if found is not None:
-            return _value_answer(obj[found])
+            return obj[found]
     if len(obj) == 1:
-        return _value_answer(next(iter(obj.values())))
+        return next(iter(obj.values()))
     return None
+
+
+def _json_answer(text: str) -> Optional[bool]:
+    return _value_answer(_json_value(text))
+
+
+def _first_word_is_unsure(value) -> bool:
+    if not isinstance(value, str):
+        return False
+    words = _WORD.findall(value)
+    return bool(words) and is_unsure_word(words[0])
 
 
 def _text_answer(text: str) -> Optional[bool]:
@@ -138,22 +176,27 @@ def _text_answer(text: str) -> Optional[bool]:
     return found.pop() if len(found) == 1 else None
 
 
-def logprob_confidence(logprobs: Sequence[TokenLogprob], answer: bool) -> Optional[float]:
+def logprob_confidence(logprobs: Sequence[TokenLogprob], answer: bool,
+                       include_unsure: bool = False) -> Optional[float]:
     """Probability of *answer* at the first output token that reads as yes
-    or no, normalized over the yes and no alternatives at that position.
+    or no, normalized over the yes and no alternatives at that position
+    and, with *include_unsure*, the alternatives that start "unsure".
     Tokens up to the end of inline reasoning are skipped."""
     for token in logprobs[answer_start_index(logprobs):]:
         if word_answer(_first_word(token.token)) is None:
             continue
         alternatives: Iterable = token.top or [(token.token, token.logprob)]
-        p_yes = p_no = 0.0
+        p_yes = p_no = p_unsure = 0.0
         for alt_token, alt_logprob in alternatives:
-            alt = word_answer(_first_word(alt_token))
+            word = _first_word(alt_token)
+            alt = word_answer(word)
             if alt is True:
                 p_yes += math.exp(alt_logprob)
             elif alt is False:
                 p_no += math.exp(alt_logprob)
-        total = p_yes + p_no
+            elif include_unsure and _starts_unsure(word):
+                p_unsure += math.exp(alt_logprob)
+        total = p_yes + p_no + p_unsure
         if total <= 0:
             return None
         return (p_yes if answer else p_no) / total
@@ -184,7 +227,8 @@ def _first_word(token: str) -> str:
     return words[0] if words else ""
 
 
-def parse_yes_no(text: str, logprobs: Optional[Sequence[TokenLogprob]] = None) -> YesNo:
+def parse_yes_no(text: str, logprobs: Optional[Sequence[TokenLogprob]] = None,
+                 allow_unsure: bool = False) -> YesNo:
     """Read a yes/no answer from *text*.
 
     Tries a JSON object first. Then a refusal or a statement that the
@@ -192,9 +236,16 @@ def parse_yes_no(text: str, logprobs: Optional[Sequence[TokenLogprob]] = None) -
     that" is not read as no. Then the first word, then (for short replies)
     any yes/no word as long as only one of the two occurs. Reasoning in
     thinking tags is ignored.
+
+    With *allow_unsure*, a JSON answer or a first word "unsure" reads as
+    KIND_UNSURE, and the confidence of a yes or no counts the probability of
+    "unsure" against it. Without it, "unsure" is an unclear reply.
     """
     raw = text or ""
     visible = clean_response(raw)
+    if allow_unsure and (_first_word_is_unsure(_json_value(visible))
+                         or _first_word_is_unsure(visible)):
+        return YesNo(answer=None, raw=raw, unsure=True)
     answer = _json_answer(visible)
     if answer is None:
         kind = reply_kind(visible)
@@ -203,5 +254,5 @@ def parse_yes_no(text: str, logprobs: Optional[Sequence[TokenLogprob]] = None) -
         answer = _text_answer(visible)
     confidence = None
     if answer is not None and logprobs:
-        confidence = logprob_confidence(logprobs, answer)
+        confidence = logprob_confidence(logprobs, answer, include_unsure=allow_unsure)
     return YesNo(answer=answer, confidence=confidence, raw=raw)

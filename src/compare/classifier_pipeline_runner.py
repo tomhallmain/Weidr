@@ -20,7 +20,7 @@ from typing import Callable, Optional
 from compare.action_callbacks import ActionCallbacks
 from compare.debounced_generate_queue import DebouncedGenerateQueue
 from compare.dynamic_media_sampling import FrameSampling, match_media
-from compare.llm_question import history_scope
+from compare.llm_question import history_scope, refusal_binding_scope
 from compare.pipeline_context import PipelineContext, PipelineFileResult, build_pipeline_context
 from compare.pipeline_decision_record import build_decision_record
 from compare.pipeline_post_mortem import ConditionTrace, condition_label as _condition_label
@@ -322,7 +322,32 @@ def run_pipeline_with_context(
         and LLM question placeholders read the row of *image_path*, the
         reached file, even when another file is evaluated in its place.
         Without it they find no row.
+
+    LLM questions run in a refusal_binding_scope(): after the model refused
+    a question about a file and the fallback model answered, the call's
+    later questions about that file go to the fallback model first.
     """
+    with refusal_binding_scope():
+        return _run_pipeline_with_context(
+            pipeline, image_path, callbacks, base_directory=base_directory, report=report,
+            generate_queue=generate_queue, processed_stems=processed_stems, dry_run=dry_run,
+            assume_seed=assume_seed, record_lookup=record_lookup)
+
+
+def _run_pipeline_with_context(
+    pipeline: ClassifierPipeline,
+    image_path: str,
+    callbacks: ActionCallbacks,
+    *,
+    base_directory: Optional[str],
+    report: Optional[PipelineRunReport],
+    generate_queue: Optional[DebouncedGenerateQueue],
+    processed_stems: Optional[set],
+    dry_run: bool,
+    assume_seed: bool,
+    record_lookup: Optional[Callable[[str], Optional[dict]]],
+) -> PipelineFileResult:
+    """run_pipeline_with_context inside its refusal binding scope."""
     ledger = _ledger_of(report)
     if not pipeline.is_active or not pipeline.nodes:
         if config.debug:
@@ -1089,7 +1114,8 @@ def _evaluate_untraced(
         return _eval_media_type(condition, image_path)
 
     if isinstance(condition, LLMQuestionCondition):
-        return _eval_llm_question_media(condition, image_path, node_name, report, context)
+        return _eval_llm_question_media(condition, image_path, node_name, report, context,
+                                        node_results, node_scores)
 
     if isinstance(condition, RecordColumnCondition):
         return _eval_record_column(condition, image_path, node_name, report, context)
@@ -1464,6 +1490,8 @@ def _eval_llm_question_media(
     condition: LLMQuestionCondition, image_path: str, node_name: str,
     report: Optional[PipelineRunReport] = None,
     context: Optional[PipelineContext] = None,
+    node_results: Optional[dict] = None,
+    node_scores: Optional[dict] = None,
 ) -> tuple[bool, object]:
     """Ask the question once about the whole file; dynamic media go as a
     video or sampled frames in one request, so the node's frame sampling does
@@ -1471,17 +1499,42 @@ def _eval_llm_question_media(
     unanswered, or was refused with on_refusal "end". An unclear reply is an
     answer and does not match.
 
-    Placeholders take the reached file's row; when one has no value the
-    question is not asked and when_missing holds."""
+    Column placeholders take the reached file's row, node placeholders the
+    results and scores of nodes evaluated before this one for the file
+    (*node_results*, *node_scores*). When one has no value the question is
+    not asked and when_missing holds."""
     question = condition.question
     if condition.placeholders():
-        from compare.classifier_pipeline_conditions import fill_question
+        from compare.classifier_pipeline_conditions import (
+            fill_question,
+            node_reference,
+            node_reference_value,
+        )
         from compare.record_values import note_record_use
 
-        note_record_use()
         record = context.record if context is not None else None
-        question = fill_question(condition.question, (record or {}).get) if record is not None else None
+        if condition.column_placeholders():
+            note_record_use()
+            if record is None:
+                return _when_missing(condition.when_missing,
+                                     _("no list value for the question's placeholders"))
+        missing_node = []
+
+        def value_of(placeholder: str) -> Optional[str]:
+            reference = node_reference(placeholder)
+            if reference is None:
+                return record.get(placeholder)
+            value = node_reference_value(*reference, node_results or {}, node_scores or {})
+            if value is None:
+                missing_node.append(reference[1])
+            return value
+
+        question = fill_question(condition.question, value_of)
         if question is None:
+            if missing_node:
+                return _when_missing(
+                    condition.when_missing,
+                    _("node {0} has no value for the question's placeholders").format(missing_node[0]))
             return _when_missing(condition.when_missing, _("no list value for the question's placeholders"))
     errors: list[str] = []
     result = _eval_llm_question(condition, image_path, node_name, errors, report, question=question)
@@ -1496,14 +1549,17 @@ def _eval_llm_question(
 ) -> tuple[bool, object]:
     """Score is the answer's confidence where the server reports one. A
     refusal does what the condition's on_refusal says; ending the file's
-    evaluation goes through *errors*, like an unanswered question. The answer
-    is noted in *report*. *question* is the text to ask, the condition's
-    when not given."""
+    evaluation goes through *errors*, like an unanswered question. An unsure
+    answer (allow_unsure) does not match. A yes or no without a confidence
+    does not match with require_confidence; with a min_confidence it is
+    warned about once per run and node. The answer is noted in *report*.
+    *question* is the text to ask, the condition's when not given."""
     from compare.classifier_pipeline_conditions import ON_REFUSAL_END, ON_REFUSAL_MATCH
     from compare.llm_question import ask_about_media
     from extensions.llm import clean_response
     asked = question if question is not None else condition.question
-    outcome = ask_about_media(image_path, asked, model=condition.model)
+    outcome = ask_about_media(image_path, asked, model=condition.model,
+                              allow_unsure=condition.allow_unsure)
     if report is not None:
         report.note_llm_answer(
             node_name, image_path,
@@ -1512,6 +1568,7 @@ def _eval_llm_question(
             reply=clean_response(outcome.answer.raw) if outcome.answer is not None else outcome.error,
             attempts=outcome.attempts, attempt_kinds=outcome.attempt_kinds,
             question=asked if asked != condition.question else "",
+            bound=outcome.bound,
         )
     if outcome.answer is None:
         errors.append(outcome.error)
@@ -1525,6 +1582,20 @@ def _eval_llm_question(
             return False, None
         return condition.on_refusal == ON_REFUSAL_MATCH, None
     matched = outcome.answer.meets(condition.trigger_on == "yes", condition.min_confidence)
+    if outcome.answer.answer is not None and outcome.answer.confidence is None:
+        if condition.require_confidence:
+            matched = False
+        if ((condition.min_confidence is not None or condition.require_confidence)
+                and report is not None and report.note_once(("llm_no_confidence", node_name))):
+            if condition.require_confidence:
+                detail = _("Node {0}: the server reports no confidence for the answer, so the "
+                           "answer counts as unsure and the node does not match (reported once "
+                           "per run).").format(node_name)
+            else:
+                detail = _("Node {0}: the server reports no confidence for the answer, so the "
+                           "minimum confidence does not apply and the answer counts as given "
+                           "(reported once per run).").format(node_name)
+            report.add("WARNING", node_name, image_path, detail)
     if config.debug:
         logger.debug("LLM question[%s]: %s answered %r → %s", node_name,
                      os.path.basename(image_path), outcome.answer.raw[:80],

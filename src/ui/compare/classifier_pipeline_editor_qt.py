@@ -63,6 +63,7 @@ from compare.classifier_pipeline_conditions import (
     WHEN_MISSING_END,
     WHEN_MISSING_MATCH,
     WHEN_MISSING_NO_MATCH,
+    iter_conditions,
 )
 from files.directory_profile import DirectoryProfile
 from lib.multi_display_qt import SmartDialog
@@ -172,6 +173,13 @@ def _action_from_combo(combo: QComboBox) -> ClassifierActionType:
     if isinstance(data, ClassifierActionType):
         return data
     return ClassifierActionType.get_action(combo.currentText())
+
+
+def _names_earlier_nodes(condition) -> bool:
+    """Whether an LLM question in *condition* has {node:…} or {score:…}
+    placeholders, which have no value when the node runs on its own."""
+    return any(isinstance(c, LLMQuestionCondition) and c.node_references()
+               for c in iter_conditions(condition))
 
 
 def _trunc(s: str, n: int = 30) -> str:
@@ -837,7 +845,9 @@ class _LLMQuestionPanel(QWidget):
         )
         self._question.setToolTip(
             _("{column} inserts the value of a file list column; {{ and }} stand for braces. "
-              "Put inserted values in quotes so the model reads them as data.")
+              "Put inserted values in quotes so the model reads them as data.\n"
+              "{node:Name} inserts yes or no for the result of an earlier node, {score:Name} its "
+              "score; name a group's child as Group/Child.")
         )
         self._question.setFixedHeight(60)
         self._question.textChanged.connect(self._on_changed)
@@ -867,6 +877,25 @@ class _LLMQuestionPanel(QWidget):
         self._min_confidence.valueChanged.connect(self._on_changed)
         form.addRow(_("Min confidence:"), self._min_confidence)
 
+        self._require_confidence = QCheckBox(_("Require a confidence"))
+        self._require_confidence.setToolTip(
+            _("A yes or no without a reported confidence counts as unsure and does not match. "
+              "With a server that reports no token probabilities, the node then never matches. "
+              "Off, such an answer counts as given, and the run report warns that the minimum "
+              "confidence does not apply.")
+        )
+        self._require_confidence.toggled.connect(self._on_changed)
+        form.addRow("", self._require_confidence)
+
+        self._allow_unsure = QCheckBox(_("Allow \"unsure\" as an answer"))
+        self._allow_unsure.setToolTip(
+            _("The model is told to answer yes, no or unsure, so the question needs no "
+              "instruction about it. Unsure does not match, is not asked again, and lowers the "
+              "confidence of a yes or no. Audio questions can't be answered unsure.")
+        )
+        self._allow_unsure.toggled.connect(self._on_changed)
+        form.addRow("", self._allow_unsure)
+
         self._model = QLineEdit()
         self._model.setPlaceholderText(_("(classifier model from the LLM settings)"))
         self._model.textChanged.connect(self._on_changed)
@@ -888,8 +917,9 @@ class _LLMQuestionPanel(QWidget):
         self._when_missing.addItem(_("Match"), WHEN_MISSING_MATCH)
         self._when_missing.addItem(_("End without action"), WHEN_MISSING_END)
         self._when_missing.setToolTip(
-            _("For a question with {column} placeholders: what holds when the file has no row in "
-              "the list, the column is missing or its value is empty. The question is not asked then.")
+            _("For a question with placeholders: what holds when the file has no row in the list, "
+              "the column is missing or its value is empty, or a named node has no result or "
+              "score for the file. The question is not asked then.")
         )
         self._when_missing.currentIndexChanged.connect(self._on_changed)
         form.addRow(_("When a value is missing:"), self._when_missing)
@@ -914,6 +944,8 @@ class _LLMQuestionPanel(QWidget):
         self._question.setPlainText(condition.question)
         self._trigger_on.setCurrentIndex(0 if condition.trigger_on == "yes" else 1)
         self._min_confidence.setValue(condition.min_confidence or 0.0)
+        self._require_confidence.setChecked(condition.require_confidence)
+        self._allow_unsure.setChecked(condition.allow_unsure)
         self._model.setText(condition.model)
         self._on_refusal.setCurrentIndex(max(0, self._on_refusal.findData(condition.on_refusal)))
         self._when_missing.setCurrentIndex(max(0, self._when_missing.findData(condition.when_missing)))
@@ -927,6 +959,8 @@ class _LLMQuestionPanel(QWidget):
             model=self._model.text(),
             on_refusal=self._on_refusal.currentData() or ON_REFUSAL_NO_MATCH,
             when_missing=self._when_missing.currentData() or WHEN_MISSING_NO_MATCH,
+            require_confidence=self._require_confidence.isChecked(),
+            allow_unsure=self._allow_unsure.isChecked(),
         )
 
 
@@ -2861,6 +2895,9 @@ class ClassifierPipelineEditorDialog(SmartDialog):
                     result=_("match") if matched else _("no match"),
                     action=(" → " + action.value) if action is not None else "",
                 )
+                if _names_earlier_nodes(node.condition):
+                    summary += " " + _("(Earlier nodes don't run here, so the question's node "
+                                       "placeholders have no value and When a value is missing applies.)")
                 logger.info(summary)
                 try:
                     self._app_actions.title_notify(summary)

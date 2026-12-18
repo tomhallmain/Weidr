@@ -20,6 +20,7 @@ resolve that dependency at evaluation time in the runner instead.
 
 from __future__ import annotations
 
+import numbers
 from dataclasses import dataclass, field
 from typing import Callable, ClassVar, List, Optional, Tuple
 
@@ -296,6 +297,14 @@ WHEN_MISSING_VALUES = (WHEN_MISSING_NO_MATCH, WHEN_MISSING_MATCH, WHEN_MISSING_E
 # Longest value a question placeholder takes from a record.
 PLACEHOLDER_MAX_CHARS = 200
 
+# Question placeholders that take an earlier node's result ({node:Name}, as
+# yes or no) or score ({score:Name}) in place of a list column. A column whose
+# name starts with one of these can't be a placeholder.
+NODE_RESULT_PREFIX = "node:"
+NODE_SCORE_PREFIX = "score:"
+NODE_REFERENCE_RESULT = "node"
+NODE_REFERENCE_SCORE = "score"
+
 
 def parse_question_template(text: str) -> List[Tuple[Optional[str], Optional[str]]]:
     """Split a question into (literal, None) and (None, column) parts.
@@ -338,12 +347,45 @@ def parse_question_template(text: str) -> List[Tuple[Optional[str], Optional[str
 
 
 def question_placeholders(text: str) -> List[str]:
-    """The columns a question's placeholders name, in order; [] when the
-    question has none or does not parse."""
+    """A question's placeholders (columns and node references as written),
+    in order; [] when the question has none or does not parse."""
     try:
         return [column for _literal, column in parse_question_template(text) if column is not None]
     except ValueError:
         return []
+
+
+def node_reference(placeholder: str) -> Optional[Tuple[str, str]]:
+    """(NODE_REFERENCE_RESULT or NODE_REFERENCE_SCORE, node name) for a
+    {node:Name} or {score:Name} placeholder, None for a column. The name is
+    a top-level node's, or "<group>/<child>" for a group's child; it is ""
+    when the placeholder names none."""
+    for kind, prefix in ((NODE_REFERENCE_RESULT, NODE_RESULT_PREFIX),
+                         (NODE_REFERENCE_SCORE, NODE_SCORE_PREFIX)):
+        if placeholder.startswith(prefix):
+            return kind, placeholder[len(prefix):].strip()
+    return None
+
+
+def node_reference_value(kind: str, name: str, node_results: dict,
+                         node_scores: dict) -> Optional[str]:
+    """What a node placeholder inserts, or None when the node has no result
+    in this evaluation (not reached, skipped by a GOTO) or, for a score, no
+    score. Results and bool scores give "yes" or "no", left untranslated as
+    they are model input; numbers have two decimals."""
+    result = node_results.get(name)
+    if result is None:
+        return None
+    if kind == NODE_REFERENCE_RESULT:
+        return "yes" if result else "no"
+    score = node_scores.get(name)
+    if score is None:
+        return None
+    if isinstance(score, bool):
+        return "yes" if score else "no"
+    if isinstance(score, numbers.Real):
+        return f"{float(score):.2f}"
+    return placeholder_value(score) or None
 
 
 def placeholder_value(raw) -> str:
@@ -375,7 +417,38 @@ class LLMQuestionCondition:
     """Asks the classifier LLM a yes/no question about the image. Matches
     when the answer is *trigger_on* with at least *min_confidence*, where the
     server reports token probabilities. An unclear reply never matches; a
-    refusal does what *on_refusal* says."""
+    refusal does what *on_refusal* says.
+
+    Placeholders in the question insert, when it is asked:
+      {column}        the value of that column in the file's row of the list
+                      being run or browsed;
+      {node:Name}     yes or no, the result of node Name earlier in the same
+                      evaluation ("Group/Child" for a group's child);
+      {score:Name}    that node's score (an LLM question's confidence, a
+                      classifier's or embedding's score), two decimals.
+    Any number of questions can build on earlier ones this way, each naming
+    any node before it. Without a value (no row or an empty cell; a node not
+    evaluated, or one without a score) the question is not asked and
+    *when_missing* holds. Each question is a request of its own: what the
+    model should know of earlier answers has to be in its text.
+
+    *require_confidence*: a yes or no without a reported confidence (a
+    server without token probabilities) counts as unsure and does not
+    match. Off, such an answer counts as given, and a run report warns once
+    per node that *min_confidence* doesn't apply there.
+
+    *allow_unsure*: the model may answer "unsure"; the system prompt names
+    yes, no and unsure, so the question needs no instruction about them.
+    Unsure never matches, is final (not asked again), and lowers the
+    confidence of a yes or no by its probability. Backends that answer with
+    a probability of yes (audio) can't answer unsure.
+
+    In a pipeline run, once the model refused a question about a file and
+    the fallback model (llm_refusal_retry_model) answered, every later
+    question about that file that would go to the same model goes to the
+    fallback first; a question naming another *model* keeps it.
+
+    The score is the answer's confidence, None without one."""
     condition_type: ClassVar[str] = "llm_question"
 
     question: str = ""
@@ -383,9 +456,10 @@ class LLMQuestionCondition:
     min_confidence: Optional[float] = None
     model: str = ""
     on_refusal: str = ON_REFUSAL_NO_MATCH
-    # For a question with {column} placeholders: what holds when the file's
-    # record has no value for one; the question is not asked then.
+    # What holds when a placeholder has no value; the question is not asked then.
     when_missing: str = WHEN_MISSING_NO_MATCH
+    require_confidence: bool = False
+    allow_unsure: bool = False
 
     def __post_init__(self):
         self.question = (self.question or "").strip()
@@ -396,9 +470,19 @@ class LLMQuestionCondition:
             self.on_refusal = ON_REFUSAL_NO_MATCH
         if self.when_missing not in WHEN_MISSING_VALUES:
             self.when_missing = WHEN_MISSING_NO_MATCH
+        self.require_confidence = bool(self.require_confidence)
+        self.allow_unsure = bool(self.allow_unsure)
 
     def placeholders(self) -> List[str]:
         return question_placeholders(self.question)
+
+    def column_placeholders(self) -> List[str]:
+        """The list columns the question's placeholders read."""
+        return [p for p in self.placeholders() if node_reference(p) is None]
+
+    def node_references(self) -> List[Tuple[str, str]]:
+        """node_reference() of each node placeholder, in order."""
+        return [ref for ref in map(node_reference, self.placeholders()) if ref is not None]
 
     def to_dict(self) -> dict:
         d = {
@@ -414,6 +498,10 @@ class LLMQuestionCondition:
             d["on_refusal"] = self.on_refusal
         if self.when_missing != WHEN_MISSING_NO_MATCH:
             d["when_missing"] = self.when_missing
+        if self.require_confidence:
+            d["require_confidence"] = True
+        if self.allow_unsure:
+            d["allow_unsure"] = True
         return d
 
     def _short_question(self) -> str:
@@ -421,7 +509,9 @@ class LLMQuestionCondition:
 
     def summary(self) -> str:
         refusal = "" if self.on_refusal == ON_REFUSAL_NO_MATCH else f", refusal → {self.on_refusal}"
-        return f"LLMQuestion({self._short_question()!r} → {self.trigger_on}{refusal})"
+        flags = "".join([", unsure allowed" if self.allow_unsure else "",
+                         ", confidence required" if self.require_confidence else ""])
+        return f"LLMQuestion({self._short_question()!r} → {self.trigger_on}{refusal}{flags})"
 
     def display_summary(self) -> str:
         answer = _("yes") if self.trigger_on == "yes" else _("no")
@@ -430,6 +520,10 @@ class LLMQuestionCondition:
             refusal = ", " + _("refusal matches")
         elif self.on_refusal == ON_REFUSAL_END:
             refusal = ", " + _("refusal ends")
+        if self.allow_unsure:
+            refusal += ", " + _("unsure allowed")
+        if self.require_confidence:
+            refusal += ", " + _("confidence required")
         return _("LLM Question") + f"({self._short_question()} → {answer}{refusal})"
 
 
@@ -955,8 +1049,8 @@ NodeCondition = (
 
 
 def record_columns_used(conditions) -> List[str]:
-    """Columns that RecordColumnConditions and LLM question placeholders
-    among *conditions* (each walked with iter_conditions) read, in first-use
+    """Columns that RecordColumnConditions and LLM question column
+    placeholders among *conditions* (each walked with iter_conditions) read, in first-use
     order."""
     columns: List[str] = []
     for root in conditions:
@@ -964,7 +1058,7 @@ def record_columns_used(conditions) -> List[str]:
             if isinstance(condition, RecordColumnCondition):
                 used = [condition.column] if condition.column else []
             elif isinstance(condition, LLMQuestionCondition):
-                used = condition.placeholders()
+                used = condition.column_placeholders()
             else:
                 used = []
             for column in used:

@@ -52,7 +52,7 @@ def answers(monkeypatch):
     calls = []
     queue = []
 
-    def fake_ask(media_path, question, model, cancel, use_cache):
+    def fake_ask(media_path, question, model, cancel, use_cache, allow_unsure=False):
         calls.append((media_path, question, model))
         return queue.pop(0)
 

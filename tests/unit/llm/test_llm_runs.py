@@ -38,7 +38,7 @@ def _action(**kwargs):
 def test_scoped_token_reaches_the_question(monkeypatch):
     seen = []
 
-    def fake_ask(media_path, question, model, cancel, use_cache):
+    def fake_ask(media_path, question, model, cancel, use_cache, allow_unsure=False):
         seen.append(cancel)
         return LLMQuestionOutcome(YesNo(True, None, "Yes"))
 
@@ -62,7 +62,7 @@ def test_cancelled_scope_sends_nothing(monkeypatch):
 
 
 def test_nested_trackers_each_count_requests(monkeypatch):
-    def fake_ask(media_path, question, model, cancel, use_cache):
+    def fake_ask(media_path, question, model, cancel, use_cache, allow_unsure=False):
         llm_question._note_model_call()
         return LLMQuestionOutcome(YesNo(True, None, "Yes"))
 
@@ -77,7 +77,7 @@ def test_nested_trackers_each_count_requests(monkeypatch):
 # -- Classifier action sweep ------------------------------------------------------
 
 def test_sweep_reports_llm_requests(monkeypatch, synchronous_threads):
-    def fake_ask(media_path, question, model, cancel, use_cache):
+    def fake_ask(media_path, question, model, cancel, use_cache, allow_unsure=False):
         llm_question._note_model_call()
         return LLMQuestionOutcome(YesNo(False, None, "No"))
 

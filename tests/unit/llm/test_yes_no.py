@@ -110,3 +110,46 @@ def test_no_confidence_without_logprobs():
 )
 def test_meets(result, expected, min_confidence, meets):
     assert result.meets(expected, min_confidence) is meets
+
+
+# -- "unsure" as an allowed answer ----------------------------------------------------
+
+@pytest.mark.parametrize("text", ["unsure", "Unsure.", "**UNSURE**", '{"answer": "unsure"}'])
+def test_unsure_is_its_own_kind_when_allowed(text):
+    result = parse_yes_no(text, allow_unsure=True)
+    assert result.answer is None and result.unsure and not result.refused
+    assert result.kind == "unsure"
+    assert result.final
+    assert not result.meets(True) and not result.meets(False)
+
+
+@pytest.mark.parametrize("text", ["unsure", '{"answer": "unsure"}'])
+def test_unsure_is_unclear_when_not_allowed(text):
+    result = parse_yes_no(text)
+    assert result.kind == "unclear"
+    assert not result.final
+
+
+@pytest.mark.parametrize("text, kind", [("maybe", "unclear"), ("Yes", "yes"), ("No", "no")])
+def test_other_replies_keep_their_kind_when_unsure_is_allowed(text, kind):
+    assert parse_yes_no(text, allow_unsure=True).kind == kind
+
+
+def test_unsure_probability_lowers_the_confidence_when_allowed():
+    token = TokenLogprob(
+        "yes",
+        math.log(0.45),
+        top=[("yes", math.log(0.45)), ("unsure", math.log(0.40)), ("no", math.log(0.15))],
+    )
+    assert parse_yes_no("yes", [token]).confidence == pytest.approx(0.75)
+    assert parse_yes_no("yes", [token], allow_unsure=True).confidence == pytest.approx(0.45)
+
+
+def test_a_split_unsure_token_counts():
+    token = TokenLogprob(
+        "yes",
+        math.log(0.5),
+        top=[("yes", math.log(0.5)), ("uns", math.log(0.5)), ("un", math.log(0.1))],
+    )
+    # "uns" starts "unsure"; "un" is too short to tell.
+    assert parse_yes_no("yes", [token], allow_unsure=True).confidence == pytest.approx(0.5)

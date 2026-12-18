@@ -73,6 +73,22 @@ from compare.classifier_pipeline_nodes import (  # noqa: F401
 logger = get_logger("classifier_pipeline")
 
 
+def _group_child_keys(condition, prefix: str) -> set:
+    """The "<prefix>/<child>" names under which the runner stores the results
+    of the group children in *condition*, nested groups and composites
+    included."""
+    keys: set = set()
+    if isinstance(condition, CompositeCondition):
+        for sub in condition.sub_conditions:
+            keys |= _group_child_keys(sub, prefix)
+    elif isinstance(condition, GroupCondition):
+        for child in condition.nodes:
+            key = f"{prefix}/{child.name}"
+            keys.add(key)
+            keys |= _group_child_keys(child.condition, key)
+    return keys
+
+
 def is_rooted_path(path: str) -> bool:
     """True when *path* does not depend on the working directory: absolute,
     or on Windows starting at a drive or a root separator. os.path.isabs
@@ -518,6 +534,8 @@ class ClassifierPipeline:
                     parse_question_template(condition.question)
                 except ValueError as e:
                     errors.append(_("Node {0}: LLM question: {1}").format(node_name, e))
+                else:
+                    errors.extend(self._node_reference_errors(node_name, condition, defined_before))
 
         elif isinstance(condition, RecordColumnCondition):
             errors.extend(self._record_column_errors(node_name, condition))
@@ -602,6 +620,7 @@ class ClassifierPipeline:
                 errors.append(_("Node {0}: GroupCondition has no child nodes.").format(node_name))
             else:
                 seen_children: set[str] = set()
+                earlier_siblings: set[str] = set()
                 for child in condition.nodes:
                     if not child.name.strip():
                         errors.append(
@@ -615,9 +634,14 @@ class ClassifierPipeline:
                         )
                     else:
                         seen_children.add(child.name)
+                    child_key = f"{node_name}/{child.name}"
+                    # Children are evaluated in order, so a child can read
+                    # its earlier siblings' results.
                     errors.extend(
-                        self._validate_condition(child.condition, f"{node_name}/{child.name}", defined_before)
+                        self._validate_condition(child.condition, child_key,
+                                                 defined_before | earlier_siblings)
                     )
+                    earlier_siblings.add(child_key)
 
         elif isinstance(condition, GroupChildResultCondition):
             if not condition.group_node_name:
@@ -635,6 +659,29 @@ class ClassifierPipeline:
                     )
                 )
 
+        return errors
+
+    def _node_reference_errors(self, node_name: str, condition: LLMQuestionCondition,
+                               defined_before: set[str]) -> list[str]:
+        """Errors for {node:…}/{score:…} placeholders that name no node
+        evaluated before *node_name*: a prior node, a child of a prior group
+        ("Group/Child"), or an earlier sibling in *defined_before*."""
+        errors: list[str] = []
+        known = set(defined_before)
+        for node in self.nodes:
+            if node.name in defined_before:
+                known |= _group_child_keys(node.condition, node.name)
+        braced = any("{" in name or "}" in name for name in known)
+        for _kind, name in condition.node_references():
+            if not name:
+                errors.append(_("Node {0}: an LLM question placeholder names no node.").format(node_name))
+            elif name not in known:
+                if braced:
+                    errors.append(_("Node {0}: the LLM question names {1}, which is not an earlier node; "
+                                    "a node whose name has braces can't be named.").format(node_name, name))
+                else:
+                    errors.append(_("Node {0}: the LLM question names {1}, which is not an earlier "
+                                    "node.").format(node_name, name))
         return errors
 
     def _unresolved_directory_error(self, node_name: str, directory: str) -> str:

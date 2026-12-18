@@ -98,6 +98,8 @@ def _condition_from_dict(d: dict):
             model=d.get("model", ""),
             on_refusal=d.get("on_refusal"),
             when_missing=d.get("when_missing"),
+            require_confidence=d.get("require_confidence", False),
+            allow_unsure=d.get("allow_unsure", False),
         )
     if ct == "record_column":
         return RecordColumnCondition(

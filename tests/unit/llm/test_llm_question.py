@@ -10,9 +10,11 @@ from compare.llm_question import (
     MAX_ANSWER_TOKENS,
     REASONING_MODEL_MAX_TOKENS,
     SYSTEM_PROMPT,
+    SYSTEM_PROMPT_WITH_UNSURE,
     ask_about_media,
     clear_llm_question_cache,
     history_scope,
+    refusal_binding_scope,
     track_llm_calls,
 )
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable
@@ -295,3 +297,155 @@ def test_unreadable_media_gives_no_answer(tmp_path, use_backend):
     outcome = ask_about_media(str(path), "q")
     assert outcome.answer is None
     assert backend.calls == []
+
+
+# -- "unsure" as an allowed answer ----------------------------------------------------
+
+def test_allow_unsure_names_the_three_words_in_the_system_prompt(image, use_backend):
+    backend = use_backend(text_script("unsure"))
+    outcome = ask_about_media(image, "Is it a cat?", allow_unsure=True)
+    assert outcome.answer.kind == "unsure"
+    req = backend.calls[0]["req"]
+    assert req.messages[0].text == with_task_context(SYSTEM_PROMPT_WITH_UNSURE)
+    assert req.messages[1].text == "Is it a cat?"
+
+
+def test_unsure_is_final_cached_and_not_unreadable(image, use_backend, retries):
+    retries(2, model="other")
+    backend = use_backend(text_script("unsure"), text_script("Yes"))
+    with track_llm_calls() as tracker:
+        first = ask_about_media(image, "q", allow_unsure=True)
+        second = ask_about_media(image, "q", allow_unsure=True)
+    assert first.answer.kind == "unsure" and first.attempts == 1
+    assert second.cached and second.answer.kind == "unsure"
+    assert len(backend.calls) == 1
+    assert (tracker.unreadable, tracker.unanswered) == (0, 0)
+
+
+def test_unreadable_replies_are_still_asked_again_with_unsure_allowed(image, use_backend, retries):
+    retries(1)
+    backend = use_backend(text_script("I'm sorry, but I can't help with that."), text_script("unsure"))
+    outcome = ask_about_media(image, "q", allow_unsure=True)
+    assert outcome.attempt_kinds == ("refusal", "unsure")
+    assert len(backend.calls) == 2
+
+
+def test_questions_with_and_without_unsure_share_no_cache_entry(image, use_backend):
+    backend = use_backend(text_script("Yes"), text_script("No"))
+    assert ask_about_media(image, "q", allow_unsure=True).answer.answer is True
+    without = ask_about_media(image, "q")
+    assert not without.cached and without.answer.answer is False
+    assert len(backend.calls) == 2
+
+
+# -- Fallback model bound to a file after a refusal ------------------------------------
+
+REFUSAL = "I'm sorry, but I can't help with that."
+
+
+def _models(backend):
+    return [c["req"].model for c in backend.calls]
+
+
+def _temperatures(backend):
+    return [c["req"].temperature for c in backend.calls]
+
+
+def test_refusal_binds_the_file_to_the_fallback(image, use_backend, retries):
+    retries(1, model="fallback")
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"), text_script("Yes"))
+    with refusal_binding_scope():
+        first = ask_about_media(image, "q1")
+        second = ask_about_media(image, "q2")
+        third = ask_about_media(image, "q3")
+    assert first.answer.answer is True and not first.bound
+    assert second.bound and third.bound
+    assert second.model == third.model == "fallback"
+    assert _models(backend) == ["m", "fallback", "fallback", "fallback"]
+    assert _temperatures(backend) == [0, 0.7, 0, 0]
+
+
+def test_unclear_reply_does_not_bind(image, use_backend, retries):
+    retries(1, model="fallback")
+    backend = use_backend(text_script("maybe"), text_script("Yes"), text_script("No"))
+    with refusal_binding_scope():
+        ask_about_media(image, "q1")
+        assert not ask_about_media(image, "q2").bound
+    assert _models(backend) == ["m", "fallback", "m"]
+
+
+def test_no_binding_outside_a_scope_or_without_a_fallback(image, use_backend, retries):
+    retries(1, model="fallback")
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"))
+    ask_about_media(image, "q1")
+    ask_about_media(image, "q2")
+    assert _models(backend) == ["m", "fallback", "m"]
+
+    clear_llm_question_cache()
+    retries(1)
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"))
+    with refusal_binding_scope():
+        ask_about_media(image, "q1")
+        ask_about_media(image, "q2")
+    assert _models(backend) == ["m", "m", "m"]
+
+
+def test_binding_is_per_file_and_keeps_a_named_model(image, tmp_path, use_backend, retries):
+    other_image = str(tmp_path / "dog.png")
+    Image.new("RGB", (8, 8), "white").save(other_image)
+    retries(1, model="fallback")
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"), text_script("No"))
+    with refusal_binding_scope():
+        ask_about_media(image, "q1")
+        ask_about_media(other_image, "q2")
+        ask_about_media(image, "q3", model="named")
+    assert _models(backend) == ["m", "fallback", "m", "named"]
+
+
+def test_binding_ends_with_the_scope(image, use_backend, retries):
+    retries(1, model="fallback")
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"))
+    with refusal_binding_scope():
+        ask_about_media(image, "q1")
+    ask_about_media(image, "q2")
+    assert _models(backend) == ["m", "fallback", "m"]
+
+
+def test_bound_question_finds_the_fallback_answer_in_the_cache(image, use_backend, retries):
+    retries(1, model="fallback")
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"))
+    with refusal_binding_scope():
+        ask_about_media(image, "q1")
+        again = ask_about_media(image, "q1")
+    assert again.cached and again.bound and again.answer.answer is True
+    assert len(backend.calls) == 2
+
+
+def test_cached_fallback_answer_binds_in_a_later_scope(image, use_backend, retries):
+    retries(1, model="fallback")
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"))
+    with refusal_binding_scope():
+        ask_about_media(image, "q1")
+    with refusal_binding_scope():
+        assert ask_about_media(image, "q1").cached
+        assert ask_about_media(image, "q2").bound
+    assert _models(backend) == ["m", "fallback", "fallback"]
+
+
+def test_pipeline_run_binds_and_reports_it(image, use_backend, retries):
+    from compare.action_callbacks import ActionCallbacks
+    from compare.classifier_pipeline import ClassifierPipeline, LLMQuestionCondition, NodeOutcome, PipelineNode
+    from compare.classifier_pipeline_runner import run_pipeline_with_context
+    from compare.pipeline_run_report import PipelineRunReport
+
+    retries(1, model="fallback")
+    backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"))
+    nodes = [PipelineNode(name=n, condition=LLMQuestionCondition(question=n),
+                          on_match=NodeOutcome.continue_(), on_no_match=NodeOutcome.continue_())
+             for n in ("q1", "q2")]
+    report = PipelineRunReport()
+    run_pipeline_with_context(ClassifierPipeline(name="p", nodes=nodes), image, ActionCallbacks(),
+                              report=report)
+    assert _models(backend) == ["m", "fallback", "fallback"]
+    counts = {c["node"]: c for c in report.llm_answer_counts()}
+    assert (counts["q1"]["bound"], counts["q2"]["bound"]) == (0, 1)

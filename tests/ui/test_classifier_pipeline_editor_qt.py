@@ -769,6 +769,17 @@ class TestLLMQuestionPanelWhenMissing:
         panel.load(condition)
         assert panel.get_condition() == condition
 
+    @pytest.mark.parametrize("require_confidence, allow_unsure", [(True, False), (False, True), (True, True)])
+    def test_confidence_and_unsure_round_trip(self, qtbot, require_confidence, allow_unsure):
+        from compare.classifier_pipeline import LLMQuestionCondition
+        from ui.compare.classifier_pipeline_editor_qt import _LLMQuestionPanel
+        panel = _LLMQuestionPanel()
+        qtbot.addWidget(panel)
+        condition = LLMQuestionCondition(question="Cat?", min_confidence=0.8,
+                                         require_confidence=require_confidence, allow_unsure=allow_unsure)
+        panel.load(condition)
+        assert panel.get_condition() == condition
+
 
 # ---------------------------------------------------------------------------
 # _OutcomeEditorWidget

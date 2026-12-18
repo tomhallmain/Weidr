@@ -8,6 +8,16 @@ Used by the LLM question validation of ClassifierAction and Prevalidation.
 Yes and no answers are cached per file version, question and server, so
 several rules with the same question, and repeated passes over the same
 file, cost one model call. A refusal or an unclear reply is asked again.
+
+A question asked with allow_unsure may also be answered "unsure": the system
+prompt then names the three words, and "unsure" is a final answer, cached
+and not asked again.
+
+Inside a refusal_binding_scope() (a pipeline's evaluation of one file), a
+file whose question the model refused and the fallback model
+(llm_refusal_retry_model) then answered is bound to the fallback: every
+later question about that file that would go to the refusing model goes to
+the fallback first, at temperature 0, however many questions follow.
 """
 
 from __future__ import annotations
@@ -21,6 +31,7 @@ from dataclasses import dataclass
 from typing import Iterator, List, Optional, Tuple
 
 from extensions.llm import (
+    KIND_REFUSAL,
     CancelToken,
     GenerationRequest,
     LLMGenerationCancelled,
@@ -57,6 +68,15 @@ SYSTEM_PROMPT = (
     "is the file itself. Answer about the file as a whole, with exactly one "
     "word, yes or no, and nothing else."
 )
+# The same for a question that allows "unsure"; the allowed words are named
+# here only, so the question needs no instruction about them.
+SYSTEM_PROMPT_WITH_UNSURE = (
+    "You are shown a media file and asked a question about it. Several "
+    "attached images are frames or pages of that one file, in order; a video "
+    "is the file itself. Answer about the file as a whole, with exactly one "
+    "word, yes, no or unsure, and nothing else. Answer unsure only when the "
+    "file does not show enough to decide."
+)
 
 # Enough for "yes"/"no" plus stray punctuation.
 MAX_ANSWER_TOKENS = 16
@@ -84,18 +104,24 @@ class LLMQuestionOutcome:
     attempts: int = 1
     # Kind of each reply read (KIND_YES, ...), in order; empty from the cache.
     attempt_kinds: Tuple[str, ...] = ()
+    # Asked first of the fallback model because an earlier question about
+    # the file was refused (refusal_binding_scope).
+    bound: bool = False
 
 
 @dataclass(frozen=True)
 class _CachedAnswer:
-    """A yes/no answer, stored under the question as first asked (the key
-    names the model of the first request), with the model that answered and
-    the number of requests. A later pass thus gets an answer that took a
-    retry without being refused again; with retries turned off it is not
-    used."""
+    """A yes, no or unsure answer, stored under the question as first asked
+    (the key names the model of the first request), with the model that
+    answered and the number of requests. A later pass thus gets an answer
+    that took a retry without being refused again; with retries turned off
+    it is not used."""
     answer: YesNo
     model: str
     attempts: int
+    # The fallback model, when the first model refused and the fallback gave
+    # this answer; it binds the file in a refusal_binding_scope().
+    fallback_after_refusal: str = ""
 
 
 _cache_lock = threading.Lock()
@@ -170,6 +196,43 @@ def scoped_cancel_token() -> Optional[CancelToken]:
 
 
 @contextmanager
+def refusal_binding_scope() -> Iterator[None]:
+    """Inside the block, on this thread: once a question about a file was
+    refused by the model asked (M) and answered by the fallback model (F,
+    llm_refusal_retry_model), every later question about the same file that
+    would go to M goes to F first, at temperature 0, and its retries stay
+    with F. Only a refusal binds; an unclear reply or a failed request does
+    not, and nothing binds without a fallback model. A question naming
+    another model keeps it. A nested block shares the outer block's
+    bindings, which end with the outer block."""
+    if getattr(_local, "bindings", None) is not None:
+        yield
+        return
+    _local.bindings = {}
+    try:
+        yield
+    finally:
+        _local.bindings = None
+
+
+def _binding_key(media_path: str, base_url: str, model: str) -> Tuple:
+    return (os.path.normcase(os.path.abspath(media_path)), base_url, model)
+
+
+def _bound_model(media_path: str, base_url: str, model: str) -> str:
+    bindings = getattr(_local, "bindings", None)
+    if not bindings:
+        return ""
+    return bindings.get(_binding_key(media_path, base_url, model), "")
+
+
+def _bind(media_path: str, base_url: str, model: str, fallback: str) -> None:
+    bindings = getattr(_local, "bindings", None)
+    if bindings is not None and fallback and fallback != model:
+        bindings[_binding_key(media_path, base_url, model)] = fallback
+
+
+@contextmanager
 def history_scope(**tags: str) -> Iterator[None]:
     """Requests sent on this thread inside the block carry *tags* (added to
     those of enclosing scopes) into the prompt/response history."""
@@ -191,13 +254,15 @@ def clear_llm_question_cache() -> None:
         _cache.clear()
 
 
-def _cache_key(media_path: str, question: str, model: str, base_url: str) -> Optional[Tuple]:
+def _cache_key(media_path: str, question: str, model: str, base_url: str,
+               allow_unsure: bool = False) -> Optional[Tuple]:
+    """*allow_unsure* is part of the key: it changes the system prompt."""
     try:
         st = os.stat(media_path)
     except OSError:
         return None
     return (os.path.normcase(os.path.abspath(media_path)), st.st_mtime_ns, st.st_size,
-            question, model, base_url, llm_task_context())
+            question, model, base_url, llm_task_context(), bool(allow_unsure))
 
 
 def _cache_get(key, *, allow_retried: bool) -> Optional[_CachedAnswer]:
@@ -225,8 +290,13 @@ def ask_about_media(
     model: str = "",
     cancel: Optional[CancelToken] = None,
     use_cache: bool = True,
+    allow_unsure: bool = False,
 ) -> LLMQuestionOutcome:
-    """Ask *question* about *media_path* and read the reply as yes or no.
+    """Ask *question* about *media_path* and read the reply as yes or no,
+    or, with *allow_unsure*, also unsure (KIND_UNSURE): the system prompt
+    names the three words, and an unsure reply is final, cached and not
+    asked again. Audio questions answer with a probability of yes and are
+    never unsure.
 
     Never raises for LLM or media problems: those come back as an outcome
     without an answer, and count for any active track_llm_calls(). Without
@@ -237,10 +307,10 @@ def ask_about_media(
     if cancel is not None and cancel.is_cancelled:
         outcome = LLMQuestionOutcome(None, _("Cancelled"))
     else:
-        outcome = _ask(media_path, question, model, cancel, use_cache)
+        outcome = _ask(media_path, question, model, cancel, use_cache, allow_unsure)
     if outcome.answer is None:
         _note_unanswered()
-    elif outcome.answer.answer is None:
+    elif not outcome.answer.final:
         _note_unreadable()
     return outcome
 
@@ -251,6 +321,7 @@ def _ask(
     model: str,
     cancel: Optional[CancelToken],
     use_cache: bool,
+    allow_unsure: bool = False,
 ) -> LLMQuestionOutcome:
     question = (question or "").strip()
     if not question:
@@ -266,24 +337,32 @@ def _ask(
     try:
         client = get_llm_client(PURPOSE_AUDIO if audio else PURPOSE_CLASSIFIER)
         model = (model or "").strip() or client.settings.model
-        key = _cache_key(media_path, question, model, client.settings.resolved_base_url)
+        base_url = client.settings.resolved_base_url
+        # The audio service has its own models; a retry there keeps the model.
+        retry_model = model if audio else (retry.model or model)
+        bound_to = "" if audio else _bound_model(media_path, base_url, model)
+        first_model = bound_to or model
+        key = _cache_key(media_path, question, first_model, base_url, allow_unsure)
         if use_cache and key is not None:
             cached = _cache_get(key, allow_retried=retry.retries > 0)
             if cached is not None:
-                return LLMQuestionOutcome(cached.answer, cached=True, model=cached.model or model,
-                                          attempts=cached.attempts)
+                if cached.fallback_after_refusal:
+                    _bind(media_path, base_url, model, cached.fallback_after_refusal)
+                return LLMQuestionOutcome(cached.answer, cached=True,
+                                          model=cached.model or first_model,
+                                          attempts=cached.attempts, bound=bool(bound_to))
 
         attachment = (audio_attachment if audio else media_attachment)(media_path, client)
-        messages = [Message.system(with_task_context(SYSTEM_PROMPT)), Message.user(question, *attachment.parts)]
-        # The audio service has its own models; a retry there keeps the model.
-        retry_model = model if audio else (retry.model or model)
+        system_prompt = SYSTEM_PROMPT_WITH_UNSURE if allow_unsure and not audio else SYSTEM_PROMPT
+        messages = [Message.system(with_task_context(system_prompt)),
+                    Message.user(question, *attachment.parts)]
         kinds: List[str] = []
         answer = None
-        answered_by = model
+        answered_by = first_model
         for attempt in range(1 + retry.retries):
             if attempt and cancel is not None and cancel.is_cancelled:
                 return LLMQuestionOutcome(None, _("Cancelled"), time.monotonic() - started)
-            attempt_model = model if attempt == 0 else retry_model
+            attempt_model = first_model if attempt == 0 else retry_model
             try:
                 result = _generate(client, messages, attempt_model,
                                    0 if attempt == 0 else retry.temperature, cancel)
@@ -295,12 +374,12 @@ def _ask(
                 # A failed retry leaves the reply already read.
                 logger.debug("LLM question retry on %s failed: %s", media_path, e)
                 break
-            answer = _read_answer(result)
+            answer = _read_answer(result, allow_unsure)
             answered_by = result.model or attempt_model
             kinds.append(answer.kind)
             logger.debug("LLM question on %s (attempt %d): %r -> %s",
                          media_path, attempt + 1, result.text, answer.kind)
-            if answer.answer is not None:
+            if answer.final:
                 break
     except LLMGenerationCancelled:
         return LLMQuestionOutcome(None, _("Cancelled"), time.monotonic() - started)
@@ -311,11 +390,21 @@ def _ask(
         logger.debug("LLM question on %s failed: %s", media_path, e, exc_info=True)
         return LLMQuestionOutcome(None, str(e), time.monotonic() - started)
 
+    # The first model refused and the fallback gave the final answer.
+    fallback = ""
+    if (not bound_to and retry_model != model and answer.final and len(kinds) > 1
+            and kinds[0] == KIND_REFUSAL):
+        fallback = retry_model
+        _bind(media_path, base_url, model, fallback)
     # A refusal or an unclear reply is asked again next time.
-    if key is not None and answer.answer is not None:
-        _cache_put(key, _CachedAnswer(answer, answered_by, len(kinds)))
+    if key is not None and answer.final:
+        _cache_put(key, _CachedAnswer(answer, answered_by, len(kinds), fallback))
+        # A question bound to the fallback looks it up under the fallback's key.
+        if fallback:
+            fallback_key = _cache_key(media_path, question, fallback, base_url, allow_unsure)
+            _cache_put(fallback_key, _CachedAnswer(answer, answered_by, len(kinds)))
     return LLMQuestionOutcome(answer, seconds=time.monotonic() - started, model=answered_by,
-                              attempts=len(kinds), attempt_kinds=tuple(kinds))
+                              attempts=len(kinds), attempt_kinds=tuple(kinds), bound=bool(bound_to))
 
 
 def _generate(client, messages, model: str, temperature: float, cancel):
@@ -335,7 +424,7 @@ def _generate(client, messages, model: str, temperature: float, cancel):
     return client.generate(req, cancel=cancel, priority=PRIORITY_BACKGROUND, redundancy_policy=None)
 
 
-def _read_answer(result) -> YesNo:
+def _read_answer(result, allow_unsure: bool = False) -> YesNo:
     if result.yes_probability is not None:
         return yes_no_from_probability(result.yes_probability)
-    return parse_yes_no(result.raw_text, result.logprobs)
+    return parse_yes_no(result.raw_text, result.logprobs, allow_unsure=allow_unsure)

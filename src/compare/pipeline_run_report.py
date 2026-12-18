@@ -22,7 +22,7 @@ class PipelineMessage:
 
 
 # Kinds of LLM question answers the report counts.
-LLM_ANSWER_KINDS = ("yes", "no", "unclear", "refusal", "unanswered")
+LLM_ANSWER_KINDS = ("yes", "no", "unsure", "unclear", "refusal", "unanswered")
 # Length the visible reply is cut to in a decision record.
 LLM_REPLY_RECORD_CHARS = 300
 
@@ -134,17 +134,21 @@ class PipelineRunReport:
 
     def note_llm_answer(self, node: str, path: str, *, kind: str, model: str = "",
                         cached: bool = False, reply: str = "", attempts: int = 1,
-                        attempt_kinds: tuple = (), question: str = "") -> None:
+                        attempt_kinds: tuple = (), question: str = "", bound: bool = False) -> None:
         """Count one LLM question answer; *kind* is one of LLM_ANSWER_KINDS,
         the final one when the question was asked again (*attempts* > 1,
         *attempt_kinds* the kind of each reply). *model* is the one that
         gave the final reply. *question* is the question as asked, given
-        when it differs from the node's (placeholders filled in)."""
+        when it differs from the node's (placeholders filled in). *bound*:
+        asked of the fallback model first, because an earlier question about
+        the file was refused."""
         with self._lock:
             counts = self._llm_counts.setdefault((node, model), {})
             counts[kind] = counts.get(kind, 0) + 1
             if cached:
                 counts["cached"] = counts.get("cached", 0) + 1
+            if bound:
+                counts["bound"] = counts.get("bound", 0) + 1
             if attempts > 1 and not cached:
                 counts["retried"] = counts.get("retried", 0) + 1
                 if kind in ("yes", "no"):
@@ -161,6 +165,8 @@ class PipelineRunReport:
                 entry["attempt_kinds"] = list(attempt_kinds)
             if question:
                 entry["question"] = question
+            if bound:
+                entry["bound_to_fallback"] = True
             self._llm_answers.setdefault(path, []).append(entry)
 
     def take_llm_answers(self, path: str) -> list[dict]:
@@ -174,7 +180,7 @@ class PipelineRunReport:
         with self._lock:
             return [
                 {"node": node, "model": model,
-                 **{k: counts.get(k, 0) for k in (*LLM_ANSWER_KINDS, "cached", "retried", "retry_answered")}}
+                 **{k: counts.get(k, 0) for k in (*LLM_ANSWER_KINDS, "cached", "retried", "retry_answered", "bound")}}
                 for (node, model), counts in sorted(self._llm_counts.items())
             ]
 
@@ -360,6 +366,11 @@ class PipelineRunReport:
                         c["node"], c["model"] or _("server default"), c["yes"], c["no"],
                         c["unclear"], c["refusal"], c["unanswered"], c["cached"])
                 )
+                if c["unsure"]:
+                    lines.append(_("    answered unsure: {0}").format(c["unsure"]))
+                if c["bound"]:
+                    lines.append(_("    asked of the fallback model first, after a refusal on the "
+                                   "same file: {0}").format(c["bound"]))
                 if c["retried"]:
                     lines.append(
                         _("    asked again: {0}, then answered yes or no: {1}").format(

@@ -2199,16 +2199,23 @@ class TestExamplePipelineFiles:
     def test_examples_without_an_output_root_fail_validation(self):
         from utils.translations import _
 
-        def first_search_directory(node):
+        def relative_directories(node):
             conditions = [node.condition, *getattr(node.condition, "sub_conditions", [])]
-            return next((c.search_directory for c in conditions
-                         if getattr(c, "search_directory", "")), None)
+            for c in conditions:
+                if getattr(c, "search_directory", ""):
+                    yield c.search_directory
+            for outcome in (node.on_match, node.on_no_match):
+                if (outcome.outcome_type.requires_action and outcome.action_type is not None
+                        and outcome.action_type.requires_target_directory()
+                        and outcome.action_modifier):
+                    yield outcome.action_modifier
 
         for path in ClassifierPipelines.list_example_files():
             (p,) = ClassifierPipelines.read_json_file(path)
             assert p.output_root == ""
-            node, directory = next((n, first_search_directory(n)) for n in p.nodes
-                                   if first_search_directory(n))
+            node, directory = next(((n, d) for n in p.nodes for d in relative_directories(n)),
+                                   (None, None))
+            assert node is not None, f"{path}: no search directory or target directory"
             expected = _("Node {0}: {1} is a relative path and the pipeline has no absolute output root.").format(
                 node.name, directory)
             assert expected in p.validate(), path

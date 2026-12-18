@@ -655,7 +655,7 @@ class ClassifierPipelinesTab(QWidget):
                          paths: Optional[list] = None, *, follow_moves: bool = False) -> None:
         """Confirm and start a run of *pipeline* over *file_list*, in the
         order of *paths* (default: list order). With *follow_moves*, the
-        list is the one open in the window of *app_actions*, which keeps
+        list is the one open in the window of *app_actions*, which drops
         the files the run moves."""
         from compare.pipeline_file_list_run import FileListSnapshot
 

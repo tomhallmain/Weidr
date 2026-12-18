@@ -39,6 +39,15 @@ from utils.utils import Utils
 logger = get_logger("marked_file_mover_qt")
 
 
+# A window showing a file list has no base directory: get_base_dir() is None.
+def _normalized_base_dir(base_dir: Optional[str]) -> Optional[str]:
+    return os.path.normpath(base_dir) if base_dir else None
+
+
+def _base_dir_quick_access(base_dir: Optional[str]) -> list:
+    return [(base_dir, _("Current Base Directory"))] if base_dir else []
+
+
 class MarkedFileMover(SmartDialog):
     """
     Move / copy / delete marked files to target directories.
@@ -133,7 +142,7 @@ class MarkedFileMover(SmartDialog):
             parent,
             _("Select target directory for marked files"),
             starting_target or "",
-            quick_access_locations=[(app_actions.get_base_dir(), _("Current Base Directory"))],
+            quick_access_locations=_base_dir_quick_access(app_actions.get_base_dir()),
         )
         return target_dir, False
 
@@ -147,7 +156,7 @@ class MarkedFileMover(SmartDialog):
                 None,
                 _("Where should the marked files have gone?"),
                 suggested_dir or "",
-                quick_access_locations=[(app_actions.get_base_dir(), _("Current Base Directory"))],
+                quick_access_locations=_base_dir_quick_access(app_actions.get_base_dir()),
             )
         return MarkedFiles.undo_move_marks(
             app_actions,
@@ -165,9 +174,10 @@ class MarkedFileMover(SmartDialog):
         current_media,
         app_mode,
         app_actions,
-        base_dir: str = ".",
+        base_dir: Optional[str] = ".",
     ):
-        """Create or focus the MarkedFiles dialog. Returns the instance."""
+        """Create or focus the MarkedFiles dialog. Returns the instance.
+        *base_dir* is None in a window showing a file list."""
         if MarkedFileMover._current_window is not None:
             try:
                 win = MarkedFileMover._current_window
@@ -190,7 +200,7 @@ class MarkedFileMover(SmartDialog):
                     win._app_actions = app_actions
                     win._current_media = current_media
                     win._app_mode = app_mode
-                    win._base_dir = os.path.normpath(base_dir)
+                    win._base_dir = _normalized_base_dir(base_dir)
                     win._single_image = single_image
                     return win
             except Exception:
@@ -225,7 +235,7 @@ class MarkedFileMover(SmartDialog):
         current_media,
         app_mode,
         app_actions: AppActions,
-        base_dir: str = ".",
+        base_dir: Optional[str] = ".",
     ) -> None:
         geometry = "600x500" if is_gui else "300x100"
         super().__init__(
@@ -242,7 +252,7 @@ class MarkedFileMover(SmartDialog):
         self._current_media = current_media
         self._app_mode = app_mode
         self._app_actions = app_actions
-        self._base_dir = os.path.normpath(base_dir)
+        self._base_dir = _normalized_base_dir(base_dir)
         self._filter_text: str = ""
         self._filtered_target_dirs: list[str] = (
             MarkedFiles.mark_target_dirs[:]
@@ -700,7 +710,7 @@ class MarkedFileMover(SmartDialog):
             self,
             _("Select parent directory for target directories"),
             self._starting_target or "",
-            quick_access_locations=[(self._base_dir, _("Current Base Directory"))],
+            quick_access_locations=_base_dir_quick_access(self._base_dir),
         )
         if not parent_dir or not os.path.isdir(parent_dir):
             return

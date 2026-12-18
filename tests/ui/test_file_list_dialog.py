@@ -714,8 +714,8 @@ class TestFolderSwap:
 
         moved = os.path.join(labelled["target"], "x.png")
         assert os.path.isfile(moved) and not os.path.exists(labelled["x"])
-        assert win.file_browser.get_files() == [moved]
-        assert win.file_browser.file_list.moved_from_path(moved) == labelled["x"]
+        # A file the user moved leaves the browsed list.
+        assert win.file_browser.get_files() == []
 
     def test_refusal_is_a_warning(self, window_with_dir, labelled, qtbot, bypass_password,
                                   _marks_state, monkeypatch):

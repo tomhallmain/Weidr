@@ -218,13 +218,17 @@ class FileOpsController:
         """Execute a delete operation on the given file or directory."""
         from files.marked_files import MarkedFiles
 
-        MarkedFiles.delete_file_static(
+        deleted = MarkedFiles.delete_file_static(
             filepath,
             self._app.app_actions,
             toast=toast,
             manual_delete=manual_delete,
             is_directory=is_directory,
         )
+        if deleted and not is_directory:
+            # Outside BROWSE mode no refresh names the deleted file, and a
+            # file list keeps its entries across refreshes.
+            self._fb.forget_listed_files([filepath])
 
     # Expose as the AppActions-compatible name
     handle_delete = _handle_delete

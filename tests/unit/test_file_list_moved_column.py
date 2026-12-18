@@ -130,6 +130,22 @@ class TestLoad:
         assert file_list.moved_from_path(new_a) == listed.a
         assert file_list.record_for(new_a)["label"] == "cat"
 
+    def test_browsing_reads_only_the_path_column(self, listed):
+        from files.file_list_settings import FileListDraft, reopen_list
+
+        new_a = _move(listed.a, listed.dst)
+        record_moves_in_list(listed.csv, "path", [(listed.a, new_a)])
+        file_list = build_file_list(listed.csv, EXTS, follow_moved_paths=False)
+        assert file_list.paths == [listed.b]
+        assert file_list.missing == [listed.a]
+        assert file_list.moved_from == {}
+
+        draft = FileListDraft(EXTS)
+        assert draft.load(listed.csv, path_column="path")
+        assert draft.file_list.paths == [listed.b]
+        reopened, _sort = reopen_list({"list_path": listed.csv, "path_column": "path"}, EXTS)
+        assert reopened.paths == [listed.b]
+
     def test_snapshot_origins_are_the_listed_paths(self, listed):
         new_a = _move(listed.a, listed.dst)
         record_moves_in_list(listed.csv, "path", [(listed.a, new_a)])

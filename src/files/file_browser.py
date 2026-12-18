@@ -71,8 +71,8 @@ def count_matching_files(directory: str, recursive: bool = False) -> int:
 
 class FileBrowser:
     have_confirmed_directories: List[str] = []
-    # Files a move just relocated, path_key(old) -> new path; set only for the
-    # refresh that follows a marks move or its undo (noting_moves).
+    # Files a rename just relocated, path_key(old) -> new path; set only for
+    # the refresh that follows it (noting_moves).
     _noted_moves: Dict[str, str] = {}
 
     @classmethod
@@ -80,16 +80,14 @@ class FileBrowser:
     def noting_moves(cls, pairs: Iterable[Tuple[str, str]]):
         """
         While active, a refresh of a browser with a list opened by
-        enable_file_list() follows these (old, new) moves: the entry keeps its
-        place and record under the new path instead of leaving the list.
+        enable_file_list() follows these (old, new) renames: the entry keeps
+        its place and record under the new path.
 
-        Only moves that set this are followed: marks transfers and their undo
-        (MarkedFiles) and renaming a marked file. A file moved any other way
-        (classifier actions, file action sets, directory operations) leaves the
-        list like a deleted one. Only the browser refreshed while the note is set
-        follows the move; other windows showing the same list don't. Lists set
-        any other way (enable_explicit_file_list, the JSON config list) drop
-        moved files.
+        Only renaming a marked file sets this. A file moved (marks transfers,
+        pipeline runs, classifier actions) leaves the list like a deleted one:
+        its listed path is no longer valid. Only the browser refreshed while
+        the note is set follows the rename. Lists set any other way
+        (enable_explicit_file_list, the JSON config list) drop renamed files.
         """
         cls._noted_moves = {path_key(old): new for old, new in pairs}
         try:
@@ -130,6 +128,9 @@ class FileBrowser:
         )
         # The list set by enable_explicit_file_list(); read in place of the JSON file.
         self._explicit_files: Optional[List[str]] = None
+        # Entries of _explicit_files dropped because their file was moved or
+        # deleted; one whose file is back at that path returns at a refresh.
+        self._dropped_listed: List[str] = []
         # A list opened with enable_file_list() (the File List dialog), with its
         # records and its own sort. None for directory browsing and for lists
         # set any other way; everything that depends on it checks it first.
@@ -216,6 +217,8 @@ class FileBrowser:
                 removed_files: List[str] = [], direction: Direction = Direction.FORWARD) -> List[str]:
         if self._file_list is not None and FileBrowser._noted_moves:
             self._follow_noted_moves()
+        if self._dropped_listed:
+            self._restore_returned_files()
         if self.use_file_paths_json:
             self.update_json_for_removed_files(removed_files)
         if refresh_cursor:
@@ -385,8 +388,7 @@ class FileBrowser:
             return
 
         if self._explicit_files is not None:
-            removed = set(removed_file_paths)
-            self._explicit_files = [f for f in self._explicit_files if f not in removed]
+            self._drop_listed(set(removed_file_paths))
             return
 
         files = list(self.get_files())
@@ -396,6 +398,34 @@ class FileBrowser:
         with open(self.file_paths_json_path,"w") as f:
             json.dump(files, f, indent=4)
             logger.info(f"JSON file updated: {self.file_paths_json_path}")
+
+    def forget_listed_files(self, paths: Iterable[str]) -> bool:
+        """Drop the *paths* that no longer exist from an explicit file list,
+        whose entries a refresh does not rescan from disk. The browsed files
+        change at the next refresh. Returns whether an entry was dropped;
+        always False when browsing a directory."""
+        if self._explicit_files is None:
+            return False
+        return self._drop_listed({p for p in paths if not os.path.exists(p)})
+
+    def _drop_listed(self, paths: set) -> bool:
+        """Drop *paths* from the explicit list, remembering them for
+        _restore_returned_files. Returns whether an entry was dropped."""
+        dropped = [f for f in self._explicit_files if f in paths]
+        if not dropped:
+            return False
+        self._explicit_files = [f for f in self._explicit_files if f not in paths]
+        self._dropped_listed.extend(f for f in dropped if f not in self._dropped_listed)
+        return True
+
+    def _restore_returned_files(self) -> None:
+        """Put dropped entries whose file exists again back into the list
+        (e.g. a move undone), where the list order sorts them."""
+        returned = [f for f in self._dropped_listed if os.path.isfile(f)]
+        if not returned or self._explicit_files is None:
+            return
+        self._dropped_listed = [f for f in self._dropped_listed if f not in returned]
+        self._explicit_files.extend(returned)
 
     def enable_explicit_file_list(self, files: List[str]) -> List[str]:
         """
@@ -418,6 +448,7 @@ class FileBrowser:
         lives only as long as the window, and each window keeps its own.
         """
         self._explicit_files = list(files)
+        self._dropped_listed = []
         self.use_file_paths_json = True
         self._files_cache = {}
         self.checking_files = True
@@ -492,6 +523,7 @@ class FileBrowser:
         state = self._pre_list_state or {}
         self.use_file_paths_json = state.get("use_file_paths_json", config.use_file_paths_json)
         self._explicit_files = state.get("explicit_files")
+        self._dropped_listed = []
         self._file_list = None
         self._list_sort = None
         self._pre_list_state = None

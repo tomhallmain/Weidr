@@ -176,7 +176,8 @@ def reopen_list(state: Dict[str, Any], allowed_extensions
     try:
         file_list = build_file_list(
             list_path, allowed_extensions, path_column=state.get("path_column"),
-            filter_column=state.get("filter_column"), filter_value=state.get("filter_value"))
+            filter_column=state.get("filter_column"), filter_value=state.get("filter_value"),
+            follow_moved_paths=False)
     except (FileListError, OSError) as e:
         logger.warning(_("Could not reopen the file list {0}: {1}").format(list_path, e))
         return None
@@ -352,7 +353,8 @@ class FileListDraft:
                     {"folder_swap_from": folder_swap[0], "folder_swap_to": folder_swap[1]},
                     self.columns)
             self.file_list = build_file_list(list_path, self._allowed, path_column=path_column,
-                                             table=self.table, **self._filter_args())
+                                             table=self.table, follow_moved_paths=False,
+                                             **self._filter_args())
             self.file_list.folder_swap = self.folder_swap
         except FileListError as e:
             self.error = str(e)
@@ -370,7 +372,8 @@ class FileListDraft:
             return False
         try:
             self.file_list = build_file_list(self.list_path, self._allowed, path_column=path_column,
-                                             table=self.table, **self._filter_args())
+                                             table=self.table, follow_moved_paths=False,
+                                             **self._filter_args())
             self.file_list.folder_swap = self.folder_swap
             self.error = None
         except FileListError as e:

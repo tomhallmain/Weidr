@@ -123,6 +123,31 @@ class TestMarkedFileMoverWindowOpen:
         assert scrolls
         assert len(mover._filtered_target_dirs) >= 1
 
+    def test_show_window_without_base_dir(
+        self, window_with_dir, qtbot, bypass_password, marked_files_state
+    ):
+        # A window showing a file list has no base directory.
+        from ui.files.marked_file_mover_qt import _base_dir_quick_access
+
+        app_win, media_dir = window_with_dir
+        MarkedFiles.file_marks = [os.path.join(media_dir, "img01.png")]
+        MarkedFiles.mark_target_dirs = [media_dir]
+
+        def show():
+            return MarkedFileMover.show_window(
+                app_win, True, False, MarkedFiles.file_marks[0],
+                app_win.mode, app_win.app_actions, base_dir=None,
+            )
+
+        mover = show()
+        qtbot.addWidget(mover)
+        qtbot.waitExposed(mover, timeout=3000)
+        assert mover._base_dir is None
+        # Reusing the open dialog rebinds base_dir as well.
+        assert show() is mover
+        assert mover._base_dir is None
+        assert _base_dir_quick_access(None) == []
+
 
 class TestMarkedFileMoverProgress:
     """Tests for the progress dialog used during large mark-move operations."""

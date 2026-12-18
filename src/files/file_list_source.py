@@ -248,15 +248,18 @@ class FileList:
 def build_file_list(list_path: str, allowed_extensions: Iterable[str],
                     path_column: Optional[str] = None, table: Optional[Table] = None,
                     filter_column: Optional[str] = None,
-                    filter_value: Optional[str] = None) -> FileList:
+                    filter_value: Optional[str] = None,
+                    follow_moved_paths: bool = True) -> FileList:
     """
     Load a list file into the files to browse. For a CSV/TSV list, paths come
     from path_column (default: default_path_column) and each file keeps its
     row; a table already read can be passed to avoid reading it again. With
     filter_column, only rows whose value there equals filter_value are used.
-    A row whose moved-path column (moved_path_column of the path column) is
-    filled lists the file at that path, with the path column's value as the
-    path it was moved from.
+    With follow_moved_paths, a row whose moved-path column (moved_path_column
+    of the path column, filled by a pipeline run) is filled lists the file at
+    that path, with the path column's value as the path it was moved from: a
+    run over the list finds the files it moved. Without it only the path
+    column counts, as when browsing the list.
     Rows are skipped, and counted, when the path cell is empty, the path
     repeats an earlier row's file, its type isn't in allowed_extensions, or
     the file doesn't exist.
@@ -273,7 +276,8 @@ def build_file_list(list_path: str, allowed_extensions: Iterable[str],
             raise FileListError(_("The list file has no column {0}.").format(column))
         result.columns = list(table.columns)
         result.path_column = column
-        if not is_moved_path_column(column) and moved_path_column(column) in table.columns:
+        if (follow_moved_paths and not is_moved_path_column(column)
+                and moved_path_column(column) in table.columns):
             moved_column = moved_path_column(column)
         if filter_column is not None:
             if filter_column not in table.columns:

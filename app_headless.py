@@ -228,24 +228,28 @@ class HeadlessMCPSession:
         return FileListSnapshot.of(file_list, paths) if file_list is not None else None
 
     def _follow_file_list_moves(self, list_path: str, moves) -> None:
-        """The browsed list keeps files a run over it moved, with their
-        rows, as AppWindow.follow_file_list_moves does for a window."""
+        """The browsed list drops the files a run over it moved, as
+        AppWindow.follow_file_list_moves does for a window."""
         from utils.path_utils import canonical_path
 
         file_list = self._file_browser.file_list
         if file_list is None or canonical_path(file_list.list_path) != canonical_path(list_path):
             return
-        self._refresh_following(moves)
+        self._refresh_without([old for old, _new in moves])
 
-    def _refresh_following(self, moves) -> None:
-        """Refresh the browser so its open list follows *moves* ((old, new)
-        pairs), staying on the current file where it still exists."""
+    def _refresh_without(self, removed) -> None:
+        """Refresh the browser with *removed* (files moved or deleted) dropped
+        from its list, staying on the current file, or on the one now at its
+        place when it was removed."""
         current = self._file_browser.current_file()
-        with FileBrowser.noting_moves(moves):
-            self._file_browser.refresh(removed_files=[old for old, _new in moves])
-        new_current = dict(moves).get(current, current)
-        if new_current and new_current in self._file_browser.get_files():
-            self._file_browser.go_to_file(new_current)
+        files = self._file_browser.get_files()
+        index = files.index(current) if current in files else 0
+        self._file_browser.refresh(removed_files=list(removed))
+        files = self._file_browser.get_files()
+        if current in files:
+            self._file_browser.go_to_file(current)
+        elif files:
+            self._file_browser.go_to_file(files[min(index, len(files) - 1)])
 
     def pipeline_status(self) -> dict:
         from compare.pipeline_profile_run import pipeline_runs
@@ -463,13 +467,12 @@ class HeadlessMCPSession:
             move_func=Utils.copy_file if copy else Utils.move_file,
         )
         if not copy and self._file_browser.file_list is not None:
-            # The transfer notes its moves around app_actions.refresh, which
-            # does nothing here; this refresh lets the open list keep the
-            # moved files with their records.
+            # The transfer refreshes through app_actions.refresh, which does
+            # nothing here; this refresh drops the moved files from the list.
             action = MarkedFiles.previous_action
             moves = MarkedFiles._moved_pairs(action) if action is not None else []
             if moves:
-                self._refresh_following(moves)
+                self._refresh_without([old for old, _new in moves])
         return {
             "already_present": already_present,
             "had_errors": had_errors,
@@ -477,7 +480,10 @@ class HeadlessMCPSession:
         }
 
     def delete_file(self, path: str) -> None:
-        MarkedFiles.delete_file_static(path, self._actions, toast=False, manual_delete=True)
+        deleted = MarkedFiles.delete_file_static(path, self._actions, toast=False, manual_delete=True)
+        # A file list keeps its entries across refreshes.
+        if deleted and self._file_browser.forget_listed_files([path]):
+            self._refresh_without([path])
 
     def hide_current_file(self, path: Optional[str]) -> None:
         filepath = path if path is not None else self.get_current_file()

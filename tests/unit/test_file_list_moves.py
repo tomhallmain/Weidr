@@ -1,6 +1,6 @@
-"""Moved files stay in a list opened with FileBrowser.enable_file_list(): the
-entry follows the file to its new path with its record (FileBrowser.noting_moves,
-set by MarkedFiles around the refresh after a marks move and after its undo)."""
+"""A file moved out of its listed path leaves the browsed list; undoing the
+move brings the entry back. FileBrowser.noting_moves, set only around the
+refresh after a rename, makes the entry follow the file instead."""
 
 import os
 from unittest.mock import MagicMock
@@ -75,7 +75,7 @@ def _move(aa, files, target):
 
 
 class TestMarksMove:
-    def test_moved_file_keeps_its_place_and_record(self, listed):
+    def test_moved_file_leaves_the_list(self, listed):
         fb = FileBrowser(".")
         fb.enable_file_list(build_file_list(listed["csv"], config.file_types))
         aa = _app_actions_for(fb, os.path.dirname(listed["a"]))
@@ -83,11 +83,9 @@ class TestMarksMove:
         _move(aa, [listed["a"]], listed["target"])
 
         moved = os.path.join(listed["target"], "a.png")
-        assert fb.get_files() == [moved, listed["b"]]
-        assert fb.record_for(moved)["label"] == "cat"
-        assert fb.record_for(listed["a"]) is None
-        assert fb.file_list.moved_from_path(moved) == listed["a"]
-        assert FileBrowser._noted_moves == {}
+        assert fb.get_files() == [listed["b"]]
+        assert fb.record_for(moved) is None
+        assert fb.file_list.moved_from_path(moved) is None
 
     def test_undo_puts_the_entry_back(self, listed):
         fb = FileBrowser(".")
@@ -99,10 +97,30 @@ class TestMarksMove:
 
         assert fb.get_files() == [listed["a"], listed["b"]]
         assert fb.record_for(listed["a"])["label"] == "cat"
-        assert fb.file_list.moved_from_path(listed["a"]) is None
 
-    def test_other_lists_still_drop_moved_files(self, listed):
-        """Lists not opened through enable_file_list keep today's behaviour."""
+    def test_undo_into_another_directory_does_not_bring_it_back(self, listed, tmp_path):
+        fb = FileBrowser(".")
+        fb.enable_file_list(build_file_list(listed["csv"], config.file_types))
+        aa = _app_actions_for(fb, os.path.dirname(listed["a"]))
+        _move(aa, [listed["a"]], listed["target"])
+        elsewhere = tmp_path / "elsewhere"
+        elsewhere.mkdir()
+
+        MarkedFiles.undo_move_marks(aa, get_destination_dir_callback=lambda _d: str(elsewhere))
+
+        assert fb.get_files() == [listed["b"]]
+
+    def test_copied_file_stays(self, listed):
+        fb = FileBrowser(".")
+        fb.enable_file_list(build_file_list(listed["csv"], config.file_types))
+        aa = _app_actions_for(fb, os.path.dirname(listed["a"]))
+        MarkedFiles.file_marks = [listed["a"]]
+
+        MarkedFiles.move_marks_to_dir_static(aa, target_dir=listed["target"], move_func=Utils.copy_file)
+
+        assert fb.get_files() == [listed["a"], listed["b"]]
+
+    def test_explicit_lists_drop_moved_files(self, listed):
         fb = FileBrowser(".")
         fb.enable_explicit_file_list([listed["a"], listed["b"]])
         aa = _app_actions_for(fb, os.path.dirname(listed["a"]))
@@ -116,17 +134,15 @@ class TestMoveFileKeepingMarks:
     """MarkedFiles.move_file_keeping_marks: the single-file move behind the
     file list's folder columns."""
 
-    def test_moves_the_file_and_keeps_its_record(self, listed):
+    def test_moves_the_file_out_of_the_list(self, listed):
         fb = FileBrowser(".")
         fb.enable_file_list(build_file_list(listed["csv"], config.file_types))
         aa = _app_actions_for(fb, os.path.dirname(listed["a"]))
 
         assert MarkedFiles.move_file_keeping_marks(aa, listed["a"], listed["target"])
 
-        moved = os.path.join(listed["target"], "a.png")
-        assert fb.get_files() == [moved, listed["b"]]
-        assert fb.record_for(moved)["label"] == "cat"
-        assert fb.file_list.moved_from_path(moved) == listed["a"]
+        assert os.path.isfile(os.path.join(listed["target"], "a.png"))
+        assert fb.get_files() == [listed["b"]]
 
     def test_other_marks_and_last_target_are_kept(self, listed, tmp_path):
         fb = FileBrowser(".")
@@ -167,6 +183,18 @@ class TestMoveFileKeepingMarks:
 
 
 class TestNotingMoves:
+    def test_a_noted_rename_keeps_the_entry_and_record(self, listed):
+        fb = FileBrowser(".")
+        fb.enable_file_list(build_file_list(listed["csv"], config.file_types))
+        renamed = os.path.join(os.path.dirname(listed["a"]), "a2.png")
+        os.rename(listed["a"], renamed)
+
+        with FileBrowser.noting_moves([(listed["a"], renamed)]):
+            files = fb.refresh(removed_files=[listed["a"]])
+
+        assert files == [renamed, listed["b"]]
+        assert fb.record_for(renamed)["label"] == "cat"
+
     def test_a_move_to_a_missing_path_is_a_removal(self, listed):
         fb = FileBrowser(".")
         fb.enable_file_list(build_file_list(listed["csv"], config.file_types))

@@ -529,6 +529,22 @@ class TestExplicitFileList:
         fb.enable_explicit_file_list([b, str(tmp_path / "missing.png")])
         assert fb.listed_files() == [b]
 
+    def test_forget_listed_files_drops_only_missing_entries(self, tmp_path):
+        a, b = str(tmp_path / "a.png"), str(tmp_path / "b.png")
+        _make_png(a)
+        _make_png(b)
+        fb = FileBrowser(directory=str(tmp_path), sort_by=SortBy.NAME)
+        fb.enable_explicit_file_list([a, b])
+        assert fb.forget_listed_files([a]) is False  # still on disk
+        os.remove(a)
+        assert fb.forget_listed_files([a]) is True
+        fb.refresh()
+        assert fb.get_files() == [b]
+
+    def test_forget_listed_files_ignores_a_directory(self, tmp_path):
+        fb = FileBrowser(directory=str(tmp_path))
+        assert fb.forget_listed_files([str(tmp_path / "gone.png")]) is False
+
     def test_json_config_list_is_not_listed(self, tmp_path):
         fb = FileBrowser(directory=str(tmp_path), use_file_paths_json=True)
         assert fb.listed_files() is None

@@ -645,7 +645,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             # Navigation / display
             "refresh": ts(self.refresh),
             # A pipeline run over a file list: the list open here, and
-            # following the files the run moved.
+            # dropping the files the run moved from it.
             "get_open_file_list": self.open_file_list_and_order,
             "get_open_list_path": self.open_list_path,
             "open_file_list": ts(self.open_file_list),
@@ -1094,16 +1094,16 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         return file_list.record_for(path) if file_list is not None else None
 
     def follow_file_list_moves(self, list_path: str, moves) -> None:
-        """After a pipeline run over the list open here, keep the files the
-        run moved in the list, at their place and with their record."""
+        """After a pipeline run over the list open here, drop the files the
+        run moved from the browsed list (the list file records them when the
+        pipeline records moves)."""
         from utils.path_utils import canonical_path
 
         file_list = self.file_browser.file_list
         if (file_list is None or not moves
                 or canonical_path(file_list.list_path) != canonical_path(list_path)):
             return
-        with FileBrowser.noting_moves(moves):
-            self.refresh(removed_files=[old for old, _new in moves])
+        self.refresh(removed_files=[old for old, _new in moves])
 
     def close_file_list(self) -> None:
         """Leave a list opened by open_file_list(), back at the file that

@@ -63,7 +63,7 @@ def test_open_refusal_leaves_the_window_alone(window_with_dir, listed):
     assert win.file_browser.file_list is None
 
 
-def test_moved_mark_keeps_its_place_and_record(window_with_dir, listed):
+def test_moved_mark_leaves_the_list(window_with_dir, listed):
     win, _media_dir = window_with_dir
     ext = _server(win)
     ext.dispatch("open_file_list", {"list_path": listed["csv"], "path_column": "path"})
@@ -74,10 +74,9 @@ def test_moved_mark_keeps_its_place_and_record(window_with_dir, listed):
 
     ext.dispatch("move_marks", {"target_dir": str(target)})
 
-    new_z = str(target / "z.png")
-    assert win.file_browser.get_files() == [new_z, listed["y"]]
-    record = ext.dispatch("get_file_record", {"path": new_z})["record"]
-    assert record["record"] == {"label": "cat"} and record["moved_from"] == listed["z"]
+    assert (target / "z.png").is_file()
+    assert win.file_browser.get_files() == [listed["y"]]
+    assert ext.dispatch("get_index") == {"index": 1, "count": 1}
 
 
 def test_export(window_with_dir, listed):

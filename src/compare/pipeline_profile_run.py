@@ -183,8 +183,8 @@ class PipelineProfileRuns:
         order), or with *use_open_list* the list the session browses, in its
         browsing order; *open_list* returns that as a FileListSnapshot, or
         None without one. *follow_moves(list_path, moves)* is called after
-        the run for each list it went over, so a browsed list can follow
-        the files the run moved. *fallback_generation_type* is used when the
+        the run for each list it went over, so a browsed list can drop the
+        files the run moved. *fallback_generation_type* is used when the
         pipeline has none of its own; the caller resolves it
         (MediaDetails.get_image_specific_generation_mode() in the GUI).
         Raises ValueError when the run can't start.

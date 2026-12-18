@@ -21,9 +21,10 @@ class FileListSnapshot:
     """The files of a list, in run order, with how the list was read.
 
     *origins* holds, per entry of *paths*, the path the list file gives it:
-    a file the list followed to a new place keeps its listed path there. The
+    a file found at a new place (through the moved-path column a run fills,
+    or a rename followed while browsing) keeps its listed path there. The
     fingerprint and a run's record of processed files use the origins, so a
-    run can be resumed on a list that has since followed the run's moves.
+    run can be resumed on a list whose files the run moved.
     *missing_at_start* counts listed files that did not exist when the list
     was loaded. *records* maps path_key of an entry of *paths* to its row,
     *columns* are the list's columns (none for a JSON list).

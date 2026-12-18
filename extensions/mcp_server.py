@@ -162,7 +162,7 @@ def tool_descriptors() -> list:
             "description": (
                 "The record (row) of a file in the open file list: list_path, "
                 "path_column, path, record ({column: value} in list order, without the "
-                "path column) and moved_from when the file was moved while the list was "
+                "path column) and moved_from when the file was renamed while the list was "
                 "open. path defaults to the current file. record is null without an "
                 "open list or when the file has no row."
             ),
@@ -226,7 +226,8 @@ def tool_descriptors() -> list:
             "description": (
                 "Move (or copy) every marked file into target_dir. Successfully "
                 "transferred files are removed from the mark list; files that failed "
-                "or already existed at the target stay marked."
+                "or already existed at the target stay marked. Moved files leave the "
+                "open file list."
             ),
         },
         {

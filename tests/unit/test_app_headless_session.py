@@ -525,6 +525,40 @@ def test_open_file_list_browses_in_list_order(tmp_path):
     assert state["kind"] == "file_list" and state["can_close"] is True
 
 
+def test_delete_file_drops_it_from_the_open_list(tmp_path, monkeypatch):
+    from utils.config import config
+
+    monkeypatch.setattr(config, "delete_instantly", True)
+    session = _session(tmp_path)
+    list_path, a, b = _write_csv_list(tmp_path)
+    session.open_file_list(list_path, path_column="file")
+    assert session.get_current_file() == b
+    session.delete_file(b)
+    assert session._file_browser.get_files() == [a]
+    assert session.get_current_file() == a
+
+
+def test_moved_marks_leave_the_open_list(tmp_path, monkeypatch):
+    from files.file_action import FileAction
+
+    for name, value in (("file_marks", []), ("previous_marks", []), ("previous_action", None),
+                        ("last_set_target_dir", MarkedFiles.last_set_target_dir)):
+        monkeypatch.setattr(MarkedFiles, name, value)
+    monkeypatch.setattr(FileAction, "action_history", FileAction.action_history[:])
+    session = _session(tmp_path)
+    list_path, a, b = _write_csv_list(tmp_path)
+    session.open_file_list(list_path, path_column="file")
+    target = tmp_path / "sorted"
+    target.mkdir()
+    MarkedFiles.file_marks = [b]
+
+    session.move_marks(str(target), copy=False)
+
+    assert (target / "b.png").is_file()
+    assert session._file_browser.get_files() == [a]
+    assert session.get_current_file() == a
+
+
 def test_compares_run_over_the_open_list(tmp_path):
     from utils.utils import Utils
 
@@ -578,23 +612,6 @@ def test_file_record_and_close(tmp_path):
     assert session.get_file_record(a) is None
     with pytest.raises(ValueError):
         session.close_file_list()
-
-
-def test_moved_marks_keep_their_place_and_record(tmp_path):
-    session = _session(tmp_path)
-    list_path, a, b = _write_csv_list(tmp_path)
-    session.open_file_list(list_path, path_column="file")
-    target = tmp_path / "sorted"
-    target.mkdir()
-    MarkedFiles.file_marks.clear()
-    session.toggle_mark(a)
-    result = session.move_marks(str(target), copy=False)
-    assert result["had_errors"] is False
-    new_a = str(target / "a.png")
-    files = session._file_browser.get_files()
-    assert files == [b, new_a]
-    record = session.get_file_record(new_a)
-    assert record["record"] == {"label": "cat"} and record["moved_from"] == a
 
 
 def test_export_file_list(tmp_path):

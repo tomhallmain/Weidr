@@ -7,12 +7,12 @@ place that reads the llm_* config keys for it.
 from __future__ import annotations
 
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, Optional, Tuple
 
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, reset_shared_state
-from extensions.llm.settings import BACKEND_SYSTEMONE, is_remote_url  # noqa: F401  (is_remote_url: used by the config window)
-from utils.llm_secrets import get_llm_api_key
+from extensions.llm.settings import AUTO, BACKEND_SYSTEMONE, is_remote_url  # noqa: F401  (is_remote_url: used by the config window)
+from utils.llm_secrets import REFUSAL_RETRY_API_KEY_ID, get_llm_api_key
 from utils.logging_setup import get_logger
 from utils.repo_paths import app_data_dir
 from utils.translations import _
@@ -23,7 +23,10 @@ PURPOSE_CLASSIFIER = "classifier"
 PURPOSE_CHAT = "chat"
 # Questions about audio files, answered by the systemone audio service.
 PURPOSE_AUDIO = "audio"
-PURPOSES = (PURPOSE_CLASSIFIER, PURPOSE_CHAT, PURPOSE_AUDIO)
+# The server asked again after a refusal, when the llm_refusal_retry_backend
+# or llm_refusal_retry_base_url config value names one of its own.
+PURPOSE_REFUSAL_RETRY = "refusal_retry"
+PURPOSES = (PURPOSE_CLASSIFIER, PURPOSE_CHAT, PURPOSE_AUDIO, PURPOSE_REFUSAL_RETRY)
 
 _clients_lock = threading.Lock()
 _clients: Dict[str, Tuple[LLMSettings, LLMClient]] = {}
@@ -82,6 +85,8 @@ def llm_settings_from_config(purpose: str, config_obj=None) -> LLMSettings:
             )
         except (TypeError, ValueError) as e:
             raise LLMUnavailable(_("The LLM configuration is invalid: {0}").format(e)) from e
+    if purpose == PURPOSE_REFUSAL_RETRY:
+        return _refusal_retry_settings(c)
     if purpose == PURPOSE_CLASSIFIER:
         model = getattr(c, "llm_classifier_model", "") or ""
         timeout = getattr(c, "llm_classifier_timeout_seconds", 30.0)
@@ -111,6 +116,36 @@ def llm_settings_from_config(purpose: str, config_obj=None) -> LLMSettings:
             context_length=getattr(c, "llm_context_length", None),
             keep_alive=getattr(c, "llm_keep_alive", ""),
             daily_request_limit=getattr(c, "llm_daily_request_limit", 0),
+        )
+    except (TypeError, ValueError) as e:
+        raise LLMUnavailable(_("The LLM configuration is invalid: {0}").format(e)) from e
+
+
+def _refusal_retry_settings(c) -> LLMSettings:
+    """The classifier settings with the retry server's own backend, URL, API
+    key, model and timeout. The configured capabilities (vision, video,
+    reasoning) describe the main server's model, so the retry server's are
+    detected ("auto"). Without a server of its own: the classifier settings
+    with the retry model."""
+    retry = refusal_retry(c)
+    classifier = llm_settings_from_config(PURPOSE_CLASSIFIER, c)
+    if not retry.separate_server:
+        return replace(classifier, model=retry.model or classifier.model)
+    if retry.backend == BACKEND_SYSTEMONE:
+        # The audio service answers no questions about images or video.
+        raise LLMUnavailable(_("The audio service cannot be the server asked again after a refusal"))
+    try:
+        return replace(
+            classifier,
+            backend=retry.backend or classifier.backend,
+            base_url=retry.base_url or None,
+            model=retry.model,
+            api_key=get_llm_api_key(c, REFUSAL_RETRY_API_KEY_ID),
+            timeout_seconds=getattr(c, "llm_refusal_retry_timeout_seconds", None) or classifier.timeout_seconds,
+            thinking_model=AUTO,
+            supports_vision=AUTO,
+            supports_video=AUTO,
+            state_key=PURPOSE_REFUSAL_RETRY,
         )
     except (TypeError, ValueError) as e:
         raise LLMUnavailable(_("The LLM configuration is invalid: {0}").format(e)) from e
@@ -155,14 +190,31 @@ MAX_REFUSAL_RETRIES = 3
 @dataclass(frozen=True)
 class RefusalRetry:
     """How a refusal or an unreadable reply is asked again: *retries* new
-    requests at *temperature*, with *model* (empty: the model first asked)."""
+    requests at *temperature*, with *model*.
+
+    With *backend* and *base_url* empty the retry goes to the server first
+    asked, and an empty *model* means the model first asked. Either one set
+    names a server of its own (get_llm_client(PURPOSE_REFUSAL_RETRY)): an
+    empty *backend* is then the main backend, an empty *base_url* the
+    backend's default URL, and an empty *model* that server's default."""
 
     retries: int = 0
     temperature: float = 0.7
     model: str = ""
+    backend: str = ""
+    base_url: str = ""
+
+    @property
+    def separate_server(self) -> bool:
+        return bool(self.backend or self.base_url)
 
     def as_dict(self) -> dict:
-        return {"retries": self.retries, "temperature": self.temperature, "model": self.model}
+        d = {"retries": self.retries, "temperature": self.temperature, "model": self.model}
+        # Only when set, so results cached without a retry server keep their signature.
+        if self.separate_server:
+            d["backend"] = self.backend
+            d["base_url"] = self.base_url
+        return d
 
 
 def refusal_retry(config_obj=None) -> RefusalRetry:
@@ -179,7 +231,24 @@ def refusal_retry(config_obj=None) -> RefusalRetry:
         retries=min(max(retries, 0), MAX_REFUSAL_RETRIES),
         temperature=min(max(temperature, 0.0), 2.0),
         model=str(getattr(c, "llm_refusal_retry_model", "") or "").strip(),
+        backend=str(getattr(c, "llm_refusal_retry_backend", "") or "").strip().lower(),
+        base_url=str(getattr(c, "llm_refusal_retry_base_url", "") or "").strip(),
     )
+
+
+_retry_unavailable_lock = threading.Lock()
+_retry_unavailable_logged: set = set()
+
+
+def note_refusal_retry_unavailable(error: Exception) -> None:
+    """Warn that the refusal retry server could not be used, once per
+    distinct reason: a retry that cannot be sent leaves the first reply."""
+    reason = str(error)
+    with _retry_unavailable_lock:
+        if reason in _retry_unavailable_logged:
+            return
+        _retry_unavailable_logged.add(reason)
+    logger.warning(_("The LLM server for asking again after a refusal is unavailable: {0}").format(reason))
 
 
 def llm_cache_signature(purpose: str = PURPOSE_CLASSIFIER, config_obj=None) -> dict:
@@ -206,4 +275,6 @@ def llm_cache_signature(purpose: str = PURPOSE_CLASSIFIER, config_obj=None) -> d
 def clear_llm_clients() -> None:
     with _clients_lock:
         _clients.clear()
+    with _retry_unavailable_lock:
+        _retry_unavailable_logged.clear()
     reset_shared_state()

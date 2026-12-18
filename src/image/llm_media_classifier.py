@@ -20,7 +20,7 @@ from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
-from extensions.llm import GenerationRequest, LLMGenerationCancelled, LLMResponseException, Message
+from extensions.llm import GenerationRequest, LLMGenerationCancelled, LLMResponseException, LLMUnavailable, Message
 from extensions.llm.client import PRIORITY_BACKGROUND
 from extensions.llm.json_extract import find_key
 from extensions.llm.refusal import REPLY_UNCLEAR, reply_kind
@@ -226,11 +226,14 @@ class LLMMediaClassifier(BaseImageClassifier):
         request. *scores* is None, with REPLY_REFUSAL or REPLY_UNCLEAR as
         *reason*, when no reply named a category. A refusal or unreadable
         reply is asked again per the llm_refusal_retry settings, as a new
-        request; a failed retry leaves the reply already read. Raises
-        LLMClassificationUnavailable when the first request fails."""
-        from utils.llm_config import refusal_retry
+        request, on the retry server when one is configured; a failed retry
+        leaves the reply already read. Raises LLMClassificationUnavailable
+        when the first request fails."""
+        from utils.llm_config import (PURPOSE_CLASSIFIER, PURPOSE_REFUSAL_RETRY,
+                                      note_refusal_retry_unavailable, refusal_retry)
 
         retry = refusal_retry()
+        retry_purpose = PURPOSE_REFUSAL_RETRY if retry.separate_server else PURPOSE_CLASSIFIER
         result = None
         reason = ""
         attempts = 0
@@ -241,11 +244,13 @@ class LLMMediaClassifier(BaseImageClassifier):
                 if attempt == 0:
                     reply = self._ask(media_path, cancel, note_model_call)
                 else:
-                    reply = self._ask(media_path, cancel, note_model_call,
+                    reply = self._ask(media_path, cancel, note_model_call, purpose=retry_purpose,
                                       model=retry.model, temperature=retry.temperature)
             except LLMClassificationUnavailable as e:
                 if attempt == 0 or (cancel is not None and cancel.is_cancelled):
                     raise
+                if isinstance(e.__cause__, LLMUnavailable) and retry.separate_server:
+                    note_refusal_retry_unavailable(e.__cause__)
                 logger.debug("LLM classifier %s: retry on %s failed: %s", self.model_name, media_path, e)
                 break
             result = reply
@@ -296,16 +301,23 @@ class LLMMediaClassifier(BaseImageClassifier):
         raise LLMClassificationUnclear(
             _("The LLM answer names no category: {0}").format((result.text or "").strip()[:200]))
 
-    def _ask(self, media_path: str, cancel, note_model_call, *, model: str = "", temperature: float = 0):
+    def _ask(self, media_path: str, cancel, note_model_call, *, purpose: str = "",
+             model: str = "", temperature: float = 0):
+        """One request to the client for *purpose* (default: the classifier).
+        This classifier's own model is a model of the classifier server, so
+        on the refusal retry server an empty *model* is that server's own."""
         from compare.llm_question import scoped_history_tags
-        from utils.llm_config import PURPOSE_CLASSIFIER, get_llm_client, with_task_context
+        from utils.llm_config import PURPOSE_CLASSIFIER, PURPOSE_REFUSAL_RETRY, get_llm_client, with_task_context
         from utils.llm_media import media_attachment
 
         if cancel is not None and cancel.is_cancelled:
             raise LLMClassificationUnavailable(_("Cancelled"))
         try:
-            client = get_llm_client(PURPOSE_CLASSIFIER)
-            model = model or self.model or client.settings.model
+            client = get_llm_client(purpose or PURPOSE_CLASSIFIER)
+            if purpose == PURPOSE_REFUSAL_RETRY:
+                model = model or client.settings.model
+            else:
+                model = model or self.model or client.settings.model
             attachment = media_attachment(media_path, client)
             caps = client.backend.capabilities
             thinking = client.is_thinking_model(model) if model else client.settings.thinking_model is True

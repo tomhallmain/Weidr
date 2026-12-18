@@ -8,6 +8,8 @@ from extensions.llm import LLMUnavailable
 from utils.llm_config import (
     PURPOSE_CHAT,
     PURPOSE_CLASSIFIER,
+    PURPOSE_REFUSAL_RETRY,
+    refusal_retry,
     clear_llm_clients,
     get_llm_client,
     is_remote_url,
@@ -108,6 +110,50 @@ def test_client_is_reused_until_settings_change():
     assert get_llm_client(PURPOSE_CLASSIFIER, c) is not first
     c.llm_model_name = "other"
     assert get_llm_client(PURPOSE_CHAT, c) is not first
+
+
+def test_refusal_retry_without_a_server_of_its_own_uses_the_classifier_server():
+    c = _config(llm_base_url="https://api.example.com/v1", llm_api_key="sk-main",
+                llm_refusal_retry_model="other")
+    assert not refusal_retry(c).separate_server
+    s = llm_settings_from_config(PURPOSE_REFUSAL_RETRY, c)
+    assert (s.resolved_base_url, s.model, s.api_key) == ("https://api.example.com/v1", "other", "sk-main")
+
+
+def test_refusal_retry_server_has_its_own_connection():
+    c = _config(llm_backend="anthropic", llm_api_key="sk-main", llm_supports_vision="true",
+                llm_refusal_retry_backend="ollama", llm_refusal_retry_model="local",
+                llm_refusal_retry_timeout_seconds=90.0)
+    retry = refusal_retry(c)
+    assert retry.separate_server
+    assert retry.as_dict()["backend"] == "ollama"
+    s = llm_settings_from_config(PURPOSE_REFUSAL_RETRY, c)
+    assert (s.backend, s.resolved_base_url, s.model) == ("ollama", "http://127.0.0.1:11434", "local")
+    # The main server's key and capabilities do not go to the retry server.
+    assert s.api_key == ""
+    assert s.supports_vision == "auto"
+    assert (s.timeout_seconds, s.state_key) == (90.0, PURPOSE_REFUSAL_RETRY)
+
+
+def test_refusal_retry_server_url_keeps_the_main_backend_and_has_its_own_key():
+    c = _config(llm_api_key="sk-main", llm_refusal_retry_base_url="http://box:8081/v1",
+                llm_refusal_retry_api_key="sk-retry")
+    s = llm_settings_from_config(PURPOSE_REFUSAL_RETRY, c)
+    assert (s.backend, s.resolved_base_url, s.api_key) == ("openai_compatible", "http://box:8081/v1", "sk-retry")
+    # Blank model: the retry server's default, not the main server's model.
+    assert s.model == ""
+    assert s.timeout_seconds == 30.0
+
+
+def test_refusal_retry_signature_is_unchanged_without_a_server_of_its_own():
+    assert set(refusal_retry(_config()).as_dict()) == {"retries", "temperature", "model"}
+
+
+def test_invalid_refusal_retry_server_is_unavailable():
+    with pytest.raises(LLMUnavailable):
+        llm_settings_from_config(PURPOSE_REFUSAL_RETRY, _config(llm_refusal_retry_backend="nope"))
+    with pytest.raises(LLMUnavailable):
+        llm_settings_from_config(PURPOSE_REFUSAL_RETRY, _config(llm_refusal_retry_backend="systemone"))
 
 
 @pytest.mark.parametrize(

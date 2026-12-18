@@ -7,7 +7,7 @@ import pytest
 
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, usage
 from tests.unit.llm.fakes import FakeBackend, text_script
-from utils.llm_secrets import get_llm_api_key
+from utils.llm_secrets import REFUSAL_RETRY_API_KEY_ID, get_llm_api_key
 
 REMOTE = "https://api.example.com/v1"
 
@@ -89,3 +89,11 @@ def test_remote_detection():
 def test_api_key_of_a_config_object_other_than_the_global_one():
     assert get_llm_api_key(SimpleNamespace(llm_api_key="sk-test")) == "sk-test"
     assert get_llm_api_key(SimpleNamespace()) == ""
+
+
+def test_refusal_retry_api_key_is_its_own():
+    c = SimpleNamespace(llm_api_key="sk-main", llm_refusal_retry_api_key="sk-retry")
+    assert get_llm_api_key(c, REFUSAL_RETRY_API_KEY_ID) == "sk-retry"
+    assert get_llm_api_key(SimpleNamespace(llm_api_key="sk-main"), REFUSAL_RETRY_API_KEY_ID) == ""
+    with pytest.raises(ValueError):
+        get_llm_api_key(c, "some_other_key")

@@ -23,7 +23,7 @@ from lib.qt_alert import qt_alert
 from ui.app_style import AppStyle
 from utils.config import config
 from utils.llm_config import is_remote_url
-from utils.llm_secrets import get_llm_api_key, set_llm_api_key
+from utils.llm_secrets import REFUSAL_RETRY_API_KEY_ID, get_llm_api_key, set_llm_api_key
 from utils.translations import _, format_shortcut
 
 
@@ -51,8 +51,7 @@ class HelpAndConfig(SmartDialog):
         )
         self._help_labels: list[QLabel] = []
 
-        tab_widget = QTabWidget(self)
-        tab_widget.setStyleSheet(f"""
+        tab_style = f"""
             QTabWidget::pane {{
                 border: 1px solid {AppStyle.BORDER_COLOR};
                 background: {AppStyle.BG_COLOR};
@@ -64,7 +63,9 @@ class HelpAndConfig(SmartDialog):
             }}
             QTabBar::tab:selected {{ background: {AppStyle.BG_INPUT}; }}
             QTabBar::tab:hover    {{ background: {AppStyle.BG_INPUT}; }}
-        """)
+        """
+        tab_widget = QTabWidget(self)
+        tab_widget.setStyleSheet(tab_style)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -73,9 +74,10 @@ class HelpAndConfig(SmartDialog):
         col_0_width = 250
 
         # ==============================================================
-        # Helper: create a scrollable grid tab and point self._grid at it
+        # Helper: create a scrollable grid tab in *tabs* (default: the
+        # top-level tabs) and point self._grid at it
         # ==============================================================
-        def _start_tab(label: str) -> QVBoxLayout:
+        def _start_tab(label: str, tabs: QTabWidget = tab_widget) -> QVBoxLayout:
             outer = QWidget()
             outer.setStyleSheet(f"background: {AppStyle.BG_COLOR};")
             outer_vbox = QVBoxLayout(outer)
@@ -94,7 +96,7 @@ class HelpAndConfig(SmartDialog):
             grid.setColumnStretch(1, 9)
             scroll.setWidget(viewport)
             outer_vbox.addWidget(scroll)
-            tab_widget.addTab(outer, label)
+            tabs.addTab(outer, label)
             self._grid = grid
             self._row = 0
             return outer_vbox
@@ -334,9 +336,20 @@ class HelpAndConfig(SmartDialog):
         }, col_0_width)
 
         # ==============================================================
-        # Config tab
+        # Config tab: its own row of tabs above a Save bar that collects
+        # the widgets of all of them, so Save is in view on every one.
         # ==============================================================
-        _config_tab_vbox = _start_tab(_("Config"))
+        config_page = QWidget()
+        config_page.setStyleSheet(f"background: {AppStyle.BG_COLOR};")
+        config_page_vbox = QVBoxLayout(config_page)
+        config_page_vbox.setContentsMargins(0, 0, 0, 0)
+        config_page_vbox.setSpacing(0)
+        config_tabs = QTabWidget()
+        config_tabs.setStyleSheet(tab_style)
+        config_page_vbox.addWidget(config_tabs)
+        tab_widget.addTab(config_page, _("Config"))
+
+        _start_tab(_("General"), config_tabs)
 
         # --- General --------------------------------------------------
         self._add_sub_section_title(_("General"))
@@ -533,13 +546,9 @@ class HelpAndConfig(SmartDialog):
         )
 
         # ==============================================================
-        # Media Edits tab
-        #
-        # Frame extraction and the random image edits, which had no rows
-        # anywhere despite being registered fields. The Save button on the
-        # Config tab collects every widget on both tabs.
+        # Config > Media Edits tab: frame extraction and random image edits
         # ==============================================================
-        _start_tab(_("Media Edits"))
+        _start_tab(_("Media Edits"), config_tabs)
 
         self._add_sub_section_title(_("Frame Extraction"))
         self._cb_frames_use_first = self._add_checkbox_row(
@@ -609,12 +618,12 @@ class HelpAndConfig(SmartDialog):
         )
 
         # ==============================================================
-        # LLM tab
+        # Config > LLM tab
         # ==============================================================
-        _start_tab(_("LLM"))
+        _start_tab(_("LLM"), config_tabs)
         self._build_llm_tab()
 
-        # -- Save button (outside scroll area, always visible) -----------
+        # -- Save button (below the Config tabs, outside their scroll areas)
         save_bar = QWidget()
         save_bar.setStyleSheet(
             f"background: {AppStyle.BG_COLOR}; "
@@ -631,7 +640,7 @@ class HelpAndConfig(SmartDialog):
         self._save_btn.clicked.connect(self._save_config)
         save_bar_layout.addWidget(self._save_btn)
         save_bar_layout.addStretch()
-        _config_tab_vbox.addWidget(save_bar)
+        config_page_vbox.addWidget(save_bar)
 
         # -- Escape to close ---------------------------------------------
         shortcut = QShortcut(QKeySequence(Qt.Key_Escape), self)
@@ -741,6 +750,8 @@ class HelpAndConfig(SmartDialog):
             ("_le_llm_refusal_retries",          "llm_refusal_retries"),
             ("_le_llm_refusal_retry_temperature", "llm_refusal_retry_temperature"),
             ("_le_llm_refusal_retry_model",      "llm_refusal_retry_model"),
+            ("_le_llm_refusal_retry_base_url",   "llm_refusal_retry_base_url"),
+            ("_le_llm_refusal_retry_timeout",    "llm_refusal_retry_timeout_seconds"),
             ("_le_llm_audio_base_url",           "llm_audio_base_url"),
             ("_le_llm_audio_timeout",            "llm_audio_timeout_seconds"),
             ("_le_llm_audio_max_seconds",        "llm_audio_max_seconds"),
@@ -753,6 +764,7 @@ class HelpAndConfig(SmartDialog):
             ("_combo_llm_video",                 "llm_supports_video"),
             ("_combo_llm_thinking",              "llm_thinking_model"),
             ("_combo_llm_audio_language",        "llm_audio_language"),
+            ("_combo_llm_refusal_retry_backend", "llm_refusal_retry_backend"),
         ]
 
         raw: dict[str, object] = {}
@@ -763,8 +775,9 @@ class HelpAndConfig(SmartDialog):
         for widget_attr, config_key in combo_fields:
             raw[config_key] = getattr(self, widget_attr).currentData()
         raw["llm_model_name"] = self._combo_llm_model.currentText()
-        # The key lives in encrypted storage, never in config.json.
+        # The keys live in encrypted storage, never in config.json.
         raw["llm_api_key"] = ""
+        raw["llm_refusal_retry_api_key"] = ""
 
         try:
             errors = config.apply_and_persist(raw)
@@ -787,7 +800,11 @@ class HelpAndConfig(SmartDialog):
             return
 
         api_key = self._le_llm_api_key.text().strip()
-        if api_key != get_llm_api_key() and not set_llm_api_key(api_key):
+        retry_api_key = self._le_llm_refusal_retry_api_key.text().strip()
+        keys_saved = api_key == get_llm_api_key() or set_llm_api_key(api_key)
+        if retry_api_key != get_llm_api_key(key_id=REFUSAL_RETRY_API_KEY_ID):
+            keys_saved = set_llm_api_key(retry_api_key, REFUSAL_RETRY_API_KEY_ID) and keys_saved
+        if not keys_saved:
             qt_alert(
                 self,
                 _("API Key Not Saved"),
@@ -809,6 +826,10 @@ class HelpAndConfig(SmartDialog):
                 )
         if config.llm_enabled and config.llm_audio_enabled and is_remote_url(self._llm_audio_resolved_url()):
             remote_urls.append(self._llm_audio_resolved_url())
+        retry_url = self._llm_refusal_retry_resolved_url()
+        if (config.llm_enabled and config.llm_refusal_retries > 0 and retry_url
+                and retry_url not in remote_urls and is_remote_url(retry_url)):
+            remote_urls.append(retry_url)
         for url in remote_urls:
             qt_alert(
                 self,
@@ -941,6 +962,37 @@ class HelpAndConfig(SmartDialog):
         self._le_llm_refusal_retry_model = self._add_entry_row(
             _("Model When Asking Again (blank = same model)"), str(config.llm_refusal_retry_model or ""),
         )
+        self._combo_llm_refusal_retry_backend = self._add_combo_row(
+            _("Backend When Asking Again"),
+            [
+                ("", _("Same as the server above")),
+                ("openai_compatible", _("OpenAI-compatible (Basalt, llama.cpp, LM Studio, vLLM)")),
+                ("ollama", _("Ollama (native API)")),
+                ("anthropic", _("Anthropic (Claude, paid)")),
+            ],
+            str(config.llm_refusal_retry_backend or ""),
+        )
+        self._combo_llm_refusal_retry_backend.setToolTip(
+            _("Another backend or server URL sends the requests that ask again to that server, "
+              "for example a local model when the server above is a paid API. The model above "
+              "is then a model of that server; blank is the server's default model."))
+        self._le_llm_refusal_retry_base_url = self._add_entry_row(
+            _("Server URL When Asking Again (blank = same server)"),
+            str(config.llm_refusal_retry_base_url or ""),
+        )
+        self._le_llm_refusal_retry_api_key = self._add_entry_row(
+            _("API Key When Asking Again (only for another server)"),
+            get_llm_api_key(key_id=REFUSAL_RETRY_API_KEY_ID),
+        )
+        self._le_llm_refusal_retry_api_key.setEchoMode(QLineEdit.Password)
+        self._le_llm_refusal_retry_timeout = self._add_entry_row(
+            _("Timeout When Asking Again (sec, 0 = classifier timeout)"),
+            str(config.llm_refusal_retry_timeout_seconds or 0),
+        )
+        self._combo_llm_refusal_retry_backend.currentIndexChanged.connect(
+            self._update_llm_refusal_retry_url_placeholder)
+        self._combo_llm_backend.currentIndexChanged.connect(self._update_llm_refusal_retry_url_placeholder)
+        self._update_llm_refusal_retry_url_placeholder()
 
         self._add_sub_section_title(_("Audio Service (systemone)"))
         self._cb_llm_audio_enabled = self._add_checkbox_row(
@@ -985,6 +1037,23 @@ class HelpAndConfig(SmartDialog):
 
         url = self._le_llm_base_url.text().strip()
         return url or DEFAULT_BASE_URLS.get(self._combo_llm_backend.currentData(), "")
+
+    def _llm_refusal_retry_resolved_url(self) -> str:
+        """The URL of the retry server; empty when retries go to the main server."""
+        from extensions.llm.settings import DEFAULT_BASE_URLS
+
+        backend = self._combo_llm_refusal_retry_backend.currentData()
+        url = self._le_llm_refusal_retry_base_url.text().strip()
+        if not (backend or url):
+            return ""
+        return url or DEFAULT_BASE_URLS.get(backend or self._combo_llm_backend.currentData(), "")
+
+    def _update_llm_refusal_retry_url_placeholder(self, *_args) -> None:
+        from extensions.llm.settings import DEFAULT_BASE_URLS
+
+        backend = self._combo_llm_refusal_retry_backend.currentData()
+        self._le_llm_refusal_retry_base_url.setPlaceholderText(
+            DEFAULT_BASE_URLS.get(backend, "") if backend else "")
 
     def _update_llm_url_placeholder(self, *_args) -> None:
         from extensions.llm.settings import DEFAULT_BASE_URLS

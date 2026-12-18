@@ -449,3 +449,83 @@ def test_pipeline_run_binds_and_reports_it(image, use_backend, retries):
     assert _models(backend) == ["m", "fallback", "fallback"]
     counts = {c["node"]: c for c in report.llm_answer_counts()}
     assert (counts["q1"]["bound"], counts["q2"]["bound"]) == (0, 1)
+
+
+# -- Fallback model on a server of its own ---------------------------------------------
+
+MAIN_URL = "http://127.0.0.1:9001/v1"
+RETRY_URL = "http://127.0.0.1:11434"
+
+
+@pytest.fixture
+def two_servers(monkeypatch, retries):
+    """Route the classifier and the refusal retry server to two FakeBackends;
+    returns a function taking the scripts of each."""
+    from utils.llm_config import PURPOSE_CLASSIFIER, PURPOSE_REFUSAL_RETRY
+
+    clear_llm_question_cache()
+    retries(1, model="local")
+    monkeypatch.setattr(config, "llm_refusal_retry_backend", "ollama", raising=False)
+    monkeypatch.setattr(config, "llm_refusal_retry_base_url", "", raising=False)
+
+    def install(main_scripts, retry_scripts):
+        main = FakeBackend(*main_scripts)
+        retry = FakeBackend(*retry_scripts)
+        clients = {
+            PURPOSE_CLASSIFIER: LLMClient(
+                LLMSettings(base_url=MAIN_URL, model="m", state_key="classifier"), main),
+            PURPOSE_REFUSAL_RETRY: LLMClient(
+                LLMSettings(backend="ollama", model="local", state_key="refusal_retry"), retry),
+        }
+        monkeypatch.setattr(llm_question, "get_llm_client", lambda purpose: clients[purpose])
+        return main, retry
+
+    yield install
+    clear_llm_question_cache()
+
+
+def test_retry_goes_to_the_retry_server(image, two_servers):
+    main, retry = two_servers([text_script(REFUSAL)], [text_script("Yes")])
+    outcome = ask_about_media(image, "q")
+    assert outcome.answer.answer is True
+    assert outcome.attempt_kinds == ("refusal", "yes")
+    assert _models(main) == ["m"]
+    assert _models(retry) == ["local"]
+    assert _temperatures(retry) == [0.7]
+
+
+def test_answer_on_the_first_server_does_not_reach_the_retry_server(image, two_servers):
+    main, retry = two_servers([text_script("No")], [])
+    assert ask_about_media(image, "q").answer.answer is False
+    assert len(main.calls) == 1 and not retry.calls
+
+
+def test_refusal_binds_the_file_to_the_retry_server(image, two_servers):
+    main, retry = two_servers([text_script(REFUSAL)], [text_script("Yes"), text_script("No")])
+    with refusal_binding_scope():
+        ask_about_media(image, "q1")
+        second = ask_about_media(image, "q2")
+        again = ask_about_media(image, "q1")
+    assert second.bound and second.answer.answer is False
+    assert again.cached and again.bound and again.answer.answer is True
+    assert len(main.calls) == 1
+    assert _temperatures(retry) == [0.7, 0]
+
+
+def test_unavailable_retry_server_leaves_the_first_reply(image, two_servers, monkeypatch):
+    from utils.llm_config import PURPOSE_CLASSIFIER
+
+    main, _retry = two_servers([text_script(REFUSAL)], [])
+    main_client = llm_question.get_llm_client(PURPOSE_CLASSIFIER)
+
+    def get_client(purpose):
+        if purpose == PURPOSE_CLASSIFIER:
+            return main_client
+        raise LLMUnavailable("retry server misconfigured")
+
+    monkeypatch.setattr(llm_question, "get_llm_client", get_client)
+    with track_llm_calls() as tracker:
+        outcome = ask_about_media(image, "q")
+    assert outcome.answer.refused and outcome.attempts == 1
+    assert tracker.unreadable == 1
+    assert len(main.calls) == 1

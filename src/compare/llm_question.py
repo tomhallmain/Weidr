@@ -13,11 +13,15 @@ A question asked with allow_unsure may also be answered "unsure": the system
 prompt then names the three words, and "unsure" is a final answer, cached
 and not asked again.
 
+The fallback model (llm_refusal_retry_model) may be on a server of its own
+(llm_refusal_retry_backend, llm_refusal_retry_base_url): retries then go to
+that server, with the media attached as that server's model can read them.
+
 Inside a refusal_binding_scope() (a pipeline's evaluation of one file), a
-file whose question the model refused and the fallback model
-(llm_refusal_retry_model) then answered is bound to the fallback: every
-later question about that file that would go to the refusing model goes to
-the fallback first, at temperature 0, however many questions follow.
+file whose question the model refused and the fallback model then answered
+is bound to the fallback: every later question about that file that would
+go to the refusing model goes to the fallback first, at temperature 0,
+however many questions follow.
 """
 
 from __future__ import annotations
@@ -36,6 +40,7 @@ from extensions.llm import (
     GenerationRequest,
     LLMGenerationCancelled,
     LLMResponseException,
+    LLMUnavailable,
     Message,
     YesNo,
     parse_yes_no,
@@ -46,9 +51,11 @@ from utils.audio_media import is_audio_for_display
 from utils.llm_config import (
     PURPOSE_AUDIO,
     PURPOSE_CLASSIFIER,
+    PURPOSE_REFUSAL_RETRY,
     get_llm_client,
     llm_audio_enabled,
     llm_task_context,
+    note_refusal_retry_unavailable,
     refusal_retry,
     with_task_context,
 )
@@ -119,9 +126,10 @@ class _CachedAnswer:
     answer: YesNo
     model: str
     attempts: int
-    # The fallback model, when the first model refused and the fallback gave
-    # this answer; it binds the file in a refusal_binding_scope().
-    fallback_after_refusal: str = ""
+    # (server URL, model) of the fallback, when the first model refused and
+    # the fallback gave this answer; it binds the file in a
+    # refusal_binding_scope().
+    fallback_after_refusal: Optional[Tuple[str, str]] = None
 
 
 _cache_lock = threading.Lock()
@@ -199,7 +207,7 @@ def scoped_cancel_token() -> Optional[CancelToken]:
 def refusal_binding_scope() -> Iterator[None]:
     """Inside the block, on this thread: once a question about a file was
     refused by the model asked (M) and answered by the fallback model (F,
-    llm_refusal_retry_model), every later question about the same file that
+    llm_refusal_retry_model on its server), every later question about the same file that
     would go to M goes to F first, at temperature 0, and its retries stay
     with F. Only a refusal binds; an unclear reply or a failed request does
     not, and nothing binds without a fallback model. A question naming
@@ -219,16 +227,17 @@ def _binding_key(media_path: str, base_url: str, model: str) -> Tuple:
     return (os.path.normcase(os.path.abspath(media_path)), base_url, model)
 
 
-def _bound_model(media_path: str, base_url: str, model: str) -> str:
+def _bound_target(media_path: str, base_url: str, model: str) -> Optional[Tuple[str, str]]:
+    """(server URL, model) of the fallback the file is bound to, or None."""
     bindings = getattr(_local, "bindings", None)
     if not bindings:
-        return ""
-    return bindings.get(_binding_key(media_path, base_url, model), "")
+        return None
+    return bindings.get(_binding_key(media_path, base_url, model))
 
 
-def _bind(media_path: str, base_url: str, model: str, fallback: str) -> None:
+def _bind(media_path: str, base_url: str, model: str, fallback: Optional[Tuple[str, str]]) -> None:
     bindings = getattr(_local, "bindings", None)
-    if bindings is not None and fallback and fallback != model:
+    if bindings is not None and fallback and fallback != (base_url, model):
         bindings[_binding_key(media_path, base_url, model)] = fallback
 
 
@@ -339,10 +348,20 @@ def _ask(
         model = (model or "").strip() or client.settings.model
         base_url = client.settings.resolved_base_url
         # The audio service has its own models; a retry there keeps the model.
-        retry_model = model if audio else (retry.model or model)
-        bound_to = "" if audio else _bound_model(media_path, base_url, model)
-        first_model = bound_to or model
-        key = _cache_key(media_path, question, first_model, base_url, allow_unsure)
+        # A retry server of its own is connected when first needed.
+        separate = retry.separate_server and not audio
+        if audio:
+            retry_model = model
+        else:
+            retry_model = retry.model if separate else (retry.model or model)
+        retry_client = None if separate else client
+        bound_to = None if audio else _bound_target(media_path, base_url, model)
+        first_client, first_url, first_model = client, base_url, model
+        if bound_to is not None:
+            first_url, first_model = bound_to
+            if first_url != base_url:
+                retry_client = first_client = get_llm_client(PURPOSE_REFUSAL_RETRY)
+        key = _cache_key(media_path, question, first_model, first_url, allow_unsure)
         if use_cache and key is not None:
             cached = _cache_get(key, allow_retried=retry.retries > 0)
             if cached is not None:
@@ -350,21 +369,37 @@ def _ask(
                     _bind(media_path, base_url, model, cached.fallback_after_refusal)
                 return LLMQuestionOutcome(cached.answer, cached=True,
                                           model=cached.model or first_model,
-                                          attempts=cached.attempts, bound=bool(bound_to))
+                                          attempts=cached.attempts, bound=bound_to is not None)
 
-        attachment = (audio_attachment if audio else media_attachment)(media_path, client)
         system_prompt = SYSTEM_PROMPT_WITH_UNSURE if allow_unsure and not audio else SYSTEM_PROMPT
-        messages = [Message.system(with_task_context(system_prompt)),
-                    Message.user(question, *attachment.parts)]
+        system_message = Message.system(with_task_context(system_prompt))
+        # Per client: what is attached depends on what its model reads.
+        messages_by_client = {}
+
+        def messages_for(c) -> List[Message]:
+            if id(c) not in messages_by_client:
+                attachment = (audio_attachment if audio else media_attachment)(media_path, c)
+                messages_by_client[id(c)] = [system_message, Message.user(question, *attachment.parts)]
+            return messages_by_client[id(c)]
+
         kinds: List[str] = []
         answer = None
         answered_by = first_model
         for attempt in range(1 + retry.retries):
             if attempt and cancel is not None and cancel.is_cancelled:
                 return LLMQuestionOutcome(None, _("Cancelled"), time.monotonic() - started)
-            attempt_model = first_model if attempt == 0 else retry_model
+            if attempt == 0:
+                attempt_client, attempt_model = first_client, first_model
+            else:
+                if retry_client is None:
+                    try:
+                        retry_client = get_llm_client(PURPOSE_REFUSAL_RETRY)
+                    except LLMUnavailable as e:
+                        note_refusal_retry_unavailable(e)
+                        break
+                attempt_client, attempt_model = retry_client, retry_model
             try:
-                result = _generate(client, messages, attempt_model,
+                result = _generate(attempt_client, messages_for(attempt_client), attempt_model,
                                    0 if attempt == 0 else retry.temperature, cancel)
             except LLMGenerationCancelled:
                 raise
@@ -391,20 +426,23 @@ def _ask(
         return LLMQuestionOutcome(None, str(e), time.monotonic() - started)
 
     # The first model refused and the fallback gave the final answer.
-    fallback = ""
-    if (not bound_to and retry_model != model and answer.final and len(kinds) > 1
+    fallback = None
+    if (bound_to is None and retry_client is not None and answer.final and len(kinds) > 1
             and kinds[0] == KIND_REFUSAL):
-        fallback = retry_model
-        _bind(media_path, base_url, model, fallback)
+        target = (retry_client.settings.resolved_base_url, retry_model)
+        if target != (base_url, model):
+            fallback = target
+            _bind(media_path, base_url, model, fallback)
     # A refusal or an unclear reply is asked again next time.
     if key is not None and answer.final:
         _cache_put(key, _CachedAnswer(answer, answered_by, len(kinds), fallback))
         # A question bound to the fallback looks it up under the fallback's key.
         if fallback:
-            fallback_key = _cache_key(media_path, question, fallback, base_url, allow_unsure)
+            fallback_url, fallback_model = fallback
+            fallback_key = _cache_key(media_path, question, fallback_model, fallback_url, allow_unsure)
             _cache_put(fallback_key, _CachedAnswer(answer, answered_by, len(kinds)))
     return LLMQuestionOutcome(answer, seconds=time.monotonic() - started, model=answered_by,
-                              attempts=len(kinds), attempt_kinds=tuple(kinds), bound=bool(bound_to))
+                              attempts=len(kinds), attempt_kinds=tuple(kinds), bound=bound_to is not None)
 
 
 def _generate(client, messages, model: str, temperature: float, cancel):

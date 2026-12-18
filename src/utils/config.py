@@ -145,6 +145,10 @@ class Config:
         "llm_refusal_retries":                 int,
         "llm_refusal_retry_temperature":       float,
         "llm_refusal_retry_model":             str,
+        "llm_refusal_retry_backend":           str,
+        "llm_refusal_retry_base_url":          str,
+        "llm_refusal_retry_api_key":           str,
+        "llm_refusal_retry_timeout_seconds":   float,
     }
 
     @staticmethod
@@ -424,6 +428,15 @@ class Config:
         self.llm_refusal_retries = 1
         self.llm_refusal_retry_temperature = 0.7
         self.llm_refusal_retry_model = ""
+        # A server of its own for asking again (e.g. a local model behind a
+        # paid API), used when the backend or the URL is set: an empty
+        # backend is llm_backend, an empty URL the backend's default, an
+        # empty model the server's default. Its API key is kept encrypted
+        # like llm_api_key; a timeout of 0 is llm_classifier_timeout_seconds.
+        self.llm_refusal_retry_backend = ""
+        self.llm_refusal_retry_base_url = ""
+        self.llm_refusal_retry_api_key = ""
+        self.llm_refusal_retry_timeout_seconds = 0.0
         self.gimp_exe_loc = "gimp-2.10"
         # Unset by default: GIMP inherits Weidr's own resolved locale (self.locale /
         # os.environ["LANG"]) unless a GIMP-specific locale is explicitly configured.
@@ -623,6 +636,10 @@ class Config:
                 ("llm_refusal_retries", int),
                 ("llm_refusal_retry_temperature", float),
                 ("llm_refusal_retry_model", str),
+                ("llm_refusal_retry_backend", str),
+                ("llm_refusal_retry_base_url", str),
+                ("llm_refusal_retry_api_key", str),
+                ("llm_refusal_retry_timeout_seconds", float),
             ):
                 if name in self.dict:
                     self.set_values(value_type, name)

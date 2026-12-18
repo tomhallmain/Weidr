@@ -2169,19 +2169,32 @@ class TestExamplePipelineFiles:
                 for value in obj:
                     yield from search_directories(value)
 
+        # Collected over all files, so one run names every file that needs fixing.
+        problems = []
         for path in ClassifierPipelines.list_example_files():
+            name = os.path.basename(path)
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
             (p,) = ClassifierPipelines.read_json_file(path)
-            assert p.is_active is False, path
+            if p.is_active is not False:
+                problems.append(f"{name}: is_active is {p.is_active!r}")
             # A hand-edited file drifting from what export writes shows up here.
-            assert p.to_dict() == data, path
+            exported = p.to_dict()
+            if exported != data:
+                missing = sorted(set(exported) - set(data))
+                extra = sorted(set(data) - set(exported))
+                differing = sorted(k for k in set(exported) & set(data) if exported[k] != data[k])
+                problems.append(f"{name}: not in to_dict form; missing keys {missing}, "
+                                f"extra keys {extra}, differing values {differing}")
             # The examples' directories are relative; with an output root
             # whose subdirectories exist, nothing else may fail validation.
             p.output_root = str(tmp_path)
             for directory in search_directories(data):
                 os.makedirs(tmp_path / directory, exist_ok=True)
-            assert p.validate() == [], path
+            errors = p.validate()
+            if errors:
+                problems.append(f"{name}: validate() = {errors}")
+        assert not problems, "\n".join(problems)
 
     def test_examples_without_an_output_root_fail_validation(self):
         from utils.translations import _

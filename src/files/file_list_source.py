@@ -8,7 +8,9 @@ the user, and any column can order the list.
 """
 from __future__ import annotations
 
+import codecs
 import csv
+import io
 import json
 import math
 import os
@@ -21,6 +23,21 @@ from utils.translations import _
 
 TABULAR_EXTENSIONS = (".csv", ".tsv", ".tab")
 _DELIMITER_CANDIDATES = ",;\t|"
+
+
+# Header of the column a run writes a moved file's new path into, followed by
+# the name of the path column it belongs to. Not translated: it is how a later
+# run and a later load find the column again.
+MOVED_PATH_PREFIX = "weidr_current_path:"
+
+
+def moved_path_column(path_column: str) -> str:
+    """Header of the column holding the new paths of files listed in *path_column*."""
+    return MOVED_PATH_PREFIX + path_column
+
+
+def is_moved_path_column(column: str) -> bool:
+    return column.startswith(MOVED_PATH_PREFIX)
 
 
 class FileListError(ValueError):
@@ -125,16 +142,18 @@ def column_previews(table: Table, limit: int = 3) -> Dict[str, List[str]]:
 
 def default_path_column(table: Table, list_dir: str, sample_size: int = 20) -> Optional[str]:
     """The first column in which most sampled non-empty values are existing
-    files, otherwise the first column."""
-    if not table.columns:
+    files, otherwise the first column. Columns of moved paths are skipped:
+    they belong to the path column they are named after."""
+    columns = [c for c in table.columns if not is_moved_path_column(c)] or table.columns
+    if not columns:
         return None
     sample = table.rows[:sample_size]
-    for column in table.columns:
+    for column in columns:
         values = [row[column] for row in sample if row[column].strip()]
         existing = sum(1 for v in values if os.path.isfile(resolve_path(v, list_dir)))
         if values and existing * 2 > len(values):
             return column
-    return table.columns[0]
+    return columns[0]
 
 
 @dataclass(frozen=True)
@@ -200,10 +219,20 @@ class FileList:
             if old_key in self.records:
                 self.records[new_key] = self.records.pop(old_key)
             original = self.moved_from.pop(old_key, old)
+            self._note_moved_path(self.records.get(new_key), original, new)
             if path_key(original) != new_key:
                 self.moved_from[new_key] = original
             applied.append((old, new))
         return applied
+
+    def _note_moved_path(self, record: Optional[Dict[str, str]], original: str, new: str) -> None:
+        """Set *record*'s moved path, when the list has that column, as
+        record_moves_in_list writes it to the list file."""
+        if record is None or not self.path_column:
+            return
+        column = moved_path_column(self.path_column)
+        if column in self.columns:
+            record[column] = "" if path_key(original) == path_key(new) else os.path.normpath(os.path.abspath(new))
 
     def list_positions(self) -> Dict[str, int]:
         """path_key -> position in list order."""
@@ -225,6 +254,9 @@ def build_file_list(list_path: str, allowed_extensions: Iterable[str],
     from path_column (default: default_path_column) and each file keeps its
     row; a table already read can be passed to avoid reading it again. With
     filter_column, only rows whose value there equals filter_value are used.
+    A row whose moved-path column (moved_path_column of the path column) is
+    filled lists the file at that path, with the path column's value as the
+    path it was moved from.
     Rows are skipped, and counted, when the path cell is empty, the path
     repeats an earlier row's file, its type isn't in allowed_extensions, or
     the file doesn't exist.
@@ -232,6 +264,7 @@ def build_file_list(list_path: str, allowed_extensions: Iterable[str],
     list_dir = os.path.dirname(os.path.abspath(list_path))
     allowed = tuple(e.lower() for e in allowed_extensions)
     result = FileList(list_path=list_path)
+    moved_column = None
 
     if is_tabular(list_path):
         table = table if table is not None else read_table(list_path)
@@ -240,6 +273,8 @@ def build_file_list(list_path: str, allowed_extensions: Iterable[str],
             raise FileListError(_("The list file has no column {0}.").format(column))
         result.columns = list(table.columns)
         result.path_column = column
+        if not is_moved_path_column(column) and moved_path_column(column) in table.columns:
+            moved_column = moved_path_column(column)
         if filter_column is not None:
             if filter_column not in table.columns:
                 raise FileListError(_("The list file has no column {0}.").format(filter_column))
@@ -257,12 +292,17 @@ def build_file_list(list_path: str, allowed_extensions: Iterable[str],
         if not value.strip():
             result.empty_count += 1
             continue
-        path = resolve_path(value, list_dir)
+        listed = path = resolve_path(value, list_dir)
+        moved_value = row.get(moved_column, "") if moved_column and row is not None else ""
+        if moved_value.strip():
+            path = resolve_path(moved_value, list_dir)
         key = path_key(path)
         if key in seen:
             result.duplicate_count += 1
             continue
         seen.add(key)
+        if key != path_key(listed):
+            result.moved_from[key] = listed
         if not path.lower().endswith(allowed):
             result.unsupported.append(path)
         elif not os.path.isfile(path):
@@ -462,6 +502,105 @@ def export_file_list(file_list: FileList, paths: Sequence[str], out_path: str) -
             record = file_list.record_for(path) or {}
             writer.writerow([path] + [record.get(c, "") for c in file_list.columns])
     return len(paths)
+
+
+def _final_paths(moves: Iterable[Tuple[str, str]]) -> Dict[str, str]:
+    """path_key of each moved file's path before the moves -> its last path,
+    following a file moved more than once."""
+    forward = {path_key(old): new for old, new in moves}
+    final = {}
+    for start in forward:
+        key, seen, path = start, set(), None
+        while key in forward and key not in seen:
+            seen.add(key)
+            path = forward[key]
+            key = path_key(path)
+        final[start] = path
+    return final
+
+
+def record_moves_in_list(list_path: str, path_column: str,
+                         moves: Iterable[Tuple[str, str]]) -> int:
+    """
+    Write the new paths of moved listed files into the list file's column
+    moved_path_column(path_column), adding it as the last column when it is
+    missing. *moves* are (old path, new path) pairs in the order they
+    happened. The path column is not changed; a file moved back to the path
+    it gives gets an empty cell. The header, the other cells, the delimiter,
+    a UTF-8 BOM and the line ending are kept; quoting may change. Returns
+    the number of rows changed; the file is only rewritten when that is not
+    zero. Raises FileListError or OSError (e.g. the file is locked).
+    """
+    if not is_tabular(list_path) or not path_column or is_moved_path_column(path_column):
+        return 0
+    final = _final_paths(moves)
+    if not final:
+        return 0
+    with open(list_path, "rb") as f:
+        raw = f.read()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise FileListError(_("The list file {0} is not UTF-8 text.").format(list_path))
+    first_line = text.split("\n", 1)[0]
+    newline = "\r\n" if first_line.endswith("\r") else "\n"
+    delimiter = _delimiter_for(list_path, first_line)
+    try:
+        rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=delimiter))
+    except csv.Error as e:
+        raise FileListError(_("The list file {0} could not be read: {1}").format(list_path, e))
+    if not rows:
+        raise FileListError(_("The list file {0} is empty.").format(list_path))
+
+    header = rows[0]
+    columns = _unique_columns(header)
+    if path_column not in columns:
+        raise FileListError(_("The list file has no column {0}.").format(path_column))
+    source_index = columns.index(path_column)
+    moved_name = moved_path_column(path_column)
+    added = moved_name not in columns
+    moved_index = len(header) if added else columns.index(moved_name)
+    list_dir = os.path.dirname(os.path.abspath(list_path))
+
+    changed = 0
+    for row in rows[1:]:
+        if not any(v.strip() for v in row):
+            continue
+        if added:
+            # Cells past the header stay after the new column.
+            row[:] = row[:moved_index] + [""] * (moved_index - len(row)) + [""] + row[moved_index:]
+        elif len(row) <= moved_index:
+            row.extend([""] * (moved_index + 1 - len(row)))
+        source = row[source_index] if source_index < len(row) else ""
+        if not source.strip():
+            continue
+        listed = resolve_path(source, list_dir)
+        current = resolve_path(row[moved_index], list_dir) if row[moved_index].strip() else listed
+        new = final.get(path_key(current))
+        if new is None:
+            continue
+        value = "" if path_key(new) == path_key(listed) else os.path.normpath(os.path.abspath(new))
+        if row[moved_index] != value:
+            row[moved_index] = value
+            changed += 1
+    if not changed:
+        return 0
+    if added:
+        header.append(moved_name)
+
+    temp_path = list_path + ".weidr-tmp"
+    try:
+        with open(temp_path, "w", encoding="utf-8-sig" if raw.startswith(codecs.BOM_UTF8) else "utf-8",
+                  newline="") as f:
+            csv.writer(f, delimiter=delimiter, lineterminator=newline).writerows(rows)
+        os.replace(temp_path, list_path)
+    except BaseException:
+        try:
+            os.remove(temp_path)
+        except OSError:
+            pass
+        raise
+    return changed
 
 
 def distinct_values(table: Table, column: str) -> List[Tuple[str, int]]:

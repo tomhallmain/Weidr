@@ -169,6 +169,11 @@ class ClassifierPipeline:
     # which the run dump then persists.  Off by default: the records are one per
     # file and are held in memory until the dump is written.
     record_node_verdicts: bool = False
+    # After a run over a CSV/TSV file list, write the new path of each listed
+    # file a MOVE action moved into the list file's column named after its
+    # path column (files.file_list_source.record_moves_in_list), so the list
+    # still finds the files when it is loaded again.
+    record_moves_in_list: bool = True
     # Absolute directory that relative directories in the pipeline resolve
     # against: MOVE/COPY targets and condition search directories. With it
     # empty, a relative directory is a validation error; at run time a
@@ -943,6 +948,8 @@ class ClassifierPipeline:
             d["dedupe_stem_groups"] = False
         if self.record_node_verdicts:
             d["record_node_verdicts"] = True
+        if not self.record_moves_in_list:
+            d["record_moves_in_list"] = False
         if self.output_root:
             d["output_root"] = self.output_root
         if self.dynamic_content_sample_ratio != DEFAULT_RATIO:
@@ -995,6 +1002,7 @@ class ClassifierPipeline:
             move_to_working_dir=d.get("move_to_working_dir", True),
             dedupe_stem_groups=d.get("dedupe_stem_groups", True),
             record_node_verdicts=d.get("record_node_verdicts", False),
+            record_moves_in_list=d.get("record_moves_in_list", True),
             output_root=d.get("output_root", ""),
             dynamic_content_sample_ratio=d.get("dynamic_content_sample_ratio", DEFAULT_RATIO),
             dynamic_content_positive_ratio=d.get("dynamic_content_positive_ratio", DEFAULT_RATIO),
@@ -1078,6 +1086,7 @@ class PrevalidationPipeline(ClassifierPipeline):
             category_map=raw_map,
             dedupe_stem_groups=d.get("dedupe_stem_groups", True),
             record_node_verdicts=d.get("record_node_verdicts", False),
+            record_moves_in_list=d.get("record_moves_in_list", True),
             output_root=d.get("output_root", ""),
             dynamic_content_sample_ratio=d.get("dynamic_content_sample_ratio", DEFAULT_RATIO),
             dynamic_content_positive_ratio=d.get("dynamic_content_positive_ratio", DEFAULT_RATIO),

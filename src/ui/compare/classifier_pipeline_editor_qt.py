@@ -2498,6 +2498,18 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         self._record_node_verdicts_cb.stateChanged.connect(self._on_field_changed)
         form.addRow("", self._record_node_verdicts_cb)
 
+        self._record_moves_in_list_cb = QCheckBox(_("Record moved files in the file list"))
+        self._record_moves_in_list_cb.setChecked(p.record_moves_in_list)
+        self._record_moves_in_list_cb.setToolTip(
+            _("After a run over a CSV or TSV file list, write the new path of each "
+              "file the run moved into an extra column of the list file, named "
+              "weidr_current_path: followed by the path column. The path column "
+              "itself is not changed; loading the list again finds the files at "
+              "their new place.")
+        )
+        self._record_moves_in_list_cb.stateChanged.connect(self._on_field_changed)
+        form.addRow("", self._record_moves_in_list_cb)
+
         self._on_type_changed()
         return box
 
@@ -3438,6 +3450,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         final.dynamic_content_sample_ratio = round(self._sample_ratio_spin.value(), 4)
         final.dynamic_content_positive_ratio = round(self._positive_ratio_spin.value(), 4)
         final.record_node_verdicts = self._record_node_verdicts_cb.isChecked()
+        final.record_moves_in_list = self._record_moves_in_list_cb.isChecked()
         final.output_root = self._output_root_edit.text().strip()
 
         errors = final.validate()

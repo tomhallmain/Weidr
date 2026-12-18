@@ -717,6 +717,7 @@ def _run_batch(
     post_mortem_summary = _log_post_mortem(pipeline, post_mortem, dump_path_text, presented)
     if run_control is not None:
         run_control.final_checkpoint()
+    _record_moves_in_lists(pipeline, sections, moves)
 
     return PipelineRunOutcome(
         stats=stats, report=report, summary=summary,
@@ -726,6 +727,39 @@ def _run_batch(
         post_mortem=post_mortem_summary,
         moves=moves,
     )
+
+
+def _record_moves_in_lists(pipeline, sections, moves: list) -> None:
+    """Write the run's moves into the file lists it ran over, when the
+    pipeline records moves. A list that cannot be written is logged; the
+    run's outcome is not affected."""
+    if not moves or not getattr(pipeline, "record_moves_in_list", True):
+        return
+    from files.file_list_source import FileListError, moved_path_column, path_key, record_moves_in_list
+
+    moved = {path_key(old) for old, _new in moves}
+    for section in sections:
+        snapshot = section.snapshot
+        if snapshot is None:
+            continue
+        if not snapshot.path_column:
+            if any(path_key(p) in moved for p in snapshot.paths):
+                logger.info(_("Pipeline {0}: the file list {1} has no columns, so the files the run "
+                              "moved were not recorded in it.").format(pipeline.name, snapshot.list_path))
+            continue
+        try:
+            count = record_moves_in_list(snapshot.list_path, snapshot.path_column, moves)
+        except (OSError, FileListError) as e:
+            logger.warning(_("Pipeline {0}: the files the run moved could not be recorded in the "
+                             "file list {1}: {2}").format(pipeline.name, snapshot.list_path, e))
+            continue
+        except Exception:
+            logger.exception("Pipeline %s: recording moves in %s failed", pipeline.name, snapshot.list_path)
+            continue
+        if count:
+            logger.info(_("Pipeline {0}: recorded {1} moved file(s) in the column {2} of the file "
+                          "list {3}.").format(pipeline.name, count, moved_path_column(snapshot.path_column),
+                                              snapshot.list_path))
 
 
 def _warn_missing_columns(pipeline, snapshot, report) -> None:

@@ -34,11 +34,11 @@ from pathlib import Path
 from typing import Optional, List, Dict, Tuple, Callable
 import traceback
 
-from utils.config import config
-from utils.logging_setup import get_logger
-from utils.running_tasks_registry import start_thread
-from utils.translations import _
-from utils.utils import Utils
+from Weidr.utils.config import config
+from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.running_tasks_registry import start_thread
+from Weidr.utils.translations import _
+from Weidr.utils.utils import Utils
 
 logger = get_logger("gimp_wrapper")
 

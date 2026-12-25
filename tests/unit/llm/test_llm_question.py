@@ -1,12 +1,12 @@
-"""Tests for src/compare/llm_question.py, against a scripted fake backend."""
+"""Tests for src/Weidr/compare/llm_question.py, against a scripted fake backend."""
 
 import os
 
 import pytest
 from PIL import Image
 
-from compare import llm_question
-from compare.llm_question import (
+from Weidr.compare import llm_question
+from Weidr.compare.llm_question import (
     MAX_ANSWER_TOKENS,
     REASONING_MODEL_MAX_TOKENS,
     SYSTEM_PROMPT,
@@ -20,8 +20,8 @@ from compare.llm_question import (
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable
 from extensions.llm.types import BackendCapabilities, Delta, Final
 from tests.unit.llm.fakes import FakeBackend, text_script
-from utils.config import config
-from utils.llm_config import DEFAULT_LLM_TASK_CONTEXT, llm_cache_signature, with_task_context
+from Weidr.utils.config import config
+from Weidr.utils.llm_config import DEFAULT_LLM_TASK_CONTEXT, llm_cache_signature, with_task_context
 
 
 @pytest.fixture
@@ -64,7 +64,7 @@ def test_yes_answer(image, use_backend):
 
 
 def test_dynamic_media_go_as_one_request_with_all_frames(image, use_backend, monkeypatch):
-    from utils.llm_media import MediaAttachment
+    from Weidr.utils.llm_media import MediaAttachment
     from extensions.llm import ContentPart
 
     parts = [ContentPart.of_image(b"x", "image/png", source_path="/m/clip.mp4") for _i in range(3)]
@@ -433,10 +433,10 @@ def test_cached_fallback_answer_binds_in_a_later_scope(image, use_backend, retri
 
 
 def test_pipeline_run_binds_and_reports_it(image, use_backend, retries):
-    from compare.action_callbacks import ActionCallbacks
-    from compare.classifier_pipeline import ClassifierPipeline, LLMQuestionCondition, NodeOutcome, PipelineNode
-    from compare.classifier_pipeline_runner import run_pipeline_with_context
-    from compare.pipeline_run_report import PipelineRunReport
+    from Weidr.compare.action_callbacks import ActionCallbacks
+    from Weidr.compare.classifier_pipeline import ClassifierPipeline, LLMQuestionCondition, NodeOutcome, PipelineNode
+    from Weidr.compare.classifier_pipeline_runner import run_pipeline_with_context
+    from Weidr.compare.pipeline_run_report import PipelineRunReport
 
     retries(1, model="fallback")
     backend = use_backend(text_script(REFUSAL), text_script("Yes"), text_script("No"))
@@ -461,7 +461,7 @@ RETRY_URL = "http://127.0.0.1:11434"
 def two_servers(monkeypatch, retries):
     """Route the classifier and the refusal retry server to two FakeBackends;
     returns a function taking the scripts of each."""
-    from utils.llm_config import PURPOSE_CLASSIFIER, PURPOSE_REFUSAL_RETRY
+    from Weidr.utils.llm_config import PURPOSE_CLASSIFIER, PURPOSE_REFUSAL_RETRY
 
     clear_llm_question_cache()
     retries(1, model="local")
@@ -513,7 +513,7 @@ def test_refusal_binds_the_file_to_the_retry_server(image, two_servers):
 
 
 def test_unavailable_retry_server_leaves_the_first_reply(image, two_servers, monkeypatch):
-    from utils.llm_config import PURPOSE_CLASSIFIER
+    from Weidr.utils.llm_config import PURPOSE_CLASSIFIER
 
     main, _retry = two_servers([text_script(REFUSAL)], [])
     main_client = llm_question.get_llm_client(PURPOSE_CLASSIFIER)

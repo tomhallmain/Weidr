@@ -5,8 +5,8 @@ import importlib.util
 import pytest
 from PIL import Image
 
-from utils import pillow_plugins as pp
-from utils.pillow_plugins import ensure_pillow_plugins_registered
+from Weidr.utils import pillow_plugins as pp
+from Weidr.utils.pillow_plugins import ensure_pillow_plugins_registered
 
 
 @pytest.fixture(autouse=True)

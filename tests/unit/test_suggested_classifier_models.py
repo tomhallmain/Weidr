@@ -1,5 +1,5 @@
 """
-Unit tests for image.suggested_classifier_models -- specifically the
+Unit tests for Weidr.image.suggested_classifier_models -- specifically the
 classifier_type=image/audio branching added alongside audio classifier support
 (the pre-existing image-only behavior is exercised implicitly by every "image"
 case below, since it's the default and unchanged in shape).
@@ -7,7 +7,7 @@ case below, since it's the default and unchanged in shape).
 
 import pytest
 
-from image.suggested_classifier_models import (
+from Weidr.image.suggested_classifier_models import (
     SuggestedClassifierModel,
     _parse_entry,
     _VALID_CLASSIFIER_TYPES,
@@ -119,7 +119,7 @@ class TestToModelDetailsAudio:
         """End-to-end: the dict this produces must actually satisfy
         AudioClassifierModelConfig.from_dict (what the Model Manager window calls it
         with) -- this is the contract that matters, not just the dict's shape."""
-        from image.audio_classifier_model_config import AudioClassifierModelConfig
+        from Weidr.image.audio_classifier_model_config import AudioClassifierModelConfig
 
         m = _parse_entry(_audio_raw(sample_rate=22050))
         details = m.to_model_details("org/audio-model")
@@ -142,7 +142,7 @@ class TestToModelDetailsImage:
         assert "max_duration_seconds" not in details
 
     def test_builds_a_valid_image_classifier_model_config(self):
-        from image.image_classifier_model_config import ImageClassifierModelConfig
+        from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
 
         m = _parse_entry(_image_raw())
         details = m.to_model_details("/local/path/model.safetensors")
@@ -158,7 +158,7 @@ class TestExistingConfiguredEntriesStillParse:
     alongside them once verified against the model's actual config.json."""
 
     def test_real_file_parses_without_errors(self):
-        from image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
+        from Weidr.image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
 
         assert len(SUGGESTED_CLASSIFIER_MODELS) >= 4
         for m in SUGGESTED_CLASSIFIER_MODELS:
@@ -166,7 +166,7 @@ class TestExistingConfiguredEntriesStillParse:
             assert m.classifier_type in ("image", "audio")
 
     def test_original_three_entries_are_image_type(self):
-        from image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
+        from Weidr.image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
 
         original_names = {"image_orientation_detection", "nsfw_detection", "coherence_detection"}
         for m in SUGGESTED_CLASSIFIER_MODELS:
@@ -174,7 +174,7 @@ class TestExistingConfiguredEntriesStillParse:
                 assert m.classifier_type == "image"
 
     def test_audioset_entry_has_527_unique_categories(self):
-        from image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
+        from Weidr.image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
 
         audio_entries = [m for m in SUGGESTED_CLASSIFIER_MODELS if m.classifier_type == "audio"]
         assert len(audio_entries) >= 1
@@ -183,8 +183,8 @@ class TestExistingConfiguredEntriesStillParse:
         assert len(set(audioset.model_categories)) == 527  # no duplicates
 
     def test_audioset_entry_builds_a_valid_audio_classifier_model_config(self):
-        from image.audio_classifier_model_config import AudioClassifierModelConfig
-        from image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
+        from Weidr.image.audio_classifier_model_config import AudioClassifierModelConfig
+        from Weidr.image.suggested_classifier_models import SUGGESTED_CLASSIFIER_MODELS
 
         audioset = next(
             m for m in SUGGESTED_CLASSIFIER_MODELS

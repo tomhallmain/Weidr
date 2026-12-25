@@ -10,18 +10,18 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from compare.base_compare_embedding import BaseCompareEmbedding
+from Weidr.compare.base_compare_embedding import BaseCompareEmbedding
 
 PATH = "/base/video.mp4"
 STILL_FRAME = "/cache/video_first.jpg"
 
 
 def _patch_dynamic(is_dynamic: bool):
-    return patch("compare.base_compare_embedding.is_classifier_dynamic_media_path", return_value=is_dynamic)
+    return patch("Weidr.compare.base_compare_embedding.is_classifier_dynamic_media_path", return_value=is_dynamic)
 
 
 def _patch_still_frame(path=STILL_FRAME):
-    return patch("compare.base_compare_embedding.FrameCache.get_image_path", return_value=path)
+    return patch("Weidr.compare.base_compare_embedding.FrameCache.get_image_path", return_value=path)
 
 
 def _patch_sample_paths(paths: list):
@@ -143,8 +143,8 @@ class TestGetDynamicMediaSamplePaths:
             captured["max_samples"] = max_samples
             return 2, iter(["/a.jpg", "/b.jpg"])
 
-        with patch("compare.base_compare_embedding.FrameCache.stream_frame_samples", side_effect=fake_stream), \
-             patch("compare.base_compare_embedding.config") as mock_config:
+        with patch("Weidr.compare.base_compare_embedding.FrameCache.stream_frame_samples", side_effect=fake_stream), \
+             patch("Weidr.compare.base_compare_embedding.config") as mock_config:
             mock_config.compare_embedding_dynamic_media_sample_ratio = 0.25
             mock_config.compare_embedding_dynamic_media_max_samples = 3
             result = BaseCompareEmbedding._get_dynamic_media_sample_paths(PATH)
@@ -154,7 +154,7 @@ class TestGetDynamicMediaSamplePaths:
 
     def test_sampling_failure_falls_back_to_single_still_frame(self):
         with patch(
-            "compare.base_compare_embedding.FrameCache.stream_frame_samples",
+            "Weidr.compare.base_compare_embedding.FrameCache.stream_frame_samples",
             side_effect=RuntimeError("boom"),
         ), _patch_still_frame():
             result = BaseCompareEmbedding._get_dynamic_media_sample_paths(PATH)

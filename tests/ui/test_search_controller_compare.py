@@ -1,6 +1,6 @@
 """SearchController compare scheduling and mode switches (mocked CompareManager.run)."""
 
-from utils.constants import Mode
+from Weidr.utils.constants import Mode
 
 
 class TestSearchControllerCompare:
@@ -99,7 +99,7 @@ class TestSearchControllerCompare:
         monkeypatch.setattr(win.search_ctrl._cm, "run", slow_run)
         monkeypatch.setattr(win.search_ctrl, "_validate_run", lambda: True)
 
-        from compare.compare_args import CompareArgs
+        from Weidr.compare.compare_args import CompareArgs
 
         win.search_ctrl._run_with_progress(win.search_ctrl._run_compare, args=[CompareArgs()])
         qtbot.waitUntil(lambda: win.search_ctrl.is_compare_running(), timeout=2000)
@@ -111,7 +111,7 @@ class TestSearchControllerCompare:
     def test_on_success_runs_after_a_clean_run(
         self, window_with_dir, qtbot, bypass_password, monkeypatch
     ):
-        from compare.compare_args import CompareArgs
+        from Weidr.compare.compare_args import CompareArgs
 
         win, _ = window_with_dir
         monkeypatch.setattr(win.search_ctrl._cm, "run", lambda _args: None)
@@ -127,7 +127,7 @@ class TestSearchControllerCompare:
     def test_on_success_does_not_run_after_a_failed_run(
         self, window_with_dir, qtbot, bypass_password, monkeypatch
     ):
-        from compare.compare_args import CompareArgs
+        from Weidr.compare.compare_args import CompareArgs
 
         win, _ = window_with_dir
 

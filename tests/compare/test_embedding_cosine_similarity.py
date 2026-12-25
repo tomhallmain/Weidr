@@ -3,7 +3,7 @@ Cosine similarity conventions used by embedding compare.
 
 Production paths:
   - ``BaseCompareEmbedding._compute_embedding_diff`` — dot product on L2-normalized rows
-  - ``compare.model.embedding_similarity`` — ``F.cosine_similarity`` on torch tensors
+  - ``Weidr.compare.model.embedding_similarity`` — ``F.cosine_similarity`` on torch tensors
   - ``EmbeddingPrototype.compare_embeddings_with_prototype`` — dot on normalized rows
 """
 
@@ -15,7 +15,7 @@ import pytest
 torch = pytest.importorskip("torch")
 import torch.nn.functional as F
 
-from compare.model import embedding_similarity
+from Weidr.compare.model import embedding_similarity
 
 
 class TestTorchCosineConvention:

@@ -1,5 +1,5 @@
 """Tests for the request counts and daily limit (extensions/llm/usage.py) and
-for the LLM API key lookup (src/utils/llm_secrets.py)."""
+for the LLM API key lookup (src/Weidr/utils/llm_secrets.py)."""
 
 from types import SimpleNamespace
 
@@ -7,7 +7,7 @@ import pytest
 
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, usage
 from tests.unit.llm.fakes import FakeBackend, text_script
-from utils.llm_secrets import REFUSAL_RETRY_API_KEY_ID, get_llm_api_key
+from Weidr.utils.llm_secrets import REFUSAL_RETRY_API_KEY_ID, get_llm_api_key
 
 REMOTE = "https://api.example.com/v1"
 

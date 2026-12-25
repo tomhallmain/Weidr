@@ -1,6 +1,6 @@
 """
 The stem-group post-mortem of a batch pipeline run
-(compare.pipeline_post_mortem, written by compare.classifier_pipeline_batch).
+(Weidr.compare.pipeline_post_mortem, written by Weidr.compare.classifier_pipeline_batch).
 
 The runs here use preferred_target_category, so each stem group is decided at
 the first member the run reaches and evaluated on its preferred file: what the
@@ -18,24 +18,24 @@ import re
 import pytest
 from PIL import Image
 
-from compare import classifier_pipeline_batch as pipeline_batch
-from compare.classifier_pipeline import (
+from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+from Weidr.compare.classifier_pipeline import (
     BaseStemMatchCondition,
     ClassifierPipeline,
     NodeOutcome,
     OutcomeType,
     PipelineNode,
 )
-from compare.pipeline_post_mortem import (
+from Weidr.compare.pipeline_post_mortem import (
     failing_conditions,
     iter_groups,
     render_log_text,
 )
-from compare.pipeline_run_control import CANCEL_SHUTDOWN, CANCEL_USER, PipelineRunControl
-from files.related_image import clear_base_stem_dir_cache, clear_generate_gate_cache
-from utils.config import config
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.compare.pipeline_run_control import CANCEL_SHUTDOWN, CANCEL_USER, PipelineRunControl
+from Weidr.files.related_image import clear_base_stem_dir_cache, clear_generate_gate_cache
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 # Suffixes of at most four characters: base-stem extraction does not absorb them.
 CAT_MAP = {"Seed": "_sd", "Coherent": "_co", "Apple": "_ap", "Inco": "_in"}

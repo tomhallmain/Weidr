@@ -10,7 +10,7 @@ import platform
 
 import pytest
 
-from ui.app_window.media_frame import VideoUI, _VLC_AVAILABLE
+from Weidr.ui.app_window.media_frame import VideoUI, _VLC_AVAILABLE
 
 pytestmark = pytest.mark.skipif(not _VLC_AVAILABLE, reason="python-vlc not installed")
 
@@ -165,8 +165,8 @@ class TestRevealAfterFirstPicture:
 
 def _list_one_video_track(monkeypatch, width, height, *, sar=(1, 1), orientation=0):
     """Make every media list one video track of this shape."""
-    import ui.app_window.vlc_picture_geometry as geometry
-    from ui.app_window.vlc_picture_geometry import VideoTrackShape
+    import Weidr.ui.app_window.vlc_picture_geometry as geometry
+    from Weidr.ui.app_window.vlc_picture_geometry import VideoTrackShape
 
     shape = VideoTrackShape(width, height, sar[0], sar[1], orientation)
     monkeypatch.setattr(geometry, "list_video_tracks", lambda _media: [(0, shape)])
@@ -315,7 +315,7 @@ class TestWaylandWarning:
     def _patch(self, monkeypatch, system, platform_name):
         from types import SimpleNamespace
 
-        import ui.app_window.vlc_video_embed as embed_mod
+        import Weidr.ui.app_window.vlc_video_embed as embed_mod
 
         monkeypatch.setattr(embed_mod, "_wayland_warning_logged", False)
         monkeypatch.setattr(embed_mod.platform, "system", lambda: system)

@@ -13,6 +13,6 @@ _src = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "src
 if _src not in sys.path:
     sys.path.insert(0, _src)
 
-from utils.windows_dll_compat import prefer_system_icu
+from Weidr.utils.windows_dll_compat import prefer_system_icu
 
 prefer_system_icu()

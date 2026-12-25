@@ -3,14 +3,14 @@ pending generate/scramble work and cancellation."""
 
 import pytest
 
-from compare import pipeline_run_control as prc
-from compare.pipeline_run_control import (
+from Weidr.compare import pipeline_run_control as prc
+from Weidr.compare.pipeline_run_control import (
     CANCEL_SHUTDOWN,
     CANCEL_USER,
     PipelineRunControl,
     RunCheckpoint,
 )
-from utils.path_utils import canonical_path
+from Weidr.utils.path_utils import canonical_path
 
 
 class _Clock:

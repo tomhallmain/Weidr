@@ -15,7 +15,7 @@ import pytest
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from image.image_data_extractor import SoftwareType, image_data_extractor
+from Weidr.image.image_data_extractor import SoftwareType, image_data_extractor
 
 
 def _make_png(tmp_dir, key: str, value: str) -> str:

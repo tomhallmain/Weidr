@@ -2,9 +2,9 @@
 
 import pytest
 
-from image.frame_cache import FrameCache
-from ui.app_window import slideshow_dynamic_policy as policy
-from utils.config import config
+from Weidr.image.frame_cache import FrameCache
+from Weidr.ui.app_window import slideshow_dynamic_policy as policy
+from Weidr.utils.config import config
 
 
 @pytest.fixture

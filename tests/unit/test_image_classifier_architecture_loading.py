@@ -1,5 +1,5 @@
 """
-Unit tests for BaseImageClassifier._import_from_file (image.image_classifier).
+Unit tests for BaseImageClassifier._import_from_file (Weidr.image.image_classifier).
 
 Covers the case where multiple third-party classifier architecture files share
 a generic basename (e.g. two different HF repos each shipping their own
@@ -13,7 +13,7 @@ instantiated, so this does not require those optional heavy dependencies.
 import os
 import sys
 
-from image.image_classifier import BaseImageClassifier
+from Weidr.image.image_classifier import BaseImageClassifier
 
 _MODULE_SOURCE = """
 class Foo:

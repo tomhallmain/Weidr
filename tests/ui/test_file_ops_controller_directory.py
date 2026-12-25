@@ -5,10 +5,10 @@ import os
 import pytest
 from PIL import Image
 
-from files.marked_files import MarkedFiles
-from files.recent_directories import RecentDirectories
-from utils.config import config
-from utils.translations import _
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.files.recent_directories import RecentDirectories
+from Weidr.utils.config import config
+from Weidr.utils.translations import _
 
 _tr = _
 
@@ -36,7 +36,7 @@ class TestFileOpsDeleteDirectory:
 
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append((path, kwargs.get("is_directory"))),
         )
         marks_cleared = []
@@ -51,15 +51,15 @@ class TestFileOpsDeleteDirectory:
 
         monkeypatch.setattr(win.notification_ctrl, "alert", _confirm_delete)
         monkeypatch.setattr(
-            "files.recent_directories.RecentDirectories.remove_directory",
+            "Weidr.files.recent_directories.RecentDirectories.remove_directory",
             lambda _d: None,
         )
         monkeypatch.setattr(
-            "utils.app_info_cache.app_info_cache.clear_directory_cache",
+            "Weidr.utils.app_info_cache.app_info_cache.clear_directory_cache",
             lambda _d: None,
         )
         monkeypatch.setattr(
-            "utils.app_info_cache.app_info_cache.store",
+            "Weidr.utils.app_info_cache.app_info_cache.store",
             lambda: None,
         )
 
@@ -99,7 +99,7 @@ class TestDeleteDirectoryMoveFilesBranch:
 
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append((path, kwargs.get("is_directory"))),
         )
         monkeypatch.setattr(
@@ -108,15 +108,15 @@ class TestDeleteDirectoryMoveFilesBranch:
             lambda _bd, _actions: None,
         )
         monkeypatch.setattr(
-            "files.recent_directories.RecentDirectories.remove_directory",
+            "Weidr.files.recent_directories.RecentDirectories.remove_directory",
             lambda _d: None,
         )
         monkeypatch.setattr(
-            "utils.app_info_cache.app_info_cache.clear_directory_cache",
+            "Weidr.utils.app_info_cache.app_info_cache.clear_directory_cache",
             lambda _d: None,
         )
         monkeypatch.setattr(
-            "utils.app_info_cache.app_info_cache.store",
+            "Weidr.utils.app_info_cache.app_info_cache.store",
             lambda: None,
         )
         monkeypatch.setattr(
@@ -166,7 +166,7 @@ class TestDeleteDirectoryMoveFilesBranch:
         )
         remove_called = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: remove_called.append(path),
         )
 

@@ -11,11 +11,11 @@ reexamining the wider policy.
 
 from __future__ import annotations
 
-from compare.classifier_action import Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines, PrevalidationPipeline
-from files.directory_profile import DirectoryProfile
-from utils.translations import _
+from Weidr.compare.classifier_action import Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines, PrevalidationPipeline
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------

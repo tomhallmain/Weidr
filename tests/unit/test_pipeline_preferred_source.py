@@ -1,6 +1,6 @@
 """
 Unit tests for preferred_target_category: the stem group's file of that
-category is evaluated in place of the reached file (compare.pipeline_context,
+category is evaluated in place of the reached file (Weidr.compare.pipeline_context,
 run_pipeline_with_context).
 
 Stem groups are real files in tmp_path; the runner's base-stem extraction is
@@ -12,8 +12,8 @@ import os
 import pytest
 from unittest.mock import patch
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_pipeline import (
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_pipeline import (
     AlwaysCondition,
     BaseStemMatchCondition,
     ClassifierPipeline,
@@ -25,18 +25,18 @@ from compare.classifier_pipeline import (
     PipelineNode,
     RelatedImageCondition,
 )
-from compare.classifier_pipeline_batch import _seed_summary
-from compare.classifier_pipeline_runner import run_pipeline, run_pipeline_with_context
-from compare.pipeline_context import build_pipeline_context
-from compare.pipeline_run_report import PipelineRunReport
-from files.related_image import (
+from Weidr.compare.classifier_pipeline_batch import _seed_summary
+from Weidr.compare.classifier_pipeline_runner import run_pipeline, run_pipeline_with_context
+from Weidr.compare.pipeline_context import build_pipeline_context
+from Weidr.compare.pipeline_run_report import PipelineRunReport
+from Weidr.files.related_image import (
     clear_base_stem_dir_cache,
     clear_generate_gate_cache,
     find_files_by_exact_stem,
 )
-from utils.config import config
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 BASE = "seed12345678901234"
 CAT_MAP = {"Apple": "_apple", "Coherent": "_coherent", "Inco": "_inco"}
@@ -59,7 +59,7 @@ def no_filing_dirs(monkeypatch):
 
 @pytest.fixture
 def fixed_base_stem():
-    with patch("compare.classifier_pipeline_runner.extract_filename_base_stem",
+    with patch("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                lambda p: BASE):
         yield
 
@@ -100,7 +100,7 @@ def _record_dispatch():
         if action_type is not None:
             calls.append((action_type, modifier, path))
 
-    return patch("compare.classifier_pipeline_runner._dispatch_action", side_effect=fake), calls
+    return patch("Weidr.compare.classifier_pipeline_runner._dispatch_action", side_effect=fake), calls
 
 
 # ---------------------------------------------------------------------------
@@ -395,7 +395,7 @@ class TestGenerateMissingPreferred:
             self._fill_node("coherent", "_coherent", tmp_path / "t_coh", extra=content),
             self._fill_node("inco", "_inco", tmp_path / "t_inco", extra=content),
         )
-        with patch("compare.classifier_pipeline_runner._eval_classifier_rank") as rank:
+        with patch("Weidr.compare.classifier_pipeline_runner._eval_classifier_rank") as rank:
             _outcome, calls, _stems, _report = self._run(p, seed, tmp_path / "work")
         rank.assert_not_called()
         assert [c[1] for c in calls] == ["_coherent", "_inco"]
@@ -507,7 +507,7 @@ class TestRelatedImageGate:
             return True
 
         patcher, calls = _record_dispatch()
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate), patcher:
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate), patcher:
             run_pipeline(_pipeline(self._gate_node()), seed, ActionCallbacks(),
                          base_directory=str(tmp_path), processed_stems=set())
         assert seen == [(preferred, {"ignore_upstream_source": True})]
@@ -521,7 +521,7 @@ class TestRelatedImageGate:
             seen.append((path, kw))
             return True
 
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             run_pipeline(_pipeline(self._gate_node(), preferred=""), seed, ActionCallbacks(),
                          base_directory=str(tmp_path), dry_run=True)
         assert seen == [(seed, {})]

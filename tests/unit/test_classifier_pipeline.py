@@ -1,5 +1,5 @@
 """
-Unit tests for compare.classifier_pipeline (Phase 1 — core model).
+Unit tests for Weidr.compare.classifier_pipeline (Phase 1 — core model).
 
 All tests operate on plain Python objects; no real classifiers, cache files,
 or user data are touched.  The isolated_singletons + reset_app_globals
@@ -12,7 +12,7 @@ import os
 
 import pytest
 
-from compare.classifier_pipeline import (
+from Weidr.compare.classifier_pipeline import (
     # Conditions
     EmbeddingCondition,
     ClassifierRankCondition,
@@ -40,7 +40,7 @@ from compare.classifier_pipeline import (
     PrevalidationPipeline,
     ClassifierPipelines,
 )
-from utils.constants import ClassifierActionType, CompareMediaType
+from Weidr.utils.constants import ClassifierActionType, CompareMediaType
 
 
 # ---------------------------------------------------------------------------
@@ -132,7 +132,7 @@ class TestConditionSerialization:
         assert c2.lookahead_name == "my_lookahead"
 
     def test_always_roundtrip(self):
-        from compare.classifier_pipeline import AlwaysCondition
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
         c = AlwaysCondition()
         c2 = _condition_from_dict(c.to_dict())
         assert isinstance(c2, AlwaysCondition)
@@ -459,7 +459,7 @@ class TestClassifierPipelineSerialization:
         assert p2.default_action is None
 
     def test_generation_type_roundtrip(self):
-        from utils.constants import ImageGenerationType
+        from Weidr.utils.constants import ImageGenerationType
         p = ClassifierPipeline(name="gen_type", generation_type=ImageGenerationType.CONTROL_NET)
         d = p.to_dict()
         assert d["generation_type"] == "control_net"
@@ -597,7 +597,7 @@ class TestValidation:
         assert any("name" in e.lower() for e in errors)
 
     def test_duplicate_node_names(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _simple_pipeline(
             _make_node("same", EmbeddingCondition()),
             _make_node("same", EmbeddingCondition()),
@@ -614,7 +614,7 @@ class TestValidation:
         assert any("ghost" in e for e in errors)
 
     def test_goto_backward_reference_rejected(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _simple_pipeline(
             _make_node("n1", EmbeddingCondition()),
             _make_node("n2", EmbeddingCondition(),
@@ -633,7 +633,7 @@ class TestValidation:
         assert p.validate() == []
 
     def test_node_result_references_later_node(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _simple_pipeline(
             _make_node("n1", NodeResultCondition("n2", True)),
             _make_node("n2", EmbeddingCondition()),
@@ -740,7 +740,7 @@ class TestValidation:
         assert any("classifier_name" in e for e in errors)
 
     def test_empty_node_name(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _simple_pipeline(_make_node("", EmbeddingCondition()))
         errors = p.validate()
         assert any(e == _("A node has an empty name.") for e in errors)
@@ -919,7 +919,7 @@ class TestValidation:
         assert errors == []
 
     def test_group_no_children_fails(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _simple_pipeline(_make_node("n1", GroupCondition(operator="OR", nodes=[])))
         errors = p.validate()
         expected = _("Node {0}: GroupCondition has no child nodes.").format("n1")
@@ -932,7 +932,7 @@ class TestValidation:
         assert any("operator" in e.lower() for e in errors)
 
     def test_group_duplicate_child_names_fails(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _simple_pipeline(_make_node("n1", GroupCondition(operator="OR", nodes=[
             PipelineNode("dup", FilenameContainsCondition(["a"])),
             PipelineNode("dup", FilenameContainsCondition(["b"])),
@@ -1073,7 +1073,7 @@ class TestDemoPipeline:
 
 class TestFlowPreview:
     def test_empty_pipeline(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="empty")
         assert _("(no nodes)") in p.flow_preview()
 
@@ -1161,12 +1161,12 @@ class TestSummaries:
         assert "False" in s
 
     def test_pipeline_node_condition_summary(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         node = _make_node("n", EmbeddingCondition(["test"]))
         assert node.condition_summary().startswith(_("Embedding"))
 
     def test_condition_display_summaries_dont_crash(self):
-        from utils.constants import CompareMediaType
+        from Weidr.utils.constants import CompareMediaType
         conditions = [
             EmbeddingCondition(["x"], ["y"], 0.3),
             ClassifierRankCondition("m", ["c"], 2, 3, 0.1),
@@ -1193,18 +1193,18 @@ class TestSummaries:
             assert isinstance(result, str) and len(result) > 0
 
     def test_display_summary_translates_pipeline_categories_token(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         c = ClassifierRankCondition(classifier_name="m", inherit_categories=True)
         assert _("(pipeline categories)") in c.display_summary()
         assert "(pipeline categories)" in c.summary()  # summary() keeps English literal
 
     def test_display_summary_blacklist(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         c = PromptCondition(use_blacklist=True)
         assert c.display_summary() == _("Blacklist")
 
     def test_display_summary_case_sensitivity(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         cs = FilenameContainsCondition(["x"], case_sensitive=True)
         ci = FilenameContainsCondition(["x"], case_sensitive=False)
         assert _("case-sensitive") in cs.display_summary()
@@ -1218,19 +1218,19 @@ class TestSummaries:
         assert "Embedding" in s or "cat" in s
 
     def test_display_summary_base_stem_match_translates_mode(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         found = BaseStemMatchCondition(require_match=True)
         not_found = BaseStemMatchCondition(require_match=False)
         assert _("found") in found.display_summary()
         assert _("not found") in not_found.display_summary()
 
     def test_condition_summary_uses_display_summary(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         node = _make_node("n", EmbeddingCondition(["test"]))
         assert _("Embedding") in node.condition_summary()
 
     def test_condition_summary_no_condition(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         node = PipelineNode(name="n")
         node.condition = None
         assert node.condition_summary() == _("(no condition)")
@@ -1286,7 +1286,7 @@ class TestMediaTypeCondition:
         assert "video" in s
 
     def test_validation_rejects_empty_media_types(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _simple_pipeline(_make_node("n1", MediaTypeCondition([])))
         errors = p.validate()
         expected = _("Node {0}: MediaTypeCondition has no media_types.").format("n1")
@@ -1364,17 +1364,17 @@ class TestPipelineAppliesToMediaTypes:
         p = ClassifierPipeline(name="p", applies_to_media_types=None)
         from unittest.mock import patch
         for mt in CompareMediaType:
-            with patch("utils.media_utils.get_media_type_for_path", return_value=mt):
+            with patch("Weidr.utils.media_utils.get_media_type_for_path", return_value=mt):
                 assert p.media_type_allowed("/any/path") is True
 
     def test_media_type_allowed_restricts(self):
         p = ClassifierPipeline(name="p",
                                applies_to_media_types=[CompareMediaType.IMAGE])
         from unittest.mock import patch
-        with patch("utils.media_utils.get_media_type_for_path",
+        with patch("Weidr.utils.media_utils.get_media_type_for_path",
                    return_value=CompareMediaType.IMAGE):
             assert p.media_type_allowed("/img/photo.jpg") is True
-        with patch("utils.media_utils.get_media_type_for_path",
+        with patch("Weidr.utils.media_utils.get_media_type_for_path",
                    return_value=CompareMediaType.VIDEO):
             assert p.media_type_allowed("/vid/clip.mp4") is False
 
@@ -1700,7 +1700,7 @@ class TestAudioClassifierRankCondition:
         # is the separate, deliberately-untranslated variant ("keeps English literal")
         # -- has no production caller of its own today, but stays literal for
         # locale-independent contexts (tests, future logging/debug use).
-        from utils.translations import _
+        from Weidr.utils.translations import _
         c = AudioClassifierRankCondition(classifier_name="m", inherit_categories=True)
         assert _("(pipeline categories)") in c.display_summary()
         assert "(pipeline categories)" in c.summary()
@@ -1751,7 +1751,7 @@ class TestSeedCategory:
         assert not any("seed_category" in e for e in errors)
 
     def test_validate_errors_when_category_map_empty(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="p", category_map={}, seed_category="Apple")
         errors = p.validate()
         expected = _("seed_category '{0}' is set but category_map is empty.").format("Apple")
@@ -1776,7 +1776,7 @@ class TestRunSortBy:
         assert p.run_sort_by is None
 
     def test_roundtrip_with_value(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = ClassifierPipeline(name="p", run_sort_by=SortBy.NAME)
         p2 = ClassifierPipeline.from_dict(p.to_dict())
         assert p2.run_sort_by == SortBy.NAME
@@ -1786,12 +1786,12 @@ class TestRunSortBy:
         assert "run_sort_by" not in p.to_dict()
 
     def test_present_in_dict_when_set_as_member_name(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = ClassifierPipeline(name="p", run_sort_by=SortBy.RELATED_IMAGE)
         assert p.to_dict()["run_sort_by"] == "RELATED_IMAGE"
 
     def test_reads_translated_text_from_older_configs(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         d = {"name": "p", "nodes": [], "run_sort_by": SortBy.RELATED_IMAGE.get_text()}
         assert ClassifierPipeline.from_dict(d).run_sort_by is SortBy.RELATED_IMAGE
 
@@ -1805,7 +1805,7 @@ class TestRunSortBy:
         assert p.validate() == []
 
     def test_validate_passes_for_valid_sort(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = ClassifierPipeline(name="p", run_sort_by=SortBy.NAME)
         assert p.validate() == []
 
@@ -1820,13 +1820,13 @@ class TestSortFilesForRun:
         assert result is files  # unset run_sort_by -> identity, no wrapping/sorting at all
 
     def test_empty_files_list_returns_empty(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = ClassifierPipeline(name="p", run_sort_by=SortBy.NAME)
         assert p.sort_files_for_run([]) == []
 
     def test_name_sort_orders_alphabetically(self):
         import os
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = ClassifierPipeline(name="p", run_sort_by=SortBy.NAME)
         files = ["/tmp/b.png", "/tmp/a.png", "/tmp/c.png"]
         result = p.sort_files_for_run(files)
@@ -1835,7 +1835,7 @@ class TestSortFilesForRun:
 
 class TestCategoryMapNumericSuffixValidation:
     def test_numeric_suffix_rejected(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="p", category_map={"Size": "_1280"})
         errors = p.validate()
         expected = _("category_map entry '{0}': suffix '{1}' is purely numeric and cannot be used as a suffix.").format(
@@ -1844,7 +1844,7 @@ class TestCategoryMapNumericSuffixValidation:
         assert any(e == expected for e in errors)
 
     def test_numeric_suffix_without_separator_rejected(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="p", category_map={"Index": "001"})
         errors = p.validate()
         expected = _("category_map entry '{0}': suffix '{1}' is purely numeric and cannot be used as a suffix.").format(
@@ -1861,7 +1861,7 @@ class TestCategoryMapNumericSuffixValidation:
         assert p.validate() == []
 
     def test_multiple_entries_one_numeric_reports_that_entry(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="p", category_map={"Apple": "_apple", "Bad": "_999"})
         errors = p.validate()
         expected = _("category_map entry '{0}': suffix '{1}' is purely numeric and cannot be used as a suffix.").format(
@@ -1978,19 +1978,19 @@ class TestDedupeSortOrderWarning:
         return ClassifierPipeline(name="p", nodes=[node], **kwargs)
 
     def test_warns_when_dedupe_on_and_no_sort(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = self._generating_pipeline(dedupe_stem_groups=True, run_sort_by=None)
         warnings = p.validate_warnings()
         assert len(warnings) == 1
         assert SortBy.RELATED_IMAGE.get_text() in warnings[0]
 
     def test_warns_when_dedupe_on_and_unrelated_sort(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = self._generating_pipeline(dedupe_stem_groups=True, run_sort_by=SortBy.NAME)
         assert len(p.validate_warnings()) == 1
 
     def test_no_warning_with_related_image_sort(self):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = self._generating_pipeline(
             dedupe_stem_groups=True, run_sort_by=SortBy.RELATED_IMAGE
         )
@@ -2010,7 +2010,7 @@ class TestDedupeSortOrderWarning:
     def test_no_warning_with_preferred_target_category(self):
         """The preferred file is evaluated whichever group member comes first,
         so the run order cannot cause duplicates."""
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         p = self._generating_pipeline(
             dedupe_stem_groups=True, run_sort_by=None,
             category_map={"Apple": "_apple", "Coherent": "_coherent"},
@@ -2027,7 +2027,7 @@ class TestDedupeSortOrderWarning:
         """Both generating demos set RELATED_IMAGE, as their docstrings have
         always instructed.  Pinned explicitly so the pairing is not left to be
         rediscovered via the warning the next time a demo is edited."""
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         for factory in (
             ClassifierPipelines.build_category_fill_pipeline,
             ClassifierPipelines.build_scramble_coherence_pipeline,
@@ -2068,7 +2068,7 @@ def _json_pipeline(name="p", **kwargs) -> ClassifierPipeline:
 
 class TestPipelineJsonFiles:
     def test_write_then_read_roundtrips(self, tmp_path):
-        from utils.constants import SortBy
+        from Weidr.utils.constants import SortBy
         original = _json_pipeline(run_sort_by=SortBy.RELATED_IMAGE, record_node_verdicts=True)
         path = tmp_path / "p.json"
         ClassifierPipelines.write_json_file(original, str(path))
@@ -2148,12 +2148,12 @@ class TestExamplePipelineFiles:
     def _no_registered_classifiers(self, monkeypatch):
         # The examples name classifiers that need not be registered here;
         # validate() skips that check when the manager lists no models.
-        from image.image_classifier_manager import image_classifier_manager
+        from Weidr.image.image_classifier_manager import image_classifier_manager
         monkeypatch.setattr(image_classifier_manager, "get_model_names", lambda: [])
 
     def test_examples_exist(self):
         names = {os.path.basename(p) for p in ClassifierPipelines.list_example_files()}
-        from compare.classifier_pipeline import CATEGORY_FILL_EXAMPLE_FILE
+        from Weidr.compare.classifier_pipeline import CATEGORY_FILL_EXAMPLE_FILE
         assert CATEGORY_FILL_EXAMPLE_FILE in names
         assert len(names) >= 2
 
@@ -2197,7 +2197,7 @@ class TestExamplePipelineFiles:
         assert not problems, "\n".join(problems)
 
     def test_examples_without_an_output_root_fail_validation(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
 
         def relative_directories(node):
             conditions = [node.condition, *getattr(node.condition, "sub_conditions", [])]
@@ -2221,8 +2221,8 @@ class TestExamplePipelineFiles:
             assert expected in p.validate(), path
 
     def test_category_fill_builder_matches_its_file(self):
-        from compare.classifier_pipeline import CATEGORY_FILL_EXAMPLE_FILE
-        from compare.example_pipelines import EXAMPLE_PIPELINES_DIRECTORY, ensure_extracted
+        from Weidr.compare.classifier_pipeline import CATEGORY_FILL_EXAMPLE_FILE
+        from Weidr.compare.example_pipelines import EXAMPLE_PIPELINES_DIRECTORY, ensure_extracted
         ensure_extracted()
         path = os.path.join(EXAMPLE_PIPELINES_DIRECTORY, CATEGORY_FILL_EXAMPLE_FILE)
         (from_file,) = ClassifierPipelines.read_json_file(path)
@@ -2248,7 +2248,7 @@ class TestOutputRoot:
         return ClassifierPipeline(name="p", nodes=[node], **kwargs)
 
     def _relative_error(self, node_name, directory):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         return _("Node {0}: {1} is a relative path and the pipeline has no absolute output root.").format(
             node_name, directory)
 
@@ -2264,23 +2264,23 @@ class TestOutputRoot:
         assert ClassifierPipelines.from_dict(p.to_dict()).output_root == str(tmp_path)
 
     def test_resolve_keeps_empty_and_rooted_paths(self, tmp_path):
-        from compare.classifier_pipeline import resolve_pipeline_path
+        from Weidr.compare.classifier_pipeline import resolve_pipeline_path
         assert resolve_pipeline_path("", str(tmp_path)) == ""
         assert resolve_pipeline_path(str(tmp_path / "x"), "") == str(tmp_path / "x")
         assert resolve_pipeline_path("/rooted/dir", "") == "/rooted/dir"
 
     def test_resolve_joins_relative_path_onto_root(self, tmp_path):
-        from compare.classifier_pipeline import resolve_pipeline_path
+        from Weidr.compare.classifier_pipeline import resolve_pipeline_path
         assert resolve_pipeline_path("a/b", str(tmp_path)) == os.path.normpath(str(tmp_path / "a" / "b"))
         assert resolve_pipeline_path(".", str(tmp_path)) == os.path.normpath(str(tmp_path))
 
     def test_resolve_refuses_relative_path_without_rooted_root(self):
-        from compare.classifier_pipeline import resolve_pipeline_path
+        from Weidr.compare.classifier_pipeline import resolve_pipeline_path
         assert resolve_pipeline_path("a", "") is None
         assert resolve_pipeline_path("a", "relative/root") is None
 
     def test_relative_output_root_is_an_error(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="p", output_root="relative/root")
         assert _("Output root {0} is not an absolute path.").format("relative/root") in p.validate()
 
@@ -2300,7 +2300,7 @@ class TestOutputRoot:
         assert p.validate() == [self._relative_error("filed", "sorted")]
 
     def test_relative_search_directory_is_checked_after_resolving(self, tmp_path):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="p", output_root=str(tmp_path), nodes=[
             _make_node("filed", BaseStemMatchCondition(search_directory="sorted"))])
         resolved = os.path.normpath(str(tmp_path / "sorted"))
@@ -2323,12 +2323,12 @@ class TestOutputRoot:
 
 class TestUnreachableNodeResultWarnings:
     def _match_warning(self, node, ref):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         return _("Node {0}: requires a match of {1}, but a match of {1} ends the run, "
                  "so this never holds.").format(node, ref)
 
     def _no_match_warning(self, node, ref):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         return _("Node {0}: requires a no-match of {1}, but a no-match of {1} ends the run, "
                  "so this never holds.").format(node, ref)
 

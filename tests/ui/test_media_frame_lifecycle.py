@@ -11,7 +11,7 @@ needs a real display -- only the state each transition leaves behind.
 import pytest
 
 from tests.fixtures.show_media_assets import show_media_files  # noqa: F401
-from utils.translations import _
+from Weidr.utils.translations import _
 
 pytest.importorskip("PIL")
 

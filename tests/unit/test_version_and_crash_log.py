@@ -1,11 +1,11 @@
-"""utils.version (build info, git commit lookup, source drift) and
-utils.crash_log (the faulthandler log)."""
+"""Weidr.utils.version (build info, git commit lookup, source drift) and
+Weidr.utils.crash_log (the faulthandler log)."""
 
 import json
 
 import pytest
 
-from utils import crash_log, repo_paths, version
+from Weidr.utils import crash_log, repo_paths, version
 
 
 @pytest.fixture

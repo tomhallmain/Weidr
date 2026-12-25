@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import PySide6.QtWidgets
 import pytest
 
-from files.marked_files import MarkedFiles
+from Weidr.files.marked_files import MarkedFiles
 
 
 def _fake_dialog(suffix: str, ok: bool = True):

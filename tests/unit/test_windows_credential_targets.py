@@ -3,7 +3,7 @@
 import sys
 import types
 
-from utils.encryptor import read_windows_credential, windows_credential_targets
+from Weidr.utils.encryptor import read_windows_credential, windows_credential_targets
 
 
 def test_targets_match_winvault_keyring():

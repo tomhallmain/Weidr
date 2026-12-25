@@ -23,10 +23,10 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from files.marked_files import MarkedFiles
-from ui.app_window.window_manager import WindowManager
-from ui.files.related_images_window_qt import RelatedImagesWindow
-from utils.translations import _
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.ui.app_window.window_manager import WindowManager
+from Weidr.ui.files.related_images_window_qt import RelatedImagesWindow
+from Weidr.utils.translations import _
 
 
 def _find_related_images_window() -> RelatedImagesWindow | None:
@@ -205,7 +205,7 @@ class TestAllWindowsDownstreamSearch:
         instance scoped to the test body, so everything is undone before the
         AppWindow teardown (see module docstring)."""
         mp.setattr(
-            "ui.app_window.file_marks_controller.get_downstream_related_images",
+            "Weidr.ui.app_window.file_marks_controller.get_downstream_related_images",
             lambda media, base_dir, aa, force_refresh=False, quiet=False:
                 results.get(base_dir),
         )
@@ -297,7 +297,7 @@ class TestAllWindowsDownstreamSearch:
                 win, mp, results={}, windows=[win, fake2], toasts=toasts
             )
             mp.setattr(
-                "ui.app_window.file_marks_controller.get_downstream_related_images",
+                "Weidr.ui.app_window.file_marks_controller.get_downstream_related_images",
                 _fake_get,
             )
             mp.setattr(win.file_marks_ctrl, "go_to_mark", lambda: None)
@@ -356,11 +356,11 @@ class TestMarkFilesWithoutRelatedImages:
 
         with pytest.MonkeyPatch.context() as mp:
             mp.setattr(
-                "ui.app_window.file_marks_controller.get_sources_with_downstream_in_dir",
+                "Weidr.ui.app_window.file_marks_controller.get_sources_with_downstream_in_dir",
                 lambda paths, base_dir: [source_related],
             )
             mp.setattr(
-                "ui.app_window.file_marks_controller.get_downstream_files_for_sources",
+                "Weidr.ui.app_window.file_marks_controller.get_downstream_files_for_sources",
                 lambda paths, base_dir: [downstream_related],
             )
             mp.setattr(
@@ -383,11 +383,11 @@ class TestMarkFilesWithoutRelatedImages:
 
         with pytest.MonkeyPatch.context() as mp:
             mp.setattr(
-                "ui.app_window.file_marks_controller.get_sources_with_downstream_in_dir",
+                "Weidr.ui.app_window.file_marks_controller.get_sources_with_downstream_in_dir",
                 lambda paths, base_dir: files,
             )
             mp.setattr(
-                "ui.app_window.file_marks_controller.get_downstream_files_for_sources",
+                "Weidr.ui.app_window.file_marks_controller.get_downstream_files_for_sources",
                 lambda paths, base_dir: [],
             )
             mp.setattr(win.notification_ctrl, "toast", lambda msg, **kw: toasts.append(msg))
@@ -410,11 +410,11 @@ class TestMarkFilesWithoutRelatedImages:
 
         with pytest.MonkeyPatch.context() as mp:
             mp.setattr(
-                "ui.app_window.file_marks_controller.get_sources_with_downstream_in_dir",
+                "Weidr.ui.app_window.file_marks_controller.get_sources_with_downstream_in_dir",
                 lambda paths, base_dir: [],
             )
             mp.setattr(
-                "ui.app_window.file_marks_controller.get_downstream_files_for_sources",
+                "Weidr.ui.app_window.file_marks_controller.get_downstream_files_for_sources",
                 lambda paths, base_dir: [],
             )
             mp.setattr(win.file_marks_ctrl, "go_to_mark", lambda: None)
@@ -450,7 +450,7 @@ class TestMarkFamiliesWithAllSuffixes:
     marks mutation and reporting. Family grouping itself is covered against
     real files in test_related_families.py."""
 
-    _TARGET = "ui.app_window.file_marks_controller.get_families_with_all_suffixes"
+    _TARGET = "Weidr.ui.app_window.file_marks_controller.get_families_with_all_suffixes"
 
     def test_marks_returned_family_files_and_reports(self, window_with_dir, qtbot):
         win, media_dir = window_with_dir
@@ -522,7 +522,7 @@ class TestMarkFamiliesWithMissingSeed:
     """mark_families_with_missing_seed_in_dir: marks mutation and reporting.
     The selection itself is covered in test_related_families.py."""
 
-    _TARGET = "ui.app_window.file_marks_controller.get_families_with_missing_seed"
+    _TARGET = "Weidr.ui.app_window.file_marks_controller.get_families_with_missing_seed"
 
     def test_marks_returned_files_and_reports(self, window_with_dir, qtbot):
         win, media_dir = window_with_dir
@@ -657,7 +657,7 @@ class TestMarkRelatedFamilyOfCurrent:
     """mark_related_family_of_current: marks mutation and reporting. Family
     resolution is covered in test_related_families.py."""
 
-    _TARGET = "ui.app_window.file_marks_controller.get_related_family"
+    _TARGET = "Weidr.ui.app_window.file_marks_controller.get_related_family"
 
     def test_marks_family_of_current_media_and_stays(self, window_with_dir, qtbot):
         win, media_dir = window_with_dir

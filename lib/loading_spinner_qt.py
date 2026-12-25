@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
-from ui.app_style import AppStyle
+from Weidr.ui.app_style import AppStyle
 
 
 class LoadingSpinnerBadge(QWidget):

@@ -1,4 +1,4 @@
-"""Unit tests for files.file_list_source: reading CSV/TSV/JSON file lists,
+"""Unit tests for Weidr.files.file_list_source: reading CSV/TSV/JSON file lists,
 choosing the path column, records, load counts and ordering by a column."""
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import os
 
 import pytest
 
-from files.file_browser import FileBrowser
-from files.file_list_source import (
+from Weidr.files.file_browser import FileBrowser
+from Weidr.files.file_list_source import (
     FileList,
     FileListError,
     FolderSwap,
@@ -26,7 +26,7 @@ from files.file_list_source import (
     record_fields,
     record_tooltip,
 )
-from utils.translations import _
+from Weidr.utils.translations import _
 
 EXTS = (".jpg", ".png")
 

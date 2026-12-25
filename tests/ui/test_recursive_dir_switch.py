@@ -7,7 +7,7 @@ from tests.ui.app_window_fixtures import make_png
 
 
 def test_switch_from_recursive_to_non_recursive_dir(window, tmp_path, qtbot):
-    from utils.app_info_cache import app_info_cache
+    from Weidr.utils.app_info_cache import app_info_cache
 
     # Previous directory: media only in a subdirectory, so a non-recursive
     # listing of it is empty.
@@ -44,7 +44,7 @@ def test_toggle_recursive_during_incremental_load(window_with_dir, qtbot, monkey
     empty when the toggle handler returns; the first file shows once loaded."""
     import threading
 
-    from files.file_browser import FileBrowser
+    from Weidr.files.file_browser import FileBrowser
 
     win, media_dir = window_with_dir
     qtbot.waitUntil(lambda: win.media_path is not None, timeout=3000)
@@ -56,7 +56,7 @@ def test_toggle_recursive_during_incremental_load(window_with_dir, qtbot, monkey
         release.wait(timeout=5)
         original_worker(self)
 
-    monkeypatch.setattr("files.file_browser.is_slow_file_count", lambda *a, **k: True)
+    monkeypatch.setattr("Weidr.files.file_browser.is_slow_file_count", lambda *a, **k: True)
     monkeypatch.setattr(FileBrowser, "_incremental_load_worker", held_worker)
 
     win.sidebar_panel.recursive_check.setChecked(
@@ -74,7 +74,7 @@ def test_toggle_recursive_during_incremental_load(window_with_dir, qtbot, monkey
 
 
 def test_toggle_recursive_off_with_no_top_level_files(window, tmp_path, qtbot):
-    from utils.app_info_cache import app_info_cache
+    from Weidr.utils.app_info_cache import app_info_cache
 
     base = tmp_path / "base"
     (base / "sub").mkdir(parents=True)

@@ -13,9 +13,9 @@ import copy
 
 import pytest
 
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import ClassifierPipelines, PrevalidationPipeline
-from files.directory_profile import DirectoryProfile
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import ClassifierPipelines, PrevalidationPipeline
+from Weidr.files.directory_profile import DirectoryProfile
 
 
 @pytest.fixture

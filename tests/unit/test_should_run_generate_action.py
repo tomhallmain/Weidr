@@ -1,5 +1,5 @@
 """
-Unit tests for files.related_image generate-action helpers.
+Unit tests for Weidr.files.related_image generate-action helpers.
 
 Covers:
   - should_run_generate_action
@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pytest
 
-from files.related_image import (
+from Weidr.files.related_image import (
     _scan_dir_cached,
     clear_generate_gate_cache,
     get_image_edit_redo_params,
@@ -26,14 +26,14 @@ SEARCH_DIR = "/base"
 def _patch_related(related_path=None):
     """Patch get_related_image_path for the derivative-check call inside should_run_generate_action."""
     return patch(
-        "files.related_image.get_related_image_path",
+        "Weidr.files.related_image.get_related_image_path",
         return_value=(related_path, related_path is not None),
     )
 
 
 def _patch_scan_dir(entries):
     """Patch _scan_dir_cached to return pre-built (filepath, related_or_None) entries."""
-    return patch("files.related_image._scan_dir_cached", return_value=entries)
+    return patch("Weidr.files.related_image._scan_dir_cached", return_value=entries)
 
 
 # ---------------------------------------------------------------------------
@@ -300,7 +300,7 @@ class TestShouldRunGenerateActionSearchDir:
             return []
 
         with _patch_related(None):
-            with patch("files.related_image._scan_dir_cached", side_effect=fake_scan):
+            with patch("Weidr.files.related_image._scan_dir_cached", side_effect=fake_scan):
                 should_run_generate_action(IMAGE, "_edit", "/custom/search")
 
         assert captured == ["/custom/search"]
@@ -319,7 +319,7 @@ class TestGenerateGateCache:
 
     def _mock_gather(self, monkeypatch, filepaths=None):
         """Patch FileBrowser._gather_files; returns a list accumulating scan-call dirs."""
-        import files.file_browser as fb_mod
+        import Weidr.files.file_browser as fb_mod
         calls = []
 
         def fake_gather(browser_self):
@@ -408,7 +408,7 @@ class TestGenerateGateCache:
 
 def _patch_get_related(related_path):
     return patch(
-        "files.related_image.get_related_image_path",
+        "Weidr.files.related_image.get_related_image_path",
         return_value=(related_path, related_path is not None),
     )
 
@@ -474,7 +474,7 @@ class TestGetImageEditRedoParams:
         edit.write_bytes(b"")
         stale = "/some/other/place/CUI_12345.png"
         with patch(
-            "files.related_image.get_related_image_path",
+            "Weidr.files.related_image.get_related_image_path",
             return_value=(stale, False),
         ):
             related, suffix = get_image_edit_redo_params(str(edit))
@@ -492,7 +492,7 @@ class TestGetImageEditRedoParams:
         edit.write_bytes(b"")
         stale = "/some/other/place/CUI_12345.png"
         with patch(
-            "files.related_image.get_related_image_path",
+            "Weidr.files.related_image.get_related_image_path",
             return_value=(stale, False),
         ):
             related, suffix = get_image_edit_redo_params(str(edit))
@@ -506,7 +506,7 @@ class TestGetImageEditRedoParams:
 
 def _patch_raw_related(related_path):
     return patch(
-        "files.related_image.get_related_image_path",
+        "Weidr.files.related_image.get_related_image_path",
         return_value=(related_path, False),
     )
 

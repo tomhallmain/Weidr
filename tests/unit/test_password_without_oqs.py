@@ -3,8 +3,8 @@ decrypted (quantum keys, no OQS)."""
 
 import pytest
 
-from ui.auth import password_core, password_utils
-from utils.constants import ProtectedActions
+from Weidr.ui.auth import password_core, password_utils
+from Weidr.utils.constants import ProtectedActions
 
 
 class _Config:

@@ -12,12 +12,12 @@ import pytest
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QApplication, QLineEdit
 
-from files.auto_sort_confirmation import AutoSortConfirmation
-from files.file_action import FileAction
+from Weidr.files.auto_sort_confirmation import AutoSortConfirmation
+from Weidr.files.file_action import FileAction
 from lib.aware_entry_qt import AwareEntry
-from ui.files.auto_sort_confirmation_window_qt import AutoSortConfirmationWindow
-from ui.image.auto_sort_open_gate import open_last_auto_sorted_media
-from utils.utils import Utils
+from Weidr.ui.files.auto_sort_confirmation_window_qt import AutoSortConfirmationWindow
+from Weidr.ui.image.auto_sort_open_gate import open_last_auto_sorted_media
+from Weidr.utils.utils import Utils
 
 
 # ---------------------------------------------------------------------------
@@ -67,7 +67,7 @@ def sorted_media(tmp_path):
 @pytest.fixture
 def canvas_calls(monkeypatch):
     """Record open_temp_media_canvas calls instead of building a real canvas."""
-    from ui.image.media_details import MediaDetails
+    from Weidr.ui.image.media_details import MediaDetails
 
     calls: list = []
     monkeypatch.setattr(
@@ -80,7 +80,7 @@ def canvas_calls(monkeypatch):
 
 def _set_alert_result(monkeypatch, result: bool) -> list:
     """Force the confirmation dialog's answer; returns a list recording calls."""
-    import ui.app_window.notification_controller as _nc
+    import Weidr.ui.app_window.notification_controller as _nc
 
     calls: list = []
     monkeypatch.setattr(

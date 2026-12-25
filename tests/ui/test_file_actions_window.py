@@ -7,11 +7,11 @@ import pytest
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QPushButton
 
-from files.file_action import FileAction
-from ui.files.file_actions_window_qt import FileActionsWindow
-from utils.constants import FileActionKind
-from utils.translations import _
-from utils.utils import Utils
+from Weidr.files.file_action import FileAction
+from Weidr.ui.files.file_actions_window_qt import FileActionsWindow
+from Weidr.utils.constants import FileActionKind
+from Weidr.utils.translations import _
+from Weidr.utils.utils import Utils
 
 _tr = _
 
@@ -60,11 +60,11 @@ def file_actions_window(window_with_dir, qtbot, monkeypatch):
     _seed_history()
 
     monkeypatch.setattr(
-        "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+        "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
         lambda **_kwargs: None,
     )
     monkeypatch.setattr(
-        "files.marked_files.MarkedFiles.move_marks_to_dir_static",
+        "Weidr.files.marked_files.MarkedFiles.move_marks_to_dir_static",
         lambda **_kwargs: None,
     )
 
@@ -433,7 +433,7 @@ class TestFileActionsWindowExport:
         actions_win, _app_win = file_actions_window
         path = tmp_path / "history.csv"
         monkeypatch.setattr(
-            "ui.files.file_actions_window_qt.QFileDialog.getSaveFileName",
+            "Weidr.ui.files.file_actions_window_qt.QFileDialog.getSaveFileName",
             lambda *a, **k: (str(path), ""),
         )
         self._export_button(actions_win).click()
@@ -447,7 +447,7 @@ class TestFileActionsWindowExport:
         actions_win, _app_win = file_actions_window
         exported = []
         monkeypatch.setattr(
-            "ui.files.file_actions_window_qt.QFileDialog.getSaveFileName",
+            "Weidr.ui.files.file_actions_window_qt.QFileDialog.getSaveFileName",
             lambda *a, **k: ("", ""),
         )
         monkeypatch.setattr(FileAction, "export_history_csv",

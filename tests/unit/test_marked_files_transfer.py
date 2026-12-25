@@ -8,11 +8,11 @@ import pytest
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from files.file_action import FileAction
-from files.marked_files import MarkedFiles
-from utils.config import config
-from utils.translations import _
-from utils.utils import Utils
+from Weidr.files.file_action import FileAction
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.utils.config import config
+from Weidr.utils.translations import _
+from Weidr.utils.utils import Utils
 
 
 def test_guard_mark_mutation_allows_when_idle():
@@ -184,7 +184,7 @@ def _patch_downstream(monkeypatch, result, calls=None):
         if calls is not None:
             calls.append((media_path, base_dir, force_refresh))
         return result
-    monkeypatch.setattr("files.related_image.get_downstream_related_images", _lookup)
+    monkeypatch.setattr("Weidr.files.related_image.get_downstream_related_images", _lookup)
 
 
 def test_set_marks_from_downstream_replaces_the_marks(monkeypatch):

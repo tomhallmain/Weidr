@@ -7,7 +7,7 @@ No mocking of encryption or file operations.
 """
 
 import pytest
-from utils.app_info_cache import AppInfoCache
+from Weidr.utils.app_info_cache import AppInfoCache
 
 
 @pytest.fixture

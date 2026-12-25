@@ -14,11 +14,11 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from compare import pipeline_profile_run as ppr
-from compare.classifier_pipeline import ClassifierPipelines
-from compare.pipeline_file_list_run import FileListSnapshot
-from compare.pipeline_run_report import PipelineRunStats
-from files.directory_profile import DirectoryProfile
+from Weidr.compare import pipeline_profile_run as ppr
+from Weidr.compare.classifier_pipeline import ClassifierPipelines
+from Weidr.compare.pipeline_file_list_run import FileListSnapshot
+from Weidr.compare.pipeline_run_report import PipelineRunStats
+from Weidr.files.directory_profile import DirectoryProfile
 
 
 class _Pipeline:
@@ -99,8 +99,8 @@ def test_run_over_a_list_file(listed, list_calls):
 
 
 def test_run_over_the_open_list_in_its_browsing_order(listed, list_calls):
-    from files.file_list_source import build_file_list
-    from utils.config import config
+    from Weidr.files.file_list_source import build_file_list
+    from Weidr.utils.config import config
 
     file_list = build_file_list(listed.list_path, config.file_types)
     browsed = FileListSnapshot.of(file_list, list(reversed(file_list.paths)))
@@ -140,7 +140,7 @@ def test_empty_list_is_refused(tmp_path, list_calls):
 
 
 def test_stopped_list_run_resumes_over_the_list(listed, monkeypatch):
-    from compare.pipeline_run_history import RunStatus, pipeline_run_history
+    from Weidr.compare.pipeline_run_history import RunStatus, pipeline_run_history
 
     calls = []
     entered = threading.Event()

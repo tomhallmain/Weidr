@@ -10,9 +10,9 @@ import inspect
 
 import pytest
 
-from ui.app_window.cache_controller import CacheController
-from ui.app_window.qt_scheduler import QtScheduler
-from utils.periodic_scheduler import ThreadedScheduler
+from Weidr.ui.app_window.cache_controller import CacheController
+from Weidr.ui.app_window.qt_scheduler import QtScheduler
+from Weidr.utils.periodic_scheduler import ThreadedScheduler
 
 SCHEDULERS = [QtScheduler, ThreadedScheduler]
 

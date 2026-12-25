@@ -12,7 +12,7 @@ import zipfile
 
 import pytest
 
-from compare import example_pipelines
+from Weidr.compare import example_pipelines
 
 
 @pytest.fixture
@@ -96,7 +96,7 @@ class TestPackAndExtract:
         assert example_pipelines.ensure_extracted(str(dest), archive) is False
 
     def test_entries_that_are_not_plain_json_names_are_ignored(self, tmp_path):
-        from utils.encryptor import symmetric_encrypt_data_to_file
+        from Weidr.utils.encryptor import symmetric_encrypt_data_to_file
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as zf:
             zf.writestr("ok.json", "{}")

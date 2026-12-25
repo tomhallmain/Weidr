@@ -13,12 +13,12 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from compare import pipeline_run_service as svc
-from compare.pipeline_run_control import RunCheckpoint
-from compare.pipeline_run_history import PipelineRunRecord, RunStatus, pipeline_run_history
-from compare.pipeline_run_report import PipelineRunStats
-from files.directory_profile import DirectoryProfile
-from utils.path_utils import canonical_path
+from Weidr.compare import pipeline_run_service as svc
+from Weidr.compare.pipeline_run_control import RunCheckpoint
+from Weidr.compare.pipeline_run_history import PipelineRunRecord, RunStatus, pipeline_run_history
+from Weidr.compare.pipeline_run_report import PipelineRunStats
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.utils.path_utils import canonical_path
 
 
 class _Pipeline:
@@ -148,7 +148,7 @@ def test_resume_refuses_when_the_stopped_list_changed(profile, listed, tmp_path)
 
 
 def test_check_resume_names_missing_lists(profile, listed, monkeypatch):
-    from compare.classifier_pipeline import ClassifierPipelines
+    from Weidr.compare.classifier_pipeline import ClassifierPipelines
     monkeypatch.setattr(ClassifierPipelines, "get_pipeline_by_name", staticmethod(lambda name: _Pipeline()))
     active = _begin(profile)
     _stop_inside_the_list(active, listed)
@@ -159,13 +159,13 @@ def test_check_resume_names_missing_lists(profile, listed, monkeypatch):
 # -- Rule runs ---------------------------------------------------------------------
 
 def test_rule_run_adds_the_files_of_the_profile_lists(listed, monkeypatch):
-    from compare.action_callbacks import ActionCallbacks
-    from compare.classifier_action import ClassifierAction
-    from ui.compare.classifier_actions_tab_qt import ClassifierActionsTab
-    from utils.constants import ClassifierActionType
+    from Weidr.compare.action_callbacks import ActionCallbacks
+    from Weidr.compare.classifier_action import ClassifierAction
+    from Weidr.ui.compare.classifier_actions_tab_qt import ClassifierActionsTab
+    from Weidr.utils.constants import ClassifierActionType
 
     monkeypatch.setattr(
-        "ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
+        "Weidr.ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
         lambda dirs: [("/dir/d.png", "/dir")],
     )
     ca = ClassifierAction(name="proto", action=ClassifierActionType.NOTIFY, use_prototype=True,

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from utils import windows_dll_compat as compat
+from Weidr.utils import windows_dll_compat as compat
 
 
 def test_system_icu_is_loaded_before_qt(tmp_path, monkeypatch):

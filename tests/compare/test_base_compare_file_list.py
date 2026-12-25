@@ -12,12 +12,12 @@ from __future__ import annotations
 
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_colors import CompareColors
-from compare.compare_models import CompareModels
-from compare.compare_prompts import ComparePrompts
-from compare.compare_prompts_exact import ComparePromptsExact
-from compare.compare_size import CompareSize
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_colors import CompareColors
+from Weidr.compare.compare_models import CompareModels
+from Weidr.compare.compare_prompts import ComparePrompts
+from Weidr.compare.compare_prompts_exact import ComparePromptsExact
+from Weidr.compare.compare_size import CompareSize
 
 
 def _raise_if_called(**kwargs):

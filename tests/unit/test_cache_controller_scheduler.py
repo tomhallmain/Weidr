@@ -9,8 +9,8 @@ this check read the method's source and passed only by accident -- once the
 method was monkeypatched, inspect.getsource returned the patch line instead.
 """
 
-from ui.app_window.cache_controller import CacheController
-from ui.app_window.qt_scheduler import QtScheduler
+from Weidr.ui.app_window.cache_controller import CacheController
+from Weidr.ui.app_window.qt_scheduler import QtScheduler
 
 
 class _FakeScheduler:

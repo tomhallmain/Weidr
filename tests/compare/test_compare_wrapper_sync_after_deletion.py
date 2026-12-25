@@ -19,9 +19,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from compare.compare_result import CompareResult
-from compare.compare_wrapper import CompareWrapper
-from utils.constants import CompareMode
+from Weidr.compare.compare_result import CompareResult
+from Weidr.compare.compare_wrapper import CompareWrapper
+from Weidr.utils.constants import CompareMode
 
 
 def _stored_compare_result(tmp_path, files, files_grouped, file_groups):

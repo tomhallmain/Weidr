@@ -19,10 +19,10 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 
-from files.marked_files import MarkedFiles
+from Weidr.files.marked_files import MarkedFiles
 from lib.aware_entry_qt import AwareEntry
-from ui.app_window.key_binding_manager import KeyBindingManager
-from utils.constants import ViewMode
+from Weidr.ui.app_window.key_binding_manager import KeyBindingManager
+from Weidr.utils.constants import ViewMode
 
 
 # ---------------------------------------------------------------------------

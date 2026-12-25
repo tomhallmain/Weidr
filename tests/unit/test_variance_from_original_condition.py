@@ -7,16 +7,16 @@ condition's own logic is what's under test, not the embedding models.
 
 import pytest
 
-from compare.classifier_pipeline import ClassifierPipeline
-from compare.classifier_pipeline_conditions import VarianceFromOriginalCondition
-from compare.classifier_pipeline_nodes import (
+from Weidr.compare.classifier_pipeline import ClassifierPipeline
+from Weidr.compare.classifier_pipeline_conditions import VarianceFromOriginalCondition
+from Weidr.compare.classifier_pipeline_nodes import (
     NodeOutcome,
     OutcomeType,
     PipelineNode,
     _condition_from_dict,
 )
-import compare.classifier_pipeline_runner as runner
-from utils.constants import ClassifierActionType
+import Weidr.compare.classifier_pipeline_runner as runner
+from Weidr.utils.constants import ClassifierActionType
 
 
 class _FakeMode:
@@ -111,7 +111,7 @@ class TestEvaluator:
         state = {"similarity": 0.75, "calls": 0}
 
         monkeypatch.setattr(
-            "files.related_image.get_image_edit_redo_params",
+            "Weidr.files.related_image.get_image_edit_redo_params",
             lambda path: (str(seed), "_fix"),
         )
         monkeypatch.setattr(runner, "_resolve_embedding_mode", lambda name: _FakeMode())
@@ -120,7 +120,7 @@ class TestEvaluator:
             state["calls"] += 1
             return [1.0, 0.0]
 
-        monkeypatch.setattr("compare.embedding_capture.compute_media_embedding", _compute)
+        monkeypatch.setattr("Weidr.compare.embedding_capture.compute_media_embedding", _compute)
         monkeypatch.setattr(runner, "_cosine_similarity", lambda a, b: state["similarity"])
         return state
 
@@ -132,7 +132,7 @@ class TestEvaluator:
         def _boom(*args, **kwargs):
             raise AssertionError("seed short-circuit did not fire")
 
-        monkeypatch.setattr("files.related_image.get_image_edit_redo_params", _boom)
+        monkeypatch.setattr("Weidr.files.related_image.get_image_edit_redo_params", _boom)
         assert self._eval(VarianceFromOriginalCondition(), is_seed=True) == (False, None)
 
     def test_inside_band_does_not_fire(self, stub):
@@ -166,7 +166,7 @@ class TestEvaluator:
 
     def test_unresolved_original_respects_the_flag(self, monkeypatch):
         monkeypatch.setattr(
-            "files.related_image.get_image_edit_redo_params", lambda path: (None, None)
+            "Weidr.files.related_image.get_image_edit_redo_params", lambda path: (None, None)
         )
         assert self._eval(VarianceFromOriginalCondition())[0] is False
         assert self._eval(
@@ -177,7 +177,7 @@ class TestEvaluator:
         seed = tmp_path / "img.png"
         seed.write_bytes(b"x")
         monkeypatch.setattr(
-            "files.related_image.get_image_edit_redo_params",
+            "Weidr.files.related_image.get_image_edit_redo_params",
             lambda path: (str(seed), "_fix"),
         )
         condition = VarianceFromOriginalCondition(compare_mode="NOT_A_MODE")

@@ -2,7 +2,7 @@
 
 These ran only inside the Qt file-operations controller and had no tests at
 all, while rewriting every matching file in a directory. They now live in
-image.directory_ops; these tests are the safety net they never had, so they
+Weidr.image.directory_ops; these tests are the safety net they never had, so they
 lean on pinning the rules rather than on breadth.
 
 Rules covered here, none of which are obvious from the call sites:
@@ -20,8 +20,8 @@ import os
 import pytest
 from PIL import Image
 
-from image import directory_ops
-from utils.config import config
+from Weidr.image import directory_ops
+from Weidr.utils.config import config
 
 
 def _png(path):
@@ -175,7 +175,7 @@ class TestConversion:
         def _boom(*args, **kwargs):
             raise OSError("disk full")
 
-        monkeypatch.setattr("image.image_ops.ImageOps.convert_to_jpg", _boom)
+        monkeypatch.setattr("Weidr.image.image_ops.ImageOps.convert_to_jpg", _boom)
         result = directory_ops.convert_files_to_jpg(survey, overwrite_existing=False)
 
         assert result.failed == 1
@@ -241,7 +241,7 @@ class TestSvgConversion:
     def _stub_framecache(self, monkeypatch, tmp_path):
         rendered = _png(tmp_path / "_rendered_source.png")
         monkeypatch.setattr(
-            "image.frame_cache.FrameCache.get_image_path",
+            "Weidr.image.frame_cache.FrameCache.get_image_path",
             staticmethod(lambda media_path: rendered),
         )
         return rendered
@@ -294,7 +294,7 @@ class TestSvgConversion:
             raise OSError("cannot rasterise")
 
         monkeypatch.setattr(
-            "image.frame_cache.FrameCache.get_image_path", staticmethod(_boom)
+            "Weidr.image.frame_cache.FrameCache.get_image_path", staticmethod(_boom)
         )
         result = directory_ops.convert_svgs_to_png(survey, overwrite_existing=True)
 
@@ -385,7 +385,7 @@ class TestScaleRun:
             return image_path, image_path == big
 
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.scale_image_to_equivalent_pixels", _fake
+            "Weidr.image.image_ops.ImageOps.scale_image_to_equivalent_pixels", _fake
         )
         survey = directory_ops.survey_image_scaling([small, big], 4)
         result = directory_ops.scale_images(survey)
@@ -402,7 +402,7 @@ class TestScaleRun:
             raise OSError("cannot write")
 
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.scale_image_to_equivalent_pixels", _boom
+            "Weidr.image.image_ops.ImageOps.scale_image_to_equivalent_pixels", _boom
         )
         result = directory_ops.scale_images(
             directory_ops.survey_image_scaling([a], 4)
@@ -430,7 +430,7 @@ class TestVideoStripSurvey:
         vid.write_bytes(b"fake")
 
         monkeypatch.setattr(
-            "utils.media_utils.is_video_file", lambda p: str(p).endswith(".mp4")
+            "Weidr.utils.media_utils.is_video_file", lambda p: str(p).endswith(".mp4")
         )
         survey = directory_ops.survey_video_metadata_strip([png, str(vid)])
 
@@ -438,7 +438,7 @@ class TestVideoStripSurvey:
         assert not survey.has_nothing_to_do()
 
     def test_no_videos_means_nothing_to_do(self, tmp_path, monkeypatch):
-        monkeypatch.setattr("utils.media_utils.is_video_file", lambda p: False)
+        monkeypatch.setattr("Weidr.utils.media_utils.is_video_file", lambda p: False)
         survey = directory_ops.survey_video_metadata_strip([_png(tmp_path / "a.png")])
         assert survey.has_nothing_to_do()
 
@@ -458,7 +458,7 @@ class TestVideoStripRun:
     def test_each_video_is_copied(self, monkeypatch):
         seen = []
         monkeypatch.setattr(
-            "image.video_ops.VideoOps.copy_video_without_metadata",
+            "Weidr.image.video_ops.VideoOps.copy_video_without_metadata",
             lambda video_path, output_path=None: seen.append(video_path) or video_path,
         )
         survey = directory_ops.VideoMetadataStripSurvey(videos=["/v/a.mp4", "/v/b.mp4"])
@@ -476,7 +476,7 @@ class TestVideoStripRun:
             return video_path
 
         monkeypatch.setattr(
-            "image.video_ops.VideoOps.copy_video_without_metadata", _fake
+            "Weidr.image.video_ops.VideoOps.copy_video_without_metadata", _fake
         )
         survey = directory_ops.VideoMetadataStripSurvey(
             videos=["/v/bad.mp4", "/v/good.mp4"]

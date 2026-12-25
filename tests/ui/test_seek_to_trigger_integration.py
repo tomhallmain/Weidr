@@ -23,12 +23,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from compare.classifier_action import ClassifierAction, TriggerDetail, TriggerFrameResult
-from compare.classifier_actions_manager import ClassifierActionsManager
-from image.frame_cache import FrameCache, MediaStats
-from ui.app_window.media_controls_overlay import SLIDER_MAX
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.compare.classifier_action import ClassifierAction, TriggerDetail, TriggerFrameResult
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.image.frame_cache import FrameCache, MediaStats
+from Weidr.ui.app_window.media_controls_overlay import SLIDER_MAX
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +208,7 @@ class TestSeekToTriggerTabEndToEnd:
         The seek_media call must receive the millisecond value derived from the
         TriggerFrameResult via slot_index_to_seek_position.
         """
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:
@@ -295,7 +295,7 @@ class TestSeekToTriggerTabEndToEnd:
 
     def test_not_found_does_not_seek(self, show_media_files, qtbot):
         """When find_first_trigger_slot returns None, seek_media must not be called."""
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:
@@ -332,7 +332,7 @@ class TestSeekToTriggerTabEndToEnd:
         Second click for the same action+path must pass start_slot = last_slot + 1
         to find_first_trigger_slot.  We verify by capturing call kwargs.
         """
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:
@@ -391,7 +391,7 @@ class TestSeekToTriggerTabEndToEnd:
         When TriggerFrameResult carries a TriggerDetail, the status label must
         contain a detail line mentioning the trigger type.
         """
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:
@@ -440,7 +440,7 @@ class TestSeekToTriggerTabEndToEnd:
 
     def test_density_slider_controls_sample_ratio(self, show_media_files, qtbot):
         """When checkbox is ON, sample_ratio must match the slider value."""
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:
@@ -481,7 +481,7 @@ class TestSeekToTriggerTabEndToEnd:
 
     def test_checkbox_off_passes_none_sample_ratio(self, show_media_files, qtbot):
         """When the density checkbox is unchecked (default), sample_ratio=None is passed."""
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:
@@ -520,7 +520,7 @@ class TestSeekToTriggerTabEndToEnd:
 
     def test_density_warning_label_visibility(self, show_media_files, qtbot):
         """Warning label appears only when checkbox is ON and slider is at/above warn threshold."""
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:
@@ -571,7 +571,7 @@ class TestSeekToTriggerTabEndToEnd:
 
     def test_copy_path_button_writes_to_clipboard(self, show_media_files, qtbot):
         """Copy path button must write the current media path to the clipboard."""
-        from ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
+        from Weidr.ui.compare.seek_to_trigger_tab_qt import SeekToTriggerTab
 
         gif_path = show_media_files.get("gif")
         if not gif_path:

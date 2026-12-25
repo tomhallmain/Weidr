@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-import image.image_classifier_manager as manager_module
-from image.image_classifier_manager import ImageClassifierManager
+import Weidr.image.image_classifier_manager as manager_module
+from Weidr.image.image_classifier_manager import ImageClassifierManager
 
 
 class _FakeWrapper:

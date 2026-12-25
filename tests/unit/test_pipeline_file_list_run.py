@@ -7,18 +7,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from compare import pipeline_run_service as svc
-from compare.pipeline_file_list_run import FileListSnapshot, fingerprint_of, resume_problem
-from compare.pipeline_run_control import RunCheckpoint
-from compare.pipeline_run_history import (
+from Weidr.compare import pipeline_run_service as svc
+from Weidr.compare.pipeline_file_list_run import FileListSnapshot, fingerprint_of, resume_problem
+from Weidr.compare.pipeline_run_control import RunCheckpoint
+from Weidr.compare.pipeline_run_history import (
     SOURCE_FILE_LIST,
     PipelineRunRecord,
     RunSource,
     RunStatus,
     pipeline_run_history,
 )
-from compare.pipeline_run_report import PipelineRunStats
-from files.file_list_source import FileList, path_key
+from Weidr.compare.pipeline_run_report import PipelineRunStats
+from Weidr.files.file_list_source import FileList, path_key
 
 
 class _Pipeline:

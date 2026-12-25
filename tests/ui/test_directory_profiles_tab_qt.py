@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import pytest
 
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_action import Prevalidation
-from compare.classifier_pipeline import ClassifierPipelines, PrevalidationPipeline
-from files.directory_profile import DirectoryProfile
-from ui.compare.directory_profiles_tab_qt import DirectoryProfilesTab
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_action import Prevalidation
+from Weidr.compare.classifier_pipeline import ClassifierPipelines, PrevalidationPipeline
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.ui.compare.directory_profiles_tab_qt import DirectoryProfilesTab
 
 # Isolation (DirectoryProfile.directory_profiles, ClassifierActionsManager.prevalidations)
 # is provided by the root conftest reset_app_globals autouse fixture.
@@ -152,7 +152,7 @@ class TestProfileLinkedDirs:
     def test_profile_used_only_by_action_pipeline_is_not_linked(self):
         """A plain (non-prevalidation) ClassifierPipeline never gates on a
         profile, so it must not count as usage."""
-        from compare.classifier_pipeline import ClassifierPipeline
+        from Weidr.compare.classifier_pipeline import ClassifierPipeline
 
         p = _add_profile("action_only", dirs=["/w"])
         cp = ClassifierPipeline(name="cp")
@@ -264,7 +264,7 @@ class TestEditProfileEvictionMessaging:
         when directories were actually added/removed, since
         _profile_linked_dirs returns an empty set for both snapshots
         whenever nothing is linked."""
-        import ui.compare.directory_profile_window_qt as dpw_module
+        import Weidr.ui.compare.directory_profile_window_qt as dpw_module
 
         p = _add_profile("unused_edit", dirs=["/a", "/b"])
         monkeypatch.setattr(dpw_module, "DirectoryProfileWindow", _FakeProfileWindow)
@@ -288,7 +288,7 @@ class TestEditProfileEvictionMessaging:
     def test_unused_profile_edit_refreshes_the_signature_memo(self, qtbot, monkeypatch):
         """Profiles are part of the policy signature; a stale memo stored to
         disk would make the next start discard the whole disk cache."""
-        import ui.compare.directory_profile_window_qt as dpw_module
+        import Weidr.ui.compare.directory_profile_window_qt as dpw_module
         from lib.file_invalidation_cache import get_signature_memo, set_signature_memo
 
         p = _add_profile("unused_memo", dirs=["/a", "/b"])
@@ -304,7 +304,7 @@ class TestEditProfileEvictionMessaging:
         assert get_signature_memo() is None
 
     def test_linked_profile_edit_uses_dirs_diff(self, qtbot, monkeypatch):
-        import ui.compare.directory_profile_window_qt as dpw_module
+        import Weidr.ui.compare.directory_profile_window_qt as dpw_module
 
         p = _add_profile("linked_edit", dirs=["/a", "/b"])
         pv = Prevalidation(name="pv")

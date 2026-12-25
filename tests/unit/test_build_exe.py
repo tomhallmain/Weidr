@@ -49,7 +49,7 @@ def test_common_args(build_exe):
     ("WeidrHeadless", "HEADLESS_UNPACK_DIR_PREFIX"),
 ])
 def test_onefile_unpacks_to_a_folder_unpack_cleanup_recognizes(build_exe, base_name, expected_prefix):
-    from utils import unpack_cleanup
+    from Weidr.utils import unpack_cleanup
 
     (_base, _entry, unpack_prefix, _target_args), = [t for t in build_exe.TARGETS if t[0] == base_name]
     args = build_exe._common_args(base_name, unpack_prefix, "1.2.3", "20261010-120000")

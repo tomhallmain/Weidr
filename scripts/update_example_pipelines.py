@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pack the example pipeline JSON files (assets/pipelines/*.json in Weidr's data
-directory, utils.repo_paths.user_root()) into the encrypted archive the app
+directory, Weidr.utils.repo_paths.user_root()) into the encrypted archive the app
 extracts them from (assets/example_pipelines.enc in the repo).
 
 Edit or add the JSON files there, then run this and commit the archive; the
@@ -37,8 +37,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from compare import example_pipelines  # noqa: E402
-from compare.classifier_pipeline import ClassifierPipelines  # noqa: E402
+from Weidr.compare import example_pipelines  # noqa: E402
+from Weidr.compare.classifier_pipeline import ClassifierPipelines  # noqa: E402
 
 
 def _current_files() -> dict[str, bytes]:

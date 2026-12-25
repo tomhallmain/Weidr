@@ -11,10 +11,10 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_embeddings_clip import CompareEmbeddingClip
-from compare.compare_wrapper import CompareWrapper
-from utils.constants import CompareMode, Mode
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
+from Weidr.compare.compare_wrapper import CompareWrapper
+from Weidr.utils.constants import CompareMode, Mode
 
 
 def _unit(vec):

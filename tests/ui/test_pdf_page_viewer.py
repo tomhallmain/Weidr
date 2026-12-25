@@ -19,10 +19,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from image.frame_cache import FrameCache
-from ui.app_window.pdf_page_viewer import PdfPageViewer, _EpubBuildWorker
-from utils.constants import MediaType
-from utils.translations import _
+from Weidr.image.frame_cache import FrameCache
+from Weidr.ui.app_window.pdf_page_viewer import PdfPageViewer, _EpubBuildWorker
+from Weidr.utils.constants import MediaType
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -205,7 +205,7 @@ class TestMediaFramePdfDelegation:
         mock_viewer.is_active = True
         media_frame._pdf_viewer = mock_viewer
 
-        monkeypatch.setattr("ui.app_window.media_frame.has_imported_pypdfium2", False)
+        monkeypatch.setattr("Weidr.ui.app_window.media_frame.has_imported_pypdfium2", False)
         with patch("os.path.exists", return_value=True):
             media_frame.show_media("image.png")
 
@@ -372,7 +372,7 @@ class TestInteractiveCropPdfPage:
 
         monkeypatch.setattr(win, "media_path", fake_pdf)
         monkeypatch.setattr(
-            "utils.media_utils.get_media_type_for_path", lambda p: MediaType.PDF
+            "Weidr.utils.media_utils.get_media_type_for_path", lambda p: MediaType.PDF
         )
         monkeypatch.setattr(
             win.media_frame, "pdf_current_page_path", lambda: current_page_jpeg

@@ -7,9 +7,9 @@ import os
 
 import pytest
 
-from compare import llm_question
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_pipeline import (
+from Weidr.compare import llm_question
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_pipeline import (
     AlwaysCondition,
     ClassifierPipeline,
     GroupCondition,
@@ -18,14 +18,14 @@ from compare.classifier_pipeline import (
     OutcomeType,
     PipelineNode,
 )
-from compare.classifier_pipeline_conditions import node_reference, node_reference_value
-from compare.classifier_pipeline_runner import run_pipeline_with_context
-from compare.llm_question import LLMQuestionOutcome
-from compare.pipeline_run_report import PipelineRunReport
-from compare.record_values import track_record_use
+from Weidr.compare.classifier_pipeline_conditions import node_reference, node_reference_value
+from Weidr.compare.classifier_pipeline_runner import run_pipeline_with_context
+from Weidr.compare.llm_question import LLMQuestionOutcome
+from Weidr.compare.pipeline_run_report import PipelineRunReport
+from Weidr.compare.record_values import track_record_use
 from extensions.llm import YesNo
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 IMAGE = os.path.abspath("/media/photo_001.jpg")
 

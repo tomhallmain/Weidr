@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-import image.audio_classifier_manager as manager_module
-from image.audio_classifier_manager import AudioClassifierManager
+import Weidr.image.audio_classifier_manager as manager_module
+from Weidr.image.audio_classifier_manager import AudioClassifierManager
 
 
 class _FakeWrapper:

@@ -33,9 +33,9 @@ REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from image.video_ops import VideoOps  # noqa: E402
-from utils.config import config  # noqa: E402
-from utils.media_utils import get_video_extensions, is_video_file  # noqa: E402
+from Weidr.image.video_ops import VideoOps  # noqa: E402
+from Weidr.utils.config import config  # noqa: E402
+from Weidr.utils.media_utils import get_video_extensions, is_video_file  # noqa: E402
 
 # This script's entire purpose is operating on video files, so the app's
 # enable_videos toggle (persisted in config.json, and possibly overridden by

@@ -9,8 +9,8 @@ import cv2
 import numpy as np
 import pytest
 
-import image.frame_cache as frame_cache_module
-from image.frame_cache import FrameCache, _make_sample_cache_key, _pseudostatic_verdict
+import Weidr.image.frame_cache as frame_cache_module
+from Weidr.image.frame_cache import FrameCache, _make_sample_cache_key, _pseudostatic_verdict
 
 
 @pytest.fixture

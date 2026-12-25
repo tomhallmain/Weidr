@@ -6,20 +6,20 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget
 
-from compare.compare_filters import (
+from Weidr.compare.compare_filters import (
     SELECTION_MODEL_STRATEGY,
     ClassifierFilter,
     CompareFilterGroup,
     FilterOperator,
     SizeFilter,
 )
-from ui.compare import classifier_filter_dialog_qt, filter_builder_panel_qt
-from ui.compare.classifier_filter_dialog_qt import (
+from Weidr.ui.compare import classifier_filter_dialog_qt, filter_builder_panel_qt
+from Weidr.ui.compare.classifier_filter_dialog_qt import (
     ClassifierFilterDialog,
     describe_classifier_filter,
 )
-from ui.compare.filter_builder_panel_qt import FilterBuilderPanel
-from utils.translations import _
+from Weidr.ui.compare.filter_builder_panel_qt import FilterBuilderPanel
+from Weidr.utils.translations import _
 
 
 _IMAGE_MODELS = [

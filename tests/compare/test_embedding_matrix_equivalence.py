@@ -71,8 +71,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_embeddings_clip import CompareEmbeddingClip
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
 from tests.compare.embedding_matrix_validation import (
     each_group_is_single_cluster,
     files_in_multi_file_groups,
@@ -92,7 +92,7 @@ from tests.fixtures.embedding_matrix_fixtures import (
 @pytest.fixture
 def stable_chunk_ram(monkeypatch):
     monkeypatch.setattr(
-        "compare.base_compare.Utils.calculate_available_ram",
+        "Weidr.compare.base_compare.Utils.calculate_available_ram",
         lambda: 8.0,
     )
 

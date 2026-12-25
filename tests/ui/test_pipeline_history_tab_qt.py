@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from compare import pipeline_run_service
-from compare.pipeline_run_control import RunCheckpoint
-from compare.pipeline_run_history import (
+from Weidr.compare import pipeline_run_service
+from Weidr.compare.pipeline_run_control import RunCheckpoint
+from Weidr.compare.pipeline_run_history import (
     PipelineRunRecord,
     RunOwner,
     RunStatus,
@@ -27,7 +27,7 @@ class _FakeActions:
 @pytest.fixture
 def alerts(monkeypatch):
     """Captures the tab's qt_alert calls; set alerts.answer for confirmations."""
-    import ui.compare.pipeline_history_tab_qt as _mod
+    import Weidr.ui.compare.pipeline_history_tab_qt as _mod
 
     class _Alerts(list):
         answer = True
@@ -54,7 +54,7 @@ def _seed(name="P", dirs=("/data/a",), status=RunStatus.COMPLETED, started=None,
 
 
 def _make_tab(qtbot):
-    from ui.compare.pipeline_history_tab_qt import PipelineHistoryTab
+    from Weidr.ui.compare.pipeline_history_tab_qt import PipelineHistoryTab
     tab = PipelineHistoryTab(None, _FakeActions())
     qtbot.addWidget(tab)
     return tab
@@ -66,7 +66,7 @@ def _select(tab, run_id):
 
 
 def test_rows_newest_first_with_status_labels(qtbot):
-    from utils.translations import _
+    from Weidr.utils.translations import _
     old = _seed("Old", started=1.0)
     new = _seed("New", status=RunStatus.CANCELLED, started=2.0)
     tab = _make_tab(qtbot)
@@ -102,7 +102,7 @@ def test_buttons_follow_the_selected_run(qtbot):
 
 def test_other_process_running_run_cannot_be_stopped_here(qtbot):
     import os
-    from utils.translations import _
+    from Weidr.utils.translations import _
     foreign = _seed("Foreign", status=RunStatus.RUNNING,
                     owner=RunOwner(token="other", pid=os.getpid(), create_time=None))
     tab = _make_tab(qtbot)
@@ -115,7 +115,7 @@ def test_other_process_running_run_cannot_be_stopped_here(qtbot):
 def test_finished_run_from_an_earlier_session_shows_its_source(qtbot, source):
     """Each process has its own owner token, so every earlier session's run
     has a foreign owner; that alone must not change the Source column."""
-    from utils.translations import _
+    from Weidr.utils.translations import _
     earlier = RunOwner(token="earlier-session", pid=1, create_time=None)
     record = PipelineRunRecord.new("Earlier", ["/data/a"], profile_name="Prof",
                                    source=source, owner=earlier)
@@ -128,8 +128,8 @@ def test_finished_run_from_an_earlier_session_shows_its_source(qtbot, source):
 
 
 def test_running_run_of_a_dead_process_shows_its_source(qtbot, monkeypatch):
-    import compare.pipeline_run_history as history_module
-    from utils.translations import _
+    import Weidr.compare.pipeline_run_history as history_module
+    from Weidr.utils.translations import _
     monkeypatch.setattr(history_module, "_owner_alive", lambda owner, updated_at: False)
     _seed("Orphan", status=RunStatus.RUNNING,
           owner=RunOwner(token="gone", pid=1, create_time=None))
@@ -138,7 +138,7 @@ def test_running_run_of_a_dead_process_shows_its_source(qtbot, monkeypatch):
 
 
 def test_stop_asks_then_requests_stop(qtbot, alerts):
-    from utils.translations import _
+    from Weidr.utils.translations import _
     active = pipeline_run_service.begin_run(
         type("P", (), {"name": "Live", "to_dict": lambda self: {}})(), ["/live"],
         profile_name=None, source="gui")
@@ -163,7 +163,7 @@ def test_stop_declined_keeps_running(qtbot, alerts):
 
 
 def test_resume_goes_through_the_pipelines_tab(qtbot, monkeypatch):
-    from ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
+    from Weidr.ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
     run_id = _seed("Half", status=RunStatus.CANCELLED)
     resumed = []
     monkeypatch.setattr(ClassifierPipelinesTab, "resume_run",
@@ -194,8 +194,8 @@ def test_remove_after_confirmation(qtbot, alerts):
 def test_export_refused_and_unclear(qtbot, alerts, monkeypatch, tmp_path):
     import json
 
-    import ui.compare.pipeline_history_tab_qt as _mod
-    from utils.translations import _
+    import Weidr.ui.compare.pipeline_history_tab_qt as _mod
+    from Weidr.utils.translations import _
 
     dump = tmp_path / "run.json"
     dump.write_text(json.dumps({"pipeline": {"record_node_verdicts": True}, "decisions": [

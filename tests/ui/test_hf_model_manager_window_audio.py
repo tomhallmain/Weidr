@@ -11,8 +11,8 @@ from unittest.mock import MagicMock
 
 from PySide6.QtWidgets import QTreeWidgetItem
 
-from ui.compare.hf_model_manager_window_qt import HfModelManagerWindow
-from utils.config import config
+from Weidr.ui.compare.hf_model_manager_window_qt import HfModelManagerWindow
+from Weidr.utils.config import config
 
 
 def _make_window(qtbot):
@@ -106,7 +106,7 @@ class TestInstallSelectedAudioSearchResult:
         win._model_name_edit.setText("my_audio_model")
         win._categories_edit.setText("safe")
         monkeypatch.setattr(
-            "ui.compare.hf_model_manager_window_qt.AudioClassifierModelConfig.from_dict",
+            "Weidr.ui.compare.hf_model_manager_window_qt.AudioClassifierModelConfig.from_dict",
             MagicMock(side_effect=ValueError("boom")),
         )
         persist_mock = MagicMock()

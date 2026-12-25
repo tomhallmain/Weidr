@@ -7,8 +7,8 @@ import os
 import tempfile
 import pytest
 
-from utils.utils import Utils
-from utils import repo_paths
+from Weidr.utils.utils import Utils
+from Weidr.utils import repo_paths
 
 
 class TestAlphanumericSort:

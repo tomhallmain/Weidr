@@ -2,7 +2,7 @@
 
 import os
 
-from utils.constants import Mode
+from Weidr.utils.constants import Mode
 
 
 class TestSearchControllerMedia:

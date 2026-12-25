@@ -15,7 +15,7 @@ import pytest
 
 pytest.importorskip("cv2")
 
-from image.image_ops import ImageOps
+from Weidr.image.image_ops import ImageOps
 
 
 def _sample_bgr_image(height: int = 80, width: int = 120) -> np.ndarray:
@@ -85,7 +85,7 @@ def test_rotate_image_partial_probability_zero_uses_solid_path(tmp_path, monkeyp
         return image
 
     monkeypatch.setattr(ImageOps, "_rotate_image_partial", staticmethod(_capture_rotate))
-    monkeypatch.setattr("image.image_ops.random.random", lambda: 0.99)
+    monkeypatch.setattr("Weidr.image.image_ops.random.random", lambda: 0.99)
 
     ImageOps.rotate_image_partial(str(src), angle=30, texture_probability=0.0)
 
@@ -102,7 +102,7 @@ def test_rotate_image_partial_probability_one_uses_texture_path(tmp_path, monkey
         return image
 
     monkeypatch.setattr(ImageOps, "_rotate_image_partial", staticmethod(_capture_rotate))
-    monkeypatch.setattr("image.image_ops.random.random", lambda: 0.01)
+    monkeypatch.setattr("Weidr.image.image_ops.random.random", lambda: 0.01)
 
     ImageOps.rotate_image_partial(str(src), angle=30, texture_probability=1.0)
 
@@ -112,7 +112,7 @@ def test_rotate_image_partial_probability_one_uses_texture_path(tmp_path, monkey
 def test_rotate_image_partial_writes_rot_file(tmp_path, monkeypatch):
     src = tmp_path / "photo.png"
     cv2.imwrite(str(src), _sample_bgr_image())
-    monkeypatch.setattr("image.image_ops.random.random", lambda: 1.0)
+    monkeypatch.setattr("Weidr.image.image_ops.random.random", lambda: 1.0)
 
     out = ImageOps.rotate_image_partial(str(src), angle=30, texture_probability=0.0)
 

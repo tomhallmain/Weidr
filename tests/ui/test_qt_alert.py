@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QMessageBox, QWidget
 
 import lib.qt_alert as qt_alert_module
 from lib.qt_alert import _make_box, qt_alert
-from utils.translations import _
+from Weidr.utils.translations import _
 
 OK_CANCEL = QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel
 YES_NO = QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No

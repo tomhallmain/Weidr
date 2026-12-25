@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from files.directory_profile import DirectoryProfile
-from ui.compare.classifier_actions_tab_qt import ClassifierActionsTab, _PROFILE_CACHE_KEY
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.ui.compare.classifier_actions_tab_qt import ClassifierActionsTab, _PROFILE_CACHE_KEY
 
 
 # ---------------------------------------------------------------------------
@@ -80,10 +80,10 @@ class TestProfileDropdownPersistence:
 # ---------------------------------------------------------------------------
 
 def _relative_move_pipeline(output_root: str = ""):
-    from compare.classifier_pipeline import (
+    from Weidr.compare.classifier_pipeline import (
         AlwaysCondition, ClassifierPipeline, NodeOutcome, OutcomeType, PipelineNode,
     )
-    from utils.constants import ClassifierActionType
+    from Weidr.utils.constants import ClassifierActionType
     p = ClassifierPipeline(name="RelativeMove", is_active=False, output_root=output_root)
     p.nodes = [PipelineNode(
         name="move", condition=AlwaysCondition(),
@@ -96,8 +96,8 @@ def _relative_move_pipeline(output_root: str = ""):
 @pytest.fixture
 def alerts(monkeypatch):
     """Captures qt_alert in both tab modules; set alerts.answer for confirmations."""
-    import ui.compare.classifier_actions_tab_qt as actions_mod
-    import ui.compare.classifier_pipelines_tab_qt as pipelines_mod
+    import Weidr.ui.compare.classifier_actions_tab_qt as actions_mod
+    import Weidr.ui.compare.classifier_pipelines_tab_qt as pipelines_mod
 
     class _Alerts(list):
         answer = True
@@ -115,7 +115,7 @@ def alerts(monkeypatch):
 
 @pytest.fixture
 def batch_runs(monkeypatch):
-    from ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
+    from Weidr.ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
     runs = []
     monkeypatch.setattr(
         ClassifierPipelinesTab, "start_batch_run",
@@ -163,7 +163,7 @@ class TestRunSinglePipeline:
 
     def test_invalid_pipeline_is_refused_before_confirmation(
             self, qtbot, isolated_singletons, alerts, batch_runs):
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         tab = self._tab_with_profile(qtbot)
         p = _relative_move_pipeline()
         tab._run_single_pipeline(p)
@@ -187,11 +187,11 @@ class TestRunSinglePipeline:
 class TestRunSinglePipelineHistory:
     def test_confirmation_lists_the_last_run_on_these_directories(
             self, qtbot, isolated_singletons, alerts, batch_runs, tmp_path):
-        from compare.pipeline_run_control import RunCheckpoint
-        from compare.pipeline_run_history import (
+        from Weidr.compare.pipeline_run_control import RunCheckpoint
+        from Weidr.compare.pipeline_run_history import (
             PipelineRunRecord, RunStatus, format_run_time, pipeline_run_history,
         )
-        from utils.translations import _
+        from Weidr.utils.translations import _
         DirectoryProfile.directory_profiles.append(DirectoryProfile(name="P", directories=["/d1", "/d2"]))
         tab = _make_tab(qtbot)
         tab._profile_combo.setCurrentText("P")

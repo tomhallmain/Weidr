@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from compare.embedding_seed import EmbeddingSeed
-from ui.compare.embedding_seed_library_window_qt import EmbeddingSeedLibraryWindow
-from utils.constants import CompareMode, Mode
+from Weidr.compare.embedding_seed import EmbeddingSeed
+from Weidr.ui.compare.embedding_seed_library_window_qt import EmbeddingSeedLibraryWindow
+from Weidr.utils.constants import CompareMode, Mode
 
 
 def _make_window(win, qtbot):

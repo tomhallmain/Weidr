@@ -13,9 +13,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction, ClassifierClassificationMode, Prevalidation
-from utils.constants import ClassifierActionType
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction, ClassifierClassificationMode, Prevalidation
+from Weidr.utils.constants import ClassifierActionType
 
 _NOOP = lambda *a, **kw: None
 
@@ -91,13 +91,13 @@ class TestClassifierDomainField:
 
 class TestClassifierDomainManagerDispatch:
     def test_image_domain_uses_image_manager(self):
-        import image.image_classifier_manager as img_mgr_mod
+        import Weidr.image.image_classifier_manager as img_mgr_mod
 
         ca = _action(classifier_domain="image")
         assert ca._classifier_domain_manager() is img_mgr_mod.image_classifier_manager
 
     def test_audio_domain_uses_audio_manager(self):
-        import image.audio_classifier_manager as audio_mgr_mod
+        import Weidr.image.audio_classifier_manager as audio_mgr_mod
 
         ca = _action(classifier_domain="audio")
         assert ca._classifier_domain_manager() is audio_mgr_mod.audio_classifier_manager
@@ -215,7 +215,7 @@ class TestModelStrategyPositiveCategoriesAudioDomain:
             ca._resolve_model_strategy_positive_categories()
 
     def test_resolves_positive_categories_from_audio_manager(self, monkeypatch):
-        import compare.classifier_action as ca_mod
+        import Weidr.compare.classifier_action as ca_mod
 
         fake_cfg = MagicMock()
         fake_cfg.positive_groups = [["explicit", "suggestive"]]
@@ -226,11 +226,11 @@ class TestModelStrategyPositiveCategoriesAudioDomain:
 
             classifier_metadata = {"resolved_name": fake_cfg}
 
-        # classifier_action.py does `from image.audio_classifier_manager import
+        # classifier_action.py does `from Weidr.image.audio_classifier_manager import
         # audio_classifier_manager`, which binds a separate name into its own
-        # module namespace -- patching image.audio_classifier_manager itself
+        # module namespace -- patching Weidr.image.audio_classifier_manager itself
         # would not affect that already-bound reference, so the patch target
-        # must be compare.classifier_action's own name.
+        # must be Weidr.compare.classifier_action's own name.
         monkeypatch.setattr(ca_mod, "audio_classifier_manager", FakeManager())
 
         ca = _action(
@@ -245,7 +245,7 @@ class TestModelStrategyPositiveCategoriesAudioDomain:
         """Switching classifier_domain without re-picking a name (possible via the
         UI's domain toggle) must not serve a stale cached result from the other
         domain's manager, even if the resolved name string happens to collide."""
-        import compare.classifier_action as ca_mod
+        import Weidr.compare.classifier_action as ca_mod
 
         image_cfg = MagicMock()
         image_cfg.positive_groups = [["nsfw_image"]]
@@ -262,7 +262,7 @@ class TestModelStrategyPositiveCategoriesAudioDomain:
                 return "shared_name"
             classifier_metadata = {"shared_name": audio_cfg}
 
-        # Patch the names as bound inside compare.classifier_action itself (see
+        # Patch the names as bound inside Weidr.compare.classifier_action itself (see
         # the comment in test_resolves_positive_categories_from_audio_manager).
         monkeypatch.setattr(ca_mod, "image_classifier_manager", FakeImageManager())
         monkeypatch.setattr(ca_mod, "audio_classifier_manager", FakeAudioManager())
@@ -306,14 +306,14 @@ class TestBuildClassifierDetailDomain:
 
 class TestValidateAudioDomain:
     def test_unregistered_audio_classifier_name_raises_with_audio_wording(self, monkeypatch):
-        import compare.classifier_action as ca_mod
+        import Weidr.compare.classifier_action as ca_mod
 
         class FakeManager:
             def resolve_registered_model_name(self, name):
                 return None
             classifier_metadata = {}
 
-        # Patch the name as bound inside compare.classifier_action itself (see
+        # Patch the name as bound inside Weidr.compare.classifier_action itself (see
         # the comment in TestModelStrategyPositiveCategoriesAudioDomain).
         monkeypatch.setattr(ca_mod, "audio_classifier_manager", FakeManager())
 
@@ -329,7 +329,7 @@ class TestValidateAudioDomain:
         """A name that only exists in the image registry must still fail
         validation for an audio-domain action -- the two registries are not
         interchangeable fallbacks for each other."""
-        import compare.classifier_action as ca_mod
+        import Weidr.compare.classifier_action as ca_mod
 
         class FakeAudioManager:
             def resolve_registered_model_name(self, name):
@@ -353,7 +353,7 @@ class TestValidateAudioDomain:
             ca.validate()
 
     def test_selected_categories_validated_against_audio_model_categories(self, monkeypatch):
-        import compare.classifier_action as ca_mod
+        import Weidr.compare.classifier_action as ca_mod
 
         class FakeManager:
             def resolve_registered_model_name(self, name):

@@ -13,19 +13,19 @@ import os
 import pytest
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
-from files.file_action import FileAction
-from files.file_interceptor_rule import (
+from Weidr.files.file_action import FileAction
+from Weidr.files.file_interceptor_rule import (
     FileInterceptorRule,
     InterceptorAppliesTo,
     InterceptorBehavior,
     InterceptorTransformOp,
 )
-from files.file_interceptor_rules_manager import FileInterceptorRulesManager
-from files.marked_files import MarkedFiles
+from Weidr.files.file_interceptor_rules_manager import FileInterceptorRulesManager
+from Weidr.files.marked_files import MarkedFiles
 from tests.helpers import isolated_app_info_cache
-from ui.files.file_interceptor_rules_window_qt import FileInterceptorRulesWindow
-from utils.translations import _
-from utils.utils import Utils
+from Weidr.ui.files.file_interceptor_rules_window_qt import FileInterceptorRulesWindow
+from Weidr.utils.translations import _
+from Weidr.utils.utils import Utils
 
 # Tests unpack `win, _ = window_with_dir`, which would shadow the translation
 # function for the rest of the test body.
@@ -274,7 +274,7 @@ class TestInterceptorRulesDuringTransfer:
         media_path = win.file_browser.get_files()[0]
         self._capture_toasts(win, monkeypatch)
         monkeypatch.setattr(
-            "files.marked_files.config.clear_marks_with_errors_after_move", False
+            "Weidr.files.marked_files.config.clear_marks_with_errors_after_move", False
         )
 
         FileInterceptorRulesManager.rules = [

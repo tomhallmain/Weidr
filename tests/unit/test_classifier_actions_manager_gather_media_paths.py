@@ -10,11 +10,11 @@ gathered under (not its own immediate parent) even for files found recursively
 in a subdirectory — see test_classifier_action_run_media_paths.py for why that
 distinction matters (MOVE actions re-nesting already-categorized files).
 """
-from compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
 from tests.helpers import isolated_app_info_cache
-from utils.config import config
-from utils.constants import SortBy
-from utils.utils import Utils
+from Weidr.utils.config import config
+from Weidr.utils.constants import SortBy
+from Weidr.utils.utils import Utils
 
 
 class _FakeFileBrowser:
@@ -38,7 +38,7 @@ class _FakeFileBrowser:
 
 def _patch_file_browser(monkeypatch):
     _FakeFileBrowser.instances = []
-    monkeypatch.setattr("files.file_browser.FileBrowser", _FakeFileBrowser)
+    monkeypatch.setattr("Weidr.files.file_browser.FileBrowser", _FakeFileBrowser)
 
 
 # ---------------------------------------------------------------------------

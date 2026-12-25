@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 import pytest
 
-import utils.config as _cfg_module
-from utils.config import Config
+import Weidr.utils.config as _cfg_module
+from Weidr.utils.config import Config
 
 
 # ---------------------------------------------------------------------------

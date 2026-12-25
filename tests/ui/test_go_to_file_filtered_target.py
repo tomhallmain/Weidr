@@ -7,9 +7,9 @@ import os
 import pytest
 from PySide6.QtWidgets import QMessageBox
 
-from compare.compare_manager import CompareManager
-from utils.constants import SortBy
-from utils.translations import _
+from Weidr.compare.compare_manager import CompareManager
+from Weidr.utils.constants import SortBy
+from Weidr.utils.translations import _
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def no_prevalidation(monkeypatch):
 def temp_canvas_calls(monkeypatch):
     opened = []
     monkeypatch.setattr(
-        "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+        "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
         lambda **kwargs: opened.append(kwargs.get("media_path")),
     )
     return opened

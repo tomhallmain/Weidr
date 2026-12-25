@@ -6,11 +6,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from image.image_classifier_manager import image_classifier_manager
-from ui.compare.hf_model_manager_window_qt import HfModelManagerWindow
-from ui.compare.llm_classifiers_tab_qt import entry_from_fields
-from utils.config import config
-from utils.translations import _
+from Weidr.image.image_classifier_manager import image_classifier_manager
+from Weidr.ui.compare.hf_model_manager_window_qt import HfModelManagerWindow
+from Weidr.ui.compare.llm_classifiers_tab_qt import entry_from_fields
+from Weidr.utils.config import config
+from Weidr.utils.translations import _
 
 LLM = {
     "model_name": "pets",
@@ -76,8 +76,8 @@ def test_invalid_fields_raise():
 
 def test_test_button_shows_the_result_without_caching(window, monkeypatch, tmp_path):
     from extensions.llm import GenerationResult
-    from image.llm_media_classifier import LLMMediaClassifier
-    from ui.compare.llm_classifiers_tab_qt import _LLMClassifierTestWorker
+    from Weidr.image.llm_media_classifier import LLMMediaClassifier
+    from Weidr.ui.compare.llm_classifiers_tab_qt import _LLMClassifierTestWorker
 
     media = tmp_path / "a.png"
     media.write_bytes(b"x")

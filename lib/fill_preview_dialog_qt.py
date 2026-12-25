@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from utils.translations import _
+from Weidr.utils.translations import _
 
 _MAX_PREVIEW_FRACTION = 0.7  # fraction of available screen size used as a cap
 

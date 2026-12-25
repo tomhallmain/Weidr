@@ -1,22 +1,22 @@
 """Tests for slideshow early prevalidation: prevalidate_media(early=True), cost
-classification and the candidate walk in compare.early_prevalidation."""
+classification and the candidate walk in Weidr.compare.early_prevalidation."""
 
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction, Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import ClassifierPipelines, PrevalidationPipeline
-from compare.early_prevalidation import (
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction, Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import ClassifierPipelines, PrevalidationPipeline
+from Weidr.compare.early_prevalidation import (
     StopReason,
     is_costly_candidate,
     run_early_prevalidation,
     upcoming_candidates,
 )
-from utils.constants import ClassifierActionType
+from Weidr.utils.constants import ClassifierActionType
 
 
 def _noop(*_args, **_kwargs):
@@ -116,7 +116,7 @@ class TestPrevalidateMediaEarly:
             media = _media(root)
             pipeline = PrevalidationPipeline(name="pipe", is_active=True)
             with _isolated([], pipelines=[pipeline]):
-                with patch("compare.classifier_pipeline_runner.run_pipeline") as run_pipeline:
+                with patch("Weidr.compare.classifier_pipeline_runner.run_pipeline") as run_pipeline:
                     result = _early(media, root)
                 assert result is None
                 run_pipeline.assert_not_called()
@@ -146,7 +146,7 @@ class TestCost:
                 assert not is_costly_candidate(image, root)
 
     def test_dynamic_media_with_applicable_rule_is_a_candidate(self):
-        import compare.classifier_actions_manager as cam_module
+        import Weidr.compare.classifier_actions_manager as cam_module
 
         cheap = _prevalidation("cheap", ClassifierActionType.SKIP, use_filename_contains=True)
         with tempfile.TemporaryDirectory() as root:
@@ -264,8 +264,8 @@ class TestSkipMediaWaitsForLock:
     def _wrapper(self):
         from types import SimpleNamespace
 
-        from compare.compare_wrapper import CompareWrapper
-        from utils.constants import CompareMode
+        from Weidr.compare.compare_wrapper import CompareWrapper
+        from Weidr.utils.constants import CompareMode
 
         app_actions = SimpleNamespace(
             prevalidation_callbacks_with_mark=ActionCallbacks(),

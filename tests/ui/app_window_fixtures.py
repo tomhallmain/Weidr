@@ -6,7 +6,7 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication
 
-from ui.app_window.app_window import AppWindow
+from Weidr.ui.app_window.app_window import AppWindow
 
 
 def _teardown_app_window(win: AppWindow) -> None:

@@ -14,7 +14,7 @@ import traceback
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
-from utils.windows_dll_compat import prefer_system_icu
+from Weidr.utils.windows_dll_compat import prefer_system_icu
 
 # conda-forge cairo installs ICU into Library\bin, which conda Python searches
 # before the Windows ICU that pip PySide6 was built against.
@@ -24,15 +24,15 @@ from PySide6.QtCore import QtMsgType, qInstallMessageHandler
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon
 
-from ui.app_style import AppStyle
-from utils import smoke_test
-from utils.config import config
-from utils.logging_setup import get_logger
-from utils.repo_paths import resource_root
-from utils.translations import I18N, _
-from utils.unpack_cleanup import remove_stale_unpack_dirs
-from utils.utils import Utils
-from utils.version import describe as describe_version, source_drift
+from Weidr.ui.app_style import AppStyle
+from Weidr.utils import smoke_test
+from Weidr.utils.config import config
+from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.repo_paths import resource_root
+from Weidr.utils.translations import I18N, _
+from Weidr.utils.unpack_cleanup import remove_stale_unpack_dirs
+from Weidr.utils.utils import Utils
+from Weidr.utils.version import describe as describe_version, source_drift
 logger = get_logger("app_qt")
 
 
@@ -67,8 +67,8 @@ def _report_optional_runtime_limits(app_window):
     SVG conversion and video playback both keep the rest of the app usable.
     One toast covers every missing library so the notices do not stack.
     """
-    from image.frame_cache import svg_conversion_unavailable_message
-    from ui.app_window.media_frame import video_playback_unavailable_message
+    from Weidr.image.frame_cache import svg_conversion_unavailable_message
+    from Weidr.ui.app_window.media_frame import video_playback_unavailable_message
 
     notices = [
         message
@@ -113,8 +113,8 @@ def _start_mcp_server():
     import threading
 
     from extensions.mcp_server import MCPServerExtension
-    from ui.app_window.mcp_session_qt import QtWindowMCPSession
-    from ui.app_window.window_manager import WindowManager
+    from Weidr.ui.app_window.mcp_session_qt import QtWindowMCPSession
+    from Weidr.ui.app_window.window_manager import WindowManager
 
     def _resolve_session():
         window = WindowManager.get_active_window()
@@ -142,14 +142,14 @@ def _smoke_test_checks(expect_oqs: bool = False) -> list[str]:
     problems += smoke_test.compare_engine_checks()
     problems += smoke_test.embedding_checks()
     # The main window's import graph; no window is created.
-    import ui.app_window.app_window  # noqa: F401
+    import Weidr.ui.app_window.app_window  # noqa: F401
 
     qt_app.quit()
     return problems
 
 
 def run_smoke_test(expect_oqs: bool = False) -> int:
-    """Check that a build starts: utils.smoke_test's checks, a QApplication
+    """Check that a build starts: Weidr.utils.smoke_test's checks, a QApplication
     on the offscreen platform, and the main window's imports. Takes no
     single-instance lock, asks for no password and opens no window; loads
     only CLIP ViT-B/32. Returns the process exit code.
@@ -164,7 +164,7 @@ def main():
 
     logger.info(describe_version())
     try:
-        from utils.crash_log import enable_fault_log
+        from Weidr.utils.crash_log import enable_fault_log
         enable_fault_log()
     except Exception as e:
         logger.error(f"Could not open the fault log: {e}")
@@ -178,7 +178,7 @@ def main():
     qt_app = QApplication(sys.argv)
     qt_app.setApplicationName("Weidr")
     qt_app.setStyleSheet(AppStyle.get_stylesheet())
-    from ui.app_window.vlc_video_embed import warn_if_wayland
+    from Weidr.ui.app_window.vlc_video_embed import warn_if_wayland
     warn_if_wayland()
 
     # Application icon
@@ -216,8 +216,8 @@ def main():
         # Imports stay inside the handler: a windowed build has no console, so an
         # exception here has to reach the dialog below to be visible at all.
         try:
-            from ui.app_window.app_window import AppWindow
-            from ui.files.type_configuration_window_qt import TypeConfigurationWindow
+            from Weidr.ui.app_window.app_window import AppWindow
+            from Weidr.ui.files.type_configuration_window_qt import TypeConfigurationWindow
 
             # Keep behavior in sync with Tk startup: apply persisted type toggles
             # before FileBrowser and windows are initialized.
@@ -248,7 +248,7 @@ def main():
     # ------------------------------------------------------------------
     # Check if startup password is required
     # ------------------------------------------------------------------
-    from ui.auth.app_startup_auth_qt import check_startup_password_required
+    from Weidr.ui.auth.app_startup_auth_qt import check_startup_password_required
     check_startup_password_required(callback=startup_callback)
 
     # ------------------------------------------------------------------

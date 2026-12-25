@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import pytest
 
-import compare.classifier_pipeline_runner as runner
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_pipeline import (
+import Weidr.compare.classifier_pipeline_runner as runner
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_pipeline import (
     ClassifierPipeline,
     ClassifierRankCondition,
     CompositeCondition,
@@ -23,9 +23,9 @@ from compare.classifier_pipeline import (
     PipelineNode,
     PrototypeCondition,
 )
-from compare.classifier_pipeline_runner import _evaluate_condition, run_pipeline
-from compare.dynamic_media_sampling import DEFAULT_RATIO, FrameSampling
-from utils.constants import ClassifierActionType
+from Weidr.compare.classifier_pipeline_runner import _evaluate_condition, run_pipeline
+from Weidr.compare.dynamic_media_sampling import DEFAULT_RATIO, FrameSampling
+from Weidr.utils.constants import ClassifierActionType
 
 VIDEO = "/vid/a.mp4"
 HALF = FrameSampling(sample_ratio=0.2, positive_ratio=0.5)  # 2 of 4 frames must match
@@ -34,8 +34,8 @@ HALF = FrameSampling(sample_ratio=0.2, positive_ratio=0.5)  # 2 of 4 frames must
 @pytest.fixture
 def frames(monkeypatch):
     """Records each stream_frame_samples call as (media_path, sample_ratio)."""
-    import utils.media_utils as mu
-    from image.frame_cache import FrameCache
+    import Weidr.utils.media_utils as mu
+    from Weidr.image.frame_cache import FrameCache
     monkeypatch.setattr(mu, "is_classifier_dynamic_media_path", lambda p: p.startswith("/vid/"))
     calls = []
 
@@ -51,7 +51,7 @@ def frames(monkeypatch):
 @pytest.fixture
 def classify(monkeypatch):
     """Install a fake image classifier: classify[path] = {category: score}; records paths."""
-    import image.image_classifier_manager as mgr_mod
+    import Weidr.image.image_classifier_manager as mgr_mod
     predictions: dict = {}
     seen: list = []
 
@@ -120,7 +120,7 @@ class TestClassifierRankSampling:
 
 class TestOtherImageContentConditions:
     def test_embedding_condition_is_sampled(self, frames, monkeypatch):
-        from compare.compare_embeddings_clip import CompareEmbeddingClip
+        from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
         monkeypatch.setattr(CompareEmbeddingClip, "multi_text_compare",
                             classmethod(lambda cls, p, pos, neg, thr: p.endswith(("#0", "#1"))))
         monkeypatch.setattr(CompareEmbeddingClip, "cached_multi_text_score",
@@ -172,7 +172,7 @@ class TestPipelineSettings:
         assert clamped.frame_sampling() == FrameSampling(1.0, DEFAULT_RATIO)
 
     def test_prevalidation_pipeline_round_trips_ratios(self):
-        from compare.classifier_pipeline import PrevalidationPipeline
+        from Weidr.compare.classifier_pipeline import PrevalidationPipeline
         p = PrevalidationPipeline(name="p", dynamic_content_positive_ratio=0.5)
         restored = PrevalidationPipeline.from_dict(p.to_dict())
         assert restored.dynamic_content_positive_ratio == 0.5

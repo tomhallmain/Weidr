@@ -14,6 +14,6 @@ def _fresh_llm_shared_state():
 @pytest.fixture(autouse=True)
 def _no_refusal_retries(monkeypatch):
     """One request per question unless a test turns retries on."""
-    from utils.config import config
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "llm_refusal_retries", 0, raising=False)

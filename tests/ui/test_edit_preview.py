@@ -11,8 +11,8 @@ from unittest.mock import MagicMock
 import pytest
 from PIL import Image
 
-from image.image_ops import ImageOps
-from ui.image import edit_preview
+from Weidr.image.image_ops import ImageOps
+from Weidr.ui.image import edit_preview
 
 
 def _png(path, color=(10, 20, 30)) -> str:

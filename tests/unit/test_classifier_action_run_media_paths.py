@@ -19,9 +19,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction
-from utils.constants import ClassifierActionType
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction
+from Weidr.utils.constants import ClassifierActionType
 
 _NOOP = lambda *a, **kw: None
 
@@ -43,7 +43,7 @@ def _run_sync(monkeypatch, ca, directory_paths, media_paths=None, **run_kwargs):
     """Run ca.run(...) with the background sweep thread patched to run inline,
     so assertions can be made immediately without waiting/polling."""
     monkeypatch.setattr(
-        "compare.classifier_action.start_thread",
+        "Weidr.compare.classifier_action.start_thread",
         lambda fn, *a, **kw: fn(),
     )
     marked = []
@@ -182,7 +182,7 @@ class TestRunEmbeddingSweep:
         img.write_bytes(b"fake")
 
         monkeypatch.setattr(
-            "compare.classifier_action.CompareEmbeddingClip.multi_text_compare",
+            "Weidr.compare.classifier_action.CompareEmbeddingClip.multi_text_compare",
             lambda image_path, positives, negatives, threshold: image_path == str(img),
         )
 
@@ -195,7 +195,7 @@ class TestRunEmbeddingSweep:
         img.write_bytes(b"fake")
 
         monkeypatch.setattr(
-            "compare.classifier_action.CompareEmbeddingClip.multi_text_compare",
+            "Weidr.compare.classifier_action.CompareEmbeddingClip.multi_text_compare",
             lambda *a, **kw: False,
         )
 
@@ -277,7 +277,7 @@ class TestMoveActionBaseDirectory:
 
         ca = self._move_action()
         ca.image_classifier = self._classified_as("270_cw")
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         callbacks = ActionCallbacks(notify_callback=_NOOP)
         # base_directory is the TOP-LEVEL directory (tmp_path) — what
@@ -297,7 +297,7 @@ class TestMoveActionBaseDirectory:
 
         ca = self._move_action()
         ca.image_classifier = self._classified_as("270_cw")
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         callbacks = ActionCallbacks(notify_callback=_NOOP)
         # Deliberately wrong: base_directory = file's own parent directory.
@@ -313,7 +313,7 @@ class TestMoveActionBaseDirectory:
 
         ca = self._move_action()
         ca.image_classifier = self._classified_as("270_cw")
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         callbacks = ActionCallbacks(notify_callback=_NOOP)
         ca.run([str(tmp_path)], callbacks, media_paths=[(str(img), str(tmp_path))])
@@ -346,7 +346,7 @@ class TestOnCompleteCallback:
             image_classifier_selected_categories=["positive"],
         )
         ca.image_classifier = fake_classifier
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         summaries = []
         callbacks = ActionCallbacks(notify_callback=_NOOP, add_mark_callback=lambda p: None)
@@ -378,7 +378,7 @@ class TestOnCompleteCallback:
             image_classifier_selected_categories=["270_cw"],
         )
         ca.image_classifier = fake_classifier
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         summaries = []
         callbacks = ActionCallbacks(notify_callback=_NOOP)
@@ -402,7 +402,7 @@ class TestOnCompleteCallback:
 
         ca = _action(use_image_classifier=True, image_classifier_selected_categories=["positive"])
         ca.image_classifier = fake_classifier
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         callbacks = ActionCallbacks(notify_callback=_NOOP)
         # Should not raise despite on_complete being unset (default None).
@@ -417,7 +417,7 @@ class TestOnCompleteCallback:
 
         ca = _action(use_image_classifier=True, image_classifier_selected_categories=["positive"])
         ca.image_classifier = fake_classifier
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         def _broken_callback(stats):
             raise RuntimeError("boom")
@@ -434,10 +434,10 @@ class TestOnCompleteCallback:
         """The batch-prototype fast path must also report completion, not just
         the general media_paths sweep."""
         monkeypatch.setattr(
-            "compare.classifier_action.EmbeddingPrototype.batch_validate_with_prototypes",
+            "Weidr.compare.classifier_action.EmbeddingPrototype.batch_validate_with_prototypes",
             lambda **kw: ["/dir/a.jpg", "/dir/b.jpg"],
         )
-        monkeypatch.setattr("compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
+        monkeypatch.setattr("Weidr.compare.classifier_action.start_thread", lambda fn, *a, **kw: fn())
 
         ca = _action(name="Proto Action", use_prototype=True, prototype_directory=str(tmp_path))
         ca._cached_prototype = object()  # bypass real embedding computation

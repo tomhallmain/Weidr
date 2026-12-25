@@ -13,9 +13,9 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
-from ui.app_window.app_window import AppWindow
-from utils.constants import Mode, SortBy
-from utils.config import config
+from Weidr.ui.app_window.app_window import AppWindow
+from Weidr.utils.constants import Mode, SortBy
+from Weidr.utils.config import config
 
 
 # ---------------------------------------------------------------------------
@@ -103,8 +103,8 @@ class TestSetBaseDir:
     def _click_set_directory_with_empty_entry(win, monkeypatch, recent_dirs):
         """Click "Set directory" with the entry cleared; return the recent
         directory windows shown and the errors the launcher reported."""
-        from files.recent_directories import RecentDirectories
-        from ui.files.recent_directory_window_qt import RecentDirectoryWindow
+        from Weidr.files.recent_directories import RecentDirectories
+        from Weidr.ui.files.recent_directory_window_qt import RecentDirectoryWindow
         monkeypatch.setattr(RecentDirectories, "directories", list(recent_dirs))
         shown, errors = [], []
         monkeypatch.setattr(RecentDirectoryWindow, "show", lambda self: shown.append(self))
@@ -277,7 +277,7 @@ class TestCheckLargeDirectoryBeforeLoad:
         os.makedirs(new_dir)
         window.file_browser.directory = old_dir
 
-        from files.file_browser import FileBrowser
+        from Weidr.files.file_browser import FileBrowser
         self._patch_for_large_dir(monkeypatch, window, lambda *a, **kw: True)
         window._check_large_directory_before_load(new_dir)
 

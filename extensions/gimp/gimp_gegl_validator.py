@@ -12,9 +12,9 @@ import subprocess
 import sys
 from typing import Dict, List, Tuple, Optional, Any
 
-from utils.config import config
-from utils.logging_setup import get_logger
-from utils.subprocess_flags import NO_CONSOLE_WINDOW
+from Weidr.utils.config import config
+from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.subprocess_flags import NO_CONSOLE_WINDOW
 
 logger = get_logger("gimp_gegl_validator")
 

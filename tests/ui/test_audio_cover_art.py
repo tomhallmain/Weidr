@@ -4,7 +4,7 @@ import os
 
 from PIL import Image
 
-from image.video_ops import VideoOps
+from Weidr.image.video_ops import VideoOps
 
 
 def _make_jpg(path: str) -> str:
@@ -21,7 +21,7 @@ def test_audio_with_cover_art_shows_extracted_image(
     open(audio_path, "wb").close()
     cover_path = _make_jpg(os.path.join(tmp_path, "cover.jpg"))
 
-    monkeypatch.setattr("ui.app_window.media_frame._VLC_AVAILABLE", False)
+    monkeypatch.setattr("Weidr.ui.app_window.media_frame._VLC_AVAILABLE", False)
     monkeypatch.setattr(
         VideoOps, "extract_attached_pic", staticmethod(lambda media_path, cache_dir: cover_path)
     )
@@ -41,7 +41,7 @@ def test_audio_without_cover_art_shows_text_placeholder(
     audio_path = os.path.join(tmp_path, "song.mp3")
     open(audio_path, "wb").close()
 
-    monkeypatch.setattr("ui.app_window.media_frame._VLC_AVAILABLE", False)
+    monkeypatch.setattr("Weidr.ui.app_window.media_frame._VLC_AVAILABLE", False)
     monkeypatch.setattr(
         VideoOps, "extract_attached_pic", staticmethod(lambda media_path, cache_dir: None)
     )

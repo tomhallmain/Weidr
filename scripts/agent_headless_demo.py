@@ -25,7 +25,7 @@ The core packages -- compare/, files/, image/ -- import no Qt. What they do
 expect is an "app actions" object: the callback bundle the UI normally
 supplies. Build the Qt-free one:
 
-    from utils.headless_app_actions import build_headless_app_actions
+    from Weidr.utils.headless_app_actions import build_headless_app_actions
     app_actions = build_headless_app_actions({
         "get_base_dir": lambda: my_dir,      # supply these two
         "is_compare_running": lambda: False,
@@ -41,7 +41,7 @@ A question that would open a dialog (alert with yes/no) answers False without a
 user. That is deliberate: declining is the safe answer, so an engine that asks
 "proceed?" stops rather than guessing yes.
 
-BROWSING AND NAVIGATION            files.file_browser.FileBrowser
+BROWSING AND NAVIGATION            Weidr.files.file_browser.FileBrowser
 -----------------------------------------------------------------
     fb = FileBrowser(directory)
     fb.set_directory(path)      -> list[str]   also refreshes
@@ -65,7 +65,7 @@ The navigation entries on the app-actions contract (go_to_file,
 show_next_media) answer False without a screen. FileBrowser is the interface
 to use instead -- those exist to render, which is not something you want.
 
-MARKS, MOVING, COPYING             files.marked_files.MarkedFiles
+MARKS, MOVING, COPYING             Weidr.files.marked_files.MarkedFiles
 -----------------------------------------------------------------
 Marks are process-wide class state, not per-window:
 
@@ -83,7 +83,7 @@ Note the return: two booleans about *problems*, not a success flag. Both False
 means the transfer went through cleanly. Successfully moved files are removed
 from file_marks; ones that failed stay marked.
 
-DELETING                           files.marked_files.MarkedFiles
+DELETING                           Weidr.files.marked_files.MarkedFiles
 -----------------------------------------------------------------
     MarkedFiles.delete_file_static(
         path, app_actions,
@@ -94,7 +94,7 @@ Honours the configured trash folder: with config.delete_instantly False and a
 trash folder set, the file is moved there rather than destroyed. Returns
 whether it ended up deleted; failures are reported, not raised.
 
-COMPARISONS                        compare.compare_manager.CompareManager
+COMPARISONS                        Weidr.compare.compare_manager.CompareManager
 -----------------------------------------------------------------
     manager = CompareManager(
         master=None,                          # no window
@@ -113,7 +113,7 @@ last compare in the app, composite setups included. set_compare_mode()
 keeps only that mode's instances; check the rest before relying on it. Each run is in
 turn recorded there and shows under the app's Recent Analyses.
 
-Settings as plain data (compare.compare_settings) -- the same keys the MCP
+Settings as plain data (Weidr.compare.compare_settings) -- the same keys the MCP
 set_compare_settings tool takes, all validated before any is applied:
 
     describe_compare_settings(manager)    -> dict   incl. effective_threshold
@@ -160,13 +160,13 @@ handle the mode switch and settings above.
 
 To run a comparison off the calling thread, use the Qt-free runner:
 
-    from utils.background_runner import ThreadedTaskRunner
+    from Weidr.utils.background_runner import ThreadedTaskRunner
     ThreadedTaskRunner().start(manager.run, [args],
                                on_finished=..., on_error=...)
 
 CLASSIFIER PIPELINES
 -----------------------------------------------------------------
-Build and persist (compare.classifier_pipeline):
+Build and persist (Weidr.compare.classifier_pipeline):
 
     p = ClassifierPipeline(name="...", is_active=True)
     p.nodes = [PipelineNode(name=..., condition=..., on_match=..., on_no_match=...)]
@@ -178,7 +178,7 @@ Build and persist (compare.classifier_pipeline):
 A pipeline with is_active False, or with no nodes, evaluates to None for every
 file -- it is skipped, not an error.
 
-Run it over directories (compare.classifier_pipeline_batch):
+Run it over directories (Weidr.compare.classifier_pipeline_batch):
 
     outcome = run_pipeline_over_directories(
         pipeline, [dir_a, dir_b],
@@ -194,7 +194,7 @@ cross-directory duplicate gate and the run report behave identically. Pass
 your own presentation callbacks or none. write_dump=False skips the JSON run
 record, which is what "Rerun Last" would otherwise read back.
 
-DIRECTORY-WIDE MEDIA OPERATIONS    image.directory_ops
+DIRECTORY-WIDE MEDIA OPERATIONS    Weidr.image.directory_ops
 -----------------------------------------------------------------
 Each operation comes in two halves so you can ask what would happen before
 doing it -- the UI uses the first half to fill its confirmation dialog:
@@ -209,7 +209,7 @@ doing it -- the UI uses the first half to fill its confirmation dialog:
 Surveys touch nothing. The decision the dialog would collect is a plain
 argument, so there is no callback back into a user interface.
 
-files.directory_ops.move_directory_contents_then_delete(src, dst) merges one
+Weidr.files.directory_ops.move_directory_contents_then_delete(src, dst) merges one
 directory into another and removes it; an entry whose name already exists at
 the destination is skipped and left behind.
 ================================================================================
@@ -265,7 +265,7 @@ def _sandbox():
 
 
 def _actions(base_dir):
-    from utils.headless_app_actions import build_headless_app_actions
+    from Weidr.utils.headless_app_actions import build_headless_app_actions
     return build_headless_app_actions({
         "get_base_dir": lambda: base_dir,
         "is_compare_running": lambda: False,
@@ -274,7 +274,7 @@ def _actions(base_dir):
 
 def demo_browse(source, target):
     """Open a directory and move the cursor around."""
-    from files.file_browser import FileBrowser
+    from Weidr.files.file_browser import FileBrowser
 
     fb = FileBrowser(source)
     fb.set_directory(source)
@@ -292,9 +292,9 @@ def demo_browse(source, target):
 
 def demo_marks(source, target):
     """Mark files and move them to another directory."""
-    from files.file_browser import FileBrowser
-    from files.marked_files import MarkedFiles
-    from utils.utils import Utils
+    from Weidr.files.file_browser import FileBrowser
+    from Weidr.files.marked_files import MarkedFiles
+    from Weidr.utils.utils import Utils
 
     app_actions = _actions(source)
     fb = FileBrowser(source)
@@ -321,7 +321,7 @@ def demo_marks(source, target):
 
 def demo_delete(source, target):
     """Delete one file, honouring the configured trash folder."""
-    from files.marked_files import MarkedFiles
+    from Weidr.files.marked_files import MarkedFiles
 
     victim = os.path.join(source, "keep_me.png")
     if not os.path.isfile(victim):
@@ -335,8 +335,8 @@ def demo_delete(source, target):
 
 
 def _compare_manager(scope):
-    from compare.compare_manager import CompareManager
-    from utils.ui_responsiveness import NullResponsiveness
+    from Weidr.compare.compare_manager import CompareManager
+    from Weidr.utils.ui_responsiveness import NullResponsiveness
 
     return CompareManager(
         master=None, app_actions=_actions(scope),
@@ -345,8 +345,8 @@ def _compare_manager(scope):
 
 
 def _run_group_compare(manager, scope, heading):
-    from compare.compare_args import CompareArgs
-    from utils.constants import Mode
+    from Weidr.compare.compare_args import CompareArgs
+    from Weidr.utils.constants import Mode
 
     args = CompareArgs(
         base_dir=scope,
@@ -367,7 +367,7 @@ def _run_group_compare(manager, scope, heading):
 
 def demo_compare(source, target):
     """Group visually similar files. COLOR_MATCHING needs no ML model."""
-    from compare.compare_settings import apply_compare_settings, describe_compare_settings
+    from Weidr.compare.compare_settings import apply_compare_settings, describe_compare_settings
 
     scope = target if os.listdir(target) else source
     manager = _compare_manager(scope)
@@ -386,7 +386,7 @@ def demo_compare(source, target):
 
 def demo_composite(source, target):
     """Combine COLOR_MATCHING and SIZE: files alike in colour AND size."""
-    from compare.compare_settings import apply_compare_settings, describe_compare_settings
+    from Weidr.compare.compare_settings import apply_compare_settings, describe_compare_settings
 
     scope = target if os.listdir(target) else source
     # A differently sized red image: like the samples in colour only.
@@ -411,11 +411,11 @@ def demo_composite(source, target):
 
 def demo_pipeline(source, target):
     """Build, persist, reload and run a classifier pipeline."""
-    from compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines
-    from compare.classifier_pipeline_batch import run_pipeline_over_directories
-    from compare.classifier_pipeline_conditions import FilenameContainsCondition
-    from compare.classifier_pipeline_nodes import NodeOutcome, OutcomeType, PipelineNode
-    from utils.constants import ClassifierActionType
+    from Weidr.compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines
+    from Weidr.compare.classifier_pipeline_batch import run_pipeline_over_directories
+    from Weidr.compare.classifier_pipeline_conditions import FilenameContainsCondition
+    from Weidr.compare.classifier_pipeline_nodes import NodeOutcome, OutcomeType, PipelineNode
+    from Weidr.utils.constants import ClassifierActionType
 
     marked = []
 
@@ -453,7 +453,7 @@ def demo_pipeline(source, target):
 
 def demo_directory_ops(source, target):
     """Ask what a directory-wide conversion would do, then do it."""
-    from image import directory_ops
+    from Weidr.image import directory_ops
 
     scope = target if os.listdir(target) else source
     files = [os.path.join(scope, n) for n in sorted(os.listdir(scope))]

@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from compare.compare_filters import (
+from Weidr.compare.compare_filters import (
     CompareFilter,
     CompareFilterGroup,
     FilterOperator,
@@ -30,7 +30,7 @@ FILES = ["/img/a.png", "/img/b.png", "/img/c.png"]
 def _size_reader(sizes: dict):
     """Return a patcher for extract_size_from_media keyed by file path."""
     return patch(
-        "compare.compare_size.extract_size_from_media",
+        "Weidr.compare.compare_size.extract_size_from_media",
         side_effect=lambda fp: sizes.get(fp),
     )
 
@@ -445,17 +445,17 @@ class TestNestedGroup:
 
 class TestCompareArgsDataFilter:
     def test_default_is_none(self):
-        from compare.compare_args import CompareArgs
+        from Weidr.compare.compare_args import CompareArgs
         assert CompareArgs().data_filter is None
 
     def test_can_assign_size_filter(self):
-        from compare.compare_args import CompareArgs
+        from Weidr.compare.compare_args import CompareArgs
         args = CompareArgs()
         args.data_filter = SizeFilter(min_size=(512, 512))
         assert args.data_filter.is_active() is True
 
     def test_clone_copies_data_filter(self):
-        from compare.compare_args import CompareArgs
+        from Weidr.compare.compare_args import CompareArgs
         args = CompareArgs()
         args.data_filter = SizeFilter(exact_size=(512, 512))
         clone = args.clone()
@@ -468,12 +468,12 @@ class TestCompareArgsDataFilter:
 # ===========================================================================
 
 class TestNormalizeScore:
-    from utils.constants import CompareMode
+    from Weidr.utils.constants import CompareMode
 
     @pytest.fixture(autouse=True)
     def _import(self):
-        from compare.compare_manager import CompareManager
-        from utils.constants import CompareMode
+        from Weidr.compare.compare_manager import CompareManager
+        from Weidr.utils.constants import CompareMode
         self.normalize = CompareManager._normalize_score
         self.Mode = CompareMode
 
@@ -481,17 +481,17 @@ class TestNormalizeScore:
         assert self.normalize(self.Mode.COLOR_MATCHING, 0.0) == pytest.approx(1.0)
 
     def test_color_matching_cutoff_is_zero(self):
-        from compare.compare_colors import CompareColors
+        from Weidr.compare.compare_colors import CompareColors
         assert self.normalize(self.Mode.COLOR_MATCHING,
                               float(CompareColors.THRESHHOLD_GROUP_CUTOFF)) == pytest.approx(0.0)
 
     def test_color_matching_half_cutoff_is_half(self):
-        from compare.compare_colors import CompareColors
+        from Weidr.compare.compare_colors import CompareColors
         half = CompareColors.THRESHHOLD_GROUP_CUTOFF / 2.0
         assert self.normalize(self.Mode.COLOR_MATCHING, half) == pytest.approx(0.5)
 
     def test_color_matching_over_cutoff_clamped_to_zero(self):
-        from compare.compare_colors import CompareColors
+        from Weidr.compare.compare_colors import CompareColors
         over = CompareColors.THRESHHOLD_GROUP_CUTOFF * 2
         assert self.normalize(self.Mode.COLOR_MATCHING, float(over)) == 0.0
 
@@ -509,7 +509,7 @@ class TestNormalizeScore:
 # ClassifierFilter
 # ===========================================================================
 
-from compare.compare_filters import (  # noqa: E402
+from Weidr.compare.compare_filters import (  # noqa: E402
     SELECTION_MODEL_STRATEGY,
     ClassifierFilter,
     ClassifierFilterError,
@@ -722,7 +722,7 @@ class TestValidateFilter:
 
 class TestResolveClassifier:
     def test_unregistered_model_raises(self, monkeypatch):
-        from compare import compare_filters
+        from Weidr.compare import compare_filters
         manager = MagicMock()
         manager.resolve_registered_model_name.return_value = None
         monkeypatch.setattr(compare_filters, "_classifier_manager", lambda domain: manager)
@@ -730,7 +730,7 @@ class TestResolveClassifier:
             compare_filters.resolve_classifier(ClassifierFilter(classifier_name="m", categories=["x"]))
 
     def test_not_runnable_model_raises(self, monkeypatch):
-        from compare import compare_filters
+        from Weidr.compare import compare_filters
         manager = MagicMock()
         manager.resolve_registered_model_name.return_value = "m"
         manager.get_classifier.return_value = _StubClassifier({}, can_run=False)
@@ -739,7 +739,7 @@ class TestResolveClassifier:
             compare_filters.resolve_classifier(ClassifierFilter(classifier_name="m", categories=["x"]))
 
     def test_runnable_model_returned(self, monkeypatch):
-        from compare import compare_filters
+        from Weidr.compare import compare_filters
         stub = _StubClassifier({})
         manager = MagicMock()
         manager.resolve_registered_model_name.return_value = "m"
@@ -751,18 +751,18 @@ class TestResolveClassifier:
 
 class TestFilterSignature:
     def test_none_and_inactive_have_no_signature(self):
-        from compare.compare_filters import filter_signature
+        from Weidr.compare.compare_filters import filter_signature
         assert filter_signature(None) is None
         assert filter_signature(SizeFilter()) is None
 
     def test_equal_filters_share_signature(self):
-        from compare.compare_filters import filter_signature
+        from Weidr.compare.compare_filters import filter_signature
         a = ClassifierFilter(classifier_name="m", categories=["photo"])
         b = ClassifierFilter(classifier_name="m", categories=["photo"])
         assert filter_signature(a) == filter_signature(b)
 
     def test_different_filters_differ(self):
-        from compare.compare_filters import filter_signature
+        from Weidr.compare.compare_filters import filter_signature
         a = ClassifierFilter(classifier_name="m", categories=["photo"])
         b = ClassifierFilter(classifier_name="m", categories=["photo"], mode="exclude")
         assert filter_signature(a) != filter_signature(b)
@@ -774,8 +774,8 @@ class TestClassifierFilterDynamicMedia:
     @pytest.fixture
     def sampled(self, monkeypatch):
         """Treat /vid/* as dynamic media whose frames are /vid/<name>#<n>."""
-        import utils.media_utils as mu
-        from image.frame_cache import FrameCache
+        import Weidr.utils.media_utils as mu
+        from Weidr.image.frame_cache import FrameCache
         monkeypatch.setattr(mu, "is_classifier_dynamic_media_path", lambda p: p.startswith("/vid/"))
         calls = []
 

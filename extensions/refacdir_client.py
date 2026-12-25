@@ -2,8 +2,8 @@ import queue
 import threading
 from multiprocessing.connection import Client
 
-from utils.config import config
-from utils.logging_setup import get_logger
+from Weidr.utils.config import config
+from Weidr.utils.logging_setup import get_logger
 
 logger = get_logger("refacdir_client")
 

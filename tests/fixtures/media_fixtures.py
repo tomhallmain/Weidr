@@ -69,7 +69,7 @@ def sweep_qt_media_widgets() -> None:
         return
 
     try:
-        from ui.app_window.media_frame import MediaFrame
+        from Weidr.ui.app_window.media_frame import MediaFrame
     except Exception:
         MediaFrame = None  # type: ignore[misc, assignment]
 
@@ -86,7 +86,7 @@ def sweep_qt_media_widgets() -> None:
 @pytest.fixture
 def media_frame(qtbot):
     """A visible MediaFrame, fully torn down after each test (avoids Qt/VLC hang)."""
-    from ui.app_window.media_frame import MediaFrame
+    from Weidr.ui.app_window.media_frame import MediaFrame
 
     frame = MediaFrame()
     qtbot.addWidget(frame)

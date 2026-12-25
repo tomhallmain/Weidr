@@ -5,9 +5,9 @@ import types
 
 import pytest
 
-import image.frame_cache as frame_cache_module
-from image.frame_cache import find_chromium_executable
-from utils.config import config
+import Weidr.image.frame_cache as frame_cache_module
+from Weidr.image.frame_cache import find_chromium_executable
+from Weidr.utils.config import config
 
 
 @pytest.fixture

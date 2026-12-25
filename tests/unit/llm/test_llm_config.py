@@ -1,11 +1,11 @@
-"""Tests for src/utils/llm_config.py, with a stand-in config object."""
+"""Tests for src/Weidr/utils/llm_config.py, with a stand-in config object."""
 
 from types import SimpleNamespace
 
 import pytest
 
 from extensions.llm import LLMUnavailable
-from utils.llm_config import (
+from Weidr.utils.llm_config import (
     PURPOSE_CHAT,
     PURPOSE_CLASSIFIER,
     PURPOSE_REFUSAL_RETRY,

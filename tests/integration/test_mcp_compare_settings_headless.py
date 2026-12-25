@@ -15,7 +15,7 @@ from PIL import Image
 import app_headless
 from extensions.mcp_server import MCPServerExtension, MCPToolError
 from tests.fixtures.compare_image_fixtures import compare_colors_dir  # noqa: F401
-from utils.config import config
+from Weidr.utils.config import config
 
 
 def _png(path, color, size=(48, 48)) -> str:

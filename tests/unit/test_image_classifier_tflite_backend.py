@@ -15,9 +15,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from image.classifier_utils import sigmoid as _sigmoid
-from image.image_classifier import BackendType, ImageClassifierWrapper, TFLiteImageClassifier
-from image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.image.classifier_utils import sigmoid as _sigmoid
+from Weidr.image.image_classifier import BackendType, ImageClassifierWrapper, TFLiteImageClassifier
+from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
 
 
 class _StubInterpreter:

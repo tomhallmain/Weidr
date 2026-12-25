@@ -10,14 +10,14 @@ from unittest.mock import MagicMock
 
 from PySide6.QtWidgets import QTreeWidgetItem
 
-import ui.compare.hf_model_manager_window_qt as hf_window
-from ui.compare.hf_model_manager_window_qt import (
+import Weidr.ui.compare.hf_model_manager_window_qt as hf_window
+from Weidr.ui.compare.hf_model_manager_window_qt import (
     HfModelManagerWindow,
     _ClassifierTestWorker,
     _format_detection_lines,
     _InstalledModelEditDialog,
 )
-from utils.translations import _
+from Weidr.utils.translations import _
 
 
 def _make_window(qtbot, monkeypatch, snapshot_dir=None):
@@ -105,7 +105,7 @@ class TestDetectionInstall:
 def _edit_dialog(qtbot, initial_model, monkeypatch):
     saved = MagicMock()
     alert_mock = MagicMock()
-    monkeypatch.setattr("ui.compare.hf_model_manager_window_qt.qt_alert", alert_mock)
+    monkeypatch.setattr("Weidr.ui.compare.hf_model_manager_window_qt.qt_alert", alert_mock)
     dialog = _InstalledModelEditDialog(
         parent=None,
         title="edit",

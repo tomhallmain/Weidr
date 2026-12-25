@@ -6,12 +6,12 @@ import threading
 import time
 from multiprocessing.connection import Client
 
-from image.image_data_extractor import image_data_extractor
-from utils.config import config
-from utils.constants import ImageGenerationType
-from utils.logging_setup import get_logger
-from utils.repo_paths import is_compiled
-from utils.translations import _
+from Weidr.image.image_data_extractor import image_data_extractor
+from Weidr.utils.config import config
+from Weidr.utils.constants import ImageGenerationType
+from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.repo_paths import is_compiled
+from Weidr.utils.translations import _
 logger = get_logger("teikr_client")
 
 #: Name this application reports to Teikr. Shown there as the origin of any

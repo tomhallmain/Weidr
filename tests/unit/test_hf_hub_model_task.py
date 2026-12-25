@@ -1,12 +1,12 @@
 """
-Unit tests for utils.constants.HfHubModelTask: the visual tasks and
+Unit tests for Weidr.utils.constants.HfHubModelTask: the visual tasks and
 audio-classification, as offered by the Model Manager's Task dropdown
 (ui/compare/hf_model_manager_window_qt.py).
 """
 
 import pytest
 
-from utils.constants import HfHubModelTask
+from Weidr.utils.constants import HfHubModelTask
 
 
 class TestHfHubModelTaskMembers:

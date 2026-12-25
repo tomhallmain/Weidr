@@ -4,12 +4,12 @@ Clone this repository and ensure Python 3 and the required packages are installe
 
 Run `python app_qt.py` to start the PySide6 (Qt) UI.
 
-You can also run comparison from the command line. The compare logic lives in the `compare` package under `src/`. From the `src` folder:
+You can also run comparison from the command line. The compare logic lives in the `Weidr.compare` package under `src/`. From the `src` folder:
 
 ```
-python -m compare.compare_embeddings_clip --dir /path/to/media
-python -m compare.compare_colors --dir /path/to/media
-python -m compare.compare_color_histogram --dir /path/to/media
+python -m Weidr.compare.compare_embeddings_clip --dir /path/to/media
+python -m Weidr.compare.compare_colors --dir /path/to/media
+python -m Weidr.compare.compare_color_histogram --dir /path/to/media
 ```
 
 Supported command line options: `--dir`, `--counter`, `--include`, `--search`, `-o`/`--overwrite`, `--threshold`, `-v` (verbose), `-h`/`--help`. Embedding modules use `--threshold=float` (similarity, default 0.9); color matching uses `--threshold=int` (color diff) and `--use_thumb`; color histogram uses `--threshold=float` (L1 distance, default 0.2). Multiple embedding modes exist (e.g. `compare_embeddings_clip`, `compare_embeddings_siglip`, `compare_embeddings_laion`); each shares the same CLI.

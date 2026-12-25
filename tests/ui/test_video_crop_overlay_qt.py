@@ -22,12 +22,12 @@ from PySide6.QtCore import QPoint, QPointF, QRect, QSize, Qt
 from PySide6.QtGui import QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QApplication
 
-import ui.app_window.video_crop_overlay_qt as _mod
-import ui.app_window.vlc_picture_geometry as geometry
-from ui.app_window.video_crop_overlay_qt import (
+import Weidr.ui.app_window.video_crop_overlay_qt as _mod
+import Weidr.ui.app_window.vlc_picture_geometry as geometry
+from Weidr.ui.app_window.video_crop_overlay_qt import (
     VideoCropOverlay, launch_video_crop, launch_video_box, launch_video_background_box,
 )
-from ui.app_window.vlc_picture_geometry import VideoTrackShape
+from Weidr.ui.app_window.vlc_picture_geometry import VideoTrackShape
 
 
 # ---------------------------------------------------------------------------
@@ -554,7 +554,7 @@ class TestVideoBoxAppliesDrawBoxOnVideo:
     def test_enter_confirms_and_calls_draw_box_on_video(self, qtbot, monkeypatch):
         """Confirming a selection under launch_video_box must invoke
         VideoOps.draw_box_on_video (not crop_video) with the mapped video-pixel rect."""
-        import image.video_ops as _video_ops_mod
+        import Weidr.image.video_ops as _video_ops_mod
 
         recorded = {}
 
@@ -564,7 +564,7 @@ class TestVideoBoxAppliesDrawBoxOnVideo:
 
         monkeypatch.setattr(_video_ops_mod.VideoOps, "draw_box_on_video", _fake_draw_box)
         monkeypatch.setattr(
-            "utils.running_tasks_registry.start_thread",
+            "Weidr.utils.running_tasks_registry.start_thread",
             lambda fn, use_asyncio=False: fn(),
         )
         # start_thread now runs _run() synchronously (above), so it reaches
@@ -667,7 +667,7 @@ class TestVideoBackgroundBoxAppliesDrawBackgroundBoxOnVideo:
         """Confirming a selection under launch_video_background_box must invoke
         VideoOps.draw_background_box_on_video (not crop_video / draw_box_on_video)
         with the mapped video-pixel rect."""
-        import image.video_ops as _video_ops_mod
+        import Weidr.image.video_ops as _video_ops_mod
 
         recorded = {}
 
@@ -679,7 +679,7 @@ class TestVideoBackgroundBoxAppliesDrawBackgroundBoxOnVideo:
             _video_ops_mod.VideoOps, "draw_background_box_on_video", _fake_draw_background_box
         )
         monkeypatch.setattr(
-            "utils.running_tasks_registry.start_thread",
+            "Weidr.utils.running_tasks_registry.start_thread",
             lambda fn, use_asyncio=False: fn(),
         )
         # See TestVideoBoxAppliesDrawBoxOnVideo above: start_thread runs _run()

@@ -2,9 +2,9 @@
 
 import pytest
 
-from utils.config import config
-from utils.constants import MediaType
-from utils.media_utils import (
+from Weidr.utils.config import config
+from Weidr.utils.constants import MediaType
+from Weidr.utils.media_utils import (
     get_media_type_for_path,
     get_paged_document_pdf,
     is_animated_image_candidate,

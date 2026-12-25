@@ -38,8 +38,8 @@ from unittest.mock import patch
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_pipeline import (
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_pipeline import (
     BaseStemMatchCondition,
     ClassifierPipelines,
     ClassifierRankCondition,
@@ -49,13 +49,13 @@ from compare.classifier_pipeline import (
     PipelineNode,
     RelatedImageCondition,
 )
-from compare.classifier_pipeline_runner import run_pipeline
-from files.related_image import (
+from Weidr.compare.classifier_pipeline_runner import run_pipeline
+from Weidr.files.related_image import (
     clear_base_stem_dir_cache,
     clear_generate_gate_cache,
 )
-from utils.config import config
-from utils.constants import ClassifierActionType
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
 
 STEM_A = "rose_17820172251234"
 STEM_B = "lily_29134560782345"
@@ -389,7 +389,7 @@ class TestType3Derivative:
             return None, False
 
         cb, generated = _callbacks()
-        with patch("files.related_image.get_related_image_path",
+        with patch("Weidr.files.related_image.get_related_image_path",
                    side_effect=fake_related):
             clear_generate_gate_cache()
             run_pipeline(_pipeline(layout), str(deriv), cb,
@@ -737,7 +737,7 @@ class TestGenerateGateCacheClearing:
 
 def _mock_banana_classifier(monkeypatch, *, is_banana: bool) -> None:
     """Patch image_classifier_manager so the seed ranks (or doesn't) as Banana."""
-    import image.image_classifier_manager as mgr_mod
+    import Weidr.image.image_classifier_manager as mgr_mod
 
     predictions = {
         "Apple":  0.10 if is_banana else 0.80,
@@ -1015,7 +1015,7 @@ class TestDedupeStemGroupsOutcomeEquivalence:
 
         _resolve_stem_group calls the runner's own module-level binding of
         get_related_image_path, so that is what has to be patched — patching
-        files.related_image would leave the already-bound reference in place.
+        Weidr.files.related_image would leave the already-bound reference in place.
         Returning (None, False) is the definition of "no metadata" here, and
         pinning it keeps the test off the metadata extractor's behaviour for an
         empty file.
@@ -1024,7 +1024,7 @@ class TestDedupeStemGroupsOutcomeEquivalence:
         deriv = working / f"{STEM_A}_apple.jpg"
         deriv.touch()
 
-        with patch("compare.classifier_pipeline_runner.get_related_image_path",
+        with patch("Weidr.compare.classifier_pipeline_runner.get_related_image_path",
                    return_value=(None, False)):
             off = self._run(layout, [deriv], dedupe=False)
             clear_base_stem_dir_cache()

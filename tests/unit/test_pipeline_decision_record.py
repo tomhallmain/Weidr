@@ -1,5 +1,5 @@
 """
-Unit tests for per-file decision records (compare.pipeline_decision_record) and
+Unit tests for per-file decision records (Weidr.compare.pipeline_decision_record) and
 their capture by the pipeline runner.
 
 Records are opt-in per pipeline via record_node_verdicts; the off case is
@@ -11,8 +11,8 @@ All external ML dependencies are mocked, matching test_classifier_pipeline_runne
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_pipeline import (
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_pipeline import (
     ClassifierPipeline,
     EmbeddingCondition,
     GroupCondition,
@@ -20,14 +20,14 @@ from compare.classifier_pipeline import (
     OutcomeType,
     PipelineNode,
 )
-from compare.classifier_pipeline_runner import run_pipeline
-from compare.pipeline_decision_record import (
+from Weidr.compare.classifier_pipeline_runner import run_pipeline
+from Weidr.compare.pipeline_decision_record import (
     DECISION_RECORD_VERSION,
     build_decision_record,
 )
-from compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 IMAGE = "/fake/image.jpg"
 
@@ -50,7 +50,7 @@ def _pipeline(*nodes, record=True, **kwargs):
 def _patch_embedding(monkeypatch, result):
     """Patch CLIP text comparison. *result* is a bool, or a callable taking the
     positives list so different nodes can resolve differently."""
-    import compare.compare_embeddings_clip as clip_mod
+    import Weidr.compare.compare_embeddings_clip as clip_mod
     if callable(result):
         fn = lambda path, pos, neg, thresh: result(pos)
     else:

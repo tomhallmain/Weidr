@@ -7,13 +7,13 @@ import time
 import pytest
 from PIL import Image
 
-from files.file_browser import FileBrowser
-from files.file_list_source import ListSort, build_file_list
-from files.sortable_file import SortableFile
-from utils.config import config
-from utils.constants import Sort, SortBy
-from utils.translations import _
-from utils.utils import Utils
+from Weidr.files.file_browser import FileBrowser
+from Weidr.files.file_list_source import ListSort, build_file_list
+from Weidr.files.sortable_file import SortableFile
+from Weidr.utils.config import config
+from Weidr.utils.constants import Sort, SortBy
+from Weidr.utils.translations import _
+from Weidr.utils.utils import Utils
 
 
 def _make_png(path: str) -> None:
@@ -379,7 +379,7 @@ class TestFileBrowserSortRelatedImage:
         monkeypatch.setattr(config, "file_types", [".png"])
 
     def _patch_related(self, monkeypatch, related_map):
-        from image.image_data_extractor import image_data_extractor as extractor
+        from Weidr.image.image_data_extractor import image_data_extractor as extractor
         monkeypatch.setattr(
             extractor,
             "get_related_image_path",
@@ -835,7 +835,7 @@ class TestScanStatReuse:
         file_browser binds the name at module level, so patching it there
         intercepts every construction the browser makes.
         """
-        import files.file_browser as fb_mod
+        import Weidr.files.file_browser as fb_mod
 
         real = fb_mod.SortableFile
         calls = []

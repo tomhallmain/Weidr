@@ -16,9 +16,9 @@ import os
 import pickle
 from types import SimpleNamespace
 
-from compare.compare_result import CompareResult
-from compare.compare_wrapper import CompareWrapper
-from utils.constants import CompareMode, Mode
+from Weidr.compare.compare_result import CompareResult
+from Weidr.compare.compare_wrapper import CompareWrapper
+from Weidr.utils.constants import CompareMode, Mode
 
 
 def _touch(directory, name) -> str:

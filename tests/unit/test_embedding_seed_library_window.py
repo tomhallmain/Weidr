@@ -5,10 +5,10 @@ library window, alongside name/tags/deprecated-status.
 """
 from __future__ import annotations
 
-from compare.embedding_seed import EmbeddingSeed
-from ui.compare.embedding_seed_library_window_qt import _architecture_label
-from utils.constants import CompareMode
-from utils.translations import _
+from Weidr.compare.embedding_seed import EmbeddingSeed
+from Weidr.ui.compare.embedding_seed_library_window_qt import _architecture_label
+from Weidr.utils.constants import CompareMode
+from Weidr.utils.translations import _
 
 
 class TestArchitectureLabel:

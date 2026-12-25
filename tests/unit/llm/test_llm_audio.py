@@ -8,14 +8,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from compare import llm_question
-from compare.llm_question import ask_about_media, clear_llm_question_cache
+from Weidr.compare import llm_question
+from Weidr.compare.llm_question import ask_about_media, clear_llm_question_cache
 from extensions.llm import ContentPart, LLMClient, LLMSettings, LLMUnavailable
 from extensions.llm.types import BackendCapabilities, Delta, Final
-from image.video_ops import VideoOps
+from Weidr.image.video_ops import VideoOps
 from tests.unit.llm.fakes import FakeBackend
-from utils import llm_media
-from utils.llm_config import (
+from Weidr.utils import llm_media
+from Weidr.utils.llm_config import (
     PURPOSE_AUDIO,
     PURPOSE_CLASSIFIER,
     clear_llm_clients,
@@ -24,7 +24,7 @@ from utils.llm_config import (
     llm_cache_signature,
     llm_settings_from_config,
 )
-from utils.llm_media import MediaAttachment, audio_attachment
+from Weidr.utils.llm_media import MediaAttachment, audio_attachment
 
 
 def _config(**overrides):

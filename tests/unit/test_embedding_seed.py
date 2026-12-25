@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 
-from compare.embedding_seed import EmbeddingSeed
+from Weidr.compare.embedding_seed import EmbeddingSeed
 
 
 class TestEmbeddingSeedNormalization:

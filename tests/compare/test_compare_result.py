@@ -11,8 +11,9 @@ Covers pure-logic methods that do not require ML models or GPU:
 import pickle
 import pytest
 
-from compare.compare_result import CompareResult
-from utils.translations import _
+from Weidr.compare.compare_result import CompareResult
+from Weidr.utils.constants import CompareMode
+from Weidr.utils.translations import _
 
 
 class TestHashDirFiles:
@@ -212,7 +213,7 @@ class TestFilteredCheckpoints:
     def test_two_lists_keep_their_own_checkpoints(self, tmp_path):
         """List compares share one base directory; the list signature in the
         key keeps a second list from meeting the first one's checkpoint."""
-        from compare.compare_args import file_list_signature
+        from Weidr.compare.compare_args import file_list_signature
         first, second = ["/l/a.jpg", "/l/b.jpg"], ["/m/c.jpg"]
         key_first = "l" + file_list_signature(first)
         key_second = "l" + file_list_signature(second)
@@ -232,6 +233,29 @@ class TestFilteredCheckpoints:
 
         loaded = CompareResult.load(str(tmp_path), files, filter_key="abc123")
         assert loaded._filter_key == "abc123"
+
+
+class TestCheckpointFromTopLevelPackages:
+    """Checkpoints stored while compare/ and utils/ were top-level packages
+    name their classes by those module paths."""
+
+    def test_is_loaded(self, tmp_path):
+        files = ["a.jpg", "b.jpg"]
+        cr = CompareResult(str(tmp_path), files, mode=CompareMode.SIZE)
+        cr.files_grouped = {0: (0, 1.0)}
+        cr.is_complete = True
+        # Protocol 0 stores module paths as plain text without a length prefix.
+        data = pickle.dumps(cr, protocol=0).replace(b"cWeidr.", b"c")
+        assert b"ccompare.compare_result\n" in data
+        assert b"cutils.constants\n" in data
+        assert b"Weidr." not in data
+        with open(CompareResult.cache_path(str(tmp_path), CompareMode.SIZE), "wb") as f:
+            f.write(data)
+
+        loaded = CompareResult.load(str(tmp_path), files, mode=CompareMode.SIZE)
+        assert loaded.is_complete is True
+        assert loaded.files_grouped == {0: (0, 1.0)}
+        assert loaded._mode is CompareMode.SIZE
 
 
 class TestCheckpointThreshold:

@@ -14,8 +14,8 @@ import numpy as np
 import pytest
 
 import lib.file_invalidation_cache as fic
-from image import classifier_prediction_cache as cpc_module
-from image.classifier_prediction_cache import ClassifierPredictionCache, model_signature
+from Weidr.image import classifier_prediction_cache as cpc_module
+from Weidr.image.classifier_prediction_cache import ClassifierPredictionCache, model_signature
 from lib.file_invalidation_cache import FileKeyedInvalidationCache, FileMtimeInvalidationCache
 
 
@@ -31,7 +31,7 @@ def files(tmp_path):
 @pytest.fixture
 def plain_encryption(monkeypatch):
     """Store/load the cache file as plain bytes."""
-    import utils.encryptor as enc
+    import Weidr.utils.encryptor as enc
 
     def _encrypt(data, service_name, app_identifier, output_path, *a, **kw):
         with open(output_path, "wb") as f:
@@ -151,7 +151,7 @@ class TestPredictionCacheAccess:
 
     def test_unknown_render_not_cached(self, files, monkeypatch):
         """A FrameCache render whose source is unknown has nothing to key on."""
-        import utils.media_utils as mu
+        import Weidr.utils.media_utils as mu
         media, model = files
         monkeypatch.setattr(mu, "is_frame_cache_path", lambda p: True)
         cache = ClassifierPredictionCache()
@@ -163,8 +163,8 @@ class TestPredictionCacheAccess:
         """Scores for a rendered frame are found again under a new temp
         directory (as after a restart), are separate per frame, and are
         invalidated by a change to the source file."""
-        import utils.media_utils as mu
-        from image.frame_cache import _stable_media_path_hash
+        import Weidr.utils.media_utils as mu
+        from Weidr.image.frame_cache import _stable_media_path_hash
         video = tmp_path / "clip.mp4"
         video.write_bytes(b"video")
         h = _stable_media_path_hash(str(video))
@@ -184,8 +184,8 @@ class TestPredictionCacheAccess:
     def test_render_of_temp_source_not_cached(self, tmp_path, monkeypatch):
         """HTML is rendered through a temp PDF; frames of that PDF have no
         lasting source."""
-        import utils.media_utils as mu
-        from image.frame_cache import _stable_media_path_hash
+        import Weidr.utils.media_utils as mu
+        from Weidr.image.frame_cache import _stable_media_path_hash
         temp_pdf = tmp_path / "frames_tmp" / "x_from_html.pdf"
         temp_pdf.parent.mkdir()
         temp_pdf.write_bytes(b"pdf")
@@ -255,7 +255,7 @@ class TestPredictionCachePersistence:
         assert not os.path.exists(cpc_module._cache_file_path())
 
     def test_failed_encryption_keeps_changes_and_writes_no_plaintext(self, files, monkeypatch):
-        import utils.encryptor as enc
+        import Weidr.utils.encryptor as enc
 
         def _fail(*a, **kw):
             raise RuntimeError("no keys")
@@ -371,7 +371,7 @@ class _CountingBackend:
 
 
 def _wrapper(model_location):
-    from image.image_classifier import BackendType, ImageClassifierWrapper
+    from Weidr.image.image_classifier import BackendType, ImageClassifierWrapper
     w = object.__new__(ImageClassifierWrapper)
     w.model_name = "m"
     w.model_location = model_location

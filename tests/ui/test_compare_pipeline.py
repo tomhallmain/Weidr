@@ -21,9 +21,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QPushButton
 
 from tests.ui.app_window_fixtures import _teardown_app_window
-from ui.app_window.app_window import AppWindow
-from utils.constants import CompareMode
-from utils.translations import _
+from Weidr.ui.app_window.app_window import AppWindow
+from Weidr.utils.constants import CompareMode
+from Weidr.utils.translations import _
 
 _tr = _
 
@@ -51,7 +51,7 @@ def window_with_compare_dir(qtbot, compare_colors_dir):
 
 def _open_compare_settings(win):
     """Open CompareSettingsWindow for win's compare_manager and return it."""
-    from ui.compare.compare_settings_window_qt import CompareSettingsWindow
+    from Weidr.ui.compare.compare_settings_window_qt import CompareSettingsWindow
     CompareSettingsWindow.open(parent=win, compare_manager=win.compare_manager)
     return CompareSettingsWindow._open_windows[win.compare_manager]
 
@@ -179,7 +179,7 @@ class TestCompareSearchPipeline:
         # config singleton (not the per-test one from isolated_singletons).
         # Patch search_only_return_closest on that same object so the module
         # only returns files that genuinely pass the ΔE76 < threshold gate.
-        import compare.compare_colors as _cc
+        import Weidr.compare.compare_colors as _cc
         monkeypatch.setattr(_cc.config, "search_only_return_closest", True)
 
         # The "No Match Found" alert is dispatched via app_actions._actions["_alert"]

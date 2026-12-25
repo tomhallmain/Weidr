@@ -8,9 +8,9 @@ from unittest.mock import MagicMock
 
 from PySide6.QtWidgets import QComboBox, QTreeWidgetItem
 
-from image.image_classifier import BackendType
-from ui.compare.hf_model_manager_window_qt import HfModelManagerWindow, _populate_repo_file_combo
-from utils.translations import _
+from Weidr.image.image_classifier import BackendType
+from Weidr.ui.compare.hf_model_manager_window_qt import HfModelManagerWindow, _populate_repo_file_combo
+from Weidr.utils.translations import _
 
 
 def _make_window(qtbot):

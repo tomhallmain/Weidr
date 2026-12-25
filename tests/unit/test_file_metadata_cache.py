@@ -18,11 +18,11 @@ import threading
 import pytest
 from PIL import Image
 
-import files.file_metadata_cache as fmc_mod
-from files.file_metadata_cache import CACHE_KEY, FileMetadataCache
-from files.sortable_file import SortableFile
-from utils.app_info_cache import app_info_cache
-from utils.config import config
+import Weidr.files.file_metadata_cache as fmc_mod
+from Weidr.files.file_metadata_cache import CACHE_KEY, FileMetadataCache
+from Weidr.files.sortable_file import SortableFile
+from Weidr.utils.app_info_cache import app_info_cache
+from Weidr.utils.config import config
 
 # Distinct from any real file's stat, and far enough past the epoch that the
 # local-time conversion stays in range on every platform.
@@ -38,7 +38,7 @@ def enable_cache(monkeypatch):
 @pytest.fixture(autouse=True)
 def plain_encryption(monkeypatch):
     """Store/load the cache file as plain bytes."""
-    import utils.encryptor as enc
+    import Weidr.utils.encryptor as enc
 
     def _encrypt(data, service_name, app_identifier, output_path, *a, **kw):
         with open(output_path, "wb") as f:
@@ -66,7 +66,7 @@ def cache(monkeypatch):
     instance = FileMetadataCache()
     instance.load()
     monkeypatch.setattr(fmc_mod, "file_metadata_cache", instance)
-    import files.sortable_file as sf_mod
+    import Weidr.files.sortable_file as sf_mod
     monkeypatch.setattr(sf_mod, "file_metadata_cache", instance)
     return instance
 
@@ -81,13 +81,13 @@ def png(tmp_path):
 class TestDisabledByDefault:
     def test_the_flag_is_off_in_the_shipped_config(self):
         """The cache serves stale metadata by design, so it is opt-in."""
-        from utils.config import Config
+        from Weidr.utils.config import Config
         assert Config().enable_file_metadata_cache is False
 
     def test_nothing_is_recorded_while_disabled(self, monkeypatch, png):
         monkeypatch.setattr(config, "enable_file_metadata_cache", False)
         instance = FileMetadataCache()
-        import files.sortable_file as sf_mod
+        import Weidr.files.sortable_file as sf_mod
         monkeypatch.setattr(sf_mod, "file_metadata_cache", instance)
 
         SortableFile(png)
@@ -198,7 +198,7 @@ class TestDimensionWriteThrough:
 
 class TestRelatedImageWriteThrough:
     def test_the_lookup_result_is_recorded(self, cache, png, monkeypatch):
-        import files.sortable_file as sf_mod
+        import Weidr.files.sortable_file as sf_mod
         monkeypatch.setattr(
             sf_mod.image_data_extractor, "get_related_image_path", lambda p: None
         )
@@ -289,7 +289,7 @@ class TestPersistence:
         assert not os.path.exists(fmc_mod._cache_file_path())
 
     def test_a_failed_encryption_keeps_changes_and_writes_no_plaintext(self, cache, png, monkeypatch):
-        import utils.encryptor as enc
+        import Weidr.utils.encryptor as enc
 
         def _fail(*a, **kw):
             raise RuntimeError("no keys")

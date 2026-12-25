@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_colors import CompareColors
-from compare.compare_models import CompareModels
-from compare.compare_prompts import ComparePrompts
-from compare.compare_prompts_exact import ComparePromptsExact
-from compare.compare_size import CompareSize
-from utils.config import config
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_colors import CompareColors
+from Weidr.compare.compare_models import CompareModels
+from Weidr.compare.compare_prompts import ComparePrompts
+from Weidr.compare.compare_prompts_exact import ComparePromptsExact
+from Weidr.compare.compare_size import CompareSize
+from Weidr.utils.config import config
 
 ALL_CLASSES = {
     "CompareColors": CompareColors,
@@ -59,7 +59,7 @@ def _make(compare_cls, tmp_path, gathered=None, **arg_attrs):
 @pytest.mark.parametrize("compare_cls", ALL_CLASSES.values(), ids=ALL_CLASSES.keys())
 class TestGetFilesInEveryMode:
     def test_data_filter_is_applied(self, tmp_path, compare_cls, monkeypatch):
-        import compare.compare_filters as compare_filters
+        import Weidr.compare.compare_filters as compare_filters
 
         monkeypatch.setattr(
             compare_filters, "apply_filter",

@@ -1,6 +1,6 @@
 import traceback
 
-from utils.logging_setup import get_logger
+from Weidr.utils.logging_setup import get_logger
 
 logger = get_logger(__name__)
 

@@ -4,7 +4,7 @@ import os
 import pytest
 from PIL import Image
 
-from image.image_ops import ImageOps
+from Weidr.image.image_ops import ImageOps
 
 
 class TestCropImageOutputPath:

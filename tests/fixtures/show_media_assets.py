@@ -10,8 +10,8 @@ from typing import Any, Dict, Optional
 import pytest
 from PIL import Image
 
-from utils.config import config
-from utils.pillow_plugins import ensure_pillow_plugins_registered
+from Weidr.utils.config import config
+from Weidr.utils.pillow_plugins import ensure_pillow_plugins_registered
 
 
 def pillow_can_save(format_name: str) -> bool:
@@ -40,7 +40,7 @@ def _write_animated(path: str, fmt: str, base: Image.Image, frame2: Image.Image)
 
 def _try_make_mp4(tmp_path) -> Optional[str]:
     try:
-        from image.video_ops import VideoOps
+        from Weidr.image.video_ops import VideoOps
 
         ffmpeg = VideoOps.find_ffmpeg_executable()
     except Exception:

@@ -3,16 +3,16 @@ per file, combined with the frame-sampled result of the other types."""
 
 import pytest
 
-from compare import llm_question
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction, ValidationCombineMode
-from compare.classifier_pipeline import LLMQuestionCondition
-from compare.classifier_pipeline_runner import LLMQuestionUnanswered, _evaluate_condition
-from compare.dynamic_media_sampling import FrameSampling
-from compare.llm_question import LLMQuestionOutcome
+from Weidr.compare import llm_question
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction, ValidationCombineMode
+from Weidr.compare.classifier_pipeline import LLMQuestionCondition
+from Weidr.compare.classifier_pipeline_runner import LLMQuestionUnanswered, _evaluate_condition
+from Weidr.compare.dynamic_media_sampling import FrameSampling
+from Weidr.compare.llm_question import LLMQuestionOutcome
 from extensions.llm import YesNo
-from image.frame_cache import FrameCache
-from utils.constants import ClassifierActionType
+from Weidr.image.frame_cache import FrameCache
+from Weidr.utils.constants import ClassifierActionType
 
 VIDEO = "/media/clip.mp4"
 NOOP = ActionCallbacks(hide_callback=lambda *a, **k: None,
@@ -45,7 +45,7 @@ def _no():
 def video(monkeypatch):
     """VIDEO counts as dynamic media; frames() sets the sampled frame names.
     Sampling fails the test until frames() was called."""
-    monkeypatch.setattr("compare.classifier_action.is_classifier_dynamic_media_path", lambda p: True)
+    monkeypatch.setattr("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", lambda p: True)
     monkeypatch.setattr(FrameCache, "is_pseudostatic_dynamic_media", classmethod(lambda cls, p: False))
     sampled = []
 
@@ -130,7 +130,7 @@ def test_and_needs_frames_and_question(answers, video):
 
 
 def test_still_images_are_unchanged(answers, monkeypatch):
-    monkeypatch.setattr("compare.classifier_action.is_classifier_dynamic_media_path", lambda p: False)
+    monkeypatch.setattr("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", lambda p: False)
     calls, queue = answers
     queue.append(_yes())
     assert _action().run_on_media_path("/media/a.png", NOOP, dry_run=True) == ClassifierActionType.NOTIFY

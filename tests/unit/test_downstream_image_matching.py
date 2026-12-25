@@ -16,12 +16,12 @@ import os
 import pytest
 from PIL import Image, PngImagePlugin
 
-from files.related_image import (
+from Weidr.files.related_image import (
     get_related_image_path,
     get_sources_with_downstream_in_dir,
     get_downstream_files_for_sources,
 )
-from utils.config import config
+from Weidr.utils.config import config
 
 
 # ---------------------------------------------------------------------------
@@ -417,8 +417,8 @@ class TestSameDirectoryPointerRescue:
         assert os.path.normpath(related) == os.path.normpath(source)
 
     def test_media_details_text_reports_rescued_match(self, tmp_path):
-        from files.related_image import get_related_image_text
-        from utils.translations import _
+        from Weidr.files.related_image import get_related_image_text
+        from Weidr.utils.translations import _
         stale = str(tmp_path / "GONE_DRIVE" / "media" / "pics" / "source_image.png")
         source, derived = self._make_pair(tmp_path, stale)
         text = get_related_image_text(derived)
@@ -609,12 +609,12 @@ class TestDownstreamCacheAndCycleStats:
     def _isolate_downstream_globals(self, monkeypatch):
         # Both are module-level state shared across calls; a stale index from
         # another test would force an unwanted refresh and flip `cached`.
-        import files.related_image as ri
+        import Weidr.files.related_image as ri
         monkeypatch.setattr(ri, "_downstream_cache", {})
         monkeypatch.setattr(ri, "_downstream_index", 0)
 
     def test_fresh_scan_then_cached(self, tmp_path):
-        from files.related_image import get_downstream_related_images
+        from Weidr.files.related_image import get_downstream_related_images
         source = str(tmp_path / "src.png")
         _make_png(source)
         _make_png(str(tmp_path / "derived.png"), related_image=source)
@@ -630,7 +630,7 @@ class TestDownstreamCacheAndCycleStats:
         assert second["cached"] is True
 
     def test_force_refresh_is_never_cached(self, tmp_path):
-        from files.related_image import get_downstream_related_images
+        from Weidr.files.related_image import get_downstream_related_images
         source = str(tmp_path / "src.png")
         _make_png(source)
         _make_png(str(tmp_path / "derived.png"), related_image=source)
@@ -643,7 +643,7 @@ class TestDownstreamCacheAndCycleStats:
             assert stats["cached"] is False
 
     def test_cycle_position_advances(self, tmp_path):
-        from files.related_image import next_downstream_related_image
+        from Weidr.files.related_image import next_downstream_related_image
         source = str(tmp_path / "src.png")
         _make_png(source)
         _make_png(str(tmp_path / "derived_a.png"), related_image=source)
@@ -660,7 +660,7 @@ class TestDownstreamCacheAndCycleStats:
         assert (second["position"], second["total"]) == (2, 2)
 
     def test_no_candidates_reports_no_position(self, tmp_path):
-        from files.related_image import next_downstream_related_image
+        from Weidr.files.related_image import next_downstream_related_image
         source = str(tmp_path / "src.png")
         _make_png(source)
 
@@ -683,7 +683,7 @@ class TestGetDownstreamRelatedImagesQuiet:
         return SimpleNamespace(toast=lambda msg, **kw: toasts.append(msg))
 
     def test_quiet_suppresses_no_result_toast(self, tmp_path):
-        from files.related_image import get_downstream_related_images
+        from Weidr.files.related_image import get_downstream_related_images
         toasts = []
         result = get_downstream_related_images(
             str(tmp_path / "absent_source.png"), str(tmp_path),
@@ -693,7 +693,7 @@ class TestGetDownstreamRelatedImagesQuiet:
         assert toasts == []
 
     def test_default_still_toasts(self, tmp_path):
-        from files.related_image import get_downstream_related_images
+        from Weidr.files.related_image import get_downstream_related_images
         toasts = []
         result = get_downstream_related_images(
             str(tmp_path / "absent_source.png"), str(tmp_path),
@@ -703,7 +703,7 @@ class TestGetDownstreamRelatedImagesQuiet:
         assert len(toasts) == 1
 
     def test_quiet_suppresses_found_toast(self, tmp_path):
-        from files.related_image import get_downstream_related_images
+        from Weidr.files.related_image import get_downstream_related_images
         source = str(tmp_path / "src.png")
         derived = str(tmp_path / "derived.png")
         _make_png(source)

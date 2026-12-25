@@ -9,7 +9,7 @@ import threading
 
 import pytest
 
-from utils.background_runner import ThreadedTaskRunner
+from Weidr.utils.background_runner import ThreadedTaskRunner
 
 
 class _Cancelled(Exception):

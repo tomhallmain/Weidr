@@ -19,9 +19,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from compare.compare_args import CompareArgs
-from compare.compare_color_histogram import CompareColorHistogram, _l1_distance, _HIST_LEN
-from utils.constants import CompareMode
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_color_histogram import CompareColorHistogram, _l1_distance, _HIST_LEN
+from Weidr.utils.constants import CompareMode
 
 
 # ---------------------------------------------------------------------------
@@ -164,16 +164,16 @@ class TestComputeSignature:
         assert sig[52:68].sum() == pytest.approx(1.0, abs=1e-6)
 
     def test_returns_none_for_audio_media_type(self, tmp_path, monkeypatch):
-        import utils.media_utils as mu
-        from utils.constants import CompareMediaType
+        import Weidr.utils.media_utils as mu
+        from Weidr.utils.constants import CompareMediaType
         monkeypatch.setattr(mu, "get_media_type_for_path",
                             lambda _path: CompareMediaType.AUDIO)
         path = str(tmp_path / "fake.mp3")
         assert CompareColorHistogram._compute_signature(path) is None
 
     def test_returns_none_for_unconfigured_media_type(self, tmp_path, monkeypatch):
-        import utils.media_utils as mu
-        from utils.constants import CompareMediaType
+        import Weidr.utils.media_utils as mu
+        from Weidr.utils.constants import CompareMediaType
         monkeypatch.setattr(mu, "get_media_type_for_path",
                             lambda _path: CompareMediaType.UNCONFIGURED)
         path = str(tmp_path / "fake.xyz")
@@ -181,8 +181,8 @@ class TestComputeSignature:
 
     def test_returns_none_on_corrupt_file(self, tmp_path, monkeypatch):
         # A file with .png extension but invalid contents
-        import utils.media_utils as mu
-        from utils.constants import CompareMediaType
+        import Weidr.utils.media_utils as mu
+        from Weidr.utils.constants import CompareMediaType
         monkeypatch.setattr(mu, "get_media_type_for_path",
                             lambda _path: CompareMediaType.IMAGE)
         path = tmp_path / "bad.png"
@@ -360,7 +360,7 @@ class TestFindSimilarsToMedia:
     def test_red_query_returns_only_red_siblings(self, histogram_stable_loaded, monkeypatch):
         # Uses bin-stable images: all 4 non-query reds are at L1=0.0 and
         # therefore all returned; blues/greens differ in H-bin so L1≥1.0.
-        import compare.compare_color_histogram as _mod
+        import Weidr.compare.compare_color_histogram as _mod
         monkeypatch.setattr(_mod.config, "search_only_return_closest", True)
 
         cc, colors = histogram_stable_loaded
@@ -376,7 +376,7 @@ class TestFindSimilarsToMedia:
         assert len(matched) >= 4, f"Expected ≥4 red siblings, got {len(matched)}"
 
     def test_results_sorted_by_increasing_distance(self, loaded_compare, monkeypatch):
-        import compare.compare_color_histogram as _mod
+        import Weidr.compare.compare_color_histogram as _mod
         monkeypatch.setattr(_mod.config, "search_only_return_closest", True)
 
         cc, colors = loaded_compare
@@ -390,7 +390,7 @@ class TestFindSimilarsToMedia:
     def test_all_scores_at_or_below_threshold_when_closest_only(
         self, loaded_compare, monkeypatch
     ):
-        import compare.compare_color_histogram as _mod
+        import Weidr.compare.compare_color_histogram as _mod
         monkeypatch.setattr(_mod.config, "search_only_return_closest", True)
 
         cc, colors = loaded_compare
@@ -404,7 +404,7 @@ class TestFindSimilarsToMedia:
     def test_max_results_respected_when_not_closest_only(
         self, loaded_compare, monkeypatch
     ):
-        import compare.compare_color_histogram as _mod
+        import Weidr.compare.compare_color_histogram as _mod
         monkeypatch.setattr(_mod.config, "search_only_return_closest", False)
         monkeypatch.setattr(_mod.config, "max_search_results", 3)
 
@@ -416,7 +416,7 @@ class TestFindSimilarsToMedia:
         assert len(result[0]) <= 3
 
     def test_returns_dict_keyed_by_zero(self, loaded_compare, monkeypatch):
-        import compare.compare_color_histogram as _mod
+        import Weidr.compare.compare_color_histogram as _mod
         monkeypatch.setattr(_mod.config, "search_only_return_closest", True)
 
         cc, colors = loaded_compare
@@ -428,7 +428,7 @@ class TestFindSimilarsToMedia:
         assert isinstance(result[0], dict)
 
     def test_search_path_not_in_corpus_is_added(self, compare_colors_dir, monkeypatch):
-        import compare.compare_color_histogram as _mod
+        import Weidr.compare.compare_color_histogram as _mod
         monkeypatch.setattr(_mod.config, "search_only_return_closest", True)
 
         d = compare_colors_dir["dir"]
@@ -542,7 +542,7 @@ class TestCompareModeColorHistogram:
 class TestNormalizeScoreColorHistogram:
     @staticmethod
     def _normalize(score):
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_manager import CompareManager
         return CompareManager._normalize_score(CompareMode.COLOR_HISTOGRAM, score)
 
     def test_zero_distance_maps_to_one(self):

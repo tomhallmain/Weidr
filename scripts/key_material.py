@@ -32,8 +32,8 @@ REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from utils.constants import AppInfo  # noqa: E402
-from utils.encryptor import (  # noqa: E402
+from Weidr.utils.constants import AppInfo  # noqa: E402
+from Weidr.utils.encryptor import (  # noqa: E402
     AUTO_BACKUP_KEY_STORE,
     ENCRYPTOR_TYPE_KEY,
     KEY_BACKUP_DIR_ENV_VAR,
@@ -82,7 +82,7 @@ def _stored_password_id() -> str:
     where the auth module is unavailable or mid-edit.
     """
     try:
-        from ui.auth.password_core import PasswordManager as AuthPasswordManager
+        from Weidr.ui.auth.password_core import PasswordManager as AuthPasswordManager
         return AuthPasswordManager.PASSWORD_ID
     except Exception:
         return "base"
@@ -224,7 +224,7 @@ def cmd_backup(args: argparse.Namespace) -> int:
             print(f"  {path}")
         print(
             "\nEach contains the keychain passphrase in the clear. Restore with:\n"
-            "  from utils.encryptor import import_key_material\n"
+            "  from Weidr.utils.encryptor import import_key_material\n"
             "  import_key_material(json.load(open(<path>)))"
         )
     return 0

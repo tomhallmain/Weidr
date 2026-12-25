@@ -17,7 +17,7 @@ from PIL import Image, ImageOps
 
 from extensions.llm.errors import LLMUnavailable
 from extensions.llm.types import ContentPart
-from utils.translations import _
+from Weidr.utils.translations import _
 
 # Formats every vision server takes as they are.
 PASSTHROUGH_FORMATS = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}

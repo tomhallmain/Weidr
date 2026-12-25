@@ -17,8 +17,8 @@ from __future__ import annotations
 import pytest
 from PySide6.QtWidgets import QCheckBox
 
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import (
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import (
     ClassifierPipeline,
     ClassifierPipelines,
     EmbeddingCondition,
@@ -27,8 +27,8 @@ from compare.classifier_pipeline import (
     PipelineNode,
     PrevalidationPipeline,
 )
-from files.directory_profile import DirectoryProfile
-from ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
 
 
 # ---------------------------------------------------------------------------
@@ -136,7 +136,7 @@ class TestRowRendering:
 
     def test_prevalidation_type_label_shown(self, qtbot, isolated_singletons):
         from PySide6.QtWidgets import QLabel
-        from utils.translations import _
+        from Weidr.utils.translations import _
         pv = PrevalidationPipeline(profile_name="portraits")
         pv.name = "pv_pipe"
         ClassifierPipelines.add_pipeline(pv)
@@ -149,7 +149,7 @@ class TestRowRendering:
 
     def test_general_type_label_shown(self, qtbot, isolated_singletons):
         from PySide6.QtWidgets import QLabel
-        from utils.translations import _
+        from Weidr.utils.translations import _
         ClassifierPipelines.add_pipeline(_make_pipeline("gen_pipe"))
         ClassifierPipelines.store()
         tab = _make_tab(qtbot)
@@ -562,7 +562,7 @@ class TestLoadDemo:
 
 def _capture_alerts(monkeypatch) -> list:
     """Patch the tab's qt_alert; returns the list of (message, kind) shown."""
-    import ui.compare.classifier_pipelines_tab_qt as _mod
+    import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
     shown: list = []
     monkeypatch.setattr(_mod, "qt_alert",
                         lambda _parent, _title, msg, kind="info": shown.append((msg, kind)))
@@ -572,7 +572,7 @@ def _capture_alerts(monkeypatch) -> list:
 def _patch_save_dialog(monkeypatch, chosen_path: str) -> None:
     """Replace the tab's QFileDialog with a stand-in whose save dialog
     returns *chosen_path* ("" = cancelled)."""
-    import ui.compare.classifier_pipelines_tab_qt as _mod
+    import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
 
     class _Dialog:
         @staticmethod
@@ -623,8 +623,8 @@ class TestImportExport:
         assert shown and shown[0][1] == "error"
 
     def test_import_reports_validation_problems(self, qtbot, isolated_singletons, monkeypatch, tmp_path):
-        from compare.classifier_pipeline import NodeResultCondition
-        from utils.translations import _
+        from Weidr.compare.classifier_pipeline import NodeResultCondition
+        from Weidr.utils.translations import _
         shown = _capture_alerts(monkeypatch)
         p = _make_pipeline("broken")
         p.nodes[0].condition = NodeResultCondition(node_name="missing")
@@ -674,7 +674,7 @@ class TestImportExport:
 
 class TestProfileDropdownPersistence:
     def _add_profiles(self, names):
-        from files.directory_profile import DirectoryProfile
+        from Weidr.files.directory_profile import DirectoryProfile
         for name in names:
             DirectoryProfile.directory_profiles.append(
                 DirectoryProfile(name=name, directories=[])
@@ -688,21 +688,21 @@ class TestProfileDropdownPersistence:
         assert "Beta" in items
 
     def test_initial_selection_restored_from_cache(self, qtbot, isolated_singletons):
-        from ui.compare.classifier_pipelines_tab_qt import _PROFILE_CACHE_KEY
+        from Weidr.ui.compare.classifier_pipelines_tab_qt import _PROFILE_CACHE_KEY
         self._add_profiles(["X", "Y", "Z"])
         isolated_singletons.set_meta(_PROFILE_CACHE_KEY, "Y")
         tab = _make_tab(qtbot)
         assert tab._profile_combo.currentText() == "Y"
 
     def test_missing_cached_profile_falls_back_to_first(self, qtbot, isolated_singletons):
-        from ui.compare.classifier_pipelines_tab_qt import _PROFILE_CACHE_KEY
+        from Weidr.ui.compare.classifier_pipelines_tab_qt import _PROFILE_CACHE_KEY
         self._add_profiles(["P1", "P2"])
         isolated_singletons.set_meta(_PROFILE_CACHE_KEY, "DoesNotExist")
         tab = _make_tab(qtbot)
         assert tab._profile_combo.currentText() == "P1"
 
     def test_selection_change_updates_cache(self, qtbot, isolated_singletons):
-        from ui.compare.classifier_pipelines_tab_qt import _PROFILE_CACHE_KEY
+        from Weidr.ui.compare.classifier_pipelines_tab_qt import _PROFILE_CACHE_KEY
         self._add_profiles(["A", "B", "C"])
         tab = _make_tab(qtbot)
         tab._profile_combo.setCurrentText("C")
@@ -730,7 +730,7 @@ class TestRunOnProfile:
     def _setup(self, qtbot, monkeypatch, isolated_singletons, profile_name="TestProfile",
                directories=None, seed_category="", category_map=None):
         """Create a tab with one profile and return (tab, pipeline, captured_msgs)."""
-        from files.directory_profile import DirectoryProfile
+        from Weidr.files.directory_profile import DirectoryProfile
         profile = DirectoryProfile(
             name=profile_name,
             directories=directories or ["/some/dir"],
@@ -746,7 +746,7 @@ class TestRunOnProfile:
 
         captured: list[str] = []
 
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         def _fake_alert(_parent, _title, msg, kind="info"):
             captured.append(msg)
             return False  # always cancel — prevents worker from starting
@@ -808,9 +808,9 @@ class TestRunOnProfile:
     def test_pipeline_failing_validation_is_refused_without_confirmation(
         self, qtbot, monkeypatch, isolated_singletons
     ):
-        from compare import classifier_pipeline_batch as pipeline_batch
-        from utils.app_info_cache import app_info_cache
-        from compare.pipeline_profile_run import last_profile_meta_key
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.utils.app_info_cache import app_info_cache
+        from Weidr.compare.pipeline_profile_run import last_profile_meta_key
         tab, pipeline, captured = self._setup(
             qtbot, monkeypatch, isolated_singletons,
             seed_category="Unknown",
@@ -828,7 +828,7 @@ class TestRunOnProfile:
         assert "Last run on" not in captured[0]
 
     def test_last_run_shown_when_same_profile(self, qtbot, monkeypatch, isolated_singletons):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         isolated_singletons.set_meta("pipeline_last_profile:MyPipeline", "TestProfile")
         tab, pipeline, captured = self._setup(qtbot, monkeypatch, isolated_singletons)
         tab._run_on_profile(pipeline)
@@ -838,7 +838,7 @@ class TestRunOnProfile:
         ) not in captured[0]
 
     def test_last_run_flags_profile_switch(self, qtbot, monkeypatch, isolated_singletons):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         isolated_singletons.set_meta("pipeline_last_profile:MyPipeline", "OldProfile")
         tab, pipeline, captured = self._setup(qtbot, monkeypatch, isolated_singletons)
         tab._run_on_profile(pipeline)
@@ -852,8 +852,8 @@ class TestRunOnProfile:
         assert isolated_singletons.get_meta("pipeline_last_profile:MyPipeline") is None
 
     def test_confirm_writes_last_run_cache(self, qtbot, monkeypatch, isolated_singletons):
-        from files.directory_profile import DirectoryProfile
-        from utils.constants import ImageGenerationType
+        from Weidr.files.directory_profile import DirectoryProfile
+        from Weidr.utils.constants import ImageGenerationType
 
         profile = DirectoryProfile(name="SaveProfile", directories=["/d"])
         DirectoryProfile.directory_profiles.append(profile)
@@ -864,10 +864,10 @@ class TestRunOnProfile:
         ClassifierPipelines.add_pipeline(pipeline)
         ClassifierPipelines.store()
 
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         monkeypatch.setattr(_mod, "qt_alert", lambda *a, kind="info", **kw: True)
         # Prevent the background thread from starting
-        monkeypatch.setattr("utils.running_tasks_registry.start_thread", lambda fn, **kw: None)
+        monkeypatch.setattr("Weidr.utils.running_tasks_registry.start_thread", lambda fn, **kw: None)
 
         class _FullFakeActions:
             def __getattr__(self, name):
@@ -888,7 +888,7 @@ class TestRunOnProfile:
 
 def _make_pipeline_with_generate(name: str) -> ClassifierPipeline:
     """Pipeline that has a GENERATE node — triggers the Teikr pre-run check."""
-    from utils.constants import ClassifierActionType
+    from Weidr.utils.constants import ClassifierActionType
     p = ClassifierPipeline(name=name, is_active=True)
     cond = EmbeddingCondition(positives=["cat"], negatives=[], threshold=0.3)
     node = PipelineNode(
@@ -910,8 +910,8 @@ class TestTeikrPreCheck:
         consumed in order by successive qt_alert calls (first = run-confirm, second =
         Teikr-unavailable warn).
         """
-        from files.directory_profile import DirectoryProfile
-        from utils.constants import ImageGenerationType
+        from Weidr.files.directory_profile import DirectoryProfile
+        from Weidr.utils.constants import ImageGenerationType
 
         profile = DirectoryProfile(name="GenProfile", directories=["/d"])
         DirectoryProfile.directory_profiles.append(profile)
@@ -922,9 +922,9 @@ class TestTeikrPreCheck:
         ClassifierPipelines.store()
 
         return_iter = iter(alert_returns)
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         monkeypatch.setattr(_mod, "qt_alert", lambda *a, kind="info", **kw: next(return_iter))
-        monkeypatch.setattr("utils.running_tasks_registry.start_thread", lambda fn, **kw: None)
+        monkeypatch.setattr("Weidr.utils.running_tasks_registry.start_thread", lambda fn, **kw: None)
 
         tab = ClassifierPipelinesTab(None, type("A", (), {"__getattr__": lambda s, n: (lambda *a, **kw: None)})())
         qtbot.addWidget(tab)
@@ -935,7 +935,7 @@ class TestTeikrPreCheck:
         self, qtbot, monkeypatch, isolated_singletons
     ):
         """Pipeline without GENERATE nodes never calls is_reachable."""
-        from files.directory_profile import DirectoryProfile
+        from Weidr.files.directory_profile import DirectoryProfile
 
         profile = DirectoryProfile(name="NoGenProfile", directories=["/d"])
         DirectoryProfile.directory_profiles.append(profile)
@@ -945,7 +945,7 @@ class TestTeikrPreCheck:
         ClassifierPipelines.store()
 
         probe_called = []
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         monkeypatch.setattr(_mod, "qt_alert", lambda *a, kind="info", **kw: False)
         monkeypatch.setattr(
             "extensions.teikr_client.TeikrClient.is_reachable",
@@ -967,8 +967,8 @@ class TestTeikrPreCheck:
             staticmethod(lambda: False),
         )
         alerts: list[tuple] = []
-        from files.directory_profile import DirectoryProfile
-        from utils.constants import ImageGenerationType
+        from Weidr.files.directory_profile import DirectoryProfile
+        from Weidr.utils.constants import ImageGenerationType
 
         profile = DirectoryProfile(name="GenProfile2", directories=["/d"])
         DirectoryProfile.directory_profiles.append(profile)
@@ -977,7 +977,7 @@ class TestTeikrPreCheck:
         ClassifierPipelines.add_pipeline(pipeline)
         ClassifierPipelines.store()
 
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         alert_values = iter([True, False])  # confirm run, then dismiss Teikr warning
         monkeypatch.setattr(
             _mod, "qt_alert",
@@ -989,7 +989,7 @@ class TestTeikrPreCheck:
         tab._profile_combo.setCurrentText("GenProfile2")
         tab._run_on_profile(pipeline)
 
-        from utils.translations import _
+        from Weidr.utils.translations import _
         assert len(alerts) == 2, "Expected run-confirm + Teikr-unavailable alerts"
         titles = [t for t, _msg in alerts]
         assert any(t == _("Teikr Not Available") for t in titles)
@@ -1004,7 +1004,7 @@ class TestTeikrPreCheck:
         )
         thread_started = []
         monkeypatch.setattr(
-            "utils.running_tasks_registry.start_thread",
+            "Weidr.utils.running_tasks_registry.start_thread",
             lambda fn, **kw: thread_started.append(True),
         )
         tab, pipeline = self._setup_with_generate(
@@ -1028,7 +1028,7 @@ class TestTeikrPreCheck:
             alert_returns=[True, True],  # confirm run, continue despite warning
         )
         monkeypatch.setattr(
-            "utils.running_tasks_registry.start_thread",
+            "Weidr.utils.running_tasks_registry.start_thread",
             lambda fn, **kw: thread_started.append(True),
         )
         tab._run_on_profile(pipeline)
@@ -1049,10 +1049,10 @@ class TestTeikrPreCheck:
             alert_returns=[True],  # only the run-confirm dialog
         )
         monkeypatch.setattr(
-            "utils.running_tasks_registry.start_thread",
+            "Weidr.utils.running_tasks_registry.start_thread",
             lambda fn, **kw: thread_started.append(True),
         )
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         monkeypatch.setattr(
             _mod, "qt_alert",
             lambda _parent, title, msg, kind="info": alerts.append(title) or True,
@@ -1069,8 +1069,8 @@ class TestTeikrPreCheck:
 
 def _relative_move_pipeline(name: str = "RelativeMove") -> ClassifierPipeline:
     """Fails validate(): a relative MOVE target and no output root."""
-    from compare.classifier_pipeline import AlwaysCondition
-    from utils.constants import ClassifierActionType
+    from Weidr.compare.classifier_pipeline import AlwaysCondition
+    from Weidr.utils.constants import ClassifierActionType
     p = ClassifierPipeline(name=name, is_active=False)
     p.nodes = [PipelineNode(
         name="move", condition=AlwaysCondition(),
@@ -1135,8 +1135,8 @@ class TestActivationValidation:
 # ---------------------------------------------------------------------------
 
 def _seed_run(name, directories, status, profile="OldProfile"):
-    from compare.pipeline_run_control import RunCheckpoint
-    from compare.pipeline_run_history import PipelineRunRecord, RunStatus, pipeline_run_history
+    from Weidr.compare.pipeline_run_control import RunCheckpoint
+    from Weidr.compare.pipeline_run_history import PipelineRunRecord, RunStatus, pipeline_run_history
     record = PipelineRunRecord.new(name, directories, profile_name=profile, source="gui",
                                    owner=pipeline_run_history.owner)
     pipeline_run_history.add_run(record)
@@ -1148,14 +1148,14 @@ def _seed_run(name, directories, status, profile="OldProfile"):
 
 class TestRunOnProfileHistory:
     def _setup(self, qtbot, monkeypatch, answer=False, directories=("/data/a",)):
-        from files.directory_profile import DirectoryProfile
+        from Weidr.files.directory_profile import DirectoryProfile
         DirectoryProfile.directory_profiles.append(
             DirectoryProfile(name="HistProfile", directories=list(directories)))
         pipeline = _make_pipeline("HistPipe")
         ClassifierPipelines.add_pipeline(pipeline)
 
         calls: list = []
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
 
         def _fake_alert(_parent, _title, msg, kind="info", **kw):
             calls.append({"msg": msg, "kind": kind, **kw})
@@ -1166,8 +1166,8 @@ class TestRunOnProfileHistory:
         return tab, pipeline, calls
 
     def test_last_run_on_same_directories_is_shown_with_date_and_status(self, qtbot, monkeypatch):
-        from compare.pipeline_run_history import RunStatus, format_run_time
-        from utils.translations import _
+        from Weidr.compare.pipeline_run_history import RunStatus, format_run_time
+        from Weidr.utils.translations import _
         tab, pipeline, calls = self._setup(qtbot, monkeypatch)
         earlier = _seed_run("HistPipe", ["/data/a"], RunStatus.COMPLETED)
         tab._run_on_profile(pipeline)
@@ -1178,8 +1178,8 @@ class TestRunOnProfileHistory:
             profile="OldProfile") in call["msg"]
 
     def test_overlapping_last_run_lists_the_overlap(self, qtbot, monkeypatch):
-        from compare.pipeline_run_history import RunStatus
-        from utils.translations import _
+        from Weidr.compare.pipeline_run_history import RunStatus
+        from Weidr.utils.translations import _
         tab, pipeline, calls = self._setup(qtbot, monkeypatch)
         _seed_run("HistPipe", ["/data"], RunStatus.COMPLETED)
         tab._run_on_profile(pipeline)
@@ -1188,15 +1188,15 @@ class TestRunOnProfileHistory:
         assert _("  Overlap: {0} ↔ {1}").format("/data/a", "/data") in msg
 
     def test_other_pipelines_last_run_is_not_shown(self, qtbot, monkeypatch):
-        from compare.pipeline_run_history import RunStatus
+        from Weidr.compare.pipeline_run_history import RunStatus
         tab, pipeline, calls = self._setup(qtbot, monkeypatch)
         _seed_run("SomethingElse", ["/data/a"], RunStatus.COMPLETED)
         tab._run_on_profile(pipeline)
         assert "OldProfile" not in calls[0]["msg"]
 
     def test_running_overlap_asks_with_default_no(self, qtbot, monkeypatch):
-        from compare.pipeline_run_history import RunStatus
-        from utils.translations import _
+        from Weidr.compare.pipeline_run_history import RunStatus
+        from Weidr.utils.translations import _
         tab, pipeline, calls = self._setup(qtbot, monkeypatch)
         _seed_run("SomethingElse", ["/data/a/sub"], RunStatus.RUNNING)
         tab._run_on_profile(pipeline)
@@ -1208,7 +1208,7 @@ class TestRunOnProfileHistory:
 
     def test_unfinished_run_offers_resume(self, qtbot, monkeypatch):
         from PySide6.QtWidgets import QMessageBox
-        from compare.pipeline_run_history import RunStatus
+        from Weidr.compare.pipeline_run_history import RunStatus
         tab, pipeline, calls = self._setup(qtbot, monkeypatch, answer=QMessageBox.StandardButton.Yes)
         unfinished = _seed_run("HistPipe", ["/data/a"], RunStatus.INTERRUPTED)
         resumed = []
@@ -1224,7 +1224,7 @@ class TestRunOnProfileHistory:
 
     def test_unfinished_run_start_new_starts_a_normal_run(self, qtbot, monkeypatch):
         from PySide6.QtWidgets import QMessageBox
-        from compare.pipeline_run_history import RunStatus
+        from Weidr.compare.pipeline_run_history import RunStatus
         tab, pipeline, _calls = self._setup(qtbot, monkeypatch, answer=QMessageBox.StandardButton.No)
         _seed_run("HistPipe", ["/data/a"], RunStatus.CANCELLED)
         started = []
@@ -1236,7 +1236,7 @@ class TestRunOnProfileHistory:
 
     def test_unfinished_run_cancel_starts_nothing(self, qtbot, monkeypatch):
         from PySide6.QtWidgets import QMessageBox
-        from compare.pipeline_run_history import RunStatus
+        from Weidr.compare.pipeline_run_history import RunStatus
         tab, pipeline, _calls = self._setup(qtbot, monkeypatch, answer=QMessageBox.StandardButton.Cancel)
         _seed_run("HistPipe", ["/data/a"], RunStatus.CANCELLED)
         started = []
@@ -1248,7 +1248,7 @@ class TestRunOnProfileHistory:
 
 class TestResumeRun:
     def _alerts(self, monkeypatch, answer=True):
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         calls = []
 
         def _fake_alert(_parent, _title, msg, kind="info", **kw):
@@ -1258,7 +1258,7 @@ class TestResumeRun:
         return calls
 
     def test_resume_starts_batch_with_recorded_directories(self, qtbot, monkeypatch):
-        from compare.pipeline_run_history import RunStatus
+        from Weidr.compare.pipeline_run_history import RunStatus
         pipeline = _make_pipeline("ResPipe")
         ClassifierPipelines.add_pipeline(pipeline)
         record = _seed_run("ResPipe", ["/rec/a", "/rec/b"], RunStatus.INTERRUPTED, profile="Gone")
@@ -1276,7 +1276,7 @@ class TestResumeRun:
         assert "Gone" in calls[-1][0]
 
     def test_resume_of_completed_run_is_refused(self, qtbot, monkeypatch):
-        from compare.pipeline_run_history import RunStatus
+        from Weidr.compare.pipeline_run_history import RunStatus
         ClassifierPipelines.add_pipeline(_make_pipeline("ResPipe"))
         record = _seed_run("ResPipe", ["/rec/a"], RunStatus.COMPLETED)
         calls = self._alerts(monkeypatch)
@@ -1290,13 +1290,13 @@ class TestResumeRun:
 
 class TestStartBatchRunRegistration:
     def test_registers_a_running_record(self, qtbot, monkeypatch):
-        from compare import pipeline_run_service
-        from compare.pipeline_run_history import RunStatus, pipeline_run_history
-        from utils.constants import ImageGenerationType
+        from Weidr.compare import pipeline_run_service
+        from Weidr.compare.pipeline_run_history import RunStatus, pipeline_run_history
+        from Weidr.utils.constants import ImageGenerationType
         pipeline = _make_pipeline("RegPipe")
         pipeline.generation_type = ImageGenerationType.IMG2IMG
         workers = []
-        monkeypatch.setattr("utils.running_tasks_registry.start_thread",
+        monkeypatch.setattr("Weidr.utils.running_tasks_registry.start_thread",
                             lambda fn, **kw: workers.append(fn))
         ClassifierPipelinesTab.start_batch_run(None, _FakeActions(), pipeline, ["/reg"], "P")
         (record,) = pipeline_run_history.records()
@@ -1307,13 +1307,13 @@ class TestStartBatchRunRegistration:
         assert len(workers) == 1
 
     def test_refused_resume_shows_error_and_starts_nothing(self, qtbot, monkeypatch):
-        from utils.constants import ImageGenerationType
-        import ui.compare.classifier_pipelines_tab_qt as _mod
+        from Weidr.utils.constants import ImageGenerationType
+        import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
         shown = []
         monkeypatch.setattr(_mod, "qt_alert",
                             lambda _p, _t, msg, kind="info", **kw: shown.append(kind))
         workers = []
-        monkeypatch.setattr("utils.running_tasks_registry.start_thread",
+        monkeypatch.setattr("Weidr.utils.running_tasks_registry.start_thread",
                             lambda fn, **kw: workers.append(fn))
         pipeline = _make_pipeline("RegPipe")
         pipeline.generation_type = ImageGenerationType.IMG2IMG

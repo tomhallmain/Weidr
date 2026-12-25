@@ -10,11 +10,11 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from compare import classifier_pipeline_batch as pipeline_batch
-from compare import classifier_pipeline_runner as runner
-from compare.classifier_pipeline import ClassifierPipeline
-from compare.pipeline_file_list_run import FileListSnapshot
-from files.file_list_source import (
+from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+from Weidr.compare import classifier_pipeline_runner as runner
+from Weidr.compare.classifier_pipeline import ClassifierPipeline
+from Weidr.compare.pipeline_file_list_run import FileListSnapshot
+from Weidr.files.file_list_source import (
     FileListError,
     build_file_list,
     default_path_column,
@@ -131,7 +131,7 @@ class TestLoad:
         assert file_list.record_for(new_a)["label"] == "cat"
 
     def test_browsing_reads_only_the_path_column(self, listed):
-        from files.file_list_settings import FileListDraft, reopen_list
+        from Weidr.files.file_list_settings import FileListDraft, reopen_list
 
         new_a = _move(listed.a, listed.dst)
         record_moves_in_list(listed.csv, "path", [(listed.a, new_a)])

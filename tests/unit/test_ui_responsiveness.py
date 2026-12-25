@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from utils.ui_responsiveness import NullResponsiveness
+from Weidr.utils.ui_responsiveness import NullResponsiveness
 
 PACKAGES = ["compare", "files", "image"]
 
@@ -14,8 +14,12 @@ def _project_root():
     return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
-def _src_root():
-    return os.path.join(_project_root(), "src")
+def _package_root():
+    return os.path.join(_project_root(), "src", "Weidr")
+
+
+def _is_ui_module(name):
+    return name.split(".")[:2] == ["Weidr", "ui"]
 
 
 def _import_statements(path):
@@ -82,7 +86,7 @@ class TestQtFreedom:
     @pytest.mark.parametrize("package", PACKAGES)
     def test_package_imports_no_pyside6(self, package):
         offenders = []
-        root = os.path.join(_src_root(), package)
+        root = os.path.join(_package_root(), package)
         # os.walk yields nothing for a missing path, so without this a moved
         # package would make the test pass vacuously.
         assert os.path.isdir(root), root
@@ -130,10 +134,10 @@ class TestLayeringDirection:
     """
 
     def test_app_actions_has_no_module_level_ui_import(self):
-        path = os.path.join(_src_root(), "utils", "app_actions.py")
+        path = os.path.join(_package_root(), "utils", "app_actions.py")
         offenders = [
             n for n in _module_level_import_statements(path)
-            if n.split(".")[0] == "ui"
+            if _is_ui_module(n)
         ]
         assert offenders == []
 
@@ -141,19 +145,19 @@ class TestLayeringDirection:
         # related_images_signals() imports a Qt bridge on demand. That is
         # deliberate -- headless callers seed the slot so it is never reached --
         # so the check must look at module level only, not every import node.
-        path = os.path.join(_src_root(), "utils", "app_actions.py")
+        path = os.path.join(_package_root(), "utils", "app_actions.py")
         assert any(
-            n.split(".")[0] == "ui" for n in _import_statements(path)
+            _is_ui_module(n) for n in _import_statements(path)
         ), "expected the lazy ui import to still be present"
 
     def test_the_check_would_catch_a_regression(self):
         import tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as fh:
-            fh.write("from ui.app_style import AppStyle\n")
+            fh.write("from Weidr.ui.app_style import AppStyle\n")
             probe = fh.name
         try:
             assert any(
-                n.split(".")[0] == "ui"
+                _is_ui_module(n)
                 for n in _module_level_import_statements(probe)
             )
         finally:
@@ -162,7 +166,7 @@ class TestLayeringDirection:
     def test_a_function_local_import_is_not_flagged(self):
         import tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as fh:
-            fh.write("def f():\n    from ui.app_style import AppStyle\n    return AppStyle\n")
+            fh.write("def f():\n    from Weidr.ui.app_style import AppStyle\n    return AppStyle\n")
             probe = fh.name
         try:
             assert _module_level_import_statements(probe) == []

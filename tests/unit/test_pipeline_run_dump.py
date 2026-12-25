@@ -17,8 +17,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
-from utils.constants import ImageGenerationType
+from Weidr.compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
+from Weidr.utils.constants import ImageGenerationType
 
 
 # ---------------------------------------------------------------------------
@@ -55,7 +55,7 @@ def _call_write_dump(log_dir: Path, stats, all_generates=(), all_scrambles=(), r
     get_log_dir is already redirected to tmp_path/logs by the root conftest
     isolated_singletons fixture, so no patching is needed here.
     """
-    from compare import classifier_pipeline_batch as pipeline_batch
+    from Weidr.compare import classifier_pipeline_batch as pipeline_batch
 
     pipeline_batch.write_pipeline_run_dump(
         _fake_pipeline(),
@@ -241,7 +241,7 @@ class TestBackwardCompatibility:
         assert len(list((tmp_path / "logs").glob("pipeline_run_*.json"))) == 1
 
     def test_messages_field_still_present(self, tmp_path):
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
 
         report = PipelineRunReport()
         report.add("INFO", "node1", "/img.jpg", "detail text")
@@ -315,7 +315,7 @@ class TestRunBlock:
         assert data["stats"]["files_skipped"] == 0
 
     def test_run_block_and_stats_identity(self, tmp_path):
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
 
         stats = _make_stats(cancelled=True, run_id="r1", resumed_from="r0", files_skipped=4)
         info = {"run_id": "r1", "status": "cancelled", "started_at": 1.5, "resumed_from": "r0"}
@@ -329,7 +329,7 @@ class TestRunBlock:
         assert data["stats"]["files_skipped"] == 4
 
     def test_failed_write_returns_none(self, monkeypatch):
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
 
         pipeline = _fake_pipeline()
         pipeline.to_dict.side_effect = RuntimeError("boom")

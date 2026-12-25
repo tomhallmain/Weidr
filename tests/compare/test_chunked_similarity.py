@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from compare.base_compare import BaseCompare
+from Weidr.compare.base_compare import BaseCompare
 
 
 def _pair_set(pairs, *, decimals: int = 9):
@@ -38,7 +38,7 @@ class TestChunkedSimilarityEquivalence:
     def _stable_ram_budget(self, monkeypatch):
         # Chunked helpers use half of this value; fixed RAM → deterministic chunking.
         monkeypatch.setattr(
-            "compare.base_compare.Utils.calculate_available_ram",
+            "Weidr.compare.base_compare.Utils.calculate_available_ram",
             lambda: 8.0,
         )
 
@@ -76,11 +76,11 @@ class TestChunkedSimilarityEquivalence:
 
 class TestComputeMatrixSimilarities:
     def test_returns_sparse_triples_not_ndarray(self, monkeypatch):
-        from compare.base_compare_embedding import BaseCompareEmbedding
-        from compare.compare_args import CompareArgs
+        from Weidr.compare.base_compare_embedding import BaseCompareEmbedding
+        from Weidr.compare.compare_args import CompareArgs
 
         monkeypatch.setattr(
-            "compare.base_compare.Utils.calculate_available_ram",
+            "Weidr.compare.base_compare.Utils.calculate_available_ram",
             lambda: 8.0,
         )
 

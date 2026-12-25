@@ -2,7 +2,7 @@
 Batch-run an image classifier from config and write per-file scores to CSV.
 
 No UI. Resolves ``image_classifier_models`` from ``--config-json`` or, by default,
-from Weidr's active ``configs/config.json`` (via ``utils.config``).
+from Weidr's active ``configs/config.json`` (via ``Weidr.utils.config``).
 
 Usage (from repository root):
   python tests/image_classifier_directory_sweep.py nsfw_model ./folder1 ./folder2 -o out.csv
@@ -29,8 +29,8 @@ _SRC_DIR = _REPO_ROOT / "src"
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
-from image.image_classifier import ImageClassifierWrapper  # noqa: E402
-from image.image_classifier_model_config import ImageClassifierModelConfig  # noqa: E402
+from Weidr.image.image_classifier import ImageClassifierWrapper  # noqa: E402
+from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig  # noqa: E402
 
 _FALLBACK_EXTS = (
     ".jpg",
@@ -51,14 +51,14 @@ def _load_classifier_models(config_json: Path | None) -> list:
         with config_json.open(encoding="utf-8") as f:
             data = json.load(f)
         return list(data.get("image_classifier_models", []))
-    from utils.config import config
+    from Weidr.utils.config import config
 
     return list(getattr(config, "image_classifier_models", None) or [])
 
 
 def _image_suffixes() -> tuple[str, ...]:
     try:
-        from utils.config import config
+        from Weidr.utils.config import config
 
         exts = []
         for t in getattr(config, "image_types", []) or []:

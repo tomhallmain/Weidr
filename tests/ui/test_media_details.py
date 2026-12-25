@@ -7,11 +7,11 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from image.frame_cache import FrameCache
-from image.video_ops import VideoOps
-from ui.image.media_details import MediaDetails
-from utils.constants import CompareMediaType
-from utils.translations import _
+from Weidr.image.frame_cache import FrameCache
+from Weidr.image.video_ops import VideoOps
+from Weidr.ui.image.media_details import MediaDetails
+from Weidr.utils.constants import CompareMediaType
+from Weidr.utils.translations import _
 
 
 def _close_media_details(app_win) -> None:
@@ -33,7 +33,7 @@ def _close_media_details(app_win) -> None:
 def mock_media_metadata(monkeypatch):
     """Stable prompt/model extraction for deterministic label text."""
     monkeypatch.setattr(
-        "image.image_data_extractor.image_data_extractor.get_image_prompts_and_models",
+        "Weidr.image.image_data_extractor.image_data_extractor.get_image_prompts_and_models",
         lambda _path: (
             "test positive prompt",
             "test negative prompt",
@@ -43,7 +43,7 @@ def mock_media_metadata(monkeypatch):
         ),
     )
     monkeypatch.setattr(
-        "ui.image.media_details.MediaDetails.get_related_image_text",
+        "Weidr.ui.image.media_details.MediaDetails.get_related_image_text",
         lambda _self: "related: (none)",
     )
 
@@ -378,8 +378,8 @@ class TestFileListRecordSection:
 
     @pytest.fixture
     def list_window(self, window_with_dir, tmp_path, bypass_password, mock_media_metadata):
-        from files.file_list_source import build_file_list
-        from utils.config import config
+        from Weidr.files.file_list_source import build_file_list
+        from Weidr.utils.config import config
 
         app_win, media_dir = window_with_dir
         folder = tmp_path / "listed"
@@ -435,7 +435,7 @@ class TestFileListRecordSection:
         assert details._record_labels == {}
 
     def test_notes_where_a_moved_file_was_listed(self, list_window, tmp_path, qtbot):
-        from files.file_browser import FileBrowser
+        from Weidr.files.file_browser import FileBrowser
 
         app_win, _media_dir, listed, _other, _note = list_window
         moved = str(tmp_path / "moved.png")

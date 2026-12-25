@@ -4,8 +4,8 @@ import zipfile
 
 import pytest
 
-from image import epub_document
-from image.epub_document import (
+from Weidr.image import epub_document
+from Weidr.image.epub_document import (
     EpubError,
     document_only_wraps_image,
     is_url_inside,

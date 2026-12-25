@@ -1,4 +1,4 @@
-"""Tests for utils.media_chat: turns, media binding and message building."""
+"""Tests for Weidr.utils.media_chat: turns, media binding and message building."""
 
 from types import SimpleNamespace
 
@@ -6,14 +6,14 @@ import pytest
 from PIL import Image
 
 from extensions.llm import BackendCapabilities, ContentPart, LLMUnavailable
-from utils.media_chat import (
+from Weidr.utils.media_chat import (
     ROLE_NOTICE,
     SYSTEM_PROMPT,
     MediaChatSession,
     conversation_markdown,
 )
-from utils.llm_media import MediaAttachment, media_attachment
-from utils.translations import _
+from Weidr.utils.llm_media import MediaAttachment, media_attachment
+from Weidr.utils.translations import _
 
 
 class _Attacher:
@@ -133,7 +133,7 @@ def test_jpeg_option_strips_metadata_for_a_local_server(tmp_path):
 
 
 def test_audio_is_refused(tmp_path, monkeypatch):
-    from utils.config import config
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "enable_audio", True, raising=False)
     path = tmp_path / "a.mp3"

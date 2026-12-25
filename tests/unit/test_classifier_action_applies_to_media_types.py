@@ -17,9 +17,9 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction
-from utils.constants import ClassifierActionType, CompareMediaType
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction
+from Weidr.utils.constants import ClassifierActionType, CompareMediaType
 
 
 def _action(**kwargs) -> ClassifierAction:
@@ -129,7 +129,7 @@ class TestAppliesToMediaTypesBackwardCompat:
 
 def _patch_media_type(media_type: CompareMediaType):
     """Patch get_media_type_for_path to always return media_type."""
-    return patch("compare.classifier_action.get_media_type_for_path", return_value=media_type)
+    return patch("Weidr.compare.classifier_action.get_media_type_for_path", return_value=media_type)
 
 
 class TestMediaTypeGatingRunOnMediaPath:
@@ -147,7 +147,7 @@ class TestMediaTypeGatingRunOnMediaPath:
         with _patch_media_type(CompareMediaType.IMAGE):
             with patch.object(ca, "_evaluate_image_path_match",
                               side_effect=lambda *a, **kw: evaluate_called.append(True) or (False, None)):
-                with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=False):
+                with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=False):
                     ca.run_on_media_path("/img/photo.jpg", ActionCallbacks())
         assert evaluate_called, "_evaluate_image_path_match should be reached for an allowed type"
 
@@ -165,8 +165,8 @@ class TestMediaTypeGatingRunOnMediaPath:
         ca = _action(applies_to_media_types=[CompareMediaType.IMAGE])
         stream_called = []
         with _patch_media_type(CompareMediaType.VIDEO):
-            with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
-                with patch("compare.classifier_action.FrameCache.stream_frame_samples",
+            with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+                with patch("Weidr.compare.classifier_action.FrameCache.stream_frame_samples",
                            side_effect=lambda *a, **kw: stream_called.append(True)):
                     result = ca.run_on_media_path("/vid/clip.mp4", ActionCallbacks())
         assert result is None
@@ -178,7 +178,7 @@ class TestMediaTypeGatingRunOnMediaPath:
         with _patch_media_type(CompareMediaType.VIDEO):
             with patch.object(ca, "_evaluate_image_path_match",
                               side_effect=lambda *a, **kw: evaluate_called.append(True) or (False, None)):
-                with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=False):
+                with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=False):
                     ca.run_on_media_path("/vid/clip.mp4", ActionCallbacks())
         assert evaluate_called, "With applies_to_media_types=None all types should be allowed"
 
@@ -189,9 +189,9 @@ class TestMediaTypeGatingFindFirstTriggerSlot:
     def test_disallowed_returns_none_without_sampling(self):
         ca = _action(applies_to_media_types=[CompareMediaType.VIDEO])
         stream_called = []
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with _patch_media_type(CompareMediaType.GIF):
-                with patch("compare.classifier_action.FrameCache.stream_frame_samples",
+                with patch("Weidr.compare.classifier_action.FrameCache.stream_frame_samples",
                            side_effect=lambda *a, **kw: stream_called.append(True)):
                     result = ca.find_first_trigger_slot("/anim/loop.gif")
         assert result is None
@@ -199,9 +199,9 @@ class TestMediaTypeGatingFindFirstTriggerSlot:
 
     def test_allowed_type_proceeds_to_sampling(self):
         ca = _action(applies_to_media_types=[CompareMediaType.VIDEO])
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with _patch_media_type(CompareMediaType.VIDEO):
-                with patch("compare.classifier_action.FrameCache.stream_frame_samples",
+                with patch("Weidr.compare.classifier_action.FrameCache.stream_frame_samples",
                            return_value=(0, iter([]))):
                     result = ca.find_first_trigger_slot("/vid/clip.mp4")
         # Returns None because planned_slots=0, but sampling was attempted

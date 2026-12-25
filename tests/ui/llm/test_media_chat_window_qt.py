@@ -9,9 +9,9 @@ from PySide6.QtWidgets import QWidget
 from extensions.llm import LLMClient, LLMResponseException, LLMSettings, LLMUnavailable
 from extensions.llm.types import Delta, Final
 from tests.unit.llm.fakes import FakeBackend, text_script
-from ui.image.media_chat_window_qt import MediaChatWindow, provider_label, server_address
-from utils.media_chat import ROLE_ASSISTANT, ROLE_NOTICE, ROLE_USER
-from utils.translations import _
+from Weidr.ui.image.media_chat_window_qt import MediaChatWindow, provider_label, server_address
+from Weidr.utils.media_chat import ROLE_ASSISTANT, ROLE_NOTICE, ROLE_USER
+from Weidr.utils.translations import _
 
 
 class _AppActions:
@@ -170,7 +170,7 @@ def test_failure_is_shown_in_the_history_and_the_question_kept(qtbot, make_windo
 
 
 def test_audio_cannot_be_sent(qtbot, make_window, tmp_path, monkeypatch):
-    from utils.config import config
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "enable_audio", True, raising=False)
     audio = tmp_path / "a.mp3"

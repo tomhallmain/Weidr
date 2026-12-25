@@ -1,4 +1,4 @@
-"""image.frame_extraction -- the mechanics shared by every selection strategy.
+"""Weidr.image.frame_extraction -- the mechanics shared by every selection strategy.
 
 Eligibility (video/GIF only, not PDF), the GIF frame timeline built from
 per-frame durations, duration reading, target-dir/output-path resolution, and
@@ -11,8 +11,8 @@ import os
 import pytest
 from PIL import Image
 
-from image import frame_extraction as fe
-from utils.config import config
+from Weidr.image import frame_extraction as fe
+from Weidr.utils.config import config
 
 
 def _mp4(path):
@@ -133,7 +133,7 @@ class TestStrategyDispatch:
         source = _gif(tmp_path / "a.gif", [100, 100])
         calls = []
 
-        import image.peek_frame_selector as pfs
+        import Weidr.image.peek_frame_selector as pfs
 
         monkeypatch.setattr(
             pfs, "extract_peek_frames",
@@ -195,7 +195,7 @@ class TestFirstAndLast:
 
 class TestTriggerStrategy:
     def _patch_report(self, monkeypatch, report):
-        import compare.trigger_scan as ts
+        import Weidr.compare.trigger_scan as ts
         monkeypatch.setattr(ts, "find_trigger", lambda *a, **kw: report)
 
     def test_writes_the_triggering_frame_named_by_slot(self, tmp_path, monkeypatch):
@@ -238,7 +238,7 @@ class TestTriggerStrategy:
     def test_a_caller_error_from_the_scan_surfaces(self, tmp_path, monkeypatch):
         source = _gif(tmp_path / "a.gif", [100, 100])
 
-        import compare.trigger_scan as ts
+        import Weidr.compare.trigger_scan as ts
 
         def _raise(*_a, **_kw):
             raise ValueError("no classifier_action named 'Nope'")
@@ -321,7 +321,7 @@ class TestAllStrategiesInOnePass:
         source = _gif(tmp_path / "a.gif", [100, 100, 100])
         monkeypatch.setattr(config, "enable_peek_frame_detection", True)
 
-        import image.peek_frame_selector as pfs
+        import Weidr.image.peek_frame_selector as pfs
 
         def _no_peek(*_a, **_kw):
             raise RuntimeError("peek is required for frame detection.")
@@ -343,7 +343,7 @@ class TestAllStrategiesInOnePass:
         monkeypatch.setattr(config, "frame_extraction_use_last_frame", False)
         asked = []
 
-        import compare.trigger_scan as ts
+        import Weidr.compare.trigger_scan as ts
 
         def _find(action_name, kind, media_path, **kwargs):
             asked.append((action_name, kind))
@@ -379,7 +379,7 @@ class TestDuplicateFrames:
     """A frame already pulled out of a file is not written again."""
 
     def _trigger_at(self, monkeypatch, slot, ms):
-        import compare.trigger_scan as ts
+        import Weidr.compare.trigger_scan as ts
         monkeypatch.setattr(ts, "find_trigger", lambda *a, **kw: {
             "media_kind": "dynamic", "matched": True, "slot_index": slot,
             "total_planned_slots": 3, "position": {"kind": "ms", "value": ms},

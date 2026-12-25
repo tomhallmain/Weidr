@@ -6,8 +6,8 @@ import pytest
 from PySide6.QtCore import Qt
 
 from tests.ui.app_window_fixtures import make_png
-from utils.constants import ViewMode
-from utils.translations import _
+from Weidr.utils.constants import ViewMode
+from Weidr.utils.translations import _
 
 
 def _enter_masonry(win, qtbot) -> None:
@@ -26,7 +26,7 @@ def _page_label(page, pages, start, end, total) -> str:
 @pytest.fixture
 def small_page_size(monkeypatch):
     """Use two tiles per page so three-file fixtures span multiple pages."""
-    monkeypatch.setattr("ui.app_window.masonry_browser.PAGE_SIZE", 2)
+    monkeypatch.setattr("Weidr.ui.app_window.masonry_browser.PAGE_SIZE", 2)
 
 
 class TestMasonryTileActivation:
@@ -127,7 +127,7 @@ class TestMasonryPagination:
     def test_many_files_populate_starts_on_current_file_page(
         self, qtbot, tmp_path, small_page_size
     ):
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
 
         for i in range(1, 6):
             make_png(str(tmp_path / f"img{i:02d}.png"))

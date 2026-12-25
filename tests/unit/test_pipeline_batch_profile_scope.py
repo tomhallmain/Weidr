@@ -13,10 +13,10 @@ from __future__ import annotations
 import pytest
 from PIL import Image
 
-import compare.classifier_pipeline_runner as runner
-from compare import classifier_pipeline_batch as pipeline_batch
-from compare.classifier_pipeline import ClassifierPipeline
-from files.directory_profile import DirectoryProfile
+import Weidr.compare.classifier_pipeline_runner as runner
+from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+from Weidr.compare.classifier_pipeline import ClassifierPipeline
+from Weidr.files.directory_profile import DirectoryProfile
 
 
 def _png(path) -> None:

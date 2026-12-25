@@ -10,7 +10,7 @@ import os
 import pytest
 from PIL import Image, PngImagePlugin
 
-from files.related_image import (
+from Weidr.files.related_image import (
     family_has_all_suffixes,
     get_families_with_all_suffixes,
     get_families_with_missing_seed,
@@ -18,7 +18,7 @@ from files.related_image import (
     group_related_families,
     parse_suffix_list,
 )
-from utils.config import config
+from Weidr.utils.config import config
 
 
 def _make_png(path: str, related_image: str | None = None) -> str:
@@ -98,8 +98,8 @@ class TestGroupRelatedFamilies:
     def test_default_origin_resolution_still_crosses_boundary(self, tmp_path):
         """stop_at_boundary is opt-in: the related-image sort keeps keying
         on the external source."""
-        from files.related_image import get_origin_basename
-        from files.sortable_file import SortableFile
+        from Weidr.files.related_image import get_origin_basename
+        from Weidr.files.sortable_file import SortableFile
         outside = str(tmp_path / "elsewhere" / "A.png")
         b = SortableFile(_make_png(str(tmp_path / "bravo_seed.png"), related_image=outside))
         lookup = {b.basename: b}

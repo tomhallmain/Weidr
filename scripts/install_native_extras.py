@@ -50,7 +50,7 @@ def find_conda() -> Optional[str]:
 
 def cairo_status() -> str:
     """``ok``, ``package`` (cairosvg missing), or ``library`` (Cairo DLL missing)."""
-    from utils.windows_dll_compat import prefer_packaged_libintl
+    from Weidr.utils.windows_dll_compat import prefer_packaged_libintl
 
     prefer_packaged_libintl()
     try:

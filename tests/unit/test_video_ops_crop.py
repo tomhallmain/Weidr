@@ -8,7 +8,7 @@ import subprocess
 import pytest
 from unittest.mock import patch, MagicMock
 
-from image.video_ops import VideoOps
+from Weidr.image.video_ops import VideoOps
 
 
 # ---------------------------------------------------------------------------
@@ -71,31 +71,31 @@ class TestDefaultOutputPathCrop:
 # ---------------------------------------------------------------------------
 
 class TestCropVideoValidation:
-    @patch("image.video_ops.is_video_file", return_value=False)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=False)
     def test_raises_if_not_video(self, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="Not a video file"):
             VideoOps.crop_video(fake_video, 0, 0, 100, 100)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
     def test_raises_if_no_ffmpeg(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="ffmpeg not found"):
             VideoOps.crop_video(fake_video, 0, 0, 100, 100)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_on_zero_width(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="Invalid crop dimensions"):
             VideoOps.crop_video(fake_video, 0, 0, 0, 100)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_on_zero_height(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="Invalid crop dimensions"):
             VideoOps.crop_video(fake_video, 0, 0, 100, 0)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_on_negative_dimension(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="Invalid crop dimensions"):
             VideoOps.crop_video(fake_video, 0, 0, -10, 100)
@@ -106,8 +106,8 @@ class TestCropVideoValidation:
 # ---------------------------------------------------------------------------
 
 class TestCropVideoCommand:
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_crop_filter_format(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -116,8 +116,8 @@ class TestCropVideoCommand:
         cmd = mock_run.call_args[0][0]
         assert "crop=640:360:10:20" in " ".join(cmd)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_uses_libx264_encoder(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -126,8 +126,8 @@ class TestCropVideoCommand:
         cmd = mock_run.call_args[0][0]
         assert "libx264" in cmd
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_transcodes_audio_to_aac(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         # Audio is re-encoded to AAC (not stream-copied): a copied Vorbis/Opus
@@ -139,8 +139,8 @@ class TestCropVideoCommand:
         ca_idx = next(i for i, v in enumerate(cmd) if v == "-c:a")
         assert cmd[ca_idx + 1] == "aac"
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_output_path_is_last_arg(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -149,8 +149,8 @@ class TestCropVideoCommand:
         cmd = mock_run.call_args[0][0]
         assert cmd[-1] == out
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_uses_explicit_output_path(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -158,8 +158,8 @@ class TestCropVideoCommand:
         result = VideoOps.crop_video(fake_video, 0, 0, 100, 100, output_path=out)
         assert result == out
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_default_output_path_contains_crop(self, mock_run, _ffmpeg, _is_video, fake_video):
         mock_run.return_value = _make_proc()
@@ -172,8 +172,8 @@ class TestCropVideoCommand:
 # ---------------------------------------------------------------------------
 
 class TestCropVideoErrors:
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_raises_on_nonzero_returncode(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc(returncode=1, stderr="some ffmpeg error")
@@ -181,16 +181,16 @@ class TestCropVideoErrors:
         with pytest.raises(RuntimeError, match="ffmpeg crop failed"):
             VideoOps.crop_video(fake_video, 0, 0, 100, 100, output_path=out)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="ffmpeg", timeout=3600))
     def test_raises_on_timeout(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         out = str(tmp_path / "out.mp4")
         with pytest.raises(RuntimeError, match="timed out"):
             VideoOps.crop_video(fake_video, 0, 0, 100, 100, output_path=out)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_removes_existing_output_before_run(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()

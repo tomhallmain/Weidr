@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch, call
 
 def _make_state(batch_size, generation_type=None):
     """Thin wrapper that calls the real production factory."""
-    from compare import classifier_pipeline_batch as pipeline_batch
+    from Weidr.compare import classifier_pipeline_batch as pipeline_batch
     return pipeline_batch.make_generate_batch_state(generation_type, batch_size)
 
 
@@ -246,12 +246,12 @@ class TestFaultIsolation:
 
 class TestConfigDefault:
     def test_default_pipeline_generate_batch_size(self):
-        from utils.config import Config
+        from Weidr.utils.config import Config
         c = Config()
         assert c.pipeline_generate_batch_size == 150
 
     def test_default_pipeline_scramble_batch_size(self):
-        from utils.config import Config
+        from Weidr.utils.config import Config
         c = Config()
         assert c.pipeline_scramble_batch_size == 100
 
@@ -276,7 +276,7 @@ def _make_scramble_state(batch_size, run_one=None):
     same session. Left in place rather than deleted -- removing it is a call
     for whoever owns these tests.
     """
-    from compare import classifier_pipeline_batch as pipeline_batch
+    from Weidr.compare import classifier_pipeline_batch as pipeline_batch
     if run_one is not None:
         pipeline_batch.run_one_scramble = run_one
     return pipeline_batch.make_scramble_batch_state(batch_size)
@@ -286,10 +286,10 @@ class TestScrambleFlushThreshold:
     def test_no_execute_before_batch_size(self, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             lambda path, mod, skip_existing=False: calls.append(path),
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         _, on_scr, _ = pipeline_batch.make_scramble_batch_state(5)
         for p in _paths(4):
             on_scr(p)
@@ -298,10 +298,10 @@ class TestScrambleFlushThreshold:
     def test_execute_triggers_at_exactly_batch_size(self, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             lambda path, mod, skip_existing=False: calls.append(path),
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         _, on_scr, _ = pipeline_batch.make_scramble_batch_state(5)
         for p in _paths(5):
             on_scr(p)
@@ -310,10 +310,10 @@ class TestScrambleFlushThreshold:
     def test_batch_size_none_never_intermediate_flushes(self, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             lambda path, mod, skip_existing=False: calls.append(path),
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         _, on_scr, _ = pipeline_batch.make_scramble_batch_state(None)
         for p in _paths(200):
             on_scr(p)
@@ -322,10 +322,10 @@ class TestScrambleFlushThreshold:
     def test_remainder_flushed_on_execute_batch_call(self, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             lambda path, mod, skip_existing=False: calls.append(path),
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         _, on_scr, execute = pipeline_batch.make_scramble_batch_state(10)
         for p in _paths(7):
             on_scr(p)
@@ -336,10 +336,10 @@ class TestScrambleFlushThreshold:
     def test_double_execute_does_not_rerun(self, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             lambda path, mod, skip_existing=False: calls.append(path),
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         _, on_scr, execute = pipeline_batch.make_scramble_batch_state(10)
         for p in _paths(3):
             on_scr(p)
@@ -351,10 +351,10 @@ class TestScrambleFlushThreshold:
 class TestScrambleAllAccumulation:
     def test_all_scrambles_grows_across_flushes(self, monkeypatch):
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             lambda path, mod, skip_existing=False: None,
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         all_scr, on_scr, execute = pipeline_batch.make_scramble_batch_state(3)
         for p in _paths(7):
             on_scr(p)
@@ -363,10 +363,10 @@ class TestScrambleAllAccumulation:
 
     def test_modifier_preserved(self, monkeypatch):
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             lambda path, mod, skip_existing=False: None,
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         all_scr, on_scr, execute = pipeline_batch.make_scramble_batch_state(10)
         on_scr("/img.png", "semi")
         execute()
@@ -382,10 +382,10 @@ class TestScrambleFaultIsolation:
             raise RuntimeError("disk error")
 
         monkeypatch.setattr(
-            "compare.classifier_pipeline_batch.run_one_scramble",
+            "Weidr.compare.classifier_pipeline_batch.run_one_scramble",
             _failing,
         )
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         _, on_scr, execute = pipeline_batch.make_scramble_batch_state(10)
         for p in _paths(3):
             on_scr(p)
@@ -399,7 +399,7 @@ class TestScrambleFaultIsolation:
 
 class TestOnFlush:
     def test_generate_on_flush_called_per_non_empty_flush(self, monkeypatch):
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         monkeypatch.setattr("extensions.teikr_client.TeikrClient.run_batch", MagicMock())
         flushes = []
         _, on_gen, dispatch = pipeline_batch.make_generate_batch_state(
@@ -413,7 +413,7 @@ class TestOnFlush:
         assert len(flushes) == 2
 
     def test_generate_on_flush_called_even_when_dispatch_fails(self, monkeypatch):
-        from compare import classifier_pipeline_batch as pipeline_batch
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
         monkeypatch.setattr("extensions.teikr_client.TeikrClient.run_batch",
                             MagicMock(side_effect=RuntimeError("down")))
         flushes = []
@@ -424,8 +424,8 @@ class TestOnFlush:
         assert flushes == [True]
 
     def test_scramble_on_flush_called_per_non_empty_flush(self, monkeypatch):
-        from compare import classifier_pipeline_batch as pipeline_batch
-        monkeypatch.setattr("compare.classifier_pipeline_batch.run_one_scramble",
+        from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_batch.run_one_scramble",
                             lambda path, modifier, skip_existing=False: None)
         flushes = []
         _, on_scr, execute = pipeline_batch.make_scramble_batch_state(

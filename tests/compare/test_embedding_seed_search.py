@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from compare.compare_args import CompareArgs
-from compare.compare_embeddings_clip import CompareEmbeddingClip
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
 
 
 def _unit(vec):

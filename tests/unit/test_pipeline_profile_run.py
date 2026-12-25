@@ -11,11 +11,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from compare import pipeline_profile_run as ppr
-from compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines, PrevalidationPipeline
-from compare.pipeline_run_report import PipelineRunStats
-from files.directory_profile import DirectoryProfile
-from utils.constants import ImageGenerationType
+from Weidr.compare import pipeline_profile_run as ppr
+from Weidr.compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines, PrevalidationPipeline
+from Weidr.compare.pipeline_run_report import PipelineRunStats
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.utils.constants import ImageGenerationType
 
 
 class _Pipeline:
@@ -70,7 +70,7 @@ def _start(runs, pipeline_name="Sorter", profile_name="Photos", **overrides):
 
 
 def test_run_goes_over_the_profile_directories_and_records_the_outcome(installed, batch_calls):
-    from utils.app_info_cache import app_info_cache
+    from Weidr.utils.app_info_cache import app_info_cache
 
     installed(pipelines=[_Pipeline()], profiles=[DirectoryProfile("Photos", ["/p/a", "/p/b"])])
     notified = []
@@ -96,7 +96,7 @@ def test_run_goes_over_the_profile_directories_and_records_the_outcome(installed
 
 
 def test_profile_defaults_to_the_one_selected_in_the_pipelines_tab(installed, batch_calls):
-    from utils.app_info_cache import app_info_cache
+    from Weidr.utils.app_info_cache import app_info_cache
 
     installed(pipelines=[_Pipeline()], profiles=[DirectoryProfile("Videos", ["/v"])])
     app_info_cache.set_meta(ppr.SELECTED_PROFILE_META_KEY, "Videos")
@@ -241,7 +241,7 @@ def _kwargs(**overrides):
 
 
 def test_run_is_refused_on_directories_a_running_run_overlaps(installed, batch_calls):
-    from compare import pipeline_run_service
+    from Weidr.compare import pipeline_run_service
 
     pipeline = _Pipeline()
     installed(pipelines=[pipeline], profiles=[DirectoryProfile("Photos", ["/p/a"])])
@@ -272,7 +272,7 @@ def test_second_run_warns_about_the_earlier_run(installed, batch_calls):
 
 
 def test_stop_then_resume_continues_the_cancelled_run(installed, monkeypatch):
-    from compare.pipeline_run_history import RunStatus, pipeline_run_history
+    from Weidr.compare.pipeline_run_history import RunStatus, pipeline_run_history
 
     installed(pipelines=[_Pipeline()], profiles=[DirectoryProfile("Photos", ["/p/a", "/p/b"])])
     calls = []
@@ -305,7 +305,7 @@ def test_stop_without_an_active_run_raises(installed):
 
 
 def test_resume_refused_when_the_pipeline_was_edited(installed, monkeypatch):
-    from compare import pipeline_run_service
+    from Weidr.compare import pipeline_run_service
 
     installed(pipelines=[_Pipeline()], profiles=[DirectoryProfile("Photos", ["/p"])])
     calls = []

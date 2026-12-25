@@ -7,10 +7,10 @@ import pytest
 
 pytest.importorskip("pypdfium2")
 
-import files.pdf_creator as pdf_creator
-from files.pdf_creator import PDFCreator
-from utils.config import config
-from utils.translations import _
+import Weidr.files.pdf_creator as pdf_creator
+from Weidr.files.pdf_creator import PDFCreator
+from Weidr.utils.config import config
+from Weidr.utils.translations import _
 
 
 def _run_diff(monkeypatch, tmp_path, derived):

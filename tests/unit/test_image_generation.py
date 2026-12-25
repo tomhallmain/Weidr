@@ -1,12 +1,12 @@
-"""files.image_generation.request_image_generation: the Qt-free core both
+"""Weidr.files.image_generation.request_image_generation: the Qt-free core both
 sessions' run_image_generation actions call."""
 
 from unittest.mock import patch
 
 import pytest
 
-from files import image_generation
-from utils.constants import ImageGenerationType
+from Weidr.files import image_generation
+from Weidr.utils.constants import ImageGenerationType
 
 
 def _record_cache_clears(monkeypatch):

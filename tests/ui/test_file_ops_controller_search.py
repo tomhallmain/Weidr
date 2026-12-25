@@ -3,9 +3,9 @@
 import os
 from types import SimpleNamespace
 
-from utils.constants import Mode
-from utils.config import config
-from utils.translations import _
+from Weidr.utils.constants import Mode
+from Weidr.utils.config import config
+from Weidr.utils.translations import _
 
 
 class TestFileOpsSearchDelete:
@@ -17,7 +17,7 @@ class TestFileOpsSearchDelete:
         target = os.path.join(media_dir, "img02.png")
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append(path),
         )
         monkeypatch.setattr(win, "release_media_canvas", lambda: None)
@@ -73,7 +73,7 @@ class TestFileOpsSearchDelete:
             "is_toggled_search_media",
             lambda: False,
         )
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_manager import CompareManager
 
         monkeypatch.setattr(
             CompareManager,

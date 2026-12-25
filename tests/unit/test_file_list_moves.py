@@ -8,12 +8,12 @@ from unittest.mock import MagicMock
 import pytest
 from PIL import Image
 
-from files.file_action import FileAction
-from files.file_browser import FileBrowser
-from files.file_list_source import build_file_list
-from files.marked_files import MarkedFiles
-from utils.config import config
-from utils.utils import Utils
+from Weidr.files.file_action import FileAction
+from Weidr.files.file_browser import FileBrowser
+from Weidr.files.file_list_source import build_file_list
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.utils.config import config
+from Weidr.utils.utils import Utils
 
 
 @pytest.fixture(autouse=True)

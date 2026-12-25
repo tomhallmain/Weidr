@@ -25,9 +25,9 @@ from typing import Any
 
 import numpy as np
 
-from compare.compare_args import CompareArgs
-from compare.compare_embeddings_clip import CompareEmbeddingClip
-from compare.compare_result import CompareResult
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
+from Weidr.compare.compare_result import CompareResult
 from tests.analysis import (
     convert_matrix_to_roll_index_output,
     print_formatted_table,

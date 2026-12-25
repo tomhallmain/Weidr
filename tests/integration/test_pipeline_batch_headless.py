@@ -4,7 +4,7 @@ Running a pipeline over directories is one of the things an automated caller
 must be able to do without the GUI. The orchestration -- file ordering, the
 cross-directory stem-group gate, the per-directory tallies and the run report
 -- used to live inside the pipelines tab widget, so a headless caller could
-only have reimplemented it. It now lives in compare.classifier_pipeline_batch,
+only have reimplemented it. It now lives in Weidr.compare.classifier_pipeline_batch,
 which this drives directly.
 
 The pipelines are inactive on purpose: run_pipeline() then returns None per
@@ -17,8 +17,8 @@ import json
 import pytest
 from PIL import Image
 
-from compare import classifier_pipeline_batch as pipeline_batch
-from compare.classifier_pipeline import ClassifierPipeline
+from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+from Weidr.compare.classifier_pipeline import ClassifierPipeline
 
 
 def _png(path) -> None:
@@ -135,8 +135,8 @@ class TestDumpIsOptional:
 
 class TestInvalidPipelineIsRefused:
     def _unresolvable_move_pipeline(self):
-        from compare.classifier_pipeline import AlwaysCondition, NodeOutcome, OutcomeType, PipelineNode
-        from utils.constants import ClassifierActionType
+        from Weidr.compare.classifier_pipeline import AlwaysCondition, NodeOutcome, OutcomeType, PipelineNode
+        from Weidr.utils.constants import ClassifierActionType
         p = ClassifierPipeline(name="RelativeMove", is_active=True)
         p.nodes = [PipelineNode(
             name="move", condition=AlwaysCondition(),

@@ -6,8 +6,8 @@ are pulled in at import time, which is fine for a working project.
 
 import pytest
 
-from compare.compare_args import CompareArgs
-from utils.constants import CompareMode, Mode
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.utils.constants import CompareMode, Mode
 
 
 class TestNotSearching:
@@ -153,13 +153,13 @@ class TestIsNewDataRequestRequired:
         assert base._is_new_data_request_required(other) is False
 
     def test_added_data_filter_requires_new_data(self):
-        from compare.compare_filters import ClassifierFilter
+        from Weidr.compare.compare_filters import ClassifierFilter
         base, other = self._pair(
             data_filter=ClassifierFilter(classifier_name="m", categories=["photo"]))
         assert base._is_new_data_request_required(other) is True
 
     def test_changed_data_filter_requires_new_data(self):
-        from compare.compare_filters import ClassifierFilter
+        from Weidr.compare.compare_filters import ClassifierFilter
         base = CompareArgs()
         base.data_filter = ClassifierFilter(classifier_name="m", categories=["photo"])
         other = base.clone()
@@ -167,14 +167,14 @@ class TestIsNewDataRequestRequired:
         assert base._is_new_data_request_required(other) is True
 
     def test_equal_data_filter_does_not_require_new_data(self):
-        from compare.compare_filters import SizeFilter
+        from Weidr.compare.compare_filters import SizeFilter
         base = CompareArgs()
         base.data_filter = SizeFilter(min_size=(512, 512))
         other = base.clone()
         assert base._is_new_data_request_required(other) is False
 
     def test_inactive_data_filter_equals_none(self):
-        from compare.compare_filters import SizeFilter
+        from Weidr.compare.compare_filters import SizeFilter
         base, other = self._pair(data_filter=SizeFilter())
         assert base._is_new_data_request_required(other) is False
 

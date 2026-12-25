@@ -17,8 +17,8 @@ import os
 import pytest
 from PIL import Image
 
-from compare.compare_args import CompareArgs
-from compare.compare_colors import CompareColors
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_colors import CompareColors
 
 
 # ---------------------------------------------------------------------------

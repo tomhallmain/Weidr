@@ -8,9 +8,9 @@ app window stack); those are integration-test territory.
 
 from __future__ import annotations
 
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.lookahead import Lookahead
-from ui.compare.lookaheads_tab_qt import LookaheadsTab
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.lookahead import Lookahead
+from Weidr.ui.compare.lookaheads_tab_qt import LookaheadsTab
 
 # Isolation (Lookahead.lookaheads, ClassifierActionsManager.prevalidations) is
 # provided by the root conftest reset_app_globals autouse fixture.
@@ -110,8 +110,8 @@ class TestLookaheadsTabRemove:
 
     def test_remove_warns_when_used_by_prevalidation(self, qtbot, caplog, monkeypatch):
         import logging
-        import ui.compare.lookaheads_tab_qt as _lhm
-        from compare.classifier_action import Prevalidation
+        import Weidr.ui.compare.lookaheads_tab_qt as _lhm
+        from Weidr.compare.classifier_action import Prevalidation
 
         lh = _make_lookahead("shared_la")
         pv = Prevalidation(name="pv_uses_la")

@@ -4,9 +4,9 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QPushButton
 
-from ui.compare.compare_settings_window_qt import CompareSettingsWindow
-from utils.constants import Sort
-from utils.translations import _
+from Weidr.ui.compare.compare_settings_window_qt import CompareSettingsWindow
+from Weidr.utils.constants import Sort
+from Weidr.utils.translations import _
 
 _tr = _
 
@@ -97,8 +97,8 @@ class TestCompareSettingsWindowOpen:
     ):
         """Selecting ASC in the group sort combo and clicking Apply persists
         Sort.ASC to config.compare_group_sort."""
-        import utils.config as cfg_module
-        import ui.compare.compare_settings_window_qt as csw_module
+        import Weidr.utils.config as cfg_module
+        import Weidr.ui.compare.compare_settings_window_qt as csw_module
 
         settings_win, _ = compare_settings_window
 
@@ -129,7 +129,7 @@ class TestCompareSettingsReloadAfterExternalChange:
     Apply would write the old values back."""
 
     def test_open_window_shows_externally_applied_settings(self, compare_settings_window):
-        from compare.compare_filters import SizeFilter
+        from Weidr.compare.compare_filters import SizeFilter
         settings_win, app_win = compare_settings_window
         app_win.app_actions.apply_compare_settings({
             "counter_limit": 33,
@@ -152,7 +152,7 @@ class TestCompareSettingsReloadAfterExternalChange:
         assert app_win.compare_manager.get_counter_limit() == before
 
     def test_open_window_shows_externally_applied_instances(self, compare_settings_window):
-        from compare.compare_manager import CombinationLogic
+        from Weidr.compare.compare_manager import CombinationLogic
         settings_win, app_win = compare_settings_window
         app_win.app_actions.apply_compare_settings({
             "instances": [

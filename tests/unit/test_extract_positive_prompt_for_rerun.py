@@ -3,7 +3,7 @@
 import tempfile
 from pathlib import Path
 
-from image.image_data_extractor import ImageDataExtractor, image_data_extractor
+from Weidr.image.image_data_extractor import ImageDataExtractor, image_data_extractor
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 

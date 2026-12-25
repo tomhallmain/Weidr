@@ -8,11 +8,11 @@ import pytest
 
 pdfium = pytest.importorskip("pypdfium2")
 
-import image.frame_cache as frame_cache_module
-from image.epub_document import EpubError
-from image.frame_cache import FrameCache
-from utils.config import config
-from utils.media_utils import get_paged_document_pdf, get_pdf_page_count
+import Weidr.image.frame_cache as frame_cache_module
+from Weidr.image.epub_document import EpubError
+from Weidr.image.frame_cache import FrameCache
+from Weidr.utils.config import config
+from Weidr.utils.media_utils import get_paged_document_pdf, get_pdf_page_count
 from tests.fixtures.epub_fixtures import build_epub
 
 AES = "http://www.w3.org/2001/04/xmlenc#aes128-cbc"

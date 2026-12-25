@@ -16,16 +16,16 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from compare.classifier_action import ClassifierAction, Prevalidation, TriggerDetail, TriggerFrameResult
-from compare.classifier_actions_manager import ClassifierActionsManager
-from image.frame_cache import FrameCache, MediaStats, SeekPosition
-from ui.compare.seek_to_trigger_tab_qt import (
+from Weidr.compare.classifier_action import ClassifierAction, Prevalidation, TriggerDetail, TriggerFrameResult
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.image.frame_cache import FrameCache, MediaStats, SeekPosition
+from Weidr.ui.compare.seek_to_trigger_tab_qt import (
     _format_trigger_detail,
     _LAST_ACTION_CACHE_KEY,
     SeekToTriggerTab,
 )
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -178,7 +178,7 @@ class TestFindFirstTriggerSlotAlgorithm:
         def _eval(path, _detail_out=None):
             return path_to_match.get(path, False), None
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(planned_slots, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match", side_effect=_eval):
@@ -239,7 +239,7 @@ class TestFindFirstTriggerSlotAlgorithm:
             consumed.append(path)
             return False, None
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(planned_slots, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match", side_effect=_eval):
@@ -262,7 +262,7 @@ class TestFindFirstTriggerSlotAlgorithm:
                 raise RuntimeError("decode error")
             return True, None
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(5, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match", side_effect=_eval):
@@ -275,7 +275,7 @@ class TestFindFirstTriggerSlotAlgorithm:
 
     def test_zero_planned_slots_returns_none(self):
         ca = _action()
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples", return_value=(0, iter([]))):
                 result = ca.find_first_trigger_slot("/fake/video.mp4")
         assert result is None
@@ -290,7 +290,7 @@ class TestFindFirstTriggerSlotAlgorithm:
             use_embedding=False,
             dynamic_content_positive_ratio=0.5,
         )
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(2, frame_paths)):
                 with patch.object(pv, "_evaluate_image_path_match",
@@ -324,7 +324,7 @@ class TestFindFirstTriggerSlotStartSlot:
         def _eval(path, _detail_out=None):
             return path_to_match.get(path, False), None
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(planned_slots, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match", side_effect=_eval):
@@ -389,7 +389,7 @@ class TestFindFirstTriggerSlotSampleRatio:
         frame_paths = ["/tmp/f0.jpg"]
         ca = _action(dynamic_content_positive_ratio=0.2, dynamic_content_sample_ratio=0.15)
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(
                 FrameCache, "stream_frame_samples",
                 return_value=_mock_stream(1, frame_paths),
@@ -408,7 +408,7 @@ class TestFindFirstTriggerSlotSampleRatio:
         frame_paths = ["/tmp/f0.jpg"]
         ca = _action(dynamic_content_positive_ratio=0.2, dynamic_content_sample_ratio=0.15)
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(
                 FrameCache, "stream_frame_samples",
                 return_value=_mock_stream(1, frame_paths),
@@ -429,7 +429,7 @@ class TestFindFirstTriggerSlotSampleRatio:
         ca = _action(dynamic_content_positive_ratio=0.2)
         path_to_match = {p: (i == 2) for i, p in enumerate(frame_paths)}
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(5, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match",
@@ -455,7 +455,7 @@ class TestFindFirstTriggerSlotDetail:
         def _eval(path, _detail_out=None):
             return True, None  # does NOT set _detail_out[0]
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(1, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match", side_effect=_eval):
@@ -478,7 +478,7 @@ class TestFindFirstTriggerSlotDetail:
                 _detail_out[0] = expected_detail
             return True, "portrait"
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(1, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match", side_effect=_eval):
@@ -502,7 +502,7 @@ class TestFindFirstTriggerSlotDetail:
                 raise RuntimeError("classifier crashed")
             return True, None
 
-        with patch("compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", return_value=True):
             with patch.object(FrameCache, "stream_frame_samples",
                               return_value=_mock_stream(1, frame_paths)):
                 with patch.object(ca, "_evaluate_image_path_match", side_effect=_eval):
@@ -842,7 +842,7 @@ class TestLastActionPersistence:
     def test_restore_finds_prevalidation_by_name(self):
         """Persisted name also searches prevalidations, not just classifier actions."""
         from tests.helpers import isolated_app_info_cache
-        from compare.classifier_action import Prevalidation
+        from Weidr.compare.classifier_action import Prevalidation
 
         pv = Prevalidation(name="my_preval", action=ClassifierActionType.HIDE, use_embedding=False)
         old_pv = ClassifierActionsManager.prevalidations[:]

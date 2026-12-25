@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from files.file_browser import FileBrowser
-from utils.config import Config, config
-from utils.constants import MediaType
-from utils.media_utils import (
+from Weidr.files.file_browser import FileBrowser
+from Weidr.utils.config import Config, config
+from Weidr.utils.constants import MediaType
+from Weidr.utils.media_utils import (
     DEFAULT_VIDEO_EXTENSIONS,
     get_media_type_for_path,
     is_video_path_by_extension,
@@ -119,7 +119,7 @@ def test_file_browser_gathers_jfif_when_in_file_types(tmp_path, monkeypatch):
 
 
 def test_compare_args_include_gifs_follows_enable_gifs(monkeypatch):
-    from compare.compare_args import CompareArgs
+    from Weidr.compare.compare_args import CompareArgs
 
     monkeypatch.setattr(config, "enable_gifs", True)
     monkeypatch.setattr(config, "video_types", [".mp4"])

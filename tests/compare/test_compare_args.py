@@ -6,8 +6,8 @@ Pure logic — no ML models, no file I/O.
 
 import pytest
 
-from compare.compare_args import CompareArgs
-from utils.constants import CompareMode, Mode
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.utils.constants import CompareMode, Mode
 
 
 class TestNotSearching:
@@ -187,16 +187,16 @@ class TestDefaults:
 
 class TestSearchOnlyReturnClosestOverride:
     def test_unset_follows_the_config(self, monkeypatch):
-        from compare.base_compare import BaseCompare
-        from utils.config import config
+        from Weidr.compare.base_compare import BaseCompare
+        from Weidr.utils.config import config
         monkeypatch.setattr(config, "search_only_return_closest", True)
         compare = BaseCompare.__new__(BaseCompare)
         compare.args = CompareArgs()
         assert compare.search_only_return_closest() is True
 
     def test_set_overrides_the_config(self, monkeypatch):
-        from compare.base_compare import BaseCompare
-        from utils.config import config
+        from Weidr.compare.base_compare import BaseCompare
+        from Weidr.utils.config import config
         monkeypatch.setattr(config, "search_only_return_closest", False)
         compare = BaseCompare.__new__(BaseCompare)
         compare.args = CompareArgs()

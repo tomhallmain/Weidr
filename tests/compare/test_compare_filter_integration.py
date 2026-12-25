@@ -38,9 +38,9 @@ import os
 
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_colors import CompareColors
-from compare.compare_embeddings_clip import CompareEmbeddingClip
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_colors import CompareColors
+from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
 
 
 def _png_gather(base_dir, **kw):
@@ -208,7 +208,7 @@ class _ColorNameClassifier:
 
 @pytest.fixture
 def color_classifier(monkeypatch):
-    from compare import compare_filters
+    from Weidr.compare import compare_filters
     stub = _ColorNameClassifier()
     monkeypatch.setattr(compare_filters, "resolve_classifier", lambda f: stub)
     return stub
@@ -218,7 +218,7 @@ class TestClassifierDataFilter:
     """ClassifierFilter as args.data_filter, through BaseCompare.get_files()."""
 
     def test_group_run_only_sees_selected_categories(self, compare_colors_dir, color_classifier):
-        from compare.compare_filters import ClassifierFilter
+        from Weidr.compare.compare_filters import ClassifierFilter
         cc = _make_compare(compare_colors_dir["dir"])
         cc.args.data_filter = ClassifierFilter(classifier_name="colors", categories=["red", "blue"])
         cc.get_files()
@@ -231,7 +231,7 @@ class TestClassifierDataFilter:
     def test_search_reference_kept_when_classifier_excludes_it(
         self, compare_colors_dir, color_classifier
     ):
-        from compare.compare_filters import ClassifierFilter
+        from Weidr.compare.compare_filters import ClassifierFilter
         reference = compare_colors_dir["green"][0]
         cc = _make_compare(compare_colors_dir["dir"], search_media_path=reference)
         cc.args.data_filter = ClassifierFilter(classifier_name="colors", categories=["red"])
@@ -250,8 +250,8 @@ class TestClassifierDataFilter:
     def test_cancel_during_classification_raises_compare_cancelled(
         self, compare_colors_dir, color_classifier
     ):
-        from compare.base_compare import CompareCancelled
-        from compare.compare_filters import ClassifierFilter
+        from Weidr.compare.base_compare import CompareCancelled
+        from Weidr.compare.compare_filters import ClassifierFilter
         cc = _make_compare(compare_colors_dir["dir"])
         cc.args.data_filter = ClassifierFilter(classifier_name="colors", categories=["red"])
         cc.cancel()
@@ -259,7 +259,7 @@ class TestClassifierDataFilter:
             cc.get_files()
 
     def test_checkpoint_key_follows_data_filter(self, compare_colors_dir):
-        from compare.compare_filters import ClassifierFilter, filter_signature
+        from Weidr.compare.compare_filters import ClassifierFilter, filter_signature
         cc = _make_compare(compare_colors_dir["dir"])
         assert cc.checkpoint_filter_key is None
         f = ClassifierFilter(classifier_name="colors", categories=["red"])
@@ -269,8 +269,8 @@ class TestClassifierDataFilter:
     def test_checkpoint_key_follows_the_file_list(self, compare_colors_dir):
         """List compares share a base directory, so each list needs its own
         checkpoint name; the same files in another order keep it."""
-        from compare.compare_args import file_list_signature
-        from compare.compare_filters import ClassifierFilter, filter_signature
+        from Weidr.compare.compare_args import file_list_signature
+        from Weidr.compare.compare_filters import ClassifierFilter, filter_signature
         cc = _make_compare(compare_colors_dir["dir"])
         cc.args.file_list = ["/l/a.png", "/l/b.png"]
         first = cc.checkpoint_filter_key

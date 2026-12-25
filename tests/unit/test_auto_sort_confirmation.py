@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from files.auto_sort_confirmation import AutoSortConfirmation
+from Weidr.files.auto_sort_confirmation import AutoSortConfirmation
 
 
 @pytest.fixture(autouse=True)

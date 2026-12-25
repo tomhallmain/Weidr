@@ -11,8 +11,8 @@ import os
 
 import pytest
 
-from files.directory_ops import move_directory_contents_then_delete
-from utils.config import config
+from Weidr.files.directory_ops import move_directory_contents_then_delete
+from Weidr.utils.config import config
 
 
 @pytest.fixture(autouse=True)

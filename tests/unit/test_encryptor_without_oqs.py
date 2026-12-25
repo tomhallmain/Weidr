@@ -3,7 +3,7 @@ without --with-oqs is."""
 
 import pytest
 
-import utils.encryptor as enc
+import Weidr.utils.encryptor as enc
 
 SERVICE = "TestService"
 APP = "test_app"

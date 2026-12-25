@@ -8,12 +8,12 @@ import os
 
 from PIL import Image
 
-from compare.compare_args import CompareArgs
-from compare.compare_manager import CompareManager
-from compare.compare_result import CompareResult
-from utils.constants import CompareMode, Mode
-from utils.headless_app_actions import build_headless_app_actions
-from utils.ui_responsiveness import NullResponsiveness
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_manager import CompareManager
+from Weidr.compare.compare_result import CompareResult
+from Weidr.utils.constants import CompareMode, Mode
+from Weidr.utils.headless_app_actions import build_headless_app_actions
+from Weidr.utils.ui_responsiveness import NullResponsiveness
 
 
 def _png(directory, name, size) -> str:

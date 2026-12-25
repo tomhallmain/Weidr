@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from image.smart_crop import Cropper, smart_consolidate_diffs, validate_division
+from Weidr.image.smart_crop import Cropper, smart_consolidate_diffs, validate_division
 
 
 # ---------------------------------------------------------------------------

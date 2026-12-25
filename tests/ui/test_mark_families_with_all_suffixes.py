@@ -36,11 +36,11 @@ import pytest
 from PIL import Image, PngImagePlugin
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from files.marked_files import MarkedFiles
+from Weidr.files.marked_files import MarkedFiles
 from tests.ui.app_window_fixtures import _teardown_app_window
-from ui.app_window.app_window import AppWindow
-from ui.files.related_images_window_qt import RelatedImagesWindow
-from utils.translations import _
+from Weidr.ui.app_window.app_window import AppWindow
+from Weidr.ui.files.related_images_window_qt import RelatedImagesWindow
+from Weidr.utils.translations import _
 
 
 ALPHA = [

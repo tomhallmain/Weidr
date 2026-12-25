@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from compare.compare_wrapper import CompareWrapper
-from utils.constants import CompareMode, Mode
+from Weidr.compare.compare_wrapper import CompareWrapper
+from Weidr.utils.constants import CompareMode, Mode
 
 
 class _RecordingAppActions:
@@ -281,7 +281,7 @@ class TestCompareManagerDelegation:
     must delegate to the primary wrapper, like every other wrapper method."""
 
     def test_delegates_to_primary_wrapper(self):
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_manager import CompareManager
 
         calls = []
         fake_wrapper = SimpleNamespace(
@@ -299,7 +299,7 @@ class TestCompareManagerDelegation:
         assert calls == ["enter", "return", ("remove", "/a.jpg")]
 
     def test_delegation_is_a_noop_without_a_primary_wrapper(self):
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_manager import CompareManager
 
         cm = CompareManager.__new__(CompareManager)
         cm._primary_wrapper = lambda: None

@@ -28,32 +28,32 @@ from typing import Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.compare_args import CompareArgs
-from compare.compare_manager import CompareManager
-from compare.compare_settings import (
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_manager import CompareManager
+from Weidr.compare.compare_settings import (
     apply_compare_settings, describe_compare_settings, list_classifier_models,
     resolve_run_compare_mode,
 )
-from compare import pipeline_run_service
-from compare.pipeline_run_history import pipeline_run_history
+from Weidr.compare import pipeline_run_service
+from Weidr.compare.pipeline_run_history import pipeline_run_history
 from extensions.mcp_server import MCPServerExtension
-from files.file_browser import FileBrowser
-from files.file_metadata_cache import file_metadata_cache
-from files.image_generation import request_image_generation
-from files.marked_files import MarkedFiles
-from files.skip_aware_navigation import advance_past_skipped
-from image.classifier_prediction_cache import classifier_prediction_cache
-from utils.app_info_cache import app_info_cache
-from utils.background_runner import ThreadedTaskRunner
-from utils.config import config
-from utils.constants import CompareMode, ImageGenerationType, Mode
-from utils import smoke_test
-from utils.headless_app_actions import build_headless_app_actions
-from utils.logging_setup import get_logger
-from utils.ui_responsiveness import NullResponsiveness
-from utils.unpack_cleanup import HEADLESS_UNPACK_DIR_PREFIX, remove_stale_unpack_dirs
-from utils.version import describe as describe_version
+from Weidr.files.file_browser import FileBrowser
+from Weidr.files.file_metadata_cache import file_metadata_cache
+from Weidr.files.image_generation import request_image_generation
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.files.skip_aware_navigation import advance_past_skipped
+from Weidr.image.classifier_prediction_cache import classifier_prediction_cache
+from Weidr.utils.app_info_cache import app_info_cache
+from Weidr.utils.background_runner import ThreadedTaskRunner
+from Weidr.utils.config import config
+from Weidr.utils.constants import CompareMode, ImageGenerationType, Mode
+from Weidr.utils import smoke_test
+from Weidr.utils.headless_app_actions import build_headless_app_actions
+from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.ui_responsiveness import NullResponsiveness
+from Weidr.utils.unpack_cleanup import HEADLESS_UNPACK_DIR_PREFIX, remove_stale_unpack_dirs
+from Weidr.utils.version import describe as describe_version
 
 logger = get_logger("app_headless")
 
@@ -173,8 +173,8 @@ class HeadlessMCPSession:
     # Passwords
     # ------------------------------------------------------------------
     def password_blocked(self, action_names) -> Optional[str]:
-        from ui.auth.password_core import first_password_protected
-        from utils.constants import ProtectedActions
+        from Weidr.ui.auth.password_core import first_password_protected
+        from Weidr.utils.constants import ProtectedActions
 
         blocked = first_password_protected([ProtectedActions(name) for name in action_names])
         return blocked.value if blocked is not None else None
@@ -189,7 +189,7 @@ class HeadlessMCPSession:
         filter_column: Optional[str] = None, filter_value: Optional[str] = None,
         open_list: bool = False,
     ) -> dict:
-        from compare.pipeline_profile_run import pipeline_runs
+        from Weidr.compare.pipeline_profile_run import pipeline_runs
 
         return pipeline_runs.start(
             pipeline_name, profile_name,
@@ -222,7 +222,7 @@ class HeadlessMCPSession:
         return file_list.record_for(path) if file_list is not None else None
 
     def _open_list_snapshot(self):
-        from compare.pipeline_file_list_run import FileListSnapshot
+        from Weidr.compare.pipeline_file_list_run import FileListSnapshot
 
         file_list, paths = self._open_file_list_and_order()
         return FileListSnapshot.of(file_list, paths) if file_list is not None else None
@@ -230,7 +230,7 @@ class HeadlessMCPSession:
     def _follow_file_list_moves(self, list_path: str, moves) -> None:
         """The browsed list drops the files a run over it moved, as
         AppWindow.follow_file_list_moves does for a window."""
-        from utils.path_utils import canonical_path
+        from Weidr.utils.path_utils import canonical_path
 
         file_list = self._file_browser.file_list
         if file_list is None or canonical_path(file_list.list_path) != canonical_path(list_path):
@@ -252,17 +252,17 @@ class HeadlessMCPSession:
             self._file_browser.go_to_file(files[min(index, len(files) - 1)])
 
     def pipeline_status(self) -> dict:
-        from compare.pipeline_profile_run import pipeline_runs
+        from Weidr.compare.pipeline_profile_run import pipeline_runs
         return pipeline_runs.status()
 
     def stop_pipeline(self, run_id: Optional[str] = None) -> dict:
-        from compare.pipeline_profile_run import pipeline_runs
+        from Weidr.compare.pipeline_profile_run import pipeline_runs
         return pipeline_runs.stop(run_id)
 
     def resume_pipeline(
         self, run_id: Optional[str] = None, continue_without_teikr: bool = False,
     ) -> dict:
-        from compare.pipeline_profile_run import pipeline_runs
+        from Weidr.compare.pipeline_profile_run import pipeline_runs
 
         return pipeline_runs.resume(
             run_id,
@@ -276,15 +276,15 @@ class HeadlessMCPSession:
         )
 
     def pipeline_history(self) -> dict:
-        from compare.pipeline_profile_run import pipeline_runs
+        from Weidr.compare.pipeline_profile_run import pipeline_runs
         return pipeline_runs.history()
 
     def list_pipelines(self) -> dict:
-        from compare.pipeline_profile_run import list_pipelines
+        from Weidr.compare.pipeline_profile_run import list_pipelines
         return list_pipelines()
 
     def list_directory_profiles(self) -> dict:
-        from compare.pipeline_profile_run import list_directory_profiles
+        from Weidr.compare.pipeline_profile_run import list_directory_profiles
         return list_directory_profiles()
 
     # ------------------------------------------------------------------
@@ -368,7 +368,7 @@ class HeadlessMCPSession:
         filter_column: Optional[str] = None, filter_value: Optional[str] = None,
         sort_column: Optional[str] = None, descending: Optional[bool] = None,
     ) -> dict:
-        from files import file_list_session
+        from Weidr.files import file_list_session
 
         draft = file_list_session.load_list(
             list_path, config.file_types, path_column=path_column,
@@ -382,7 +382,7 @@ class HeadlessMCPSession:
         return file_list_session.load_summary(draft)
 
     def close_file_list(self) -> dict:
-        from files import file_list_session
+        from Weidr.files import file_list_session
 
         refusal = file_list_session.close_refusal(self._file_browser, self._base_dir)
         if refusal:
@@ -391,15 +391,15 @@ class HeadlessMCPSession:
         return self.get_file_list()
 
     def get_file_record(self, path: Optional[str] = None) -> Optional[dict]:
-        from files import file_list_session
+        from Weidr.files import file_list_session
         return file_list_session.file_record(self._file_browser, path)
 
     def get_file_list(self) -> dict:
-        from files import file_list_session
+        from Weidr.files import file_list_session
         return file_list_session.browser_state(self._file_browser, self._base_dir)
 
     def export_file_list(self, out_path: str) -> dict:
-        from files import file_list_session
+        from Weidr.files import file_list_session
         return file_list_session.export_browsed(self._file_browser, out_path)
 
     # ------------------------------------------------------------------
@@ -455,7 +455,7 @@ class HeadlessMCPSession:
         return {"added": added, "marks": list(MarkedFiles.file_marks)}
 
     def move_marks(self, target_dir: str, copy: bool) -> dict:
-        from utils.utils import Utils
+        from Weidr.utils.utils import Utils
 
         if not copy and self.is_compare_running():
             raise ValueError("cannot move marks while a compare is running")
@@ -507,7 +507,7 @@ class HeadlessMCPSession:
     # scripts/agent_headless_demo.py's demo_directory_ops already uses.
     # ------------------------------------------------------------------
     def convert_to_jpg(self, overwrite_existing: bool) -> dict:
-        from image import directory_ops
+        from Weidr.image import directory_ops
 
         files = self._file_browser.get_files()
         survey = directory_ops.survey_jpg_conversion(files)
@@ -517,7 +517,7 @@ class HeadlessMCPSession:
         return {"converted": result.converted, "failed": result.failed, "skipped_existing": result.skipped_existing}
 
     def convert_svg_to_png(self, overwrite_existing: bool) -> dict:
-        from image import directory_ops
+        from Weidr.image import directory_ops
 
         files = self._file_browser.get_files()
         survey = directory_ops.survey_svg_conversion(files)
@@ -527,7 +527,7 @@ class HeadlessMCPSession:
         return {"converted": result.converted, "failed": result.failed, "skipped_existing": result.skipped_existing}
 
     def scale_images(self, target_side: int) -> dict:
-        from image import directory_ops
+        from Weidr.image import directory_ops
 
         files = self._file_browser.get_files()
         survey = directory_ops.survey_image_scaling(files, target_side)
@@ -537,7 +537,7 @@ class HeadlessMCPSession:
         return {"scaled": result.scaled, "skipped": result.skipped, "failed": result.failed}
 
     def strip_video_metadata(self) -> dict:
-        from image import directory_ops
+        from Weidr.image import directory_ops
 
         files = self._file_browser.get_files()
         survey = directory_ops.survey_video_metadata_strip(files)
@@ -554,7 +554,7 @@ class HeadlessMCPSession:
         sample_ratio: Optional[float] = None,
     ) -> dict:
         """*strategy* left out runs every enabled strategy in one pass."""
-        from image.frame_extraction import extract_frames, extract_frames_all
+        from Weidr.image.frame_extraction import extract_frames, extract_frames_all
 
         path = media_path or self.get_current_file()
         if not path:
@@ -589,7 +589,7 @@ class HeadlessMCPSession:
         action_name: Optional[str] = None, kind: Optional[str] = None,
         start_slot: int = 0, sample_ratio: Optional[float] = None,
     ) -> dict:
-        from image import directory_ops
+        from Weidr.image import directory_ops
 
         files = self._file_browser.get_files()
         survey = directory_ops.survey_frame_extraction(files)
@@ -631,7 +631,7 @@ class HeadlessMCPSession:
         media_path: Optional[str] = None, start_slot: int = 0,
         sample_ratio: Optional[float] = None,
     ) -> dict:
-        from compare.trigger_scan import find_trigger
+        from Weidr.compare.trigger_scan import find_trigger
 
         path = media_path or self.get_current_file()
         if not path:
@@ -639,14 +639,14 @@ class HeadlessMCPSession:
         return find_trigger(action_name, kind, path, start_slot=start_slot, sample_ratio=sample_ratio)
 
     def list_trigger_actions(self) -> dict:
-        from compare.trigger_scan import list_trigger_actions
+        from Weidr.compare.trigger_scan import list_trigger_actions
         return list_trigger_actions()
 
     def ask_llm_question(
         self, question: str, media_path: Optional[str] = None,
         model: Optional[str] = None, use_cache: bool = True,
     ) -> dict:
-        from utils.llm_media_query import ask_yes_no
+        from Weidr.utils.llm_media_query import ask_yes_no
 
         path = media_path or self.get_current_file()
         if not path:
@@ -657,7 +657,7 @@ class HeadlessMCPSession:
         self, prompt: str, media_path: Optional[str] = None, model: Optional[str] = None,
         include_metadata: bool = False, include_reasoning: bool = False,
     ) -> dict:
-        from utils.llm_media_query import ask_free_text
+        from Weidr.utils.llm_media_query import ask_free_text
 
         path = media_path or self.get_current_file()
         if not path:
@@ -678,7 +678,7 @@ class HeadlessMCPSession:
                        complement: bool = False) -> None:
         """With a file list open, the compare runs over the listed files, in
         the cache directory all list compares share."""
-        from utils.utils import Utils
+        from Weidr.utils.utils import Utils
 
         listed = self._file_browser.listed_files()
         if listed is not None:
@@ -838,7 +838,7 @@ class HeadlessMCPSession:
 
 
 def run_smoke_test(expect_oqs: bool = False) -> int:
-    """Check that a build starts: utils.smoke_test's checks, the compare
+    """Check that a build starts: Weidr.utils.smoke_test's checks, the compare
     engines' imports and a CLIP embedding. Builds no session and starts no
     server. Returns the process exit code."""
     return smoke_test.run(

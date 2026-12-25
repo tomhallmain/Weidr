@@ -2,7 +2,7 @@
 
 import os
 
-from image.frame_cache import FrameCache, _stable_media_path_hash
+from Weidr.image.frame_cache import FrameCache, _stable_media_path_hash
 
 
 def test_render_names_resolve_to_source_and_frame(tmp_path):

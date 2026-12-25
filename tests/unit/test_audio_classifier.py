@@ -1,5 +1,5 @@
 """
-Unit tests for image.audio_classifier.
+Unit tests for Weidr.image.audio_classifier.
 
 decode_audio_waveform: ffmpeg subprocess calls are mocked, no real ffmpeg required
 (mirrors tests/unit/test_video_ops_background_box.py's mocking pattern).
@@ -17,12 +17,12 @@ import numpy as np
 import pytest
 from unittest.mock import MagicMock, patch
 
-from image.audio_classifier import (
+from Weidr.image.audio_classifier import (
     AudioClassifierWrapper,
     decode_audio_waveform,
     derive_neutral_categories_from_positive_groups,
 )
-from image.audio_classifier_model_config import AudioClassifierModelConfig
+from Weidr.image.audio_classifier_model_config import AudioClassifierModelConfig
 
 
 def _make_proc(returncode=0, stdout=b"", stderr=b""):
@@ -42,32 +42,32 @@ def _pcm_bytes(*samples: float) -> bytes:
 # ---------------------------------------------------------------------------
 
 class TestDecodeAudioWaveform:
-    @patch("image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value=None)
+    @patch("Weidr.image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value=None)
     def test_raises_if_no_ffmpeg(self, _ffmpeg):
         with pytest.raises(RuntimeError, match="ffmpeg not found"):
             decode_audio_waveform("/fake/audio.mp3", 16000, 10.0)
 
-    @patch("image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_nonzero_returncode_raises(self, mock_run, _ffmpeg):
         mock_run.return_value = _make_proc(returncode=1, stderr=b"Invalid data found")
         with pytest.raises(RuntimeError, match="ffmpeg audio decode failed"):
             decode_audio_waveform("/fake/audio.mp3", 16000, 10.0)
 
-    @patch("image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run", side_effect=__import__("subprocess").TimeoutExpired(cmd="ffmpeg", timeout=120))
     def test_timeout_raises(self, _run, _ffmpeg):
         with pytest.raises(RuntimeError, match="timed out"):
             decode_audio_waveform("/fake/audio.mp3", 16000, 10.0)
 
-    @patch("image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_empty_output_raises(self, mock_run, _ffmpeg):
         mock_run.return_value = _make_proc(returncode=0, stdout=b"")
         with pytest.raises(RuntimeError, match="no audio samples"):
             decode_audio_waveform("/fake/audio.mp3", 16000, 10.0)
 
-    @patch("image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_success_decodes_float32_samples(self, mock_run, _ffmpeg):
         mock_run.return_value = _make_proc(returncode=0, stdout=_pcm_bytes(0.1, -0.2, 0.3))
@@ -76,7 +76,7 @@ class TestDecodeAudioWaveform:
         assert waveform.dtype == np.float32
         np.testing.assert_allclose(waveform, [0.1, -0.2, 0.3], atol=1e-6)
 
-    @patch("image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.audio_classifier.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_command_requests_mono_and_target_rate(self, mock_run, _ffmpeg):
         mock_run.return_value = _make_proc(returncode=0, stdout=_pcm_bytes(0.0))

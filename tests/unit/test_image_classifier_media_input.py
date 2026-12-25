@@ -10,9 +10,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from image.frame_cache import FrameCache
-from image.image_classifier import ImageClassifierWrapper
-from image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.image.frame_cache import FrameCache
+from Weidr.image.image_classifier import ImageClassifierWrapper
+from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
 
 
 class _RecordingBackend:

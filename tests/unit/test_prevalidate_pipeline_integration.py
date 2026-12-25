@@ -10,14 +10,14 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import (
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import (
     ClassifierPipeline,
     ClassifierPipelines,
     PrevalidationPipeline,
 )
-from files.directory_profile import DirectoryProfile
-from utils.constants import ClassifierActionType
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.utils.constants import ClassifierActionType
 
 
 def _noop(*_args, **_kwargs):
@@ -25,7 +25,7 @@ def _noop(*_args, **_kwargs):
 
 
 def _run_prevalidate(media_path: str, base_dir: str, *, force: bool = False):
-    from compare.action_callbacks import ActionCallbacks
+    from Weidr.compare.action_callbacks import ActionCallbacks
     return ClassifierActionsManager.prevalidate_media(
         media_path,
         lambda: base_dir,
@@ -87,7 +87,7 @@ class TestPrevalidationPipelineRunsWhenNoPrevalidationFires:
 
             with _isolated_manager([pipeline]):
                 with patch(
-                    "compare.classifier_pipeline_runner.run_pipeline",
+                    "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                     return_value=ClassifierActionType.NOTIFY,
                 ) as mock_run:
                     result = _run_prevalidate(str(media), root)
@@ -103,7 +103,7 @@ class TestPrevalidationPipelineRunsWhenNoPrevalidationFires:
 
             with _isolated_manager([pipeline]):
                 with patch(
-                    "compare.classifier_pipeline_runner.run_pipeline",
+                    "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                 ) as mock_run:
                     result = _run_prevalidate(str(media), root)
 
@@ -118,7 +118,7 @@ class TestPrevalidationPipelineRunsWhenNoPrevalidationFires:
 
             with _isolated_manager([pipeline]):
                 with patch(
-                    "compare.classifier_pipeline_runner.run_pipeline",
+                    "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                     return_value=None,
                 ):
                     result = _run_prevalidate(str(media), root)
@@ -138,7 +138,7 @@ class TestPrevalidationPipelineRunsWhenNoPrevalidationFires:
                 return ClassifierActionType.HIDE if pipeline.name == "first" else ClassifierActionType.NOTIFY
 
             with _isolated_manager([first, second]):
-                with patch("compare.classifier_pipeline_runner.run_pipeline", _fake_run):
+                with patch("Weidr.compare.classifier_pipeline_runner.run_pipeline", _fake_run):
                     result = _run_prevalidate(str(media), root)
 
             assert result == ClassifierActionType.HIDE
@@ -153,7 +153,7 @@ class TestPrevalidationPipelineRunsWhenNoPrevalidationFires:
 
             with _isolated_manager([pipeline]):
                 with patch(
-                    "compare.classifier_pipeline_runner.run_pipeline",
+                    "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                 ) as mock_run:
                     result = _run_prevalidate(str(media), root)
 
@@ -164,7 +164,7 @@ class TestPrevalidationPipelineRunsWhenNoPrevalidationFires:
 class TestPipelinePriorityVsPrevalidation:
     def test_pipeline_not_called_when_prevalidation_fires(self):
         """Prevalidation takes priority; run_pipeline must never be called."""
-        from compare.classifier_action import ClassifierAction, Prevalidation
+        from Weidr.compare.classifier_action import ClassifierAction, Prevalidation
 
         with tempfile.TemporaryDirectory() as root:
             media = Path(root) / "a.jpg"
@@ -188,7 +188,7 @@ class TestPipelinePriorityVsPrevalidation:
                     return_value=(True, None),
                 ):
                     with patch(
-                        "compare.classifier_pipeline_runner.run_pipeline",
+                        "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                     ) as mock_run:
                         result = _run_prevalidate(str(media), root)
 
@@ -210,7 +210,7 @@ class TestPrevalidationPipelineProfileGating:
 
             with _isolated_manager([pv_pipe]):
                 with patch(
-                    "compare.classifier_pipeline_runner.run_pipeline",
+                    "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                 ) as mock_run:
                     result = _run_prevalidate(str(media), str(other))
 
@@ -228,7 +228,7 @@ class TestPrevalidationPipelineProfileGating:
 
             with _isolated_manager([pv_pipe]):
                 with patch(
-                    "compare.classifier_pipeline_runner.run_pipeline",
+                    "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                     return_value=ClassifierActionType.NOTIFY,
                 ) as mock_run:
                     result = _run_prevalidate(str(media), str(root))
@@ -247,7 +247,7 @@ class TestPrevalidationPipelineProfileGating:
 
             with _isolated_manager([pipeline]):
                 with patch(
-                    "compare.classifier_pipeline_runner.run_pipeline",
+                    "Weidr.compare.classifier_pipeline_runner.run_pipeline",
                     return_value=ClassifierActionType.HIDE,
                 ) as mock_run:
                     result = _run_prevalidate(str(media), str(other))

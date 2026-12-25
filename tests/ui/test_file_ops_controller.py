@@ -4,9 +4,9 @@ import os
 
 from PySide6.QtWidgets import QApplication
 
-from files.marked_files import MarkedFiles
-from utils.constants import Mode
-from utils.config import config
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.utils.constants import Mode
+from Weidr.utils.config import config
 
 
 class TestFileOpsController:
@@ -17,7 +17,7 @@ class TestFileOpsController:
         monkeypatch.setattr(config, "delete_instantly", True)
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append(path),
         )
         monkeypatch.setattr(win, "release_media_canvas", lambda: None)
@@ -40,7 +40,7 @@ class TestFileOpsController:
         monkeypatch.setattr(config, "delete_instantly", True)
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append(path),
         )
         monkeypatch.setattr(win, "is_compare_running", lambda: True)
@@ -59,7 +59,7 @@ class TestFileOpsController:
         monkeypatch.setattr(config, "delete_instantly", True)
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append(path),
         )
 

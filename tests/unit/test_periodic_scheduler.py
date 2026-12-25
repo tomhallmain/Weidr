@@ -8,7 +8,7 @@ it does not need.
 import threading
 import time
 
-from utils.periodic_scheduler import ThreadedScheduler
+from Weidr.utils.periodic_scheduler import ThreadedScheduler
 
 
 class TestFiring:

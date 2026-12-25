@@ -71,11 +71,11 @@ VENV_DIR = os.path.join(REPO_ROOT, ".venv-build")
 BUILD_DIR = os.path.join(REPO_ROOT, "build", "nuitka")
 DIST_DIR = os.path.join(REPO_ROOT, "dist")
 PACKAGE_CONFIG = os.path.join(REPO_ROOT, "nuitka-package.config.yml")
-# utils.repo_paths.default_app_data_dir() spelled for Nuitka, which has no variable
+# Weidr.utils.repo_paths.default_app_data_dir() spelled for Nuitka, which has no variable
 # for %APPDATA%. utils/unpack_cleanup.py expects the folder names TARGETS gives.
 APP_DATA_SPEC = "{HOME}/AppData/Roaming/Weidr" if sys.platform == "win32" else "{HOME}/.local/share/Weidr"
 VERSION_FILE = "VERSION"
-VERSION_MODULE = os.path.join("src", "utils", "version.py")
+VERSION_MODULE = os.path.join("src", "Weidr", "utils", "version.py")
 BUILD_INFO_PATH = os.path.join(BUILD_DIR, "build_info.json")
 LOCK_PATH = os.path.join(BUILD_DIR, "build-requirements.lock.txt")
 LOG_DIR = os.path.join(REPO_ROOT, "build", "logs")
@@ -88,7 +88,7 @@ RECORDED_DISTRIBUTIONS = (
     "Nuitka", "PySide6", "torch", "torchvision", "transformers", "tensorflow", "onnxruntime-gpu", "mcp",
 )
 
-# Shipped files, at the same relative paths utils.repo_paths.resource_root()
+# Shipped files, at the same relative paths Weidr.utils.repo_paths.resource_root()
 # resolves them under. assets/pipelines/ is left out: it is extracted from
 # example_pipelines.enc into the user data directory.
 DATA_DIRS = ("locale", os.path.join("assets", "sounds"))
@@ -205,7 +205,7 @@ def _ensure_build_venv(extra_packages=(), requirements=None) -> str:
 
 
 def _version_module() -> dict:
-    """src/utils/version.py's globals, loaded without importing the app."""
+    """src/Weidr/utils/version.py's globals, loaded without importing the app."""
     return runpy.run_path(os.path.join(REPO_ROOT, VERSION_MODULE))
 
 

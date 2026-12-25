@@ -3,17 +3,17 @@ prevalidation of files whose prevalidations ask the LLM."""
 
 import pytest
 
-import compare.classifier_action as classifier_action_module
-from compare import llm_question
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction, Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.early_prevalidation import is_costly_candidate
-from compare.llm_question import LLMQuestionOutcome, ask_about_media, cancel_scope, track_llm_calls
-from compare.pipeline_run_control import PipelineRunControl
+import Weidr.compare.classifier_action as classifier_action_module
+from Weidr.compare import llm_question
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction, Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.early_prevalidation import is_costly_candidate
+from Weidr.compare.llm_question import LLMQuestionOutcome, ask_about_media, cancel_scope, track_llm_calls
+from Weidr.compare.pipeline_run_control import PipelineRunControl
 from extensions.llm import CancelToken, YesNo
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 
 @pytest.fixture
@@ -168,7 +168,7 @@ def test_static_image_without_llm_prevalidation_is_cheap(isolated_manager):
 # -- Completion toast -------------------------------------------------------------
 
 def _tab_with_fake_app_actions():
-    from ui.compare.classifier_actions_tab_qt import ClassifierActionsTab
+    from Weidr.ui.compare.classifier_actions_tab_qt import ClassifierActionsTab
 
     tab = ClassifierActionsTab.__new__(ClassifierActionsTab)
     messages = []

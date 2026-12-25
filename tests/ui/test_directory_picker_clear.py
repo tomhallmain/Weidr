@@ -8,9 +8,9 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QPushButton
 
-from files.recent_directories import RecentDirectories
-from ui.files.recent_directory_window_qt import RecentDirectoryWindow
-from utils.translations import _
+from Weidr.files.recent_directories import RecentDirectories
+from Weidr.ui.files.recent_directory_window_qt import RecentDirectoryWindow
+from Weidr.utils.translations import _
 
 
 @pytest.fixture(autouse=True)
@@ -40,7 +40,7 @@ def alert_answer(monkeypatch):
         answer["calls"].append((args, kwargs))
         return answer["value"]
 
-    monkeypatch.setattr("ui.files.directory_picker_dialog.qt_alert", _fake_alert)
+    monkeypatch.setattr("Weidr.ui.files.directory_picker_dialog.qt_alert", _fake_alert)
     return answer
 
 

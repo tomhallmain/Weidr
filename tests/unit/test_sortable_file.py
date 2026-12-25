@@ -1,7 +1,7 @@
 """Unit tests for files/sortable_file.py — suffix extraction and laziness."""
 
-import files.sortable_file as sortable_file_module
-from files.sortable_file import SortableFile
+import Weidr.files.sortable_file as sortable_file_module
+from Weidr.files.sortable_file import SortableFile
 
 
 class TestGetSuffix:

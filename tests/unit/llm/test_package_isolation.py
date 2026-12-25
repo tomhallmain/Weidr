@@ -1,4 +1,4 @@
-"""Guards that extensions.llm imports nothing from Weidr beyond utils, and no
+"""Guards that extensions.llm imports nothing from Weidr beyond Weidr.utils, and no
 Qt, so it works in the headless app and can be moved out of the repository.
 
 Runs in a subprocess: once another test has imported these packages,
@@ -14,11 +14,11 @@ _PROBE = textwrap.dedent(
     """
     import sys
 
-    BLOCKED = ("PySide6", "compare", "ui", "files", "image", "lib")
+    BLOCKED = ("PySide6", "Weidr.compare", "Weidr.ui", "Weidr.files", "Weidr.image", "lib")
 
     class _Block:
         def find_spec(self, name, path=None, target=None):
-            if name.split(".")[0] in BLOCKED:
+            if any(name == b or name.startswith(b + ".") for b in BLOCKED):
                 raise AssertionError("extensions.llm imported " + name)
             return None
 

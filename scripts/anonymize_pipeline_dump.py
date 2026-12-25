@@ -356,7 +356,7 @@ def _output_path(input_path: str, directory: str | None = None) -> str:
 
 
 def _log_dir() -> str:
-    """The app's log directory, resolved as utils.repo_paths.logs_dir() does."""
+    """The app's log directory, resolved as Weidr.utils.repo_paths.logs_dir() does."""
     base = os.environ.get("WEIDR_APP_DATA_DIR")
     if not base:
         if sys.platform == "win32":

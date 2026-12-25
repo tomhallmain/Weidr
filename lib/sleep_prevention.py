@@ -64,7 +64,7 @@ from contextlib import contextmanager
 from enum import IntFlag
 from typing import Any, Dict, Iterator, Optional, Tuple
 
-from utils.logging_setup import get_logger
+from Weidr.utils.logging_setup import get_logger
 
 logger = get_logger("sleep_prevention")
 
@@ -130,7 +130,7 @@ def _app_identifier() -> str:
     global _app_id_cache
     if _app_id_cache is None:
         try:
-            from utils.constants import AppInfo
+            from Weidr.utils.constants import AppInfo
 
             _app_id_cache = AppInfo.APP_IDENTIFIER
         except Exception as e:
@@ -1081,7 +1081,7 @@ __all__ = [
 
 if __name__ == "__main__":
     # Allow ``python lib/sleep_prevention.py`` as well as ``python -m
-    # lib.sleep_prevention`` (repo root resolves ``utils``, etc.; redundant
+    # lib.sleep_prevention`` (src/ resolves ``Weidr``; redundant
     # but harmless under -m).
     _repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if _repo_root not in sys.path:

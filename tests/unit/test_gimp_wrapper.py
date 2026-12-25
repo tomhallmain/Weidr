@@ -12,7 +12,7 @@ import pytest
 
 import extensions.gimp.gimp_wrapper as gimp_wrapper_module
 from extensions.gimp.gimp_wrapper import GimpWrapper
-from utils.config import config
+from Weidr.utils.config import config
 
 
 @pytest.fixture(autouse=True)

@@ -31,15 +31,15 @@ Directory layout
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_pipeline import ClassifierPipelines
-from compare.classifier_pipeline_runner import run_pipeline
-from files.related_image import (
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_pipeline import ClassifierPipelines
+from Weidr.compare.classifier_pipeline_runner import run_pipeline
+from Weidr.files.related_image import (
     clear_base_stem_dir_cache,
     clear_generate_gate_cache,
 )
-from utils.config import config
-from utils.constants import ClassifierActionType
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
 
 STEM_A = "rose_17820172251234"
 STEM_B = "lily_29134560782345"

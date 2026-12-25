@@ -8,7 +8,7 @@ given and by app_actions otherwise, so existing callers are unaffected.
 
 import pytest
 
-from compare.compare_wrapper import CompareWrapper
+from Weidr.compare.compare_wrapper import CompareWrapper
 
 
 class _AppActionsStub:

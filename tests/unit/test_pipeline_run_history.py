@@ -9,9 +9,9 @@ import os
 
 import pytest
 
-from compare import pipeline_run_history as prh
-from compare.pipeline_run_control import RunCheckpoint, RunProgress
-from compare.pipeline_run_history import (
+from Weidr.compare import pipeline_run_history as prh
+from Weidr.compare.pipeline_run_control import RunCheckpoint, RunProgress
+from Weidr.compare.pipeline_run_history import (
     PipelineRunHistory,
     PipelineRunRecord,
     RunOwner,
@@ -22,7 +22,7 @@ from compare.pipeline_run_history import (
 
 @pytest.fixture
 def plain_encryption(monkeypatch):
-    import utils.encryptor as enc
+    import Weidr.utils.encryptor as enc
 
     def _encrypt(data, service_name, app_identifier, output_path, *a, **kw):
         with open(output_path, "wb") as f:
@@ -94,7 +94,7 @@ class TestRecord:
         assert not r.is_resumable
 
     def test_status_labels_are_translated(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         assert RunStatus.CANCELLED.label() == _("Cancelled")
 
 

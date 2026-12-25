@@ -10,8 +10,8 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from files.file_list_settings import OPEN_LISTS_KEY, list_state
-from files.file_list_source import ListSort, build_file_list
+from Weidr.files.file_list_settings import OPEN_LISTS_KEY, list_state
+from Weidr.files.file_list_source import ListSort, build_file_list
 
 EXTS = (".png",)
 
@@ -19,8 +19,8 @@ EXTS = (".png",)
 @pytest.fixture
 def saved(tmp_path, monkeypatch):
     """A CSV list of two PNGs; returns a function storing open-list entries."""
-    import utils.app_info_cache as aic
-    from utils.config import config
+    import Weidr.utils.app_info_cache as aic
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "file_types", [".png"])
     data = tmp_path / "data"
@@ -46,15 +46,15 @@ def saved(tmp_path, monkeypatch):
 @pytest.fixture
 def restore(monkeypatch):
     """Run the real restore on a stub; returns (opened windows, main window lists)."""
-    from ui.app_window.app_window import AppWindow
+    from Weidr.ui.app_window.app_window import AppWindow
 
     opened: list = []
     monkeypatch.setattr(
-        "ui.app_window.window_manager.WindowManager.add_secondary_window",
+        "Weidr.ui.app_window.window_manager.WindowManager.add_secondary_window",
         staticmethod(lambda *a, **k: opened.append((a[0] if a else None, k))),
     )
     monkeypatch.setattr(
-        "ui.app_window.app_window.QTimer",
+        "Weidr.ui.app_window.app_window.QTimer",
         SimpleNamespace(singleShot=lambda ms, fn: None),
     )
     main_lists: list = []

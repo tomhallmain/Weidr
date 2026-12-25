@@ -113,7 +113,7 @@ def build_embedding_matrix_catalog(directory: str) -> EmbeddingMatrixCatalog:
 
 
 def fake_image_embeddings_clip(image_path: str, catalog: EmbeddingMatrixCatalog) -> np.ndarray:
-    """Drop-in for ``compare.model.image_embeddings_clip`` using the catalog."""
+    """Drop-in for ``Weidr.compare.model.image_embeddings_clip`` using the catalog."""
     emb = catalog.embeddings_by_path.get(image_path)
     if emb is None:
         raise KeyError(f"No fixture embedding for path: {image_path!r}")

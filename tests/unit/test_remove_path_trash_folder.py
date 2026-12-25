@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from utils.utils import Utils
+from Weidr.utils.utils import Utils
 
 
 @pytest.fixture

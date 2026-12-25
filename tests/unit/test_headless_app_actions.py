@@ -14,8 +14,8 @@ import textwrap
 
 import pytest
 
-from utils.app_actions import AppActions
-from utils.headless_app_actions import (
+from Weidr.utils.app_actions import AppActions
+from Weidr.utils.headless_app_actions import (
     DOMAIN_ACTIONS,
     MESSAGE_ACTIONS,
     NEUTRAL_RETURN_ACTIONS,
@@ -199,7 +199,7 @@ _NO_QT_PROBE = textwrap.dedent(
 
     sys.meta_path.insert(0, _BlockPySide6())
 
-    from utils.headless_app_actions import build_headless_app_actions
+    from Weidr.utils.headless_app_actions import build_headless_app_actions
 
     actions = build_headless_app_actions({"get_base_dir": lambda: "/data"})
     actions.toast("hello")

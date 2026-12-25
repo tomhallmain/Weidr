@@ -8,18 +8,18 @@ import os
 import pytest
 from PySide6.QtWidgets import QDialog, QLabel, QPushButton
 
-from files.file_action import FileAction
-from files.file_list_settings import describe_setup, list_state, save_setup, saved_setups
-from files.file_list_source import FolderSwap, ListSort, build_file_list
-from files.marked_files import MarkedFiles
+from Weidr.files.file_action import FileAction
+from Weidr.files.file_list_settings import describe_setup, list_state, save_setup, saved_setups
+from Weidr.files.file_list_source import FolderSwap, ListSort, build_file_list
+from Weidr.files.marked_files import MarkedFiles
 from tests.ui.app_window_fixtures import _teardown_app_window, make_png
-from ui.app_window.window_manager import WindowManager
-from ui.files.file_list_dialog_qt import FileListDialog
-from ui.files.recent_directory_window_qt import RecentDirectoryWindow
-from utils.app_info_cache import app_info_cache
-from utils.config import config
-from utils.constants import Mode, Sort, SortBy
-from utils.translations import _
+from Weidr.ui.app_window.window_manager import WindowManager
+from Weidr.ui.files.file_list_dialog_qt import FileListDialog
+from Weidr.ui.files.recent_directory_window_qt import RecentDirectoryWindow
+from Weidr.utils.app_info_cache import app_info_cache
+from Weidr.utils.config import config
+from Weidr.utils.constants import Mode, Sort, SortBy
+from Weidr.utils.translations import _
 
 
 @pytest.fixture
@@ -394,7 +394,7 @@ class TestSavedListsInPicker:
     def test_clear_all_asks_first(self, window_with_dir, saved, qtbot, monkeypatch, answer):
         win, _media_dir = window_with_dir
         calls = []
-        monkeypatch.setattr("ui.files.directory_picker_dialog.qt_alert",
+        monkeypatch.setattr("Weidr.ui.files.directory_picker_dialog.qt_alert",
                             lambda *a, **kw: calls.append(kw) or answer)
         picker = self._picker(win, qtbot)
         clear_btn, = [b for b in picker.findChildren(QPushButton)
@@ -428,13 +428,13 @@ class TestListModeScope:
         prevalidation, then given a list of files from elsewhere: browsing the
         list must not move them. The classifier match and the move itself are
         stubbed; scope gating, the prevalidation and navigation are real."""
-        from compare.classifier_action import Prevalidation
-        from compare.classifier_actions_manager import ClassifierActionsManager
-        from compare.classifier_pipeline import ClassifierPipelines
-        from compare.lookahead import Lookahead
-        from files.directory_profile import DirectoryProfile
+        from Weidr.compare.classifier_action import Prevalidation
+        from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+        from Weidr.compare.classifier_pipeline import ClassifierPipelines
+        from Weidr.compare.lookahead import Lookahead
+        from Weidr.files.directory_profile import DirectoryProfile
         from lib.file_invalidation_cache import invalidate_policy_caches
-        from utils.constants import ClassifierActionType
+        from Weidr.utils.constants import ClassifierActionType
 
         win, media_dir = window_with_dir
         target_dir = tmp_path / "sorted"
@@ -486,7 +486,7 @@ class TestListModeScope:
     def test_prevalidation_sees_no_directory_while_the_list_is_open(
         self, window_with_dir, listed, qtbot, monkeypatch
     ):
-        from compare.classifier_actions_manager import ClassifierActionsManager
+        from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
 
         win, media_dir = window_with_dir
         seen = []
@@ -514,7 +514,7 @@ class TestListModeScope:
     def test_title_and_entry_name_the_list_then_the_directory_again(
         self, window_with_dir, listed, qtbot
     ):
-        from utils.utils import Utils
+        from Weidr.utils.utils import Utils
 
         win, media_dir = window_with_dir
         entry = win.sidebar_panel.set_base_dir_box
@@ -544,7 +544,7 @@ class TestExportList:
         win, _media_dir = window_with_dir
         win.open_file_list(build_file_list(listed["csv"], config.file_types))
         out = str(tmp_path / "export.csv")
-        monkeypatch.setattr("ui.files.file_list_dialog_qt.QFileDialog.getSaveFileName",
+        monkeypatch.setattr("Weidr.ui.files.file_list_dialog_qt.QFileDialog.getSaveFileName",
                             lambda *a, **k: (out, ""))
         toasts = []
         monkeypatch.setattr(win.app_actions, "toast", lambda msg, *a, **k: toasts.append(msg))
@@ -620,7 +620,7 @@ class TestSidebarListSort:
 
 class TestSessionAndMasonry:
     def test_window_state_store_records_the_open_list(self, window_with_dir, listed):
-        from files.file_list_settings import OPEN_LISTS_KEY
+        from Weidr.files.file_list_settings import OPEN_LISTS_KEY
 
         win, media_dir = window_with_dir
         win.open_file_list(build_file_list(listed["csv"], config.file_types),
@@ -639,7 +639,7 @@ class TestSessionAndMasonry:
         }]
 
     def test_thumbnails_show_the_record(self, window_with_dir, listed):
-        from files.file_list_source import record_tooltip
+        from Weidr.files.file_list_source import record_tooltip
 
         win, _media_dir = window_with_dir
         file_list = build_file_list(listed["csv"], config.file_types)

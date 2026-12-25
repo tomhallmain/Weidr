@@ -1,11 +1,11 @@
-"""Tests for utils.repo_paths' build-related directories: the app data dir,
+"""Tests for Weidr.utils.repo_paths' build-related directories: the app data dir,
 the logs dir, and where user_root()/resource_root() point in a build."""
 
 import os
 
 import pytest
 
-from utils import repo_paths
+from Weidr.utils import repo_paths
 
 
 @pytest.fixture
@@ -41,10 +41,17 @@ def test_build_writes_to_the_app_data_dir(compiled, monkeypatch, tmp_path):
     assert repo_paths.user_root() == str(tmp_path)
 
 
-def test_build_resources_sit_beside_the_utils_package(compiled):
-    # A build has no src/ level: utils/ is directly in the build folder.
-    utils_dir = os.path.dirname(os.path.abspath(repo_paths.__file__))
-    assert repo_paths.resource_root() == os.path.dirname(utils_dir)
+def test_repo_root_holds_the_launchers_and_the_package():
+    root = repo_paths.repo_root()
+    assert os.path.isfile(os.path.join(root, "app_qt.py"))
+    assert os.path.isfile(os.path.join(root, "src", "Weidr", "utils", "repo_paths.py"))
+
+
+def test_build_resources_sit_beside_the_weidr_package(compiled):
+    # A build has no src/ level: Weidr/ is directly in the build folder.
+    package_dir = os.path.dirname(os.path.dirname(os.path.abspath(repo_paths.__file__)))
+    assert os.path.basename(package_dir) == "Weidr"
+    assert repo_paths.resource_root() == os.path.dirname(package_dir)
 
 
 def _write(path, content="x"):
@@ -64,7 +71,7 @@ def legacy_repo(tmp_path):
         _write(repo / name, name)
     _write(repo / "assets" / "pipelines" / "example.json")
     _write(repo / "assets" / "icon.png")
-    _write(repo / "src" / "utils" / "app_info_cache.py")
+    _write(repo / "src" / "Weidr" / "utils" / "app_info_cache.py")
     return repo
 
 
@@ -79,7 +86,7 @@ def test_migration_moves_user_files_and_leaves_shipped_ones(legacy_repo, tmp_pat
         assert not (legacy_repo / relative).exists(), relative
     for relative in ("configs/config_example.json", "configs/suggested_classifier_models.json",
                      "assets/icon.png", ".classifier_prediction_cache_1.tmp",
-                     "src/utils/app_info_cache.py"):
+                     "src/Weidr/utils/app_info_cache.py"):
         assert (legacy_repo / relative).is_file(), relative
         assert not (target / relative).exists(), relative
 
@@ -216,7 +223,7 @@ def test_home_migration_keeps_target_when_the_legacy_file_is_newer(tmp_path):
 
 
 def test_relative_file_paths_json_path_resolves_under_the_user_root():
-    import utils.config as cfg
+    import Weidr.utils.config as cfg
     # The per-test config is the example config, which gives a relative path.
     assert cfg.config.dict["file_paths_json_path"] == "file_paths.json"
     assert cfg.config.file_paths_json_path == os.path.join(repo_paths.user_root(), "file_paths.json")

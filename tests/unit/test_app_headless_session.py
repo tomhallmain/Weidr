@@ -19,10 +19,10 @@ import pytest
 from PIL import Image
 
 import app_headless
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.compare_args import CompareArgs
-from files.marked_files import MarkedFiles
-from utils.constants import ClassifierActionType, CompareMode, Mode
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.utils.constants import ClassifierActionType, CompareMode, Mode
 
 
 def _png(path, color=(120, 120, 120)):
@@ -202,7 +202,7 @@ def test_run_compare_task_applies_the_managers_compare_settings(tmp_path):
 
 def test_run_compare_task_uses_the_mode_default_threshold_after_switching(tmp_path):
     """The default threshold is per mode, so it is applied after the switch."""
-    from utils.config import config
+    from Weidr.utils.config import config
     session = _session(tmp_path)
     args = CompareArgs()
     with patch.object(session._compare_manager, "run"):
@@ -211,7 +211,7 @@ def test_run_compare_task_uses_the_mode_default_threshold_after_switching(tmp_pa
 
 
 def test_run_compare_task_does_not_apply_a_threshold_set_for_another_mode(tmp_path):
-    from utils.config import config
+    from Weidr.utils.config import config
     session = _session(tmp_path)
     session.set_compare_settings({"threshold": 0.42, "threshold_mode": "CLIP_EMBEDDING"})
     args = CompareArgs()
@@ -315,7 +315,7 @@ def test_compare_results_leave_out_files_that_no_longer_exist(tmp_path):
 
 
 def test_load_persisted_classifier_state_restores_saved_rules():
-    from compare.classifier_action import ClassifierAction, Prevalidation
+    from Weidr.compare.classifier_action import ClassifierAction, Prevalidation
 
     ClassifierActionsManager.prevalidations = [Prevalidation(name="HeadlessPv", positives=["cat"])]
     ClassifierActionsManager.classifier_actions = [ClassifierAction(name="HeadlessCa", positives=["dog"])]
@@ -332,7 +332,7 @@ def test_load_persisted_classifier_state_restores_saved_rules():
 
 
 def test_prevalidations_running_follows_the_saved_directory_setting(tmp_path):
-    from utils.app_info_cache import app_info_cache
+    from Weidr.utils.app_info_cache import app_info_cache
 
     on_dir, off_dir = tmp_path / "on", tmp_path / "off"
     for directory in (on_dir, off_dir):
@@ -371,7 +371,7 @@ def test_go_to_file_lands_on_a_vetoed_file_when_direct_display_checks_are_off(tm
 
 
 def test_set_prevalidations_running_is_remembered_for_the_directory(tmp_path):
-    from utils.app_info_cache import app_info_cache
+    from Weidr.utils.app_info_cache import app_info_cache
 
     session = _session(tmp_path)
     session.set_prevalidations_running(False)
@@ -382,8 +382,8 @@ def test_set_prevalidations_running_is_remembered_for_the_directory(tmp_path):
 
 
 def test_password_blocked_names_the_blocking_action(tmp_path, monkeypatch):
-    from ui.auth import password_core
-    from utils.constants import ProtectedActions
+    from Weidr.ui.auth import password_core
+    from Weidr.utils.constants import ProtectedActions
 
     session = _session(tmp_path)
     monkeypatch.setattr(password_core, "first_password_protected",
@@ -394,9 +394,9 @@ def test_password_blocked_names_the_blocking_action(tmp_path, monkeypatch):
 
 
 def test_run_pipeline_uses_the_non_navigating_hide_and_the_persisted_generation_type(tmp_path, monkeypatch):
-    from compare import pipeline_profile_run
-    from utils.app_info_cache import app_info_cache
-    from utils.constants import ImageGenerationType
+    from Weidr.compare import pipeline_profile_run
+    from Weidr.utils.app_info_cache import app_info_cache
+    from Weidr.utils.constants import ImageGenerationType
 
     app_info_cache.set_meta("image_generation_mode", ImageGenerationType.IP_ADAPTER.value)
     session = _session(tmp_path)
@@ -413,9 +413,9 @@ def test_run_pipeline_uses_the_non_navigating_hide_and_the_persisted_generation_
 
 
 def test_resume_pipeline_uses_the_same_callbacks_as_run_pipeline(tmp_path, monkeypatch):
-    from compare import pipeline_profile_run
-    from utils.app_info_cache import app_info_cache
-    from utils.constants import ImageGenerationType
+    from Weidr.compare import pipeline_profile_run
+    from Weidr.utils.app_info_cache import app_info_cache
+    from Weidr.utils.constants import ImageGenerationType
 
     app_info_cache.set_meta("image_generation_mode", ImageGenerationType.IP_ADAPTER.value)
     session = _session(tmp_path)
@@ -432,7 +432,7 @@ def test_resume_pipeline_uses_the_same_callbacks_as_run_pipeline(tmp_path, monke
 
 
 def test_stop_pipeline_and_history_delegate(tmp_path, monkeypatch):
-    from compare import pipeline_profile_run
+    from Weidr.compare import pipeline_profile_run
 
     session = _session(tmp_path)
     monkeypatch.setattr(pipeline_profile_run.pipeline_runs, "stop",
@@ -445,8 +445,8 @@ def test_stop_pipeline_and_history_delegate(tmp_path, monkeypatch):
 
 
 def test_persisted_generation_type_falls_back_to_control_net():
-    from utils.app_info_cache import app_info_cache
-    from utils.constants import ImageGenerationType
+    from Weidr.utils.app_info_cache import app_info_cache
+    from Weidr.utils.constants import ImageGenerationType
 
     app_info_cache.set_meta("image_generation_mode", ImageGenerationType.RENOISER.value)
     assert app_headless._persisted_image_generation_type() == ImageGenerationType.CONTROL_NET
@@ -457,8 +457,8 @@ def test_persisted_generation_type_falls_back_to_control_net():
 # -- File list of the headless browser -------------------------------------------
 
 def _open_csv_list(session, tmp_path):
-    from files.file_list_source import build_file_list
-    from utils.config import config
+    from Weidr.files.file_list_source import build_file_list
+    from Weidr.utils.config import config
 
     list_path = tmp_path / "list.csv"
     a, b = str(tmp_path / "a.png"), str(tmp_path / "b.png")
@@ -487,7 +487,7 @@ def test_list_lookups_read_the_browsed_list(tmp_path):
 
 
 def test_run_pipeline_passes_the_list_through(tmp_path, monkeypatch):
-    from compare import pipeline_profile_run
+    from Weidr.compare import pipeline_profile_run
 
     seen = {}
 
@@ -526,7 +526,7 @@ def test_open_file_list_browses_in_list_order(tmp_path):
 
 
 def test_delete_file_drops_it_from_the_open_list(tmp_path, monkeypatch):
-    from utils.config import config
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "delete_instantly", True)
     session = _session(tmp_path)
@@ -539,7 +539,7 @@ def test_delete_file_drops_it_from_the_open_list(tmp_path, monkeypatch):
 
 
 def test_moved_marks_leave_the_open_list(tmp_path, monkeypatch):
-    from files.file_action import FileAction
+    from Weidr.files.file_action import FileAction
 
     for name, value in (("file_marks", []), ("previous_marks", []), ("previous_action", None),
                         ("last_set_target_dir", MarkedFiles.last_set_target_dir)):
@@ -560,7 +560,7 @@ def test_moved_marks_leave_the_open_list(tmp_path, monkeypatch):
 
 
 def test_compares_run_over_the_open_list(tmp_path):
-    from utils.utils import Utils
+    from Weidr.utils.utils import Utils
 
     session = _session(tmp_path)
     _png(tmp_path / "c.png")

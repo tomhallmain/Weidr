@@ -1,6 +1,6 @@
 """UI tests for MasonryBrowser toggle and pagination."""
 
-from utils.constants import ViewMode
+from Weidr.utils.constants import ViewMode
 
 class TestMasonryView:
     def test_toggle_masonry_shows_grid_stack(self, window_with_dir, qtbot):

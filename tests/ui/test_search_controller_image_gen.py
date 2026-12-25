@@ -2,7 +2,7 @@
 
 import os
 
-from utils.constants import ImageGenerationType
+from Weidr.utils.constants import ImageGenerationType
 
 
 class TestSearchControllerImageGen:
@@ -22,7 +22,7 @@ class TestSearchControllerImageGen:
             FakeTeikr,
         )
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.get_image_specific_generation_mode",
+            "Weidr.ui.image.media_details.MediaDetails.get_image_specific_generation_mode",
             lambda: ImageGenerationType.LAST_SETTINGS,
         )
         monkeypatch.setattr(win.search_ctrl, "_get_media_path", lambda: media_path)

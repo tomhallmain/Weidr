@@ -3,8 +3,8 @@ loop shared by classifier actions and compare filters."""
 
 from unittest.mock import patch
 
-from compare.dynamic_media_sampling import evaluate_dynamic_media
-from image.frame_cache import FrameCache
+from Weidr.compare.dynamic_media_sampling import evaluate_dynamic_media
+from Weidr.image.frame_cache import FrameCache
 
 
 class _Frames:
@@ -85,7 +85,7 @@ def test_raising_matcher_counts_as_processed_non_match():
 # count_sample_matches / match_media / normalize_ratio
 # ---------------------------------------------------------------------------
 
-from compare.dynamic_media_sampling import (  # noqa: E402
+from Weidr.compare.dynamic_media_sampling import (  # noqa: E402
     FrameSampling,
     count_sample_matches,
     match_media,
@@ -112,7 +112,7 @@ def test_count_without_match_leaves_first_match_unset():
 
 class TestMatchMedia:
     def test_dynamic_media_is_sampled(self, monkeypatch):
-        import utils.media_utils as mu
+        import Weidr.utils.media_utils as mu
         monkeypatch.setattr(mu, "is_classifier_dynamic_media_path", lambda p: True)
         it = _Frames(["f1", "f2"])
         with patch.object(FrameCache, "stream_frame_samples", return_value=(2, it)) as stream:
@@ -123,7 +123,7 @@ class TestMatchMedia:
         assert stream.call_args.kwargs["sample_ratio"] == 0.3
 
     def test_still_media_uses_the_frame_cache_image(self, monkeypatch):
-        import utils.media_utils as mu
+        import Weidr.utils.media_utils as mu
         monkeypatch.setattr(mu, "is_classifier_dynamic_media_path", lambda p: False)
         seen = []
         with patch.object(FrameCache, "get_image_path", return_value="/render.png"):
@@ -133,7 +133,7 @@ class TestMatchMedia:
         assert result.sampling is None
 
     def test_no_planned_samples_falls_back_to_one_image(self, monkeypatch):
-        import utils.media_utils as mu
+        import Weidr.utils.media_utils as mu
         monkeypatch.setattr(mu, "is_classifier_dynamic_media_path", lambda p: True)
         with patch.object(FrameCache, "stream_frame_samples", return_value=(0, iter([]))), \
                 patch.object(FrameCache, "get_image_path", return_value="/first.png"):

@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 import clip  # noqa: E402
 import torch  # noqa: E402
 
-from compare import clip_reference  # noqa: E402
+from Weidr.compare import clip_reference  # noqa: E402
 
 
 def main() -> int:

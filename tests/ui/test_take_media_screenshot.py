@@ -15,9 +15,9 @@ import os
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from image.frame_cache import FrameCache
-from utils.constants import MediaType
-from utils.translations import _
+from Weidr.image.frame_cache import FrameCache
+from Weidr.utils.constants import MediaType
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +107,7 @@ class TestTakeMediaScreenshot:
         monkeypatch.setattr(win.media_frame, "has_time_based_media", lambda: False)
         # Patch at the source so the local import inside take_media_screenshot picks it up.
         monkeypatch.setattr(
-            "utils.media_utils.get_media_type_for_path", lambda p: media_type
+            "Weidr.utils.media_utils.get_media_type_for_path", lambda p: media_type
         )
         # Give the clipboard copy a real PNG to load.
         FrameCache.cache[fake_doc] = png_path
@@ -133,7 +133,7 @@ class TestTakeMediaScreenshot:
         )
         monkeypatch.setattr(win.media_frame, "has_time_based_media", lambda: False)
         monkeypatch.setattr(
-            "utils.media_utils.get_media_type_for_path", lambda p: MediaType.PDF
+            "Weidr.utils.media_utils.get_media_type_for_path", lambda p: MediaType.PDF
         )
         # Both cache sources return nothing → copy will fail.
         monkeypatch.setattr(FrameCache, "get_image_path", lambda p: None)

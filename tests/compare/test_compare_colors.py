@@ -14,8 +14,8 @@ import os
 import numpy as np
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_colors import (
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_colors import (
     CompareColors,
     RGB2HEX,
     get_image_thumb_colors,
@@ -288,7 +288,7 @@ class TestRunComparison:
 
 class TestFindSimilarsToMedia:
     def test_red_query_returns_only_red_siblings(self, loaded_compare, monkeypatch):
-        import compare.compare_colors as _cc_module
+        import Weidr.compare.compare_colors as _cc_module
         monkeypatch.setattr(_cc_module.config, "search_only_return_closest", True)
 
         cc, colors = loaded_compare
@@ -305,7 +305,7 @@ class TestFindSimilarsToMedia:
     def test_compare_result_sorted_by_increasing_diff_score(self, loaded_compare, monkeypatch):
         """The side-effect on compare_result.files_grouped is sorted; the return
         value ordering follows file-discovery order, not diff score."""
-        import compare.compare_colors as _cc_module
+        import Weidr.compare.compare_colors as _cc_module
         monkeypatch.setattr(_cc_module.config, "search_only_return_closest", True)
 
         cc, colors = loaded_compare

@@ -11,9 +11,9 @@ import random
 import pytest
 from PIL import Image
 
-from image.fill_palette import FillPalette
-from image.image_ops import ImageOps
-from utils.config import config
+from Weidr.image.fill_palette import FillPalette
+from Weidr.image.image_ops import ImageOps
+from Weidr.utils.config import config
 
 
 def _solid(path, color, size=(64, 64)) -> str:

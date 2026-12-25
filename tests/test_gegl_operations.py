@@ -20,8 +20,8 @@ from pathlib import Path
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
-from image.image_ops import ImageOps
-from utils.logging_setup import get_logger
+from Weidr.image.image_ops import ImageOps
+from Weidr.utils.logging_setup import get_logger
 
 logger = get_logger("gegl_test")
 

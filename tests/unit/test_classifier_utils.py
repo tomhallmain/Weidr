@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from image.classifier_utils import (
+from Weidr.image.classifier_utils import (
     ensure_probabilities,
     format_prediction_line,
     from_pretrained_checked,
@@ -22,8 +22,8 @@ from image.classifier_utils import (
     softmax,
     top_category,
 )
-from image.image_classifier import ImageClassifierWrapper
-from image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.image.image_classifier import ImageClassifierWrapper
+from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
 
 
 class TestLogitsToProbabilities:

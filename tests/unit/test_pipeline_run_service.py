@@ -9,13 +9,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from compare import pipeline_run_service as svc
-from compare.classifier_pipeline import ClassifierPipelines
-from compare.pipeline_run_control import CANCEL_SHUTDOWN, RunCheckpoint
-from compare.pipeline_run_history import RunStatus, pipeline_run_history
-from compare.pipeline_run_report import PipelineRunStats
-from utils.path_utils import canonical_path
-from files.directory_profile import DirectoryProfile
+from Weidr.compare import pipeline_run_service as svc
+from Weidr.compare.classifier_pipeline import ClassifierPipelines
+from Weidr.compare.pipeline_run_control import CANCEL_SHUTDOWN, RunCheckpoint
+from Weidr.compare.pipeline_run_history import RunStatus, pipeline_run_history
+from Weidr.compare.pipeline_run_report import PipelineRunStats
+from Weidr.utils.path_utils import canonical_path
+from Weidr.files.directory_profile import DirectoryProfile
 
 
 class _Pipeline:
@@ -193,7 +193,7 @@ class TestResume:
         assert check.missing_directories == ["/data/a"]
 
     def test_check_resume_missing_pipeline(self, cancelled_run, monkeypatch):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         _pipeline, run_id = cancelled_run
         monkeypatch.setattr(ClassifierPipelines, "pipelines", [])
         assert svc.check_resume(run_id).problem == _("Pipeline '{0}' no longer exists.").format("Sorter")

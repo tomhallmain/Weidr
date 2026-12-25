@@ -18,11 +18,11 @@ import os
 import pytest
 from PIL import Image
 
-from compare.classifier_action import Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines
-from files.file_browser import FileBrowser
-from utils.config import config
+from Weidr.compare.classifier_action import Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines
+from Weidr.files.file_browser import FileBrowser
+from Weidr.utils.config import config
 
 
 def _png(path) -> None:

@@ -4,9 +4,9 @@ from datetime import datetime
 
 import pytest
 
-from files.file_action import FileAction, _delete_file_sentinel
-from utils.constants import FileActionKind
-from utils.utils import Utils
+from Weidr.files.file_action import FileAction, _delete_file_sentinel
+from Weidr.utils.constants import FileActionKind
+from Weidr.utils.utils import Utils
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +81,7 @@ class TestFileActionSerialization:
         assert restored.relevant_files == entry.original_marks
 
     def test_store_and_load_actions_via_app_info_cache(self):
-        import files.file_action as fa_module
+        import Weidr.files.file_action as fa_module
         from tests.helpers import isolated_app_info_cache
 
         cache = isolated_app_info_cache()

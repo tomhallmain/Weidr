@@ -5,10 +5,10 @@ vectorized batch path resolves its own files from directory_paths), every
 other validation type must gather media_paths first via
 ClassifierActionsManager.gather_sorted_media_paths and pass them through.
 """
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction
-from ui.compare.classifier_actions_tab_qt import ClassifierActionsTab
-from utils.constants import ClassifierActionType
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction
+from Weidr.ui.compare.classifier_actions_tab_qt import ClassifierActionsTab
+from Weidr.utils.constants import ClassifierActionType
 
 _NOOP = lambda *a, **kw: None
 
@@ -30,7 +30,7 @@ class TestRunClassifierActionGathering:
     def test_prototype_only_skips_gathering(self, monkeypatch):
         gather_calls = []
         monkeypatch.setattr(
-            "ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
+            "Weidr.ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
             lambda dirs: gather_calls.append(dirs) or [],
         )
         run_calls = []
@@ -47,7 +47,7 @@ class TestRunClassifierActionGathering:
     def test_image_classifier_action_gathers_and_passes_media_paths(self, monkeypatch):
         gather_calls = []
         monkeypatch.setattr(
-            "ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
+            "Weidr.ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
             lambda dirs: gather_calls.append(dirs) or [("/some/dir/a.jpg", "/some/dir")],
         )
         run_calls = []
@@ -66,7 +66,7 @@ class TestRunClassifierActionGathering:
         so gathering must still happen."""
         gather_calls = []
         monkeypatch.setattr(
-            "ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
+            "Weidr.ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
             lambda dirs: gather_calls.append(dirs) or [],
         )
         ca = _action(use_prototype=True, use_image_classifier=True)
@@ -80,7 +80,7 @@ class TestRunClassifierActionGathering:
 
     def test_on_complete_is_forwarded_to_run(self, monkeypatch):
         monkeypatch.setattr(
-            "ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
+            "Weidr.ui.compare.classifier_actions_tab_qt.ClassifierActionsManager.gather_sorted_media_paths",
             lambda dirs: [],
         )
         run_calls = []

@@ -1,4 +1,4 @@
-"""image.peek_frame_selector -- the PEEK-specific parts, without the optional
+"""Weidr.image.peek_frame_selector -- the PEEK-specific parts, without the optional
 peek dependency actually installed.
 
 These pin what belongs to PEEK itself: the candidate-density cap math, the
@@ -10,8 +10,8 @@ covered by tests/unit/test_frame_extraction.py.
 import pytest
 from PIL import Image
 
-from image import peek_frame_selector as pfs
-from utils.config import config
+from Weidr.image import peek_frame_selector as pfs
+from Weidr.utils.config import config
 
 
 def _mp4(path):

@@ -5,7 +5,7 @@ from typing import Optional
 
 from PySide6.QtWidgets import QWidget, QMessageBox
 
-from utils.translations import _
+from Weidr.utils.translations import _
 
 
 def _make_box(

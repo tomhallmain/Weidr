@@ -20,11 +20,11 @@ import os
 
 import pytest
 
-from files.recent_directories import RecentDirectories
+from Weidr.files.recent_directories import RecentDirectories
 from tests.ui.app_window_fixtures import _teardown_app_window, make_png
-from ui.app_window.window_manager import WindowManager
-from ui.files.recent_directory_window_qt import RecentDirectoryWindow
-from utils.constants import Mode
+from Weidr.ui.app_window.window_manager import WindowManager
+from Weidr.ui.files.recent_directory_window_qt import RecentDirectoryWindow
+from Weidr.utils.constants import Mode
 
 
 @pytest.fixture(autouse=True)
@@ -54,7 +54,7 @@ class TestRecentDirectoryWindowRunCompareMedia:
 
         run_calls = []
         monkeypatch.setattr(
-            "compare.compare_manager.CompareManager.run",
+            "Weidr.compare.compare_manager.CompareManager.run",
             lambda self, args: run_calls.append(args),
         )
 

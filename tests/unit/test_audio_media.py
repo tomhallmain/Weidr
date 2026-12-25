@@ -5,18 +5,18 @@ from pathlib import Path
 
 import pytest
 
-from files.file_browser import FileBrowser
+from Weidr.files.file_browser import FileBrowser
 import os
 
-from utils.audio_media import (
+from Weidr.utils.audio_media import (
     DEFAULT_AUDIO_EXTENSIONS,
     is_audio_path_by_extension,
 )
-import utils.audio_media as audio_media
-import utils.media_utils as media_utils
-from utils.config import config
-from utils.constants import MediaType
-from utils.media_utils import (
+import Weidr.utils.audio_media as audio_media
+import Weidr.utils.media_utils as media_utils
+from Weidr.utils.config import config
+from Weidr.utils.constants import MediaType
+from Weidr.utils.media_utils import (
     get_media_type_for_path,
     is_video_for_display,
     is_video_file,

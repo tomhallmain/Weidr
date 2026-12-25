@@ -43,7 +43,7 @@ around it.
 
 from typing import Any, Callable, Optional
 
-from utils.logging_setup import get_logger
+from Weidr.utils.logging_setup import get_logger
 
 logger = get_logger("mcp_server")
 
@@ -598,7 +598,7 @@ class MCPServerExtension:
         # Resolved at call time rather than from the module-level binding:
         # tests swap in a fresh Config per test, and only a fresh attribute
         # lookup sees the swap.
-        from utils.config import config as _config
+        from Weidr.utils.config import config as _config
 
         self._session_resolver = session_resolver
         self._host = host if host is not None else getattr(_config, "mcp_server_host", "localhost")

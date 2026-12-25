@@ -8,7 +8,7 @@ scan.
 
 from __future__ import annotations
 
-from files.skip_aware_navigation import advance_past_skipped
+from Weidr.files.skip_aware_navigation import advance_past_skipped
 
 
 class _FakeFileBrowser:

@@ -11,9 +11,9 @@ import json
 import pytest
 from PIL import Image
 
-from compare import classifier_pipeline_batch as pipeline_batch
-from compare.classifier_pipeline import ClassifierPipeline
-from compare.pipeline_run_control import PipelineRunControl
+from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+from Weidr.compare.classifier_pipeline import ClassifierPipeline
+from Weidr.compare.pipeline_run_control import PipelineRunControl
 
 
 def _png(path) -> None:
@@ -87,7 +87,7 @@ def test_completed_directories_are_not_gathered_again(two_dirs, monkeypatch):
         _pipeline(), two_dirs, write_dump=False, run_control=control)
     assert len(checkpoints[-1].completed_directories) == 1
 
-    from compare import base_compare
+    from Weidr.compare import base_compare
     gathered = []
     real_gather = base_compare.gather_files
 

@@ -9,11 +9,11 @@ import os
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from files.directory_profile import DirectoryProfile
-from utils.constants import ClassifierActionType
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.utils.constants import ClassifierActionType
 
 LIST = os.path.abspath("/lists/review.csv")
 OTHER_LIST = os.path.abspath("/lists/other.csv")
@@ -128,7 +128,7 @@ class TestListGating:
         assert _in_list(into_window)
 
     def test_profile_pipeline_applies_to_a_list_of_its_profile(self, monkeypatch):
-        from compare.classifier_pipeline import ClassifierPipelines
+        from Weidr.compare.classifier_pipeline import ClassifierPipelines
 
         profile = _register("p", lists=[LIST])
 
@@ -159,7 +159,7 @@ class TestPrevalidateListedMedia:
     @pytest.fixture
     def runs(self, monkeypatch):
         """Each rule run is recorded as (rule, base_directory) and hides the file."""
-        from compare.classifier_pipeline import ClassifierPipelines
+        from Weidr.compare.classifier_pipeline import ClassifierPipelines
 
         calls = []
 
@@ -188,7 +188,7 @@ class TestPrevalidateListedMedia:
         assert len(runs) == 1
 
     def test_result_is_cached_per_list_and_not_in_the_buckets(self, runs, monkeypatch):
-        import compare.classifier_actions_manager as manager_module
+        import Weidr.compare.classifier_actions_manager as manager_module
 
         monkeypatch.setattr(manager_module, "get_file_bucket_for_media",
                             lambda path: pytest.fail("the list context used a file bucket"))

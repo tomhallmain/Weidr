@@ -11,9 +11,9 @@ import os
 
 import pytest
 
-from compare.compare_manager import CompareManager
-from utils.config import config
-from utils.constants import ClassifierActionType
+from Weidr.compare.compare_manager import CompareManager
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
 
 from tests.ui.app_window_fixtures import make_png
 
@@ -21,15 +21,15 @@ from tests.ui.app_window_fixtures import make_png
 def _set_direct_display_config(monkeypatch, value: bool) -> None:
     """Patch the flag on every Config reference the consumers may hold.
 
-    The autouse isolated_singletons fixture rebinds utils.config.config to a
+    The autouse isolated_singletons fixture rebinds Weidr.utils.config.config to a
     fresh Config() per test, so a lazily-imported module (media_details is
     imported inside functions throughout the app) can capture a *different*
     Config instance than this module did at collection time. Patching only
     this module's `config` is then invisible to the gate under test — e.g.
     when running this file on its own rather than in the full suite.
     """
-    import ui.app_window.media_navigator as mn_module
-    import ui.image.media_details as md_module
+    import Weidr.ui.app_window.media_navigator as mn_module
+    import Weidr.ui.image.media_details as md_module
 
     seen_ids = set()
     for cfg_obj in (config, mn_module.config, md_module.config):
@@ -109,14 +109,14 @@ def external_png(tmp_path_factory):
 
 class TestTempCanvasAdvisoryGate:
     def _patch_advise(self, monkeypatch, action, name="TestPreval"):
-        from compare.classifier_actions_manager import ClassifierActionsManager
+        from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
         monkeypatch.setattr(
             ClassifierActionsManager, "advise_media",
             staticmethod(lambda p, base_dir=None: (action, name)),
         )
 
     def _close_temp_canvas(self):
-        from ui.image.media_details import MediaDetails
+        from Weidr.ui.image.media_details import MediaDetails
         canvas = MediaDetails.temp_media_canvas
         if canvas is not None:
             try:
@@ -126,8 +126,8 @@ class TestTempCanvasAdvisoryGate:
             MediaDetails.temp_media_canvas = None
 
     def test_cancel_keeps_canvas_closed(self, window_with_dir, external_png, monkeypatch):
-        from ui.image.media_details import MediaDetails
-        import ui.app_window.notification_controller as _nc
+        from Weidr.ui.image.media_details import MediaDetails
+        import Weidr.ui.app_window.notification_controller as _nc
 
         win, _ = window_with_dir
         self._close_temp_canvas()  # isolate from any canvas leaked by other tests
@@ -143,8 +143,8 @@ class TestTempCanvasAdvisoryGate:
         assert MediaDetails.temp_media_canvas is None
 
     def test_accept_shows_canvas(self, window_with_dir, external_png, monkeypatch):
-        from ui.image.media_details import MediaDetails
-        import ui.app_window.notification_controller as _nc
+        from Weidr.ui.image.media_details import MediaDetails
+        import Weidr.ui.app_window.notification_controller as _nc
 
         win, _ = window_with_dir
         _set_direct_display_config(monkeypatch, True)
@@ -163,8 +163,8 @@ class TestTempCanvasAdvisoryGate:
     def test_no_advisory_match_opens_without_dialog(
         self, window_with_dir, external_png, monkeypatch
     ):
-        from ui.image.media_details import MediaDetails
-        import ui.app_window.notification_controller as _nc
+        from Weidr.ui.image.media_details import MediaDetails
+        import Weidr.ui.app_window.notification_controller as _nc
 
         win, _ = window_with_dir
         _set_direct_display_config(monkeypatch, True)
@@ -187,8 +187,8 @@ class TestTempCanvasAdvisoryGate:
     def test_config_off_bypasses_advisory(
         self, window_with_dir, external_png, monkeypatch
     ):
-        from ui.image.media_details import MediaDetails
-        from compare.classifier_actions_manager import ClassifierActionsManager
+        from Weidr.ui.image.media_details import MediaDetails
+        from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
 
         win, _ = window_with_dir
         _set_direct_display_config(monkeypatch, False)
@@ -212,11 +212,11 @@ class TestTempCanvasAdvisoryGate:
     ):
         """A file matching a recent move action must display without any
         advisory dialog or classifier run (Appendix A.2 / A.3)."""
-        from ui.image.media_details import MediaDetails
-        from compare.classifier_actions_manager import ClassifierActionsManager
-        from files.file_action import FileAction
-        from utils.utils import Utils
-        import ui.app_window.notification_controller as _nc
+        from Weidr.ui.image.media_details import MediaDetails
+        from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+        from Weidr.files.file_action import FileAction
+        from Weidr.utils.utils import Utils
+        import Weidr.ui.app_window.notification_controller as _nc
 
         win, _ = window_with_dir
         _set_direct_display_config(monkeypatch, True)
@@ -250,7 +250,7 @@ class TestOriginatingWindowContext:
     """Appendix A.1 — requests resolve the last-active AppWindow's context."""
 
     def test_window_manager_tracks_last_active(self, window):
-        from ui.app_window.window_manager import WindowManager
+        from Weidr.ui.app_window.window_manager import WindowManager
         from types import SimpleNamespace
 
         WindowManager.notify_window_activated(window)
@@ -264,8 +264,8 @@ class TestOriginatingWindowContext:
         self, window_with_dir, qtbot, monkeypatch
     ):
         from unittest.mock import MagicMock
-        from ui.app_window.window_manager import WindowManager
-        from ui.files.file_actions_window_qt import FileActionsWindow
+        from Weidr.ui.app_window.window_manager import WindowManager
+        from Weidr.ui.files.file_actions_window_qt import FileActionsWindow
 
         win, media_dir = window_with_dir
         stale_actions = MagicMock()
@@ -291,8 +291,8 @@ class TestOriginatingWindowContext:
 
     def test_go_to_file_dialog_resolves_active_context(self, window, qtbot):
         from unittest.mock import MagicMock
-        from ui.app_window.window_manager import WindowManager
-        from ui.files.go_to_file_qt import GoToFile
+        from Weidr.ui.app_window.window_manager import WindowManager
+        from Weidr.ui.files.go_to_file_qt import GoToFile
 
         stale_actions = MagicMock()
         dialog = GoToFile(window, stale_actions)
@@ -314,7 +314,7 @@ class TestOriginatingWindowContext:
         self, window_with_dir, external_png, monkeypatch
     ):
         from unittest.mock import MagicMock
-        from ui.image.media_details import MediaDetails
+        from Weidr.ui.image.media_details import MediaDetails
 
         win, _ = window_with_dir
         _set_direct_display_config(monkeypatch, False)

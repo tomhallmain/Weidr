@@ -5,11 +5,11 @@ from __future__ import annotations
 import pytest
 from PySide6.QtWidgets import QApplication, QLabel
 
-from ui.files.type_configuration_window_qt import TypeConfigurationWindow
+from Weidr.ui.files.type_configuration_window_qt import TypeConfigurationWindow
 from tests.helpers import isolated_app_info_cache
-from utils.config import config
-from utils.constants import CompareMediaType
-from utils.translations import _
+from Weidr.utils.config import config
+from Weidr.utils.constants import CompareMediaType
+from Weidr.utils.translations import _
 
 _tr = _
 

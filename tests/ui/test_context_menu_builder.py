@@ -15,10 +15,10 @@ import pytest
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QMenu
 
-from files.marked_files import MarkedFiles
-from ui.app_window.context_menu_builder import ContextMenuBuilder
-from utils.constants import MediaType
-from utils.translations import _
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.ui.app_window.context_menu_builder import ContextMenuBuilder
+from Weidr.utils.constants import MediaType
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -47,9 +47,9 @@ def _build_menu_actions(monkeypatch, media_path: str, media_type: MediaType) -> 
         captured.append(m)
         return m
 
-    monkeypatch.setattr("ui.app_window.context_menu_builder.QMenu", _menu_factory)
+    monkeypatch.setattr("Weidr.ui.app_window.context_menu_builder.QMenu", _menu_factory)
     monkeypatch.setattr(
-        "ui.app_window.context_menu_builder.get_media_type_for_path",
+        "Weidr.ui.app_window.context_menu_builder.get_media_type_for_path",
         lambda path: media_type,
     )
 
@@ -202,9 +202,9 @@ def _reapply_action(monkeypatch, media_type, label):
         captured.append(m)
         return m
 
-    monkeypatch.setattr("ui.app_window.context_menu_builder.QMenu", _menu_factory)
+    monkeypatch.setattr("Weidr.ui.app_window.context_menu_builder.QMenu", _menu_factory)
     monkeypatch.setattr(
-        "ui.app_window.context_menu_builder.get_media_type_for_path",
+        "Weidr.ui.app_window.context_menu_builder.get_media_type_for_path",
         lambda path: media_type,
     )
     ContextMenuBuilder(_make_app_mock("/dir/file.png")).show(QPoint(0, 0))
@@ -223,14 +223,14 @@ class TestReapplyLastSelectionEntry:
         assert not action.isEnabled()
 
     def test_enabled_and_named_after_stored_tool(self, qapp, monkeypatch):
-        from image.selection_reapply import LastSelection, SelectionKind, StoredSelection
+        from Weidr.image.selection_reapply import LastSelection, SelectionKind, StoredSelection
         LastSelection.set(StoredSelection(SelectionKind.BOX_POLYGON, ((0, 0), (1, 0), (0, 1)), (10, 10), "/a.png"))
         action = _reapply_action(monkeypatch, MediaType.IMAGE, _stored_label(_("Box (Freeform)")))
         assert action is not None
         assert action.isEnabled()
 
     def test_disabled_for_video(self, qapp, monkeypatch):
-        from image.selection_reapply import LastSelection, SelectionKind, StoredSelection
+        from Weidr.image.selection_reapply import LastSelection, SelectionKind, StoredSelection
         LastSelection.set(StoredSelection(SelectionKind.BOX_RECT, (0, 0, 5, 5), (10, 10), "/a.png"))
         action = _reapply_action(monkeypatch, MediaType.VIDEO, _stored_label(_("Box")))
         assert action is not None and not action.isEnabled()

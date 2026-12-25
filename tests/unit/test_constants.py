@@ -5,7 +5,7 @@ All tests are pure logic — no I/O, no mocking required.
 
 import pytest
 
-from utils.constants import (
+from Weidr.utils.constants import (
     ActionType,
     ClassifierActionClass,
     ClassifierActionType,
@@ -15,7 +15,7 @@ from utils.constants import (
     ProtectedActions,
     SortBy,
 )
-from utils.translations import _
+from Weidr.utils.translations import _
 
 
 class TestCompareMode:

@@ -2,7 +2,7 @@
 
 import pytest
 
-from utils.translations import I18N, format_shortcut
+from Weidr.utils.translations import I18N, format_shortcut
 
 
 @pytest.fixture

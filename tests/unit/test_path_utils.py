@@ -4,8 +4,8 @@ import os
 
 import pytest
 
-from utils import path_utils
-from utils.path_utils import (
+from Weidr.utils import path_utils
+from Weidr.utils.path_utils import (
     canonical_path,
     groupings_overlap,
     overlapping_pairs,

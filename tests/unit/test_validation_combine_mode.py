@@ -11,12 +11,12 @@ Covers:
 
 from unittest.mock import MagicMock
 
-from compare.classifier_action import (
+from Weidr.compare.classifier_action import (
     ClassifierAction,
     Prevalidation,
     ValidationCombineMode,
 )
-from utils.constants import ClassifierActionType
+from Weidr.utils.constants import ClassifierActionType
 
 
 def _action(**kwargs) -> ClassifierAction:
@@ -279,7 +279,7 @@ class TestCheckPromptValidation:
 
     def _mock_prompts(self, monkeypatch, positive_prompt, negative_prompt):
         monkeypatch.setattr(
-            "compare.classifier_action.image_data_extractor.extract_prompts_all_strategies",
+            "Weidr.compare.classifier_action.image_data_extractor.extract_prompts_all_strategies",
             lambda _path: (positive_prompt, negative_prompt),
         )
 

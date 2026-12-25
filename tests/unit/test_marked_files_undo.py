@@ -12,11 +12,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from files.file_action import FileAction
-from files.marked_files import MarkedFiles
-from utils.config import config
-from utils.translations import _
-from utils.utils import Utils
+from Weidr.files.file_action import FileAction
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.utils.config import config
+from Weidr.utils.translations import _
+from Weidr.utils.utils import Utils
 
 
 @pytest.fixture(autouse=True)

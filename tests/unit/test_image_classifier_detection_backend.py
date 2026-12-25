@@ -16,14 +16,14 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from image.image_classifier import (
+from Weidr.image.image_classifier import (
     BackendType,
     DetectionImageClassifier,
     ImageClassifierWrapper,
     accepted_model_kwargs,
     model_kwargs_for_backend_change,
 )
-from image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
 
 _ID2LABEL = {0: "person", 1: "bicycle", 2: "dog", 3: "cat", 4: "traffic_light"}
 

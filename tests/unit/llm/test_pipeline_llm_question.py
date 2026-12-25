@@ -3,9 +3,9 @@ evaluation by the pipeline runner."""
 
 import pytest
 
-from compare import llm_question
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import (
+from Weidr.compare import llm_question
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import (
     ClassifierPipeline,
     ClassifierPipelines,
     CompositeCondition,
@@ -18,18 +18,18 @@ from compare.classifier_pipeline import (
     PrevalidationPipeline,
     _condition_from_dict,
 )
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_pipeline_runner import (
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_pipeline_runner import (
     LLMQuestionUnanswered,
     _evaluate_condition,
     run_pipeline_with_context,
 )
-from compare.llm_question import LLMQuestionOutcome
-from compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
+from Weidr.compare.llm_question import LLMQuestionOutcome
+from Weidr.compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
 from extensions.llm import YesNo
-from utils.config import config
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 IMAGE = "/media/photo_001.jpg"
 

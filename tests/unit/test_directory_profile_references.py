@@ -14,9 +14,9 @@ import os
 
 import pytest
 
-from compare.classifier_action import Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from files.directory_profile import (
+from Weidr.compare.classifier_action import Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.files.directory_profile import (
     PROFILE_ADDED,
     PROFILE_REMOVED,
     PROFILE_RENAMED,
@@ -136,7 +136,7 @@ class TestFailClosed:
         assert _applies(unscoped, "/data")
 
     def test_missing_profile_is_shown_in_the_display_text(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
 
         scoped = _scoped_prevalidation("scoped", "Missing")
         assert scoped.is_profile_unresolved()
@@ -174,7 +174,7 @@ class TestFailClosed:
     def test_move_warning_check_ignores_missing_profile(self):
         """has_move_prevalidation_for_base_dir resolves by name before lazy
         init; a name that doesn't resolve must not count as global."""
-        from utils.constants import ClassifierActionType
+        from Weidr.utils.constants import ClassifierActionType
 
         pv = Prevalidation(name="mover", action=ClassifierActionType.MOVE, action_modifier="/target")
         pv.profile_name = "Missing"

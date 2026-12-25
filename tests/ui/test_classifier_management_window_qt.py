@@ -18,7 +18,7 @@ Tab indices expected:
 
 from __future__ import annotations
 
-from utils.config import config
+from Weidr.utils.config import config
 
 # Isolation (ClassifierManagementWindow._instance, app_info_cache, Lookahead.lookaheads,
 # DirectoryProfile.directory_profiles, ClassifierActionsManager.prevalidations) is
@@ -38,7 +38,7 @@ class _FakeActions:
 
 
 def _make_window(qtbot):
-    from ui.compare.classifier_management_window_qt import ClassifierManagementWindow
+    from Weidr.ui.compare.classifier_management_window_qt import ClassifierManagementWindow
     win = ClassifierManagementWindow(None, _FakeActions())
     qtbot.addWidget(win)
     return win
@@ -54,7 +54,7 @@ class TestTabLayout:
         assert win._tabs.count() == 7
 
     def test_tab_labels(self, qtbot):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         win = _make_window(qtbot)
         labels = [win._tabs.tabText(i) for i in range(win._tabs.count())]
         assert labels[0] == _("Classifier Actions")
@@ -107,44 +107,44 @@ class TestTabEnabledState:
 
 class TestTabPersistence:
     def test_defaults_to_prevalidations_tab_when_no_cached_value(self, qtbot):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         win = _make_window(qtbot)
         assert win._tabs.currentIndex() == 3
         assert win._tabs.tabText(3) == _("Prevalidations")
 
     def test_restores_saved_tab_index(self, qtbot):
-        import ui.compare.classifier_management_window_qt as _cmw
+        import Weidr.ui.compare.classifier_management_window_qt as _cmw
         _cmw.app_info_cache.set_meta(_CACHE_KEY, 4)
         win = _make_window(qtbot)
         assert win._tabs.currentIndex() == 4
 
     def test_ignores_out_of_range_cached_index(self, qtbot):
-        import ui.compare.classifier_management_window_qt as _cmw
+        import Weidr.ui.compare.classifier_management_window_qt as _cmw
         _cmw.app_info_cache.set_meta(_CACHE_KEY, 99)
         win = _make_window(qtbot)
         assert win._tabs.currentIndex() == 0
 
     def test_ignores_non_integer_cached_value(self, qtbot):
-        import ui.compare.classifier_management_window_qt as _cmw
+        import Weidr.ui.compare.classifier_management_window_qt as _cmw
         _cmw.app_info_cache.set_meta(_CACHE_KEY, "bad")
         win = _make_window(qtbot)
         assert win._tabs.currentIndex() == 0
 
     def test_tab_change_writes_to_cache(self, qtbot):
-        import ui.compare.classifier_management_window_qt as _cmw
+        import Weidr.ui.compare.classifier_management_window_qt as _cmw
         win = _make_window(qtbot)
         win._tabs.setCurrentIndex(4)
         assert _cmw.app_info_cache.get_meta(_CACHE_KEY) == 4
 
     def test_tab_change_updates_cache_on_each_switch(self, qtbot):
-        import ui.compare.classifier_management_window_qt as _cmw
+        import Weidr.ui.compare.classifier_management_window_qt as _cmw
         win = _make_window(qtbot)
         win._tabs.setCurrentIndex(4)
         win._tabs.setCurrentIndex(0)
         assert _cmw.app_info_cache.get_meta(_CACHE_KEY) == 0
 
     def test_new_window_picks_up_cache_written_by_previous(self, qtbot):
-        import ui.compare.classifier_management_window_qt as _cmw
+        import Weidr.ui.compare.classifier_management_window_qt as _cmw
         win1 = _make_window(qtbot)
         win1.close()
         _cmw.app_info_cache.set_meta(_CACHE_KEY, 5)

@@ -4,7 +4,7 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QWheelEvent
 
-from ui.app_window.media_frame import VideoUI
+from Weidr.ui.app_window.media_frame import VideoUI
 
 
 def _wheel_event(view, angle_delta_y: int, modifiers: Qt.KeyboardModifier) -> QWheelEvent:
@@ -97,8 +97,8 @@ class TestShowMediaPanZoom:
         """
         from types import MethodType
 
-        import ui.app_window.media_frame as media_frame_mod
-        from ui.app_window.media_frame import VideoUI
+        import Weidr.ui.app_window.media_frame as media_frame_mod
+        from Weidr.ui.app_window.media_frame import VideoUI
 
         mp4 = tmp_path / "clip.mp4"
         mp4.write_bytes(b"")

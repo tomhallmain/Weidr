@@ -10,7 +10,7 @@ import random
 
 from PIL import Image
 
-from image.image_ops import ImageOps
+from Weidr.image.image_ops import ImageOps
 
 
 def _png(path, size=(64, 64), color=(90, 120, 150)) -> str:

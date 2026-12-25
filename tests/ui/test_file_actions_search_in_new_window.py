@@ -36,13 +36,13 @@ from datetime import datetime
 
 import pytest
 
-from files.file_action import FileAction
+from Weidr.files.file_action import FileAction
 from tests.ui.app_window_fixtures import _teardown_app_window
-from ui.app_window.window_manager import WindowManager
-from ui.files.file_actions_window_qt import FileActionsWindow
-from utils.config import config
-from utils.constants import Mode
-from utils.utils import Utils
+from Weidr.ui.app_window.window_manager import WindowManager
+from Weidr.ui.files.file_actions_window_qt import FileActionsWindow
+from Weidr.utils.config import config
+from Weidr.utils.constants import Mode
+from Weidr.utils.utils import Utils
 
 
 @pytest.fixture
@@ -52,11 +52,11 @@ def file_actions_window(window_with_dir, qtbot, monkeypatch):
     FileAction.action_history.clear()
 
     monkeypatch.setattr(
-        "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+        "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
         lambda **_kwargs: None,
     )
     monkeypatch.setattr(
-        "files.marked_files.MarkedFiles.move_marks_to_dir_static",
+        "Weidr.files.marked_files.MarkedFiles.move_marks_to_dir_static",
         lambda **_kwargs: None,
     )
 
@@ -360,7 +360,7 @@ class TestDoSearchMediaPathBug:
 
         run_calls = []
         monkeypatch.setattr(
-            "compare.compare_manager.CompareManager.run",
+            "Weidr.compare.compare_manager.CompareManager.run",
             lambda self, args: run_calls.append(args),
         )
 

@@ -7,7 +7,7 @@ search below the threshold), and exact-only matching.
 
 import pytest
 
-from compare.compare_models import CompareModels, _dimension_score, model_similarity
+from Weidr.compare.compare_models import CompareModels, _dimension_score, model_similarity
 
 
 class TestDimensionScore:
@@ -103,10 +103,10 @@ class TestThresholdScale:
     def test_models_mode_keeps_its_own_threshold(self):
         """MODELS scores are not on the embedding scale; applying the
         embedding threshold (0.9) to them rejected every result."""
-        from compare.compare_args import CompareArgs
-        from compare.compare_manager import CompareManager
-        from utils.config import config
-        from utils.constants import CompareMode
+        from Weidr.compare.compare_args import CompareArgs
+        from Weidr.compare.compare_manager import CompareManager
+        from Weidr.utils.config import config
+        from Weidr.utils.constants import CompareMode
 
         assert CompareModels.THRESHOLD_MATCH < config.embedding_similarity_threshold
 

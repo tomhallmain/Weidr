@@ -12,10 +12,10 @@ from PIL import Image
 
 from extensions.mcp_server import MCPServerExtension, MCPToolError
 from tests.ui.app_window_fixtures import _teardown_app_window
-from ui.app_window.app_window import AppWindow
-from ui.app_window.mcp_session_qt import QtWindowMCPSession
-from ui.compare.compare_settings_window_qt import CompareSettingsWindow
-from utils.config import config
+from Weidr.ui.app_window.app_window import AppWindow
+from Weidr.ui.app_window.mcp_session_qt import QtWindowMCPSession
+from Weidr.ui.compare.compare_settings_window_qt import CompareSettingsWindow
+from Weidr.utils.config import config
 
 
 def _open_window(qtbot, monkeypatch, immediate_compare_debounce, base_dir):

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from files.file_list_settings import list_state, save_setup
-from files.file_list_source import ListSort, build_file_list
+from Weidr.files.file_list_settings import list_state, save_setup
+from Weidr.files.file_list_source import ListSort, build_file_list
 from tests.ui.app_window_fixtures import make_png
-from ui.files.go_to_file_qt import GoToFile
-from ui.files.target_directory_window_qt import TargetDirectoryWindow
-from utils.config import config
+from Weidr.ui.files.go_to_file_qt import GoToFile
+from Weidr.ui.files.target_directory_window_qt import TargetDirectoryWindow
+from Weidr.utils.config import config
 
 
 @pytest.fixture

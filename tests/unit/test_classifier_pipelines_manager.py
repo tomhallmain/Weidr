@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from compare.classifier_pipeline import (
+from Weidr.compare.classifier_pipeline import (
     ClassifierPipeline,
     ClassifierPipelines,
     EmbeddingCondition,
@@ -87,12 +87,12 @@ class TestManagerHelpers:
 
 class TestFlowSummary:
     def test_empty_pipeline_summary(self, isolated_singletons):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = ClassifierPipeline(name="empty")
         assert p.flow_summary() == _("(empty)")
 
     def test_summary_includes_condition_type(self, isolated_singletons):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _make_pipeline("s")
         summary = p.flow_summary()
         # EmbeddingCondition -> "Embedding" in summary
@@ -104,7 +104,7 @@ class TestFlowSummary:
         assert "\n" in summary
 
     def test_summary_shows_execute_action(self, isolated_singletons):
-        from utils.constants import ClassifierActionType
+        from Weidr.utils.constants import ClassifierActionType
         p = ClassifierPipeline(name="exec_test")
         cond = EmbeddingCondition(positives=["dog"], negatives=[], threshold=0.5)
         node = PipelineNode(

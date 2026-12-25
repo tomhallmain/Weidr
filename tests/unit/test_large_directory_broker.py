@@ -18,9 +18,9 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from files.file_browser import FileBrowser, count_matching_files, is_slow_file_count
-from utils.config import config
-from utils.utils import Utils
+from Weidr.files.file_browser import FileBrowser, count_matching_files, is_slow_file_count
+from Weidr.utils.config import config
+from Weidr.utils.utils import Utils
 
 
 def _make_png(path) -> None:
@@ -123,7 +123,7 @@ class TestRestorePreflight:
     CHECK_ALL = object()
 
     def _run(self, dirs, alert_result, recorded=None):
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
 
         def _alert(title, message, **kwargs):
             if recorded is not None:
@@ -137,7 +137,7 @@ class TestRestorePreflight:
 
     @pytest.fixture(autouse=True)
     def _clear_counts(self):
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
         AppWindow._preflight_file_counts.clear()
         yield
         AppWindow._preflight_file_counts.clear()
@@ -159,7 +159,7 @@ class TestRestorePreflight:
         self, dir_with_files, monkeypatch, _local_drive
     ):
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         big = dir_with_files("big", 5)
         small = dir_with_files("small", 1)
@@ -180,7 +180,7 @@ class TestRestorePreflight:
         self, dir_with_files, monkeypatch, _local_drive
     ):
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         big = dir_with_files("big", 5)
         small = dir_with_files("small", 1)
@@ -196,7 +196,7 @@ class TestRestorePreflight:
     ):
         """The per-directory case: keep one large directory, drop the other."""
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         keep = dir_with_files("keep", 5)
         drop = dir_with_files("drop", 6)
@@ -209,7 +209,7 @@ class TestRestorePreflight:
                 if label.startswith(keep)
             ]
 
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
         stub = SimpleNamespace(
             notification_ctrl=SimpleNamespace(alert=_check_only_keep)
         )
@@ -223,7 +223,7 @@ class TestRestorePreflight:
         self, dir_with_files, monkeypatch, _local_drive
     ):
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         big_a = dir_with_files("a", 5)
         big_b = dir_with_files("b", 6)
@@ -237,7 +237,7 @@ class TestRestorePreflight:
         self, dir_with_files, monkeypatch, _local_drive
     ):
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         big = dir_with_files("big", 5)
         FileBrowser.have_confirmed_directories.append(big)
@@ -257,7 +257,7 @@ class TestRestorePreflight:
     ):
         """Not just the large ones: a small directory would otherwise be
         gathered again purely to be re-measured."""
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
 
         small = dir_with_files("small", 2)
         self._run([small], alert_result=False)
@@ -269,15 +269,15 @@ class TestRestorePreflight:
         """The primary window's own directory must not prompt separately: it
         loads from its own timer, so leaving it out of the pre-flight gives the
         user two dialogs -- the consolidated one plus the primary's."""
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
 
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         primary = dir_with_files("primary", 5)
         secondary = dir_with_files("secondary", 6)
         monkeypatch.setattr(
-            "utils.app_info_cache.app_info_cache.get_meta",
+            "Weidr.utils.app_info_cache.app_info_cache.get_meta",
             lambda key, default_val=None: [secondary] if key == "secondary_base_dirs" else default_val,
         )
 
@@ -285,7 +285,7 @@ class TestRestorePreflight:
         loaded: list = []
         armed: list = []
         monkeypatch.setattr(
-            "ui.app_window.app_window.QTimer",
+            "Weidr.ui.app_window.app_window.QTimer",
             SimpleNamespace(singleShot=lambda ms, fn: armed.append(fn)),
         )
         stub = SimpleNamespace(
@@ -319,20 +319,20 @@ class TestRestorePreflight:
     def test_declined_primary_directory_is_not_loaded(
         self, dir_with_files, monkeypatch, _local_drive
     ):
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
 
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         primary = dir_with_files("primary", 5)
         monkeypatch.setattr(
-            "utils.app_info_cache.app_info_cache.get_meta",
+            "Weidr.utils.app_info_cache.app_info_cache.get_meta",
             lambda key, default_val=None: [],
         )
 
         loaded: list = []
         monkeypatch.setattr(
-            "ui.app_window.app_window.QTimer",
+            "Weidr.ui.app_window.app_window.QTimer",
             SimpleNamespace(singleShot=lambda ms, fn: None),
         )
         stub = SimpleNamespace(
@@ -355,17 +355,17 @@ class TestRestorePreflight:
     ):
         """The second dialog the user saw came from restore re-running the
         pre-flight; it must consume what _startup_load already decided."""
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
 
         opened: list = []
         monkeypatch.setattr(
-            "ui.app_window.window_manager.WindowManager.add_secondary_window",
+            "Weidr.ui.app_window.window_manager.WindowManager.add_secondary_window",
             staticmethod(lambda *a, **k: opened.append(a[0] if a else None)),
         )
         # Replace the module-level name, not QTimer.singleShot: attributes on
         # PySide6 types are not writable, and no event loop is running here.
         monkeypatch.setattr(
-            "ui.app_window.app_window.QTimer",
+            "Weidr.ui.app_window.app_window.QTimer",
             SimpleNamespace(singleShot=lambda ms, fn: None),
         )
 
@@ -387,15 +387,15 @@ class TestRestorePreflight:
     ):
         """Firing before _startup_load decided must not fall back to its own
         confirmation -- that is the second dialog, listing only secondaries."""
-        from ui.app_window.app_window import AppWindow
+        from Weidr.ui.app_window.app_window import AppWindow
 
         opened: list = []
         monkeypatch.setattr(
-            "ui.app_window.window_manager.WindowManager.add_secondary_window",
+            "Weidr.ui.app_window.window_manager.WindowManager.add_secondary_window",
             staticmethod(lambda *a, **k: opened.append(a[0] if a else None)),
         )
         monkeypatch.setattr(
-            "ui.app_window.app_window.QTimer",
+            "Weidr.ui.app_window.app_window.QTimer",
             SimpleNamespace(singleShot=lambda ms, fn: None),
         )
 
@@ -415,7 +415,7 @@ class TestRestorePreflight:
         self, dir_with_files, monkeypatch, _local_drive
     ):
         monkeypatch.setattr(
-            "files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
+            "Weidr.files.file_browser.is_slow_file_count", lambda c, d, threshold=5000: c > 1
         )
         dirs = [dir_with_files(f"d{i}", 5) for i in range(4)]
         recorded: list = []

@@ -16,8 +16,8 @@ import pickle
 
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_models import CompareModels, _as_models_tuple
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_models import CompareModels, _as_models_tuple
 
 
 def _compare(tmp_path, **args_kwargs):

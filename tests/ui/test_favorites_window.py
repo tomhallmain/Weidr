@@ -5,9 +5,9 @@ import os
 import pytest
 from PySide6.QtWidgets import QApplication, QLabel
 
-from ui.files.favorites_window_qt import FavoritesWindow
+from Weidr.ui.files.favorites_window_qt import FavoritesWindow
 from tests.helpers import isolated_app_info_cache
-from utils.translations import _
+from Weidr.utils.translations import _
 
 
 def _label_texts(widget) -> list[str]:

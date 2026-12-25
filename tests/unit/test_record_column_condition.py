@@ -9,10 +9,10 @@ import os
 
 import pytest
 
-from compare import llm_question
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline import (
+from Weidr.compare import llm_question
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline import (
     ClassifierPipeline,
     ClassifierPipelines,
     CompositeCondition,
@@ -25,20 +25,20 @@ from compare.classifier_pipeline import (
     RecordColumnCondition,
     _condition_from_dict,
 )
-from compare.classifier_pipeline_conditions import (
+from Weidr.compare.classifier_pipeline_conditions import (
     PLACEHOLDER_MAX_CHARS,
     fill_question,
     parse_question_template,
 )
-from compare.classifier_pipeline_runner import run_pipeline_with_context
-from compare.llm_question import LLMQuestionOutcome
-from compare.pipeline_file_list_run import FileListSnapshot
-from compare.pipeline_run_report import PipelineRunReport
-from compare.record_values import evaluate_record_column, parse_number, track_record_use
+from Weidr.compare.classifier_pipeline_runner import run_pipeline_with_context
+from Weidr.compare.llm_question import LLMQuestionOutcome
+from Weidr.compare.pipeline_file_list_run import FileListSnapshot
+from Weidr.compare.pipeline_run_report import PipelineRunReport
+from Weidr.compare.record_values import evaluate_record_column, parse_number, track_record_use
 from extensions.llm import YesNo
-from files.file_list_source import FileList, path_key
-from utils.constants import ClassifierActionType
-from utils.translations import _
+from Weidr.files.file_list_source import FileList, path_key
+from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 IMAGE = os.path.abspath("/media/photo_001.jpg")
 
@@ -189,11 +189,11 @@ class TestRunner:
     def test_lookup_uses_the_reached_file(self, tmp_path, monkeypatch):
         """With preferred_target_category another file of the stem group is
         evaluated; the row is still the reached file's."""
-        from files.related_image import clear_base_stem_dir_cache, clear_generate_gate_cache
-        from utils.config import config
+        from Weidr.files.related_image import clear_base_stem_dir_cache, clear_generate_gate_cache
+        from Weidr.utils.config import config
 
         base = "seed12345678901234"
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: base)
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [])
         clear_base_stem_dir_cache()
@@ -407,7 +407,7 @@ class TestListSnapshot:
         assert snapshot.record_for("/d/b.png") is None
 
     def test_missing_columns_are_warned_at_section_start(self):
-        from compare.classifier_pipeline_batch import _warn_missing_columns
+        from Weidr.compare.classifier_pipeline_batch import _warn_missing_columns
 
         pipeline = _hiding_pipeline(RecordColumnCondition(column="label", value="x"))
         snapshot = FileListSnapshot(list_path="/lists/l.json", paths=("/d/a.png",))

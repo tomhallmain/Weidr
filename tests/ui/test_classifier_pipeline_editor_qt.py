@@ -22,7 +22,7 @@ from __future__ import annotations
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from compare.classifier_pipeline import (
+from Weidr.compare.classifier_pipeline import (
     AudioClassifierRankCondition,
     ClassifierPipeline,
     ClassifierPipelines,
@@ -38,7 +38,7 @@ from compare.classifier_pipeline import (
     PromptCondition,
     PrototypeCondition,
 )
-from ui.compare.classifier_pipeline_editor_qt import (
+from Weidr.ui.compare.classifier_pipeline_editor_qt import (
     ClassifierPipelineEditorDialog,
     _AudioClassifierRankPanel,
     _BaseStemMatchPanel,
@@ -54,7 +54,7 @@ from ui.compare.classifier_pipeline_editor_qt import (
     _StringListEditor,
     _SubCondRow,
 )
-from utils.constants import ClassifierActionType
+from Weidr.utils.constants import ClassifierActionType
 
 
 # ---------------------------------------------------------------------------
@@ -479,7 +479,7 @@ class TestNodeResultPanel:
         assert result.expected_result is False
 
     def test_empty_prior_nodes_shows_placeholder(self, qtbot):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         p = _NodeResultPanel()
         qtbot.addWidget(p)
         p.set_prior_nodes([])
@@ -577,7 +577,7 @@ class TestCompositePanel:
 
 class TestRelatedImagePanel:
     def test_load_and_get_roundtrip(self, qtbot):
-        from compare.classifier_pipeline import RelatedImageCondition
+        from Weidr.compare.classifier_pipeline import RelatedImageCondition
         panel = _RelatedImagePanel()
         qtbot.addWidget(panel)
         cond = RelatedImageCondition(edit_suffix="_edit", search_directory="/custom", count_threshold=3)
@@ -589,7 +589,7 @@ class TestRelatedImagePanel:
         assert result.count_threshold == 3
 
     def test_defaults_on_fresh_panel(self, qtbot):
-        from compare.classifier_pipeline import RelatedImageCondition
+        from Weidr.compare.classifier_pipeline import RelatedImageCondition
         panel = _RelatedImagePanel()
         qtbot.addWidget(panel)
         result = panel.get_condition()
@@ -598,7 +598,7 @@ class TestRelatedImagePanel:
         assert result.count_threshold == 1
 
     def test_load_wrong_type_resets_to_defaults(self, qtbot):
-        from compare.classifier_pipeline import RelatedImageCondition, EmbeddingCondition
+        from Weidr.compare.classifier_pipeline import RelatedImageCondition, EmbeddingCondition
         panel = _RelatedImagePanel()
         qtbot.addWidget(panel)
         panel.load(EmbeddingCondition())
@@ -616,7 +616,7 @@ class TestRelatedImagePanel:
 
 class TestBaseStemMatchPanel:
     def test_load_and_get_roundtrip_require_true(self, qtbot):
-        from compare.classifier_pipeline import BaseStemMatchCondition
+        from Weidr.compare.classifier_pipeline import BaseStemMatchCondition
         panel = _BaseStemMatchPanel()
         qtbot.addWidget(panel)
         panel.load(BaseStemMatchCondition(require_match=True))
@@ -625,7 +625,7 @@ class TestBaseStemMatchPanel:
         assert result.require_match is True
 
     def test_load_and_get_roundtrip_require_false(self, qtbot):
-        from compare.classifier_pipeline import BaseStemMatchCondition
+        from Weidr.compare.classifier_pipeline import BaseStemMatchCondition
         panel = _BaseStemMatchPanel()
         qtbot.addWidget(panel)
         panel.load(BaseStemMatchCondition(require_match=False))
@@ -633,14 +633,14 @@ class TestBaseStemMatchPanel:
         assert result.require_match is False
 
     def test_defaults_on_fresh_panel(self, qtbot):
-        from compare.classifier_pipeline import BaseStemMatchCondition
+        from Weidr.compare.classifier_pipeline import BaseStemMatchCondition
         panel = _BaseStemMatchPanel()
         qtbot.addWidget(panel)
         result = panel.get_condition()
         assert result.require_match is True
 
     def test_load_wrong_type_resets_to_default(self, qtbot):
-        from compare.classifier_pipeline import BaseStemMatchCondition, EmbeddingCondition
+        from Weidr.compare.classifier_pipeline import BaseStemMatchCondition, EmbeddingCondition
         panel = _BaseStemMatchPanel()
         qtbot.addWidget(panel)
         panel.load(EmbeddingCondition())
@@ -657,8 +657,8 @@ class TestBaseStemMatchPanel:
 
 class TestAlwaysPanel:
     def test_get_condition(self, qtbot):
-        from compare.classifier_pipeline import AlwaysCondition
-        from ui.compare.classifier_pipeline_editor_qt import _AlwaysPanel
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
+        from Weidr.ui.compare.classifier_pipeline_editor_qt import _AlwaysPanel
         p = _AlwaysPanel()
         qtbot.addWidget(p)
         p.load(None)
@@ -667,11 +667,11 @@ class TestAlwaysPanel:
         assert c.condition_type == "always"
 
     def test_condition_type_attribute(self):
-        from ui.compare.classifier_pipeline_editor_qt import _AlwaysPanel
+        from Weidr.ui.compare.classifier_pipeline_editor_qt import _AlwaysPanel
         assert _AlwaysPanel.condition_type == "always"
 
     def test_editor_loads_always_condition_node(self, qtbot, isolated_singletons):
-        from compare.classifier_pipeline import AlwaysCondition
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
         pipeline = _make_pipeline()
         pipeline.nodes[0].condition = AlwaysCondition()
         dlg = _open_dialog(qtbot, pipeline)
@@ -690,8 +690,8 @@ class TestRecordColumnPanel:
         dict(column="note", operator="empty"),
     ])
     def test_round_trip(self, qtbot, condition_kwargs):
-        from compare.classifier_pipeline import RecordColumnCondition
-        from ui.compare.classifier_pipeline_editor_qt import _RecordColumnPanel
+        from Weidr.compare.classifier_pipeline import RecordColumnCondition
+        from Weidr.ui.compare.classifier_pipeline_editor_qt import _RecordColumnPanel
         panel = _RecordColumnPanel()
         qtbot.addWidget(panel)
         condition = RecordColumnCondition(**condition_kwargs)
@@ -699,7 +699,7 @@ class TestRecordColumnPanel:
         assert panel.get_condition() == condition
 
     def test_editor_keeps_a_record_column_node(self, qtbot, isolated_singletons):
-        from compare.classifier_pipeline import RecordColumnCondition
+        from Weidr.compare.classifier_pipeline import RecordColumnCondition
         pipeline = _make_pipeline()
         condition = RecordColumnCondition(column="label", value="gore", when_missing="end")
         pipeline.nodes[0].condition = condition
@@ -714,7 +714,7 @@ class _ListAppActions(_FakeAppActions):
     """A window with a file list open."""
 
     def __init__(self, columns):
-        from files.file_list_source import FileList
+        from Weidr.files.file_list_source import FileList
         self._file_list = FileList(list_path="/lists/l.csv", path_column="file", columns=list(columns))
 
     def get_open_file_list(self):
@@ -760,8 +760,8 @@ class TestOpenListColumns:
 class TestLLMQuestionPanelWhenMissing:
     @pytest.mark.parametrize("when_missing", ["no_match", "match", "end"])
     def test_round_trip(self, qtbot, when_missing):
-        from compare.classifier_pipeline import LLMQuestionCondition
-        from ui.compare.classifier_pipeline_editor_qt import _LLMQuestionPanel
+        from Weidr.compare.classifier_pipeline import LLMQuestionCondition
+        from Weidr.ui.compare.classifier_pipeline_editor_qt import _LLMQuestionPanel
         panel = _LLMQuestionPanel()
         qtbot.addWidget(panel)
         condition = LLMQuestionCondition(question='Is "{label}" right?', when_missing=when_missing,
@@ -771,8 +771,8 @@ class TestLLMQuestionPanelWhenMissing:
 
     @pytest.mark.parametrize("require_confidence, allow_unsure", [(True, False), (False, True), (True, True)])
     def test_confidence_and_unsure_round_trip(self, qtbot, require_confidence, allow_unsure):
-        from compare.classifier_pipeline import LLMQuestionCondition
-        from ui.compare.classifier_pipeline_editor_qt import _LLMQuestionPanel
+        from Weidr.compare.classifier_pipeline import LLMQuestionCondition
+        from Weidr.ui.compare.classifier_pipeline_editor_qt import _LLMQuestionPanel
         panel = _LLMQuestionPanel()
         qtbot.addWidget(panel)
         condition = LLMQuestionCondition(question="Cat?", min_confidence=0.8,
@@ -920,7 +920,7 @@ class TestOutcomeEditorWidget:
         assert w._goto_combo.count() == 3
 
     def test_set_later_nodes_empty_shows_placeholder(self, qtbot):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         w = _OutcomeEditorWidget("On match:")
         qtbot.addWidget(w)
         w.set_later_nodes([])
@@ -1134,7 +1134,7 @@ class TestEditorSave:
     def _patch_alert(self, monkeypatch):
         """Prevent qt_alert → QMessageBox.exec() from blocking the test runner."""
         monkeypatch.setattr(
-            "ui.compare.classifier_pipeline_editor_qt.qt_alert",
+            "Weidr.ui.compare.classifier_pipeline_editor_qt.qt_alert",
             lambda *a, **kw: None,
         )
 
@@ -1206,7 +1206,7 @@ class TestEditorSave:
         assert isinstance(result, PrevalidationPipeline)
 
     def test_save_follows_the_profile_chosen_in_the_editor(self, qtbot, isolated_singletons):
-        from files.directory_profile import DirectoryProfile
+        from Weidr.files.directory_profile import DirectoryProfile
 
         first = DirectoryProfile("First", ["/first"])
         second = DirectoryProfile("Second", ["/second"])
@@ -1250,7 +1250,7 @@ class TestEditorSave:
         assert result.default_action == ClassifierActionType.NOTIFY
 
     def test_save_none_default_action(self, qtbot, isolated_singletons):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         dlg = _open_dialog(qtbot)
         dlg._name_edit.setText("no_action_test")
         dlg._default_action_combo.setCurrentText(_("(none)"))
@@ -1315,7 +1315,7 @@ class TestEditorFlowPreview:
         the scene with "(preview unavailable)". All nodes must render, with
         the disabled one labeled, not vanish.
         """
-        from utils.translations import _
+        from Weidr.utils.translations import _
         pipeline = _make_pipeline()
         pipeline.nodes[0].enabled = False
         dlg = _open_dialog(qtbot, pipeline)
@@ -1339,7 +1339,7 @@ class TestEditorFlowPreview:
         assert "n2" in text
 
     def test_flow_preview_recovers_when_node_reenabled(self, qtbot, isolated_singletons):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         pipeline = _make_pipeline()
         pipeline.nodes[0].enabled = False
         dlg = _open_dialog(qtbot, pipeline)

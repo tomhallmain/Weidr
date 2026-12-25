@@ -5,15 +5,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from compare import llm_question
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction, Prevalidation, TriggerDetail, ValidationCombineMode
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.llm_question import LLMQuestionOutcome
+from Weidr.compare import llm_question
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction, Prevalidation, TriggerDetail, ValidationCombineMode
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.llm_question import LLMQuestionOutcome
 from extensions.llm import YesNo
-from utils.config import config
-from utils.constants import ClassifierActionType, CompareMediaType
-from utils.translations import _
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType, CompareMediaType
+from Weidr.utils.translations import _
 
 
 def _action(cls=ClassifierAction, **kwargs):
@@ -120,7 +120,7 @@ def test_min_confidence(answers):
 
 
 def test_no_answer_never_matches_and_warns_once(answers, monkeypatch):
-    import compare.classifier_action as classifier_action_module
+    import Weidr.compare.classifier_action as classifier_action_module
 
     # Weidr loggers do not propagate, so caplog would see nothing.
     logger = MagicMock()
@@ -141,7 +141,7 @@ def test_unclear_answer_never_matches(answers):
 
 
 def test_refusal_never_matches_and_warns_once_as_a_refusal(answers, monkeypatch):
-    import compare.classifier_action as classifier_action_module
+    import Weidr.compare.classifier_action as classifier_action_module
 
     logger = MagicMock()
     monkeypatch.setattr(classifier_action_module, "logger", logger)

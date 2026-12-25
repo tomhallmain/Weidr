@@ -10,9 +10,9 @@ import pickle
 
 import pytest
 
-from compare.compare_data import CompareData
+from Weidr.compare.compare_data import CompareData
 from tests.helpers import isolated_app_info_cache
-from utils.utils import Utils
+from Weidr.utils.utils import Utils
 
 
 def _touch(path) -> str:

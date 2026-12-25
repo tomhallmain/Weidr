@@ -15,8 +15,8 @@ off by the RAM/allocation-limit checks).
 
 import pytest
 
-import ui.app_window.media_frame as mf_module
-from utils.media_utils import large_image_dim_threshold
+import Weidr.ui.app_window.media_frame as mf_module
+from Weidr.utils.media_utils import large_image_dim_threshold
 
 
 def _make_large_jpeg(tmp_path, width, height):

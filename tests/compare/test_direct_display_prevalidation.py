@@ -12,18 +12,18 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.classifier_pipeline_runner import _dispatch_action
-from compare.compare_wrapper import CompareWrapper
-from compare.lookahead import Lookahead
-from files.directory_profile import DirectoryProfile
-from files.file_action import FileAction, _delete_file_sentinel
-from utils.config import config
-from utils.constants import ClassifierActionType, CompareMode
-from utils.translations import _
-from utils.utils import Utils
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.classifier_pipeline_runner import _dispatch_action
+from Weidr.compare.compare_wrapper import CompareWrapper
+from Weidr.compare.lookahead import Lookahead
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.files.file_action import FileAction, _delete_file_sentinel
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType, CompareMode
+from Weidr.utils.translations import _
+from Weidr.utils.utils import Utils
 
 
 # ---------------------------------------------------------------------------
@@ -144,7 +144,7 @@ class TestAdviseMedia:
         monkeypatch.setattr(ClassifierActionsManager, "user_prevalidation_overrides", set())
         monkeypatch.setattr(ClassifierActionsManager, "prevalidated_cache", {})
         monkeypatch.setattr(Lookahead, "lookaheads", [])
-        from compare.classifier_pipeline import ClassifierPipelines
+        from Weidr.compare.classifier_pipeline import ClassifierPipelines
         monkeypatch.setattr(
             ClassifierPipelines, "get_prevalidation_pipelines", staticmethod(lambda: [])
         )

@@ -1,13 +1,13 @@
 """Unit tests for image/selection_reapply.py: stored selection and geometry mapping."""
 
-from image.selection_reapply import (
+from Weidr.image.selection_reapply import (
     LastSelection,
     SelectionKind,
     StoredSelection,
     map_points,
     map_rect,
 )
-from utils.translations import _
+from Weidr.utils.translations import _
 
 
 class TestMapRect:

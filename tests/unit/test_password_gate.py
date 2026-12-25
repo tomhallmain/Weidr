@@ -1,12 +1,12 @@
-"""Tests for ui.auth.password_core.first_password_protected, the check MCP
+"""Tests for Weidr.ui.auth.password_core.first_password_protected, the check MCP
 sessions use to refuse password-protected actions (Qt-free)."""
 
 from __future__ import annotations
 
 import pytest
 
-from ui.auth import password_core
-from utils.constants import ProtectedActions
+from Weidr.ui.auth import password_core
+from Weidr.utils.constants import ProtectedActions
 
 
 class _Config:

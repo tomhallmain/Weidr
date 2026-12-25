@@ -3,8 +3,8 @@
 import ctypes
 from types import SimpleNamespace
 
-import ui.app_window.vlc_picture_geometry as geometry
-from ui.app_window.vlc_picture_geometry import (
+import Weidr.ui.app_window.vlc_picture_geometry as geometry
+from Weidr.ui.app_window.vlc_picture_geometry import (
     VideoTrackShape,
     fit_rect,
     picture_from,

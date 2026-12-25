@@ -6,12 +6,12 @@ import threading
 
 import pytest
 
-import ui.app_window.early_prevalidation_runner as runner_module
-from compare.classifier_action import Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from compare.early_prevalidation import EarlyRunResult
-from utils.config import config
-from utils.constants import ClassifierActionType
+import Weidr.ui.app_window.early_prevalidation_runner as runner_module
+from Weidr.compare.classifier_action import Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.compare.early_prevalidation import EarlyRunResult
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
 
 
 @pytest.fixture

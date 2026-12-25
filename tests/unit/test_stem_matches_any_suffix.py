@@ -1,5 +1,5 @@
 """
-Unit tests for files.related_image._stem_matches_any_suffix.
+Unit tests for Weidr.files.related_image._stem_matches_any_suffix.
 
 Covers the flexible matching rules introduced to support:
 - Extra or double underscores/spaces as separators between base stem and suffix
@@ -9,7 +9,7 @@ Covers the flexible matching rules introduced to support:
 
 import pytest
 
-from files.related_image import _matches_any_valid_suffix, _stem_matches_any_suffix
+from Weidr.files.related_image import _matches_any_valid_suffix, _stem_matches_any_suffix
 
 
 FRUIT_SUFFIXES = ["_apple", "_banana", "_cherry"]

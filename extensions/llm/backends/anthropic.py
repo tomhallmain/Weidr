@@ -40,8 +40,8 @@ from extensions.llm.types import (
     Message,
     Usage,
 )
-from utils.logging_setup import get_logger
-from utils.translations import _
+from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("llm.anthropic")
 

@@ -15,13 +15,13 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-from compare.base_compare_embedding import cluster_group_indexes
-from compare.compare_args import CompareArgs
-from compare.compare_embeddings_clip import CompareEmbeddingClip
-from compare.compare_result import CompareResult
-from compare.compare_wrapper import CompareWrapper
-from utils.config import config
-from utils.constants import CompareMode
+from Weidr.compare.base_compare_embedding import cluster_group_indexes
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
+from Weidr.compare.compare_result import CompareResult
+from Weidr.compare.compare_wrapper import CompareWrapper
+from Weidr.utils.config import config
+from Weidr.utils.constants import CompareMode
 
 
 def _unit(vec):
@@ -447,7 +447,7 @@ class TestCompositeRecomputesSupergroupsAgainstRebuiltGroups:
         new index 1. Supergroups recomputed afterward must reflect that shift:
         the merged cluster should be [0, 1] (new indices), never referencing
         the stale old index 2."""
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_manager import CompareManager
 
         a, b = [1.0, 0.0], [1.0, 0.0]
         d, e = [0.99, 0.05], [0.99, 0.05]
@@ -476,7 +476,7 @@ class TestCompositeRecomputesSupergroupsAgainstRebuiltGroups:
         assert sorted(supergroups[0]) == [0, 1]
 
     def test_no_surviving_groups_clears_supergroups(self, tmp_path):
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_manager import CompareManager
 
         compare = _make_compare(tmp_path, threshold=0.9)
         compare.compare_result.supergroups = [[0, 1]]
@@ -497,8 +497,8 @@ class TestCompositeRecomputesSupergroupsAgainstRebuiltGroups:
         instance, with the non-embedding one as primary. supports_supergrouping()
         must gate the recompute so this doesn't crash (CompareColors has no
         per-file vector to build a centroid from); supergroups stay empty."""
-        from compare.compare_colors import CompareColors
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_colors import CompareColors
+        from Weidr.compare.compare_manager import CompareManager
 
         mgr = CompareManager(master=MagicMock(), app_actions=MagicMock())
         mgr.set_primary_mode(CompareMode.COLOR_MATCHING)
@@ -519,8 +519,8 @@ class TestCompositeRecomputesSupergroupsAgainstRebuiltGroups:
         """Neither instance in the composite bundle is embedding-based --
         recompute must be skipped entirely (no centroid math possible) and the
         rebuild must still complete without crashing."""
-        from compare.compare_colors import CompareColors
-        from compare.compare_manager import CompareManager
+        from Weidr.compare.compare_colors import CompareColors
+        from Weidr.compare.compare_manager import CompareManager
 
         mgr = CompareManager(master=MagicMock(), app_actions=MagicMock())
         mgr.set_primary_mode(CompareMode.COLOR_MATCHING)
@@ -666,7 +666,7 @@ class TestSupergroupLabelSuffix:
 def _make_wrapper_with_result(base_dir, compare_mode, applied_group_sort=None):
     """Return a CompareWrapper whose _compare stub has a matching base_dir,
     COMPARE_MODE, and compare_result with the given applied_group_sort."""
-    from utils.constants import Sort
+    from Weidr.utils.constants import Sort
     wrapper = CompareWrapper(master=MagicMock(), compare_mode=compare_mode, app_actions=MagicMock())
     result = SimpleNamespace(applied_group_sort=applied_group_sort)
     wrapper._compare = SimpleNamespace(
@@ -683,30 +683,30 @@ class TestRequiresNewCompare:
         assert wrapper._requires_new_compare("/some/dir", is_group=True) is True
 
     def test_false_when_same_dir_mode_and_sort(self, monkeypatch):
-        from utils.constants import Sort
-        import utils.config as cfg_module
+        from Weidr.utils.constants import Sort
+        import Weidr.utils.config as cfg_module
         monkeypatch.setattr(cfg_module.config, "compare_group_sort", Sort.DESC)
         wrapper = _make_wrapper_with_result("/dir", CompareMode.CLIP_EMBEDDING, applied_group_sort=Sort.DESC)
         assert wrapper._requires_new_compare("/dir", is_group=True) is False
 
     def test_true_when_base_dir_changed(self, monkeypatch):
-        from utils.constants import Sort
-        import utils.config as cfg_module
+        from Weidr.utils.constants import Sort
+        import Weidr.utils.config as cfg_module
         monkeypatch.setattr(cfg_module.config, "compare_group_sort", Sort.DESC)
         wrapper = _make_wrapper_with_result("/old", CompareMode.CLIP_EMBEDDING, applied_group_sort=Sort.DESC)
         assert wrapper._requires_new_compare("/new", is_group=True) is True
 
     def test_true_when_compare_mode_changed(self, monkeypatch):
-        from utils.constants import Sort
-        import utils.config as cfg_module
+        from Weidr.utils.constants import Sort
+        import Weidr.utils.config as cfg_module
         monkeypatch.setattr(cfg_module.config, "compare_group_sort", Sort.DESC)
         wrapper = _make_wrapper_with_result("/dir", CompareMode.COLOR_MATCHING, applied_group_sort=Sort.DESC)
         wrapper.compare_mode = CompareMode.CLIP_EMBEDDING
         assert wrapper._requires_new_compare("/dir", is_group=True) is True
 
     def test_true_when_group_sort_changed_in_group_mode(self, monkeypatch):
-        from utils.constants import Sort
-        import utils.config as cfg_module
+        from Weidr.utils.constants import Sort
+        import Weidr.utils.config as cfg_module
         # Last group run used ASC; config is now DESC.
         monkeypatch.setattr(cfg_module.config, "compare_group_sort", Sort.DESC)
         wrapper = _make_wrapper_with_result("/dir", CompareMode.CLIP_EMBEDDING, applied_group_sort=Sort.ASC)
@@ -715,8 +715,8 @@ class TestRequiresNewCompare:
     def test_false_when_group_sort_changed_but_not_group_mode(self, monkeypatch):
         """Sort change must not force a new compare for search requests — sort
         only affects group display ordering."""
-        from utils.constants import Sort
-        import utils.config as cfg_module
+        from Weidr.utils.constants import Sort
+        import Weidr.utils.config as cfg_module
         monkeypatch.setattr(cfg_module.config, "compare_group_sort", Sort.DESC)
         wrapper = _make_wrapper_with_result("/dir", CompareMode.CLIP_EMBEDDING, applied_group_sort=Sort.ASC)
         assert wrapper._requires_new_compare("/dir", is_group=False) is False
@@ -724,8 +724,8 @@ class TestRequiresNewCompare:
     def test_false_when_no_applied_sort_stored(self, monkeypatch):
         """applied_group_sort=None means no group run has happened yet;
         sort change should not force a new compare in that case."""
-        from utils.constants import Sort
-        import utils.config as cfg_module
+        from Weidr.utils.constants import Sort
+        import Weidr.utils.config as cfg_module
         monkeypatch.setattr(cfg_module.config, "compare_group_sort", Sort.DESC)
         wrapper = _make_wrapper_with_result("/dir", CompareMode.CLIP_EMBEDDING, applied_group_sort=None)
         assert wrapper._requires_new_compare("/dir", is_group=True) is False

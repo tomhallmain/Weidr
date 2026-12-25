@@ -12,13 +12,13 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from compare import classifier_pipeline_batch as pipeline_batch
-from compare import classifier_pipeline_runner as runner
-from compare.classifier_pipeline import ClassifierPipeline
-from compare.pipeline_file_list_run import FileListSnapshot
-from compare.pipeline_run_control import PipelineRunControl
-from files.directory_profile import DirectoryProfile
-from utils.translations import _
+from Weidr.compare import classifier_pipeline_batch as pipeline_batch
+from Weidr.compare import classifier_pipeline_runner as runner
+from Weidr.compare.classifier_pipeline import ClassifierPipeline
+from Weidr.compare.pipeline_file_list_run import FileListSnapshot
+from Weidr.compare.pipeline_run_control import PipelineRunControl
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.utils.translations import _
 
 
 def _png(path):

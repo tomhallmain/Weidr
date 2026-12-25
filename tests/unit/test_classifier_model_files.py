@@ -4,7 +4,7 @@ weights and which one the Model Manager pre-selects.
 """
 from __future__ import annotations
 
-from image.classifier_model_files import MODEL_FILE_EXTENSIONS, is_model_file, model_file_choices
+from Weidr.image.classifier_model_files import MODEL_FILE_EXTENSIONS, is_model_file, model_file_choices
 
 
 def test_tflite_is_a_model_file_extension():

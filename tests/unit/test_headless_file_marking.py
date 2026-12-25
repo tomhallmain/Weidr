@@ -15,10 +15,10 @@ because nothing here runs a compare.
 
 from PIL import Image
 
-from files.file_browser import FileBrowser
-from files.marked_files import MarkedFiles
-from utils.config import config
-from utils.headless_app_actions import build_headless_app_actions
+from Weidr.files.file_browser import FileBrowser
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.utils.config import config
+from Weidr.utils.headless_app_actions import build_headless_app_actions
 
 
 def _make_png(path) -> None:

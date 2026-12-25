@@ -1,8 +1,8 @@
-"""files.related_image.filter_files_by_base_stem: the base-stem rule of
+"""Weidr.files.related_image.filter_files_by_base_stem: the base-stem rule of
 find_files_by_base_stem applied to given paths."""
 import os
 
-from files.related_image import filter_files_by_base_stem
+from Weidr.files.related_image import filter_files_by_base_stem
 
 
 def test_matches_at_a_boundary_and_sorts_by_name():

@@ -17,7 +17,7 @@ import sys
 import pytest
 
 import lib.sleep_prevention as sp
-from utils.constants import AppInfo
+from Weidr.utils.constants import AppInfo
 
 
 @pytest.fixture(autouse=True)
@@ -46,7 +46,7 @@ class TestApplicationIdentity:
 
     def test_falls_back_without_adopting_another_app(self, monkeypatch):
         """A None entry in sys.modules makes the lazy import raise ImportError."""
-        monkeypatch.setitem(sys.modules, "utils.constants", None)
+        monkeypatch.setitem(sys.modules, "Weidr.utils.constants", None)
         assert sp._app_identifier() == sp._FALLBACK_APP_ID
         # The fallback must name this app, not the project ported from.
         assert sp._FALLBACK_APP_ID == "weidr"

@@ -11,7 +11,7 @@ from typing import Any, List
 
 import numpy as np
 
-from compare.compare_embeddings_clip import CompareEmbeddingClip
+from Weidr.compare.compare_embeddings_clip import CompareEmbeddingClip
 from tests.analysis import (
     convert_matrix_to_roll_index_output,
     reverse_table_row_order,

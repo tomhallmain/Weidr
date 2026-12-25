@@ -1,9 +1,9 @@
 """Missing Cairo and VLC libraries limit features without stopping the app."""
 
-import image.frame_cache as frame_cache
-from ui.app_window.media_frame import video_playback_unavailable_message
-from ui.files.type_configuration_window_qt import svg_dependency_info
-from utils.translations import _
+import Weidr.image.frame_cache as frame_cache
+from Weidr.ui.app_window.media_frame import video_playback_unavailable_message
+from Weidr.ui.files.type_configuration_window_qt import svg_dependency_info
+from Weidr.utils.translations import _
 
 
 def test_cairo_library_notice_names_the_install(monkeypatch):
@@ -51,7 +51,7 @@ def test_svg_notice_is_absent_when_cairosvg_loaded(monkeypatch):
 
 
 def test_video_notice_follows_vlc_availability(monkeypatch):
-    import ui.app_window.media_frame as media_frame
+    import Weidr.ui.app_window.media_frame as media_frame
 
     monkeypatch.setattr(media_frame, "_VLC_AVAILABLE", False)
     assert video_playback_unavailable_message() == _(

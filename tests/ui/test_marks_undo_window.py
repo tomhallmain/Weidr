@@ -7,12 +7,12 @@ whatever FileAction was recorded last.
 
 import os
 
-import ui.files.marked_file_mover_qt as mover_module
-from files.file_action import FileAction
-from files.marked_files import MarkedFiles
+import Weidr.ui.files.marked_file_mover_qt as mover_module
+from Weidr.files.file_action import FileAction
+from Weidr.files.marked_files import MarkedFiles
 from tests.ui.app_window_fixtures import make_png
-from ui.files.marked_file_mover_qt import MarkedFileMover
-from utils.utils import Utils
+from Weidr.ui.files.marked_file_mover_qt import MarkedFileMover
+from Weidr.utils.utils import Utils
 
 
 def _images(directory):

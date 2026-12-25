@@ -12,12 +12,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from compare.compare_manager import CompareManager
-from files.file_browser import FileBrowser
+from Weidr.compare.compare_manager import CompareManager
+from Weidr.files.file_browser import FileBrowser
 from tests.ui.app_window_fixtures import _teardown_app_window, make_png
-from ui.app_window.app_window import AppWindow
-from ui.app_window.window_manager import WindowManager
-from utils.constants import CompareMode, Mode
+from Weidr.ui.app_window.app_window import AppWindow
+from Weidr.ui.app_window.window_manager import WindowManager
+from Weidr.utils.constants import CompareMode, Mode
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def no_prevalidation(monkeypatch):
 def temp_canvas_calls(monkeypatch):
     opened = []
     monkeypatch.setattr(
-        "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+        "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
         lambda **kwargs: opened.append(kwargs.get("media_path")),
     )
     return opened

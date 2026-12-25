@@ -1,6 +1,6 @@
-"""Unit tests for files.related_image.validate_related_image_suffix."""
+"""Unit tests for Weidr.files.related_image.validate_related_image_suffix."""
 
-from files.related_image import validate_related_image_suffix
+from Weidr.files.related_image import validate_related_image_suffix
 
 
 class TestValidateRelatedImageSuffix:

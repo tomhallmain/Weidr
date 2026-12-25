@@ -3,15 +3,15 @@ for their mark in classifier pickers (K-11, K-12)."""
 
 import pytest
 
-from image.image_classifier_manager import image_classifier_manager
-from image.llm_classifier_entries import (
+from Weidr.image.image_classifier_manager import image_classifier_manager
+from Weidr.image.llm_classifier_entries import (
     format_category_lines,
     is_llm_entry,
     parse_category_lines,
     remove_entry,
     upsert_entry,
 )
-from utils.translations import _
+from Weidr.utils.translations import _
 
 LLM = {"model_name": "pets", "backend": "llm", "model_categories": ["cat", "dog"]}
 ONNX = {"model_name": "nsfw", "backend": "onnx", "model_location": "/m.onnx", "model_categories": ["a", "b"]}

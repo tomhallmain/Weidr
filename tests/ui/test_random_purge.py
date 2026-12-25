@@ -19,9 +19,9 @@ from PySide6.QtWidgets import QApplication
 from unittest.mock import MagicMock
 
 from tests.ui.app_window_fixtures import _teardown_app_window
-from ui.app_window.app_window import AppWindow
-from utils.config import config
-from utils.constants import CompareMode
+from Weidr.ui.app_window.app_window import AppWindow
+from Weidr.utils.config import config
+from Weidr.utils.constants import CompareMode
 
 
 @pytest.fixture
@@ -110,7 +110,7 @@ class TestRandomPurgeQualityFilter:
         image (above it).  random_purge_groups() must always keep the large image
         regardless of random ordering.
         """
-        from compare.compare_wrapper import CompareWrapper
+        from Weidr.compare.compare_wrapper import CompareWrapper
 
         # The purge deletes via MarkedFiles.delete_file_static() -> real config,
         # so pin delete_instantly rather than relying on send2trash or a trash

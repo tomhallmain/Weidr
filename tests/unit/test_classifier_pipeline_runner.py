@@ -1,5 +1,5 @@
 """
-Unit tests for compare.classifier_pipeline_runner (Phase 2 — execution engine).
+Unit tests for Weidr.compare.classifier_pipeline_runner (Phase 2 — execution engine).
 
 All external ML dependencies (CLIP, classifiers, prototypes, prompt extractor)
 are mocked so no real models are loaded.  File-system operations in action
@@ -13,11 +13,11 @@ import numpy as np
 
 from unittest.mock import patch
 
-from compare.action_callbacks import ActionCallbacks
-from files.related_image import clear_base_stem_dir_cache
-from utils.config import config
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.files.related_image import clear_base_stem_dir_cache
+from Weidr.utils.config import config
 
-from compare.classifier_pipeline import (
+from Weidr.compare.classifier_pipeline import (
     AudioClassifierRankCondition,
     BaseStemMatchCondition,
     ClassifierPipeline,
@@ -38,8 +38,8 @@ from compare.classifier_pipeline import (
     RelatedImageCondition,
     UnknownSuffixCondition,
 )
-from compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
-from compare.classifier_pipeline_runner import (
+from Weidr.compare.pipeline_run_report import PipelineRunReport, PipelineRunStats
+from Weidr.compare.classifier_pipeline_runner import (
     _evaluate_condition,
     _eval_audio_classifier_rank,
     _eval_base_stem_match,
@@ -58,7 +58,7 @@ from compare.classifier_pipeline_runner import (
     _seed_exists_in_dirs,
     run_pipeline,
 )
-from utils.constants import ClassifierActionType, CompareMediaType
+from Weidr.utils.constants import ClassifierActionType, CompareMediaType
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +107,7 @@ IMAGE = "/fake/image.jpg"
 
 class TestEmbeddingCondition:
     def test_match(self, monkeypatch):
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "multi_text_compare",
                             staticmethod(lambda *a, **kw: True))
         result, score = _evaluate_condition(
@@ -117,7 +117,7 @@ class TestEmbeddingCondition:
         assert score is None
 
     def test_no_match(self, monkeypatch):
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "multi_text_compare",
                             staticmethod(lambda *a, **kw: False))
         result, _ = _evaluate_condition(
@@ -126,7 +126,7 @@ class TestEmbeddingCondition:
         assert result is False
 
     def test_score_is_the_cached_combined_similarity(self, monkeypatch):
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         cache = {}
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "MULTI_EMBEDDING_CACHE", cache)
 
@@ -142,7 +142,7 @@ class TestEmbeddingCondition:
         assert score == 0.42
 
     def test_cached_score_matches_compare_key(self):
-        from compare.base_compare_embedding import BaseCompareEmbedding
+        from Weidr.compare.base_compare_embedding import BaseCompareEmbedding
         cache = {}
         key = BaseCompareEmbedding._multi_text_key(IMAGE, ["x"], ["y"])
         cache[key] = 0.3
@@ -160,7 +160,7 @@ class TestEmbeddingCondition:
 class TestClassifierRankCondition:
     def _mock_classifier(self, monkeypatch, predictions: dict):
         """predictions = {category: score}"""
-        import image.image_classifier_manager as mgr_mod
+        import Weidr.image.image_classifier_manager as mgr_mod
 
         class FakeClassifier:
             def predict_image(self, path):
@@ -219,7 +219,7 @@ class TestClassifierRankCondition:
         assert result is False
 
     def test_missing_classifier(self, monkeypatch):
-        import image.image_classifier_manager as mgr_mod
+        import Weidr.image.image_classifier_manager as mgr_mod
 
         class FakeManager:
             def get_classifier(self, name):
@@ -253,7 +253,7 @@ class TestClassifierRankCondition:
         assert score is None
 
     def test_negate_does_not_rescue_missing_classifier(self, monkeypatch):
-        import image.image_classifier_manager as mgr_mod
+        import Weidr.image.image_classifier_manager as mgr_mod
 
         class FakeManager:
             def get_classifier(self, name):
@@ -281,11 +281,11 @@ class TestClassifierRankCondition:
 
 class TestAudioClassifierRankCondition:
     """Audio-domain sibling of TestClassifierRankCondition -- same behavior,
-    dispatched against image.audio_classifier_manager instead."""
+    dispatched against Weidr.image.audio_classifier_manager instead."""
 
     def _mock_classifier(self, monkeypatch, predictions: dict):
         """predictions = {category: score}"""
-        import image.audio_classifier_manager as mgr_mod
+        import Weidr.image.audio_classifier_manager as mgr_mod
 
         class FakeClassifier:
             def predict_audio(self, path):
@@ -335,7 +335,7 @@ class TestAudioClassifierRankCondition:
         assert result is False
 
     def test_missing_classifier(self, monkeypatch):
-        import image.audio_classifier_manager as mgr_mod
+        import Weidr.image.audio_classifier_manager as mgr_mod
 
         class FakeManager:
             def get_classifier(self, name):
@@ -393,7 +393,7 @@ class TestAudioClassifierRankCondition:
 
 class TestPrototypeCondition:
     def _mock_prototype(self, monkeypatch, pos_sim=0.8, neg_sim=0.2):
-        import compare.embedding_prototype as ep_mod
+        import Weidr.compare.embedding_prototype as ep_mod
 
         fake_proto = np.ones(512)
 
@@ -409,7 +409,7 @@ class TestPrototypeCondition:
                             staticmethod(fake_compare))
 
         # Also clear the module-level prototype cache so each test starts fresh
-        import compare.classifier_pipeline_runner as runner
+        import Weidr.compare.classifier_pipeline_runner as runner
         runner._pos_prototype_cache.clear()
         runner._neg_prototype_cache.clear()
 
@@ -439,17 +439,17 @@ class TestPrototypeCondition:
         assert result is False  # 0.55 < 0.6
 
     def test_empty_directory_returns_false(self, monkeypatch):
-        import compare.classifier_pipeline_runner as runner
+        import Weidr.compare.classifier_pipeline_runner as runner
         runner._pos_prototype_cache.clear()
         result, _ = _eval_prototype(PrototypeCondition(""), IMAGE)
         assert result is False
 
     def test_prototype_cached_on_second_call(self, monkeypatch):
-        import compare.classifier_pipeline_runner as runner
+        import Weidr.compare.classifier_pipeline_runner as runner
         runner._pos_prototype_cache.clear()
         call_count = [0]
 
-        import compare.embedding_prototype as ep_mod
+        import Weidr.compare.embedding_prototype as ep_mod
 
         def fake_calculate(directory, **kw):
             call_count[0] += 1
@@ -471,7 +471,7 @@ class TestPrototypeCondition:
 
 class TestPromptCondition:
     def _mock_extractor(self, monkeypatch, positive="a photo of a dog", negative=""):
-        import image.image_data_extractor as ext_mod
+        import Weidr.image.image_data_extractor as ext_mod
         monkeypatch.setattr(
             ext_mod.image_data_extractor,
             "extract_prompts_all_strategies",
@@ -494,7 +494,7 @@ class TestPromptCondition:
         assert result is False
 
     def test_none_positive_prompt_returns_false(self, monkeypatch):
-        import image.image_data_extractor as ext_mod
+        import Weidr.image.image_data_extractor as ext_mod
         monkeypatch.setattr(
             ext_mod.image_data_extractor,
             "extract_prompts_all_strategies",
@@ -582,7 +582,7 @@ class TestFilenameContainsCondition:
 
     def test_serialization_round_trip(self):
         original = FilenameContainsCondition(["_wip", "_draft"], case_sensitive=True)
-        from compare.classifier_pipeline import _condition_from_dict
+        from Weidr.compare.classifier_pipeline import _condition_from_dict
         restored = _condition_from_dict(original.to_dict())
         assert isinstance(restored, FilenameContainsCondition)
         assert restored.patterns == ["_wip", "_draft"]
@@ -601,7 +601,7 @@ class TestFilenameContainsCondition:
 class TestLookaheadCondition:
     def _setup(self, monkeypatch, clip_result: bool, is_prevalidation=False,
                prevalidation_positives=None):
-        from compare.lookahead import Lookahead
+        from Weidr.compare.lookahead import Lookahead
 
         lk = Lookahead(
             name="test_lk",
@@ -611,12 +611,12 @@ class TestLookaheadCondition:
         )
         monkeypatch.setattr(Lookahead, "lookaheads", [lk])
 
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "multi_text_compare",
                             staticmethod(lambda *a, **kw: clip_result))
 
         if is_prevalidation and prevalidation_positives is not None:
-            import compare.classifier_actions_manager as cam_mod
+            import Weidr.compare.classifier_actions_manager as cam_mod
 
             class FakePrevalidation:
                 positives = prevalidation_positives
@@ -645,7 +645,7 @@ class TestLookaheadCondition:
         assert result is True
 
     def test_missing_lookahead_returns_false(self, monkeypatch):
-        from compare.lookahead import Lookahead
+        from Weidr.compare.lookahead import Lookahead
         monkeypatch.setattr(Lookahead, "lookaheads", [])
         result, _ = _eval_lookahead(LookaheadCondition("nonexistent"), IMAGE)
         assert result is False
@@ -745,7 +745,7 @@ class TestCompositeCondition:
 
 class TestRunPipelineControlFlow:
     def _patch_embedding(self, monkeypatch, result: bool):
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "multi_text_compare",
                             staticmethod(lambda *a, **kw: result))
 
@@ -796,7 +796,7 @@ class TestRunPipelineControlFlow:
         results_map = {"n1_cond": True, "n3_cond": True}
         call_count = {"n2": 0}
 
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
 
         def side_effect(image_path, positives, negatives, threshold):
             return results_map.get(positives[0] if positives else "", False)
@@ -842,7 +842,7 @@ class TestRunPipelineControlFlow:
         assert result == ClassifierActionType.NOTIFY
 
     def test_node_exception_treated_as_no_match(self, monkeypatch):
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(
             clip_mod.CompareEmbeddingClip, "multi_text_compare",
             staticmethod(lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("boom"))),
@@ -857,7 +857,7 @@ class TestRunPipelineControlFlow:
     def test_node_results_available_to_later_nodes(self, monkeypatch):
         """A later node reads an earlier node's result (CLIP-vs-model disagreement)."""
         # n1 (embedding): match → CONTINUE; n2 (node_result n1=True): match → EXECUTE
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "multi_text_compare",
                             staticmethod(lambda *a, **kw: True))
 
@@ -941,7 +941,7 @@ class TestRunPipelineControlFlow:
 
 class TestActionDispatch:
     def _patch_embedding(self, monkeypatch, value=True):
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(clip_mod.CompareEmbeddingClip, "multi_text_compare",
                             staticmethod(lambda *a, **kw: value))
 
@@ -1011,8 +1011,8 @@ class TestActionDispatch:
         target = str(tmp_path / "dest")
 
         # Mock FileAction and Utils so no real move happens
-        import files.file_action as fa_mod
-        import utils.utils as uu_mod
+        import Weidr.files.file_action as fa_mod
+        import Weidr.utils.utils as uu_mod
         moved = []
         monkeypatch.setattr(fa_mod.FileAction, "add_file_action",
                             staticmethod(lambda fn, src, tgt, **kw: moved.append((src, tgt))))
@@ -1033,7 +1033,7 @@ class TestActionDispatch:
         img.write_bytes(b"fake")
         self._patch_embedding(monkeypatch)
 
-        import utils.utils as uu_mod
+        import Weidr.utils.utils as uu_mod
         import threading
         monkeypatch.setattr(uu_mod.Utils, "file_operation_lock", threading.Lock())
 
@@ -1056,7 +1056,7 @@ class TestActionDispatch:
 # ---------------------------------------------------------------------------
 
 def _patch_media_type(media_type: CompareMediaType):
-    return patch("utils.media_utils.get_media_type_for_path", return_value=media_type)
+    return patch("Weidr.utils.media_utils.get_media_type_for_path", return_value=media_type)
 
 
 class TestMediaTypeConditionRunner:
@@ -1092,7 +1092,7 @@ class TestMediaTypeConditionRunner:
         embedding_cond = EmbeddingCondition(["action"])
         composite = CompositeCondition("AND", [media_cond, embedding_cond])
         with _patch_media_type(CompareMediaType.VIDEO):
-            with patch("compare.compare_embeddings_clip.CompareEmbeddingClip.multi_text_compare",
+            with patch("Weidr.compare.compare_embeddings_clip.CompareEmbeddingClip.multi_text_compare",
                        return_value=True):
                 result, _ = _evaluate_condition(composite, "/vid/clip.mp4", {}, {})
         assert result is True
@@ -1104,8 +1104,8 @@ class TestMediaTypeConditionRunner:
         # IMAGE type → media_cond fails → AND must be False regardless of embedding.
         # _eval_composite evaluates all sub-conditions eagerly, so patch both.
         with _patch_media_type(CompareMediaType.IMAGE):
-            with patch("utils.media_utils.get_media_type_for_path", return_value=CompareMediaType.IMAGE):
-                with patch("compare.compare_embeddings_clip.CompareEmbeddingClip.multi_text_compare",
+            with patch("Weidr.utils.media_utils.get_media_type_for_path", return_value=CompareMediaType.IMAGE):
+                with patch("Weidr.compare.compare_embeddings_clip.CompareEmbeddingClip.multi_text_compare",
                            return_value=True):
                     result, _ = _evaluate_condition(composite, "/img/photo.jpg", {}, {})
         assert result is False
@@ -1113,7 +1113,7 @@ class TestMediaTypeConditionRunner:
     def test_score_is_media_type_string_value(self):
         for mt in [CompareMediaType.IMAGE, CompareMediaType.PDF, CompareMediaType.AUDIO]:
             c = MediaTypeCondition([mt])
-            with patch("utils.media_utils.get_media_type_for_path", return_value=mt):
+            with patch("Weidr.utils.media_utils.get_media_type_for_path", return_value=mt):
                 _, score = _eval_media_type(c, "/f")
             assert score == mt.value
 
@@ -1124,7 +1124,7 @@ class TestMediaTypeConditionRunner:
 
 class TestBaseStemMatchConditionRunner:
     # extract_filename_base_stem and find_files_by_base_stem are lazy-imported
-    # from files.related_image inside _eval_base_stem_match, so patch the source
+    # from Weidr.files.related_image inside _eval_base_stem_match, so patch the source
     # module. config is also lazy-imported; patch its attribute on the singleton.
 
     def setup_method(self):
@@ -1137,66 +1137,66 @@ class TestBaseStemMatchConditionRunner:
         return BaseStemMatchCondition(require_match=require_match)
 
     def test_match_when_file_found_require_true(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_edit.jpg"])
         result, score = _eval_base_stem_match(self._cond(require_match=True), IMAGE)
         assert result is True
         assert score is None
 
     def test_no_match_when_file_not_found_require_true(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: [])
         result, _ = _eval_base_stem_match(self._cond(require_match=True), IMAGE)
         assert result is False
 
     def test_inverted_match_when_file_not_found(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: [])
         result, _ = _eval_base_stem_match(self._cond(require_match=False), IMAGE)
         assert result is True
 
     def test_no_base_stem_returns_false(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: None)
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: None)
         result, _ = _eval_base_stem_match(self._cond(), IMAGE)
         assert result is False
 
     def test_empty_dirs_returns_false(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [])
         result, _ = _eval_base_stem_match(self._cond(), IMAGE)
         assert result is False
 
     def test_dispatched_via_evaluate_condition(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_x.jpg"])
         result, _ = _evaluate_condition(self._cond(), IMAGE, {}, {})
         assert result is True
 
     def test_use_cache_true_passed_to_find(self, monkeypatch):
         captured_kwargs = []
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
 
         def fake_find(dirs, stem, **kw):
             captured_kwargs.append(kw)
             return []
 
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem", fake_find)
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem", fake_find)
         _eval_base_stem_match(self._cond(), IMAGE)
         assert captured_kwargs[0].get("use_cache") is True
 
     def test_suffix_filter_matches_file_with_suffix(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_A.jpg", "/dir/stem_B.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_A"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1205,36 +1205,36 @@ class TestBaseStemMatchConditionRunner:
     def test_suffix_filter_matches_with_intermediate_tokens(self, monkeypatch):
         # The base stem and suffix need not be adjacent; anything may sit between them.
         # e.g. base="{ID}_{ts}", file="{ID}_{ts}_0_a.jpg", suffix="_a" → match.
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_0_A.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_A"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
         assert result is True
 
     def test_suffix_filter_excludes_non_matching_file(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_B.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_A"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
         assert result is False
 
     def test_suffix_filter_empty_matches_all(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_B.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=[])
         result, _ = _eval_base_stem_match(cond, IMAGE)
         assert result is True
 
     def test_suffix_filter_case_insensitive(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_A.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_a"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1242,27 +1242,27 @@ class TestBaseStemMatchConditionRunner:
 
     def test_suffix_filter_inverted_no_match_means_pass(self, monkeypatch):
         # require_match=False: passes when suffix is NOT found
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_B.jpg"])
         cond = BaseStemMatchCondition(require_match=False, suffix_filter=["_A"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
         assert result is True  # no _A found → passes when require_match=False
 
     def test_suffix_filter_multi_alias_matches_any(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_animal.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_a", "_ani", "_animal"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
         assert result is True
 
     def test_suffix_filter_multi_alias_no_false_positive(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_B.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_a", "_ani", "_animal"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1270,9 +1270,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_suffix_filter_trailing_digit_matches(self, monkeypatch):
         # stem_a2 should match suffix _a (trailing digit is a generation counter).
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_a2.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_a"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1280,9 +1280,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_suffix_filter_trailing_digit_long_suffix(self, monkeypatch):
         # stem_animal3 should match suffix _animal.
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_animal3.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_animal"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1290,9 +1290,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_suffix_filter_trailing_digit_no_false_positive(self, monkeypatch):
         # stem_b2 must NOT match suffix _a even after digit stripping.
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_b2.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_a"])
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1305,9 +1305,9 @@ class TestBaseStemMatchConditionRunner:
             captured_dirs.extend(dirs)
             return ["/custom/stem_A.jpg"]
 
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/config_dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem", fake_find)
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem", fake_find)
         cond = BaseStemMatchCondition(require_match=True, search_directory="/custom")
         result, _ = _eval_base_stem_match(cond, IMAGE)
         assert result is True
@@ -1318,9 +1318,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_max_stem_group_exceeded_returns_true(self, monkeypatch):
         """More matches than the limit → overflow → True (wire on_match=REJECT)."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/dir/stem_{i}.jpg" for i in range(6)])
         cond = BaseStemMatchCondition(max_stem_group_size=5)
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1328,9 +1328,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_max_stem_group_at_limit_returns_false(self, monkeypatch):
         """Exactly at the limit (not exceeded) → False (within bounds)."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/dir/stem_{i}.jpg" for i in range(5)])
         cond = BaseStemMatchCondition(max_stem_group_size=5)
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1338,9 +1338,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_max_stem_group_zero_disables_overflow_check(self, monkeypatch):
         """max_stem_group_size=0 with no pipeline_categories → overflow disabled; normal require_match applies."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/dir/stem_{i}.jpg" for i in range(100)])
         cond = BaseStemMatchCondition(require_match=True, max_stem_group_size=0)
         result, _ = _eval_base_stem_match(cond, IMAGE)
@@ -1348,10 +1348,10 @@ class TestBaseStemMatchConditionRunner:
 
     def test_pipeline_categories_infers_limit_on_overflow(self, monkeypatch):
         """max_stem_group_size=0 + pipeline_categories → effective limit = len(categories) + 1."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
         # 3 categories → effective limit = 4; 5 matches → overflow
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/dir/stem_{i}.jpg" for i in range(5)])
         cond = BaseStemMatchCondition()
         result, _ = _eval_base_stem_match(cond, IMAGE, pipeline_categories=["_a", "_b", "_c"])
@@ -1359,10 +1359,10 @@ class TestBaseStemMatchConditionRunner:
 
     def test_pipeline_categories_at_limit_returns_false(self, monkeypatch):
         """Exactly at the inferred limit (len(categories) + 1) → not overflowed."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
         # 3 categories → effective limit = 4; 4 matches → within limit
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/dir/stem_{i}.jpg" for i in range(4)])
         cond = BaseStemMatchCondition()
         result, _ = _eval_base_stem_match(cond, IMAGE, pipeline_categories=["_a", "_b", "_c"])
@@ -1370,10 +1370,10 @@ class TestBaseStemMatchConditionRunner:
 
     def test_explicit_max_stem_group_size_takes_precedence_over_categories(self, monkeypatch):
         """Explicit max_stem_group_size overrides pipeline_categories inference."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
         # 3 categories would infer limit=4, but explicit limit=10; 5 matches → no overflow
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/dir/stem_{i}.jpg" for i in range(5)])
         cond = BaseStemMatchCondition(max_stem_group_size=10)
         result, _ = _eval_base_stem_match(cond, IMAGE, pipeline_categories=["_a", "_b", "_c"])
@@ -1387,8 +1387,8 @@ class TestBaseStemMatchConditionRunner:
         and return True (overflow detected).  With the fix, require_match governs:
         5 matches found, require_match=False → False (found but not wanted).
         """
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/working/stem_{i}.jpg" for i in range(5)])
         cond = BaseStemMatchCondition(require_match=False, use_working_directory=True)
         result, _ = _eval_base_stem_match(
@@ -1400,9 +1400,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_max_stem_group_warning_in_report(self, monkeypatch):
         """Exceeding the limit emits a WARNING entry in the report."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [f"/dir/stem_{i}.jpg" for i in range(10)])
         cond = BaseStemMatchCondition(max_stem_group_size=5)
         report = PipelineRunReport()
@@ -1418,26 +1418,26 @@ class TestBaseStemMatchConditionRunner:
             captured_dirs.extend(dirs)
             return []
 
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/config_dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem", fake_find)
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem", fake_find)
         cond = BaseStemMatchCondition(require_match=True, search_directory="")
         _eval_base_stem_match(cond, IMAGE)
         assert captured_dirs == ["/config_dir"]
 
     def test_search_directory_set_but_config_empty_still_searches(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/custom/stem_A.jpg"])
         cond = BaseStemMatchCondition(require_match=True, search_directory="/custom")
         result, _ = _eval_base_stem_match(cond, IMAGE)
         assert result is True
 
     def test_report_notable_when_multiple_matches(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_A.jpg", "/dir/stem_A2.jpg"])
         report = PipelineRunReport()
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_A"])
@@ -1449,9 +1449,9 @@ class TestBaseStemMatchConditionRunner:
         assert msgs[0].image_path == IMAGE
 
     def test_no_report_when_single_match(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_A.jpg"])
         report = PipelineRunReport()
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_A"])
@@ -1460,9 +1460,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_no_report_when_report_is_none(self, monkeypatch):
         """No error when report=None (the default) and multiple matches exist."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_A.jpg", "/dir/stem_A2.jpg"])
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_A"])
         result, _ = _eval_base_stem_match(cond, IMAGE)  # must not raise
@@ -1470,9 +1470,9 @@ class TestBaseStemMatchConditionRunner:
 
     def test_report_threaded_through_run_pipeline(self, monkeypatch):
         """report passed to run_pipeline reaches _eval_base_stem_match."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_A.jpg", "/dir/stem_A2.jpg"])
         report = PipelineRunReport()
         cond = BaseStemMatchCondition(require_match=True, suffix_filter=["_A"])
@@ -1545,7 +1545,7 @@ class TestPipelineRunReport:
         assert "\n" in text
 
     def test_format_completion_report_cancelled_and_resumed(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         r = PipelineRunReport()
         text = r.format_completion_report(
             PipelineRunStats(pipeline_name="p", files_evaluated=5, cancelled=True, files_skipped=2)
@@ -1555,7 +1555,7 @@ class TestPipelineRunReport:
         assert _("Resumed run: {0} file(s) already processed earlier were skipped").format(2) in text
 
     def test_format_completion_report_includes_message_sections(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         r = PipelineRunReport()
         r.add("WARNING", "uniqueness", "/dir/stem.png", "Stem not unique")
         r.add(
@@ -1573,7 +1573,7 @@ class TestPipelineRunReport:
         assert "seed_apple2.png" in text
 
     def test_format_completion_report_groups_duplicate_messages(self):
-        from utils.translations import _
+        from Weidr.utils.translations import _
         r = PipelineRunReport()
         shared_data = {"matches": ["/dir/stem__cher.png"], "base_stem": "stem"}
         r.add("NOTABLE", "Stem uniqueness check", "/dir/stem__appl.png",
@@ -1605,7 +1605,7 @@ class TestPipelineRunReport:
         """Seed-category GENERATE skips are equivalent to the seed file list —
         the report should show one clear note with a total count, not every
         filename."""
-        from utils.translations import _
+        from Weidr.utils.translations import _
         r = PipelineRunReport()
         detail = "Seed image is assigned to category 'Apple'; GENERATE skipped."
         for i in range(3):
@@ -1625,7 +1625,7 @@ class TestPipelineRunReport:
     def test_format_seed_summary_omits_seed_category_skip_note(self):
         """The live per-seed-file summary shouldn't repeat the seed-skip note
         on every seed image — the completion report's count already covers it."""
-        from utils.translations import _
+        from Weidr.utils.translations import _
         r = PipelineRunReport()
         snapshot = r.message_count()
         r.add(
@@ -1651,7 +1651,7 @@ class TestPipelineRunReport:
 
 class TestDebouncedGenerateQueue:
     def test_submit_and_shutdown_calls_fn(self):
-        from compare.debounced_generate_queue import DebouncedGenerateQueue
+        from Weidr.compare.debounced_generate_queue import DebouncedGenerateQueue
         called = []
         q = DebouncedGenerateQueue(dispatch_interval=0)
         q.submit(called.append, "a")
@@ -1659,7 +1659,7 @@ class TestDebouncedGenerateQueue:
         assert called == ["a"]
 
     def test_multiple_submits_all_dispatched_in_order(self):
-        from compare.debounced_generate_queue import DebouncedGenerateQueue
+        from Weidr.compare.debounced_generate_queue import DebouncedGenerateQueue
         called = []
         q = DebouncedGenerateQueue(dispatch_interval=0)
         for v in ["x", "y", "z"]:
@@ -1668,7 +1668,7 @@ class TestDebouncedGenerateQueue:
         assert called == ["x", "y", "z"]
 
     def test_shutdown_after_no_submissions(self):
-        from compare.debounced_generate_queue import DebouncedGenerateQueue
+        from Weidr.compare.debounced_generate_queue import DebouncedGenerateQueue
         q = DebouncedGenerateQueue(dispatch_interval=0)
         q.shutdown()  # must not hang or raise
         assert not q.is_alive()
@@ -1676,7 +1676,7 @@ class TestDebouncedGenerateQueue:
     def test_no_sleep_when_interval_zero(self):
         """With dispatch_interval=0 the queue drains without sleeping."""
         import time
-        from compare.debounced_generate_queue import DebouncedGenerateQueue
+        from Weidr.compare.debounced_generate_queue import DebouncedGenerateQueue
         called = []
         q = DebouncedGenerateQueue(dispatch_interval=0)
         for i in range(5):
@@ -1689,8 +1689,8 @@ class TestDebouncedGenerateQueue:
 
     def test_generate_queue_used_in_dispatch_action(self):
         """When generate_queue is provided, generate_callback is submitted rather than called directly."""
-        from compare.debounced_generate_queue import DebouncedGenerateQueue
-        from compare.classifier_pipeline_runner import _dispatch_action
+        from Weidr.compare.debounced_generate_queue import DebouncedGenerateQueue
+        from Weidr.compare.classifier_pipeline_runner import _dispatch_action
         called_direct = []
         submitted = []
 
@@ -1708,7 +1708,7 @@ class TestDebouncedGenerateQueue:
         assert submitted[0][1][0] == IMAGE  # image_path forwarded
 
     def test_generate_dispatched_directly_without_queue(self):
-        from compare.classifier_pipeline_runner import _dispatch_action
+        from Weidr.compare.classifier_pipeline_runner import _dispatch_action
         called = []
         callbacks = ActionCallbacks(generate_callback=lambda path, mod, target_dir=None: called.append(path))
         _dispatch_action(
@@ -1732,7 +1732,7 @@ class TestDebouncedGenerateQueue:
         assert IMAGE in submitted
 
     def test_move_to_working_dir_true_passes_base_dir_as_target(self):
-        from compare.classifier_pipeline_runner import _dispatch_action
+        from Weidr.compare.classifier_pipeline_runner import _dispatch_action
         received = []
         callbacks = ActionCallbacks(
             generate_callback=lambda path, mod, target_dir=None: received.append(target_dir)
@@ -1745,7 +1745,7 @@ class TestDebouncedGenerateQueue:
         assert received == ["/some/base/dir"]
 
     def test_move_to_working_dir_false_passes_none_as_target(self):
-        from compare.classifier_pipeline_runner import _dispatch_action
+        from Weidr.compare.classifier_pipeline_runner import _dispatch_action
         received = []
         callbacks = ActionCallbacks(
             generate_callback=lambda path, mod, target_dir=None: received.append(target_dir)
@@ -1758,7 +1758,7 @@ class TestDebouncedGenerateQueue:
         assert received == [None]
 
     def test_move_to_working_dir_falls_back_to_image_dir_when_no_base(self):
-        from compare.classifier_pipeline_runner import _dispatch_action
+        from Weidr.compare.classifier_pipeline_runner import _dispatch_action
         received = []
         callbacks = ActionCallbacks(
             generate_callback=lambda path, mod, target_dir=None: received.append(target_dir)
@@ -1791,65 +1791,65 @@ class TestUnknownSuffixConditionRunner:
         )
 
     def _patch_find(self, files):
-        return patch("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        return patch("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                      return_value=files)
 
     def _patch_stem(self, stem="stem"):
-        return patch("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        return patch("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                      return_value=stem)
 
     def test_clean_set_returns_false(self, monkeypatch):
         """All files have recognised suffixes → no unknown file → returns False."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem.jpg", "/dir/stem_a.jpg", "/dir/stem_b.jpg"])
         result, _ = _eval_unknown_suffix(self._cond(), IMAGE)
         assert result is False
 
     def test_seed_only_returns_false(self, monkeypatch):
         """Seed image alone (no suffix) is never flagged."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem.jpg"])
         result, _ = _eval_unknown_suffix(self._cond(), "/dir/stem.jpg")
         assert result is False
 
     def test_current_image_excluded_from_check(self, monkeypatch):
         """The image being evaluated is never flagged as unknown even if suffix not in expected."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: [IMAGE])
         result, _ = _eval_unknown_suffix(self._cond(), IMAGE)
         assert result is False
 
     def test_unknown_suffix_no_classifier_returns_true(self, monkeypatch):
         """File with unrecognised suffix and no classifier → unresolvable → True."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem_x.jpg"])
         result, _ = _eval_unknown_suffix(self._cond(classifier_name=""), IMAGE)
         assert result is True
 
     def test_unknown_suffix_classifier_resolves_returns_false(self, monkeypatch):
         """Classifier returns high-confidence result → file resolved → False."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem_x.jpg"])
 
         fake_classifier = type("C", (), {"predict_image_ranked": lambda self, p: [("animal", 0.92)]})()
         fake_manager = type("M", (), {"get_classifier": lambda self, n: fake_classifier})()
 
-        with patch("image.image_classifier_manager.image_classifier_manager", fake_manager):
+        with patch("Weidr.image.image_classifier_manager.image_classifier_manager", fake_manager):
             result, _ = _eval_unknown_suffix(
                 self._cond(classifier_name="animals", inference_threshold=0.85), IMAGE
             )
@@ -1857,26 +1857,26 @@ class TestUnknownSuffixConditionRunner:
 
     def test_unknown_suffix_classifier_below_threshold_returns_true(self, monkeypatch):
         """Classifier confidence below threshold → not resolved → True."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem_x.jpg"])
 
         fake_classifier = type("C", (), {"predict_image_ranked": lambda self, p: [("animal", 0.60)]})()
         fake_manager = type("M", (), {"get_classifier": lambda self, n: fake_classifier})()
 
-        with patch("image.image_classifier_manager.image_classifier_manager", fake_manager):
+        with patch("Weidr.image.image_classifier_manager.image_classifier_manager", fake_manager):
             result, _ = _eval_unknown_suffix(
                 self._cond(classifier_name="animals", inference_threshold=0.85), IMAGE
             )
         assert result is True
 
     def test_notable_message_emitted_for_unknown_file(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem_x.jpg"])
         report = PipelineRunReport()
         _eval_unknown_suffix(self._cond(), IMAGE, node_name="guard", report=report)
@@ -1886,10 +1886,10 @@ class TestUnknownSuffixConditionRunner:
         assert "stem_x.jpg" in notable[0].detail
 
     def test_warning_message_emitted_when_unresolvable(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem_x.jpg"])
         report = PipelineRunReport()
         _eval_unknown_suffix(self._cond(classifier_name=""), IMAGE, node_name="guard", report=report)
@@ -1897,17 +1897,17 @@ class TestUnknownSuffixConditionRunner:
         assert len(warnings) == 1
 
     def test_info_message_emitted_when_classifier_resolves(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem_x.jpg"])
 
         fake_classifier = type("C", (), {"predict_image_ranked": lambda self, p: [("animal", 0.91)]})()
         fake_manager = type("M", (), {"get_classifier": lambda self, n: fake_classifier})()
 
         report = PipelineRunReport()
-        with patch("image.image_classifier_manager.image_classifier_manager", fake_manager):
+        with patch("Weidr.image.image_classifier_manager.image_classifier_manager", fake_manager):
             _eval_unknown_suffix(
                 self._cond(classifier_name="animals", inference_threshold=0.85),
                 IMAGE, node_name="guard", report=report,
@@ -1917,13 +1917,13 @@ class TestUnknownSuffixConditionRunner:
         assert "animal" in info_msgs[0].detail
 
     def test_no_base_stem_returns_false(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: None)
         result, _ = _eval_unknown_suffix(self._cond(), IMAGE)
         assert result is False
 
     def test_empty_dirs_returns_false(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [])
         result, _ = _eval_unknown_suffix(self._cond(), IMAGE)
@@ -1931,10 +1931,10 @@ class TestUnknownSuffixConditionRunner:
 
     def test_trailing_digit_variant_is_recognised(self, monkeypatch):
         """stem_a2 matches expected suffix _a → not flagged as unknown."""
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem",
                             lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda *a, **kw: ["/dir/stem_a2.jpg"])
         result, _ = _eval_unknown_suffix(self._cond(), IMAGE)
         assert result is False
@@ -2012,7 +2012,7 @@ class TestRelatedImageConditionRunner:
         )
 
     def _patch_gate(self, result):
-        return patch("files.related_image.should_run_generate_action", return_value=result)
+        return patch("Weidr.files.related_image.should_run_generate_action", return_value=result)
 
     def test_gate_true_returns_true(self):
         with self._patch_gate(True):
@@ -2033,7 +2033,7 @@ class TestRelatedImageConditionRunner:
             return True
 
         cond = self._cond(search_directory="/from_cond")
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             _eval_related_image(cond, IMAGE, "/base_dir")
 
         assert captured == ["/from_cond"]
@@ -2046,7 +2046,7 @@ class TestRelatedImageConditionRunner:
             return True
 
         cond = self._cond(search_directory="", use_configured_search_directories=False)
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             _eval_related_image(cond, IMAGE, "/base_dir")
 
         assert captured == ["/base_dir"]
@@ -2059,7 +2059,7 @@ class TestRelatedImageConditionRunner:
             return True
 
         cond = self._cond(search_directory="", use_configured_search_directories=False)
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             _eval_related_image(cond, "/dir/source.jpg", None)
 
         assert captured == ["/dir"]
@@ -2072,7 +2072,7 @@ class TestRelatedImageConditionRunner:
             return True
 
         cond = self._cond(count_threshold=5)
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             _eval_related_image(cond, IMAGE, "/base")
 
         assert captured == [5]
@@ -2100,7 +2100,7 @@ class TestRelatedImageConditionRunner:
                   on_match=_execute(ClassifierActionType.GENERATE),
                   on_no_match=NodeOutcome.accept()),
         )
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             run_pipeline(p, IMAGE, ActionCallbacks(), base_directory="/pipeline_base")
 
         assert captured == ["/pipeline_base"]
@@ -2118,7 +2118,7 @@ class TestRelatedImageConditionRunner:
             search_directory="",
             use_configured_search_directories=True,
         )
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             result, _ = _eval_related_image(cond, IMAGE, "/base_dir")
 
         assert result is True
@@ -2137,7 +2137,7 @@ class TestRelatedImageConditionRunner:
             edit_suffix="_edit",
             use_configured_search_directories=True,
         )
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             result, _ = _eval_related_image(cond, IMAGE, None)
 
         assert result is False
@@ -2148,7 +2148,7 @@ class TestRelatedImageConditionRunner:
             edit_suffix="_edit",
             use_configured_search_directories=True,
         )
-        with patch("files.related_image.should_run_generate_action", return_value=True):
+        with patch("Weidr.files.related_image.should_run_generate_action", return_value=True):
             result, _ = _eval_related_image(cond, IMAGE, None)
 
         assert result is False
@@ -2207,7 +2207,7 @@ class TestGroupConditionRunner:
         assert "g/c" in nr
 
     def test_child_exception_treated_as_false(self, monkeypatch):
-        import compare.compare_embeddings_clip as clip_mod
+        import Weidr.compare.compare_embeddings_clip as clip_mod
         monkeypatch.setattr(
             clip_mod.CompareEmbeddingClip, "multi_text_compare",
             staticmethod(lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("boom"))),
@@ -2329,7 +2329,7 @@ class TestRunPipelineMediaTypeGate:
         )
 
     def _patch_embedding_match(self):
-        return patch("compare.compare_embeddings_clip.CompareEmbeddingClip.multi_text_compare",
+        return patch("Weidr.compare.compare_embeddings_clip.CompareEmbeddingClip.multi_text_compare",
                      return_value=True)
 
     def test_none_applies_to_runs_for_all_types(self, monkeypatch):
@@ -2365,7 +2365,7 @@ class TestRunPipelineMediaTypeGate:
             return original(*args, **kwargs)
 
         with _patch_media_type(CompareMediaType.IMAGE):
-            with patch("compare.classifier_pipeline_runner._evaluate_condition", side_effect=spy):
+            with patch("Weidr.compare.classifier_pipeline_runner._evaluate_condition", side_effect=spy):
                 result = run_pipeline(p, IMAGE, ActionCallbacks())
 
         assert result is None
@@ -2426,7 +2426,7 @@ class TestResolveStemGroup:
         """Patch _seed_exists_in_dirs: returns True if dirs match dirs_with_seed."""
         def fake(base_stem, dirs):
             return list(dirs) == list(dirs_with_seed)
-        return patch("compare.classifier_pipeline_runner._seed_exists_in_dirs", side_effect=fake)
+        return patch("Weidr.compare.classifier_pipeline_runner._seed_exists_in_dirs", side_effect=fake)
 
     # -- Type 1 valid --
 
@@ -2478,7 +2478,7 @@ class TestResolveStemGroup:
         deriv.touch()
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [str(target)])
         # No seed in working dir; metadata resolves to the target file
-        with patch("compare.classifier_pipeline_runner.get_related_image_path",
+        with patch("Weidr.compare.classifier_pipeline_runner.get_related_image_path",
                    return_value=(str(target / "rose.jpg"), True)):
             should_eval, should_mark = _resolve_stem_group(str(deriv), "rose", is_seed=False)
         assert should_eval is True
@@ -2494,7 +2494,7 @@ class TestResolveStemGroup:
         deriv = working / "rose_a.jpg"
         deriv.touch()
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [str(target)])
-        with patch("compare.classifier_pipeline_runner.get_related_image_path",
+        with patch("Weidr.compare.classifier_pipeline_runner.get_related_image_path",
                    return_value=(None, False)):
             should_eval, should_mark = _resolve_stem_group(str(deriv), "rose", is_seed=False)
         assert should_eval is False
@@ -2510,7 +2510,7 @@ class TestResolveStemGroup:
         deriv = working / "rose_a.jpg"
         deriv.touch()
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [str(target)])
-        with patch("compare.classifier_pipeline_runner.get_related_image_path",
+        with patch("Weidr.compare.classifier_pipeline_runner.get_related_image_path",
                    return_value=("/some/unfiled/rose.jpg", False)):
             should_eval, should_mark = _resolve_stem_group(str(deriv), "rose", is_seed=False)
         assert should_eval is False
@@ -2548,7 +2548,7 @@ class TestProcessedStemsIntegration:
     def test_stem_already_in_set_skips_evaluation(self):
         p = self._always_match_pipeline()
         stems = {"image"}  # IMAGE = "/fake/image.jpg", base_stem = "image"
-        with patch("compare.classifier_pipeline_runner._resolve_stem_group",
+        with patch("Weidr.compare.classifier_pipeline_runner._resolve_stem_group",
                    return_value=(True, True)) as mock_resolve:
             result = run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=stems)
         assert result is None
@@ -2557,7 +2557,7 @@ class TestProcessedStemsIntegration:
     def test_malformed_group_skipped_and_marked(self):
         p = self._always_match_pipeline()
         stems = set()
-        with patch("compare.classifier_pipeline_runner._resolve_stem_group",
+        with patch("Weidr.compare.classifier_pipeline_runner._resolve_stem_group",
                    return_value=(False, True)):
             result = run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=stems)
         assert result is None
@@ -2570,7 +2570,7 @@ class TestProcessedStemsIntegration:
                           on_match=NodeOutcome.accept())],
         )
         stems = set()
-        with patch("compare.classifier_pipeline_runner._resolve_stem_group",
+        with patch("Weidr.compare.classifier_pipeline_runner._resolve_stem_group",
                    return_value=(True, False)):  # type-1 derivative
             run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=stems)
         assert "image" not in stems  # seed must mark it, not the derivative
@@ -2578,7 +2578,7 @@ class TestProcessedStemsIntegration:
     def test_seed_marked_after_execute(self):
         p = self._always_match_pipeline()
         stems = set()
-        with patch("compare.classifier_pipeline_runner._resolve_stem_group",
+        with patch("Weidr.compare.classifier_pipeline_runner._resolve_stem_group",
                    return_value=(True, True)):
             run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=stems)
         assert "image" in stems
@@ -2590,7 +2590,7 @@ class TestProcessedStemsIntegration:
                           on_match=NodeOutcome.accept())],
         )
         stems = set()
-        with patch("compare.classifier_pipeline_runner._resolve_stem_group",
+        with patch("Weidr.compare.classifier_pipeline_runner._resolve_stem_group",
                    return_value=(True, True)):
             run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=stems)
         assert "image" in stems
@@ -2605,9 +2605,9 @@ class TestProcessedStemsIntegration:
             calls.append(args)
             return original_eval(*args, **kwargs)
 
-        with patch("compare.classifier_pipeline_runner._resolve_stem_group",
+        with patch("Weidr.compare.classifier_pipeline_runner._resolve_stem_group",
                    return_value=(True, True)):
-            with patch("compare.classifier_pipeline_runner._evaluate_condition",
+            with patch("Weidr.compare.classifier_pipeline_runner._evaluate_condition",
                        side_effect=spy):
                 run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=stems)
                 run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=stems)
@@ -2623,7 +2623,7 @@ class TestProcessedStemsIntegration:
             calls.append(args)
             return original_eval(*args, **kwargs)
 
-        with patch("compare.classifier_pipeline_runner._evaluate_condition",
+        with patch("Weidr.compare.classifier_pipeline_runner._evaluate_condition",
                    side_effect=spy):
             run_pipeline(p, IMAGE, ActionCallbacks())
             run_pipeline(p, IMAGE, ActionCallbacks())
@@ -2670,7 +2670,7 @@ class TestSeedCategoryGuard:
         """Guard fires: GENERATE not dispatched and on_no_match (accept) applies."""
         p = self._pipeline_with_seed_category(self._gen_apple_node())
         dispatched = []
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             result = run_pipeline(p, IMAGE, ActionCallbacks())
         assert result is None          # on_no_match = accept
@@ -2680,7 +2680,7 @@ class TestSeedCategoryGuard:
         """Guard bypasses _evaluate_condition entirely — no wasted evaluation."""
         p = self._pipeline_with_seed_category(self._gen_apple_node())
         calls = []
-        with patch("compare.classifier_pipeline_runner._evaluate_condition",
+        with patch("Weidr.compare.classifier_pipeline_runner._evaluate_condition",
                    side_effect=lambda *a, **kw: calls.append(True) or (False, None)):
             run_pipeline(p, IMAGE, ActionCallbacks())
         assert not calls
@@ -2697,7 +2697,7 @@ class TestSeedCategoryGuard:
         # base_stem="image_17820172251234", file_stem="image_17820172251234_apple" → is_seed=False
         # The prefix also contains "image" so FilenameContainsCondition(["image"]) matches.
         non_seed = "/fake/image_17820172251234_apple.jpg"
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             run_pipeline(p, non_seed, ActionCallbacks())
         assert ClassifierActionType.GENERATE in dispatched
@@ -2709,7 +2709,7 @@ class TestSeedCategoryGuard:
         p = self._pipeline_with_seed_category(self._gen_apple_node())
         dispatched = []
         non_seed = "/fake/image_17820172251234_apple.jpg"
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             result = run_pipeline(p, non_seed, ActionCallbacks(), assume_seed=True)
         assert result is None          # on_no_match = accept
@@ -2720,7 +2720,7 @@ class TestSeedCategoryGuard:
         p = self._pipeline_with_seed_category(self._gen_apple_node())
         dispatched = []
         non_seed = "/fake/image_17820172251234_apple.jpg"
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             run_pipeline(p, non_seed, ActionCallbacks())
         assert ClassifierActionType.GENERATE in dispatched
@@ -2739,7 +2739,7 @@ class TestSeedCategoryGuard:
         )
         p = self._pipeline_with_seed_category(gen_banana)
         dispatched = []
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             run_pipeline(p, IMAGE, ActionCallbacks())
         assert ClassifierActionType.GENERATE in dispatched
@@ -2752,17 +2752,17 @@ class TestSeedCategoryGuard:
             nodes=[self._gen_apple_node()],
         )
         dispatched = []
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             run_pipeline(p, IMAGE, ActionCallbacks())
         assert ClassifierActionType.GENERATE in dispatched
 
     def test_guard_adds_info_to_report(self):
         """Guard emits an INFO PipelineMessage when it fires."""
-        from compare.pipeline_run_report import PipelineRunReport
+        from Weidr.compare.pipeline_run_report import PipelineRunReport
         p = self._pipeline_with_seed_category(self._gen_apple_node())
         report = PipelineRunReport()
-        with patch("compare.classifier_pipeline_runner._dispatch_action"):
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action"):
             run_pipeline(p, IMAGE, ActionCallbacks(), report=report)
         infos = [m for m in report.messages()
                  if m.severity == "INFO" and m.node == "gen_apple"]
@@ -2778,7 +2778,7 @@ class TestSeedCategoryGuard:
             self._gen_apple_node(outcome_type=OutcomeType.EXECUTE_AND_CONTINUE)
         )
         dispatched = []
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             run_pipeline(p, IMAGE, ActionCallbacks())
         assert not dispatched
@@ -2799,7 +2799,7 @@ class TestSeedCategoryGuard:
             self._gen_apple_node(on_no_match=NodeOutcome.continue_()), gen_banana
         )
         dispatched = []
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             run_pipeline(p, IMAGE, ActionCallbacks())
         # Apple guarded → on_no_match (CONTINUE) → Banana evaluated and matches
@@ -2811,7 +2811,7 @@ class TestSeedCategoryGuard:
         """Guard is independent of the processed_stems path."""
         p = self._pipeline_with_seed_category(self._gen_apple_node())
         dispatched = []
-        with patch("compare.classifier_pipeline_runner._dispatch_action",
+        with patch("Weidr.compare.classifier_pipeline_runner._dispatch_action",
                    side_effect=lambda *a, **kw: dispatched.append(a[0])):
             run_pipeline(p, IMAGE, ActionCallbacks(), processed_stems=None)
         assert not dispatched
@@ -2823,11 +2823,11 @@ class TestSeedCategoryGuard:
 
 class TestAlwaysCondition:
     def test_evaluate_always_matches(self):
-        from compare.classifier_pipeline import AlwaysCondition
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
         assert _evaluate_condition(AlwaysCondition(), IMAGE, {}, {}) == (True, None)
 
     def test_run_pipeline_executes_action_unconditionally(self):
-        from compare.classifier_pipeline import AlwaysCondition
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
         notifications = []
         node = _node(
             "always_notify",
@@ -2849,8 +2849,8 @@ class TestAlwaysCondition:
 
 class TestRunSingleNode:
     def test_always_node_executes_action(self):
-        from compare.classifier_pipeline import AlwaysCondition
-        from compare.classifier_pipeline_runner import run_single_node
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
+        from Weidr.compare.classifier_pipeline_runner import run_single_node
         notifications = []
         node = _node(
             "always_notify",
@@ -2866,8 +2866,8 @@ class TestRunSingleNode:
         assert len(notifications) == 1
 
     def test_runs_even_when_node_disabled(self):
-        from compare.classifier_pipeline import AlwaysCondition
-        from compare.classifier_pipeline_runner import run_single_node
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
+        from Weidr.compare.classifier_pipeline_runner import run_single_node
         node = _node(
             "disabled_node",
             AlwaysCondition(),
@@ -2885,7 +2885,7 @@ class TestRunSingleNode:
             on_match=_execute(ClassifierActionType.NOTIFY),
             on_no_match=NodeOutcome.continue_(),
         )
-        from compare.classifier_pipeline_runner import run_single_node
+        from Weidr.compare.classifier_pipeline_runner import run_single_node
         matched, action = run_single_node(_pipeline(node), node, IMAGE, ActionCallbacks())
         assert matched is False
         assert action is None
@@ -2941,7 +2941,7 @@ class TestSeedFiledGateOnlyForGeneratingPipelines:
         p = _pipeline(_node("n1", FilenameContainsCondition(["rose"]),
                             on_match=_execute(ClassifierActionType.GENERATE, "_apple")))
         stems = set()
-        with patch("compare.classifier_pipeline_runner._evaluate_condition") as evaluate:
+        with patch("Weidr.compare.classifier_pipeline_runner._evaluate_condition") as evaluate:
             result = run_pipeline(p, seed, ActionCallbacks(), processed_stems=stems)
         assert result is None
         evaluate.assert_not_called()
@@ -2953,7 +2953,7 @@ class TestSeedFiledGateOnlyForGeneratingPipelines:
         generate = _pipeline(_node("n1", FilenameContainsCondition(["image"]),
                                    on_match=_execute(ClassifierActionType.GENERATE, "_apple")))
         for pipeline, expected in ((notify, False), (generate, True)):
-            with patch("compare.classifier_pipeline_runner._resolve_stem_group",
+            with patch("Weidr.compare.classifier_pipeline_runner._resolve_stem_group",
                        return_value=(False, True)) as resolve:
                 run_pipeline(pipeline, IMAGE, ActionCallbacks(), processed_stems=set())
             assert resolve.call_args.kwargs["require_filed_seed"] is expected
@@ -2977,8 +2977,8 @@ class TestOutputRootRunner:
         clear_base_stem_dir_cache()
 
     def _record_moves(self, monkeypatch) -> list:
-        import files.file_action as fa_mod
-        import utils.utils as uu_mod
+        import Weidr.files.file_action as fa_mod
+        import Weidr.utils.utils as uu_mod
         moved = []
         monkeypatch.setattr(fa_mod.FileAction, "add_file_action",
                             staticmethod(lambda fn, src, tgt, **kw: moved.append((src, tgt))))
@@ -2987,7 +2987,7 @@ class TestOutputRootRunner:
         return moved
 
     def _move_pipeline(self, target, output_root=""):
-        from compare.classifier_pipeline import AlwaysCondition
+        from Weidr.compare.classifier_pipeline import AlwaysCondition
         p = _pipeline(_node("move", AlwaysCondition(),
                             on_match=_execute(ClassifierActionType.MOVE, target)))
         p.output_root = output_root
@@ -2995,8 +2995,8 @@ class TestOutputRootRunner:
 
     def _record_stem_search(self, monkeypatch) -> list:
         searched = []
-        monkeypatch.setattr("compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
-        monkeypatch.setattr("compare.classifier_pipeline_runner.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_pipeline_runner.find_files_by_base_stem",
                             lambda dirs, stem, **kw: searched.append(list(dirs)) or [])
         return searched
 
@@ -3040,7 +3040,7 @@ class TestOutputRootRunner:
         assert searched == []
 
     def test_related_image_resolves_relative_search_directory(self, monkeypatch, tmp_path):
-        import files.related_image as ri_mod
+        import Weidr.files.related_image as ri_mod
         checked = []
         monkeypatch.setattr(ri_mod, "should_run_generate_action",
                             lambda path, suffix, directory, threshold: checked.append(directory) or True)
@@ -3049,7 +3049,7 @@ class TestOutputRootRunner:
         assert checked == [os.path.normpath(str(tmp_path / "rel"))]
 
     def test_related_image_unresolvable_is_no_match(self, monkeypatch):
-        import files.related_image as ri_mod
+        import Weidr.files.related_image as ri_mod
         checked = []
         monkeypatch.setattr(ri_mod, "should_run_generate_action",
                             lambda *a: checked.append(a) or True)
@@ -3091,10 +3091,10 @@ class TestClassifierRankScoreBelowThreshold:
                 return FakeClassifier()
 
         if audio:
-            import image.audio_classifier_manager as mgr_mod
+            import Weidr.image.audio_classifier_manager as mgr_mod
             monkeypatch.setattr(mgr_mod, "audio_classifier_manager", FakeManager())
         else:
-            import image.image_classifier_manager as mgr_mod
+            import Weidr.image.image_classifier_manager as mgr_mod
             monkeypatch.setattr(mgr_mod, "image_classifier_manager", FakeManager())
 
     def test_no_match_reports_the_listed_category_score(self, monkeypatch):

@@ -10,11 +10,11 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtWidgets import QWidget
 
-from compare.compare_manager import CompareManager
-from compare.group_locations import LocationFilter, LocationPreview, location_label
-from ui.compare.group_location_filter_dialog_qt import GroupLocationFilterDialog
-from utils.constants import Mode
-from utils.translations import _
+from Weidr.compare.compare_manager import CompareManager
+from Weidr.compare.group_locations import LocationFilter, LocationPreview, location_label
+from Weidr.ui.compare.group_location_filter_dialog_qt import GroupLocationFilterDialog
+from Weidr.utils.constants import Mode
+from Weidr.utils.translations import _
 
 
 class _StubCompareManager:

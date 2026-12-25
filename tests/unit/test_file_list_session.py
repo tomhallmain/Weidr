@@ -10,10 +10,10 @@ import os
 import pytest
 from PIL import Image
 
-from files import file_list_session as fls
-from files.file_browser import FileBrowser
-from files.file_list_settings import remember_list
-from files.file_list_source import ListSort
+from Weidr.files import file_list_session as fls
+from Weidr.files.file_browser import FileBrowser
+from Weidr.files.file_list_settings import remember_list
+from Weidr.files.file_list_source import ListSort
 
 EXTS = (".png",)
 

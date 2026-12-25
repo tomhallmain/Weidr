@@ -1,16 +1,16 @@
-"""Tests for src/utils/llm_media_query.py, the functions behind the MCP LLM
+"""Tests for src/Weidr/utils/llm_media_query.py, the functions behind the MCP LLM
 tools."""
 
 import pytest
 from PIL import Image
 
-from compare import llm_question
-from compare.llm_question import LLMQuestionOutcome
+from Weidr.compare import llm_question
+from Weidr.compare.llm_question import LLMQuestionOutcome
 from extensions.llm import LLMClient, LLMSettings, LLMUnavailable, YesNo
 from extensions.llm.types import Delta, Final
 from tests.unit.llm.fakes import FakeBackend, text_script
-from utils import llm_config
-from utils.llm_media_query import ask_free_text, ask_yes_no
+from Weidr.utils import llm_config
+from Weidr.utils.llm_media_query import ask_free_text, ask_yes_no
 
 
 @pytest.fixture

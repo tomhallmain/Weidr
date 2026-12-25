@@ -1,5 +1,5 @@
 """
-Unit tests for files.related_image base-stem matching functions.
+Unit tests for Weidr.files.related_image base-stem matching functions.
 
 Covers:
   - extract_filename_base_stem: delimiter heuristics
@@ -14,14 +14,14 @@ from unittest.mock import patch
 
 import pytest
 
-from files.related_image import (
+from Weidr.files.related_image import (
     _check_base_stem_boundary,
     _CharCategory,
     clear_base_stem_dir_cache,
     extract_filename_base_stem,
     find_files_by_base_stem,
 )
-import files.related_image as _ri_mod
+import Weidr.files.related_image as _ri_mod
 
 
 # ---------------------------------------------------------------------------

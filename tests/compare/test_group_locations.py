@@ -1,5 +1,5 @@
 """
-Unit tests for compare.group_locations: location keys under a base directory,
+Unit tests for Weidr.compare.group_locations: location keys under a base directory,
 spanning checks, location counts and their label, the LocationFilter setting
 and its per-directory persistence.
 """
@@ -9,8 +9,8 @@ import os
 
 import pytest
 
-from compare import group_locations
-from compare.group_locations import (
+from Weidr.compare import group_locations
+from Weidr.compare.group_locations import (
     LocationFilter,
     format_location_counts,
     load_location_filter,
@@ -22,7 +22,7 @@ from compare.group_locations import (
     save_location_filter,
     spans_locations,
 )
-from utils.translations import _
+from Weidr.utils.translations import _
 
 
 LEVELS_1_1 = LocationFilter(enabled=True, start_level=1, end_level=1)
@@ -190,7 +190,7 @@ class TestPersistence:
         save_location_filter(None, LEVELS_1_2)  # no-op, no error
 
     def test_stored_under_its_cache_key(self, tmp_path):
-        from utils.app_info_cache import app_info_cache
+        from Weidr.utils.app_info_cache import app_info_cache
         directory = str(tmp_path / "four")
         save_location_filter(directory, LEVELS_1_2)
         assert app_info_cache.get(directory, group_locations.LOCATION_FILTER_CACHE_KEY) == \

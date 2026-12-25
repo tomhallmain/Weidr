@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import pytest
 
-from compare.classifier_action import Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from files.directory_profile import DirectoryProfile
-from ui.compare.directory_profile_window_qt import DirectoryProfileWindow
+from Weidr.compare.classifier_action import Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.ui.compare.directory_profile_window_qt import DirectoryProfileWindow
 
 
 class _FakeActions:

@@ -13,7 +13,7 @@ isVisible() is False for an explicitly shown widget under an unmapped parent.
 import pytest
 from PySide6.QtWidgets import QWidget
 
-from ui.app_window.media_controls_overlay import (
+from Weidr.ui.app_window.media_controls_overlay import (
     MediaControlsOverlay,
     DEFAULT_SPEED,
     MUTE_ICON,
@@ -25,7 +25,7 @@ from ui.app_window.media_controls_overlay import (
     VOLUME_MAX,
     _fmt_time,
 )
-from utils.translations import _
+from Weidr.utils.translations import _
 
 
 @pytest.fixture

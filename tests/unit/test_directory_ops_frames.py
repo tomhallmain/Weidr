@@ -1,4 +1,4 @@
-"""image.directory_ops's frame-extraction survey/execute pair, with the
+"""Weidr.image.directory_ops's frame-extraction survey/execute pair, with the
 per-file call mocked -- these test the batch-orchestration logic in
 directory_ops itself (survey classification, per-file try/except, count
 aggregation, progress and cancellation), not any strategy's own behaviour.
@@ -6,8 +6,8 @@ aggregation, progress and cancellation), not any strategy's own behaviour.
 
 from unittest.mock import patch
 
-from image import directory_ops
-from image.frame_extraction import FrameExtraction
+from Weidr.image import directory_ops
+from Weidr.image.frame_extraction import FrameExtraction
 
 
 def _touch(path):
@@ -35,7 +35,7 @@ class TestSurveyFrameExtraction:
     def test_pdf_counted_as_ineligible_not_dropped_silently(self, tmp_path):
         pdf = tmp_path / "a.pdf"
         pdf.write_bytes(b"%PDF-1.4\n")
-        with patch("utils.media_utils.is_classifier_dynamic_media_path", return_value=True):
+        with patch("Weidr.utils.media_utils.is_classifier_dynamic_media_path", return_value=True):
             survey = directory_ops.survey_frame_extraction([str(pdf)])
         assert survey.eligible_files == []
         assert survey.ineligible_count == 1
@@ -59,7 +59,7 @@ class TestExtractFramesForDirectory:
         def fake_extract(media_path, strategy="peek", **kwargs):
             return _extraction(media_path, frames=("x.png", "y.png"))
 
-        with patch("image.frame_extraction.extract_frames", side_effect=fake_extract):
+        with patch("Weidr.image.frame_extraction.extract_frames", side_effect=fake_extract):
             result = directory_ops.extract_frames_for_directory(survey, "peek")
 
         assert result.extracted == 2
@@ -74,7 +74,7 @@ class TestExtractFramesForDirectory:
         def fake_extract(media_path, strategy="peek", **kwargs):
             return _extraction(media_path, frames=())
 
-        with patch("image.frame_extraction.extract_frames", side_effect=fake_extract):
+        with patch("Weidr.image.frame_extraction.extract_frames", side_effect=fake_extract):
             result = directory_ops.extract_frames_for_directory(survey, "peek")
 
         assert result.extracted == 0
@@ -91,7 +91,7 @@ class TestExtractFramesForDirectory:
                 raise RuntimeError("boom")
             return _extraction(media_path)
 
-        with patch("image.frame_extraction.extract_frames", side_effect=fake_extract):
+        with patch("Weidr.image.frame_extraction.extract_frames", side_effect=fake_extract):
             result = directory_ops.extract_frames_for_directory(survey, "peek")
 
         assert result.failed == 1
@@ -108,7 +108,7 @@ class TestExtractFramesForDirectory:
             seen.append((media_path, strategy, kwargs.get("action_name")))
             return _extraction(media_path)
 
-        with patch("image.frame_extraction.extract_frames", side_effect=fake_extract):
+        with patch("Weidr.image.frame_extraction.extract_frames", side_effect=fake_extract):
             directory_ops.extract_frames_for_directory(
                 survey, "trigger", action_name="Rotate check",
             )
@@ -123,7 +123,7 @@ class TestExtractFramesForDirectory:
         def fake_extract(media_path, strategy="peek", **kwargs):
             return _extraction(media_path, duplicates=2)
 
-        with patch("image.frame_extraction.extract_frames", side_effect=fake_extract):
+        with patch("Weidr.image.frame_extraction.extract_frames", side_effect=fake_extract):
             result = directory_ops.extract_frames_for_directory(survey, "peek")
 
         assert result.duplicates_skipped == 4
@@ -137,7 +137,7 @@ class TestDefaultRunsEveryStrategy:
         combined = []
 
         with patch(
-            "image.frame_extraction.extract_frames_all",
+            "Weidr.image.frame_extraction.extract_frames_all",
             side_effect=lambda media_path, **kw: combined.append(media_path) or _extraction(media_path),
         ):
             result = directory_ops.extract_frames_for_directory(survey)
@@ -151,7 +151,7 @@ class TestDefaultRunsEveryStrategy:
         single = []
 
         with patch(
-            "image.frame_extraction.extract_frames",
+            "Weidr.image.frame_extraction.extract_frames",
             side_effect=lambda media_path, strategy="peek", **kw:
                 single.append(strategy) or _extraction(media_path),
         ):
@@ -170,7 +170,7 @@ class TestProgressAndCancellation:
         reported = []
 
         with patch(
-            "image.frame_extraction.extract_frames_all",
+            "Weidr.image.frame_extraction.extract_frames_all",
             side_effect=lambda media_path, **kw: _extraction(media_path),
         ):
             result = directory_ops.extract_frames_for_directory(
@@ -189,7 +189,7 @@ class TestProgressAndCancellation:
             return False if done >= 2 else None
 
         with patch(
-            "image.frame_extraction.extract_frames_all",
+            "Weidr.image.frame_extraction.extract_frames_all",
             side_effect=lambda media_path, **kw: _extraction(media_path),
         ):
             result = directory_ops.extract_frames_for_directory(
@@ -206,7 +206,7 @@ class TestProgressAndCancellation:
         survey = self._survey(tmp_path, 3)
 
         with patch(
-            "image.frame_extraction.extract_frames_all",
+            "Weidr.image.frame_extraction.extract_frames_all",
             side_effect=lambda media_path, **kw: _extraction(media_path),
         ):
             result = directory_ops.extract_frames_for_directory(

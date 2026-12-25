@@ -11,8 +11,8 @@ without a Qt runtime or the global ``notification_manager`` singleton.
 import time
 import pytest
 
-from utils.notification_manager import Notification, NotificationManager
-from utils.constants import ActionType
+from Weidr.utils.notification_manager import Notification, NotificationManager
+from Weidr.utils.constants import ActionType
 
 
 @pytest.fixture

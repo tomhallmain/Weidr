@@ -1,5 +1,5 @@
-"""Fresh CLIP embeddings of compare.clip_reference's image against the recorded
-reference, through both loaders in compare.model. Skipped where the weights
+"""Fresh CLIP embeddings of Weidr.compare.clip_reference's image against the recorded
+reference, through both loaders in Weidr.compare.model. Skipped where the weights
 are not downloaded yet (ViT-B/32 is about 340 MB) or the reference has not
 been generated."""
 
@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from compare import clip_reference
+from Weidr.compare import clip_reference
 
 
 def _weights_path():
@@ -34,5 +34,5 @@ def test_load_clip_matches_reference():
 
 def test_loading_without_torchscript_matches_reference():
     # The packaged build's path (PYTORCH_JIT=0), run here with TorchScript on.
-    from compare import model
+    from Weidr.compare import model
     assert clip_reference.check(load=model.load_clip_without_torchscript) == []

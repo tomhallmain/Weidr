@@ -34,7 +34,7 @@ def bypass_password(monkeypatch):
 
         return decorator
 
-    monkeypatch.setattr("ui.auth.password_utils.require_password", _noop_decorator)
+    monkeypatch.setattr("Weidr.ui.auth.password_utils.require_password", _noop_decorator)
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def ui_block_alert_dialogs(monkeypatch):
     Returns True (the OK / accept value) so callers that branch on the return
     value keep behaving as if the user dismissed the dialog normally.
     """
-    import ui.app_window.notification_controller as _nc
+    import Weidr.ui.app_window.notification_controller as _nc
     monkeypatch.setattr(_nc, "qt_alert", lambda *a, **kw: True)
 
 
@@ -75,7 +75,7 @@ def ui_auto_confirm_quit(monkeypatch):
     the run. Tests of the confirmation itself override _confirm_quit on the
     instance.
     """
-    from ui.app_window.app_window import AppWindow
+    from Weidr.ui.app_window.app_window import AppWindow
     monkeypatch.setattr(AppWindow, "_confirm_quit", lambda self: True)
 
 
@@ -100,9 +100,9 @@ def ui_app_window_test_hygiene(monkeypatch):
     test's on_closing() stored the info cache once per stale window (slowing the
     suite over time). Session restore and periodic cache timers are disabled here.
     """
-    from ui.app_window.app_window import AppWindow
-    from ui.app_window.cache_controller import CacheController
-    from ui.app_window.window_manager import WindowManager
+    from Weidr.ui.app_window.app_window import AppWindow
+    from Weidr.ui.app_window.cache_controller import CacheController
+    from Weidr.ui.app_window.window_manager import WindowManager
 
     def _reset_window_manager() -> None:
         WindowManager._windows.clear()

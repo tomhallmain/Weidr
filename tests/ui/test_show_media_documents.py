@@ -3,12 +3,12 @@
 import pytest
 from PySide6.QtGui import QImage, QImageReader
 
-from image.frame_cache import FrameCache
-from ui.app_window.media_frame import VideoUI
+from Weidr.image.frame_cache import FrameCache
+from Weidr.ui.app_window.media_frame import VideoUI
 from tests.fixtures.show_media_assets import show_media_files
-from utils.config import config
-from utils.constants import MediaType
-from utils.media_utils import get_media_type_for_path
+from Weidr.utils.config import config
+from Weidr.utils.constants import MediaType
+from Weidr.utils.media_utils import get_media_type_for_path
 
 
 def _wait_static_or_placeholder(media_frame, path, qtbot) -> str:
@@ -47,9 +47,9 @@ class TestShowMediaDocumentPaths:
         # on the raw path). Force the fallback path so this test can verify
         # the mocked-decode contract regardless of library availability.
         if kind == "pdf":
-            monkeypatch.setattr("ui.app_window.media_frame.has_imported_pypdfium2", False)
+            monkeypatch.setattr("Weidr.ui.app_window.media_frame.has_imported_pypdfium2", False)
         if kind == "html":
-            monkeypatch.setattr("ui.app_window.media_frame.has_imported_pyppeteer", False)
+            monkeypatch.setattr("Weidr.ui.app_window.media_frame.has_imported_pyppeteer", False)
         media_frame.show_media(path)
 
         qtbot.waitUntil(lambda: media_frame.media_displayed, timeout=8000)
@@ -82,7 +82,7 @@ class TestShowMediaDocumentPaths:
             raise OSError("simulated decode failure")
 
         monkeypatch.setattr(media_frame, "_load_image_to_qimage", _raise_on_load)
-        monkeypatch.setattr("ui.app_window.media_frame.has_imported_pypdfium2", False)
+        monkeypatch.setattr("Weidr.ui.app_window.media_frame.has_imported_pypdfium2", False)
         media_frame.show_media(path)
         qtbot.waitUntil(
             lambda: not media_frame.media_displayed
@@ -109,7 +109,7 @@ class TestShowMediaDocumentPaths:
             return img
 
         monkeypatch.setattr(media_frame, "_load_image_to_qimage", _fake_load)
-        monkeypatch.setattr("ui.app_window.media_frame.has_imported_pyppeteer", True)
+        monkeypatch.setattr("Weidr.ui.app_window.media_frame.has_imported_pyppeteer", True)
         monkeypatch.setattr(
             FrameCache, "get_image_path", classmethod(lambda _cls, _path: resolved_path)
         )
@@ -128,7 +128,7 @@ class TestShowMediaDocumentPaths:
         def _raise_frame_cache_error(_cls, _path):
             raise RuntimeError("simulated pyppeteer failure")
 
-        monkeypatch.setattr("ui.app_window.media_frame.has_imported_pyppeteer", True)
+        monkeypatch.setattr("Weidr.ui.app_window.media_frame.has_imported_pyppeteer", True)
         monkeypatch.setattr(
             FrameCache, "get_image_path", classmethod(_raise_frame_cache_error)
         )

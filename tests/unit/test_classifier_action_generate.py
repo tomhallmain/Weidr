@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction
-from files.related_image import clear_base_stem_dir_cache
-from utils.config import config
-from utils.constants import ClassifierActionType
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction
+from Weidr.files.related_image import clear_base_stem_dir_cache
+from Weidr.utils.config import config
+from Weidr.utils.constants import ClassifierActionType
 
 IMAGE = "/dir/source.jpg"
 _NOOP = lambda *a, **kw: None
@@ -99,14 +99,14 @@ class TestGenerateNoSuffix:
 class TestGenerateWithSuffixGate:
     def test_gate_passes_calls_generate(self):
         ca = _action(related_image_edit_suffix="_edit")
-        with patch("files.related_image.should_run_generate_action", return_value=True):
+        with patch("Weidr.files.related_image.should_run_generate_action", return_value=True):
             result, received = _run(ca)
         assert result == ClassifierActionType.GENERATE
         assert received == [(IMAGE, "_edit")]
 
     def test_gate_fails_returns_none_and_skips_callback(self):
         ca = _action(related_image_edit_suffix="_edit")
-        with patch("files.related_image.should_run_generate_action", return_value=False):
+        with patch("Weidr.files.related_image.should_run_generate_action", return_value=False):
             result, received = _run(ca)
         assert result is None
         assert received == []
@@ -114,7 +114,7 @@ class TestGenerateWithSuffixGate:
     def test_suffix_passed_to_generate_callback(self):
         ca = _action(related_image_edit_suffix="_v2")
         received = []
-        with patch("files.related_image.should_run_generate_action", return_value=True):
+        with patch("Weidr.files.related_image.should_run_generate_action", return_value=True):
             ca.run_action(IMAGE, ActionCallbacks(
                 notify_callback=_NOOP,
                 generate_callback=lambda path, suffix, target_dir=None: received.append(suffix),
@@ -135,7 +135,7 @@ class TestGenerateSearchDirResolution:
             captured.append(search_dir)
             return False
 
-        with patch("files.related_image.should_run_generate_action", side_effect=fake_gate):
+        with patch("Weidr.files.related_image.should_run_generate_action", side_effect=fake_gate):
             ca.run_action(
                 IMAGE,
                 ActionCallbacks(notify_callback=_NOOP),
@@ -204,39 +204,39 @@ class TestCheckBaseStemMatch:
         return _action(use_base_stem_match=True, base_stem_match_require_match=require_match)
 
     def test_returns_true_when_file_found_require_true(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_action.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_action.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_x.jpg"])
         assert self._ca()._check_base_stem_match(IMAGE) is True
 
     def test_returns_false_when_file_not_found_require_true(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_action.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_action.find_files_by_base_stem",
                             lambda dirs, stem, **kw: [])
         assert self._ca()._check_base_stem_match(IMAGE) is False
 
     def test_inverted_returns_true_when_not_found(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_action.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_action.find_files_by_base_stem",
                             lambda dirs, stem, **kw: [])
         assert self._ca(require_match=False)._check_base_stem_match(IMAGE) is True
 
     def test_no_base_stem_returns_false(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_action.extract_filename_base_stem", lambda p: None)
+        monkeypatch.setattr("Weidr.compare.classifier_action.extract_filename_base_stem", lambda p: None)
         assert self._ca()._check_base_stem_match(IMAGE) is False
 
     def test_empty_dirs_returns_false(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", [])
         assert self._ca()._check_base_stem_match(IMAGE) is False
 
     def test_evaluate_image_path_dispatches_base_stem(self, monkeypatch):
-        monkeypatch.setattr("compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
-        monkeypatch.setattr("compare.classifier_action.find_files_by_base_stem",
+        monkeypatch.setattr("Weidr.compare.classifier_action.find_files_by_base_stem",
                             lambda dirs, stem, **kw: ["/dir/stem_x.jpg"])
         ca = _action(use_base_stem_match=True, use_embedding=False)
         matched, _ = ca._evaluate_image_path_match(IMAGE)
@@ -244,14 +244,14 @@ class TestCheckBaseStemMatch:
 
     def test_use_cache_true_passed_to_find(self, monkeypatch):
         captured = []
-        monkeypatch.setattr("compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
+        monkeypatch.setattr("Weidr.compare.classifier_action.extract_filename_base_stem", lambda p: "stem")
         monkeypatch.setattr(config, "directories_to_search_for_related_images", ["/dir"])
 
         def fake_find(dirs, stem, **kw):
             captured.append(kw)
             return []
 
-        monkeypatch.setattr("compare.classifier_action.find_files_by_base_stem", fake_find)
+        monkeypatch.setattr("Weidr.compare.classifier_action.find_files_by_base_stem", fake_find)
         self._ca()._check_base_stem_match(IMAGE)
 
 

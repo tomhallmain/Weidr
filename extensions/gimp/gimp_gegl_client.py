@@ -27,9 +27,9 @@ import sys
 import tempfile
 from typing import Dict, Any, Optional, List, Union
 
-from utils.config import config
-from utils.logging_setup import get_logger
-from utils.subprocess_flags import NO_CONSOLE_WINDOW
+from Weidr.utils.config import config
+from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.subprocess_flags import NO_CONSOLE_WINDOW
 from extensions.gimp.gimp_gegl_validator import validate_gegl_operation
 
 logger = get_logger("gimp_gegl_client")

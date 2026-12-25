@@ -5,8 +5,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from utils.constants import HfHubModelTask, HfHubSortDirection, HfHubSortOption
-from utils.logging_setup import get_logger
+from Weidr.utils.constants import HfHubModelTask, HfHubSortDirection, HfHubSortOption
+from Weidr.utils.logging_setup import get_logger
 
 logger = get_logger("image_to_prompt.model_download")
 

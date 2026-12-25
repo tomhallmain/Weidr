@@ -8,7 +8,7 @@ import pytest
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from image.image_data_extractor import ImageDataExtractor, image_data_extractor
+from Weidr.image.image_data_extractor import ImageDataExtractor, image_data_extractor
 
 
 def _make_png_with_prompt(tmp_dir: str, prompt: dict) -> str:

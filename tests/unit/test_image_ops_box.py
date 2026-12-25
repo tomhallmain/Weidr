@@ -5,7 +5,7 @@ import random
 import pytest
 from PIL import Image
 
-from image.image_ops import ImageOps
+from Weidr.image.image_ops import ImageOps
 
 
 @pytest.fixture(autouse=True)

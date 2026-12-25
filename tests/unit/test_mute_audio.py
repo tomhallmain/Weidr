@@ -8,8 +8,8 @@ import re
 import pytest
 from unittest.mock import patch, MagicMock
 
-from image.video_ops import VideoOps
-from utils.translations import _
+from Weidr.image.video_ops import VideoOps
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -66,8 +66,8 @@ def fake_video(tmp_path):
 
 
 class TestMuteAudioRangeMs:
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_uses_volume_filter_with_between_expression(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -79,8 +79,8 @@ class TestMuteAudioRangeMs:
         assert "between(t,5.0,6.0)" in af
         assert "volume=0" in af
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_copies_video_reencodes_audio(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         """Video must be stream-copied (no quality loss / no re-encode); only the
@@ -94,19 +94,19 @@ class TestMuteAudioRangeMs:
         assert "-c:a" in cmd
         assert cmd[cmd.index("-c:a") + 1] == "aac"
 
-    @patch("image.video_ops.is_video_file", return_value=False)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=False)
     def test_raises_if_not_video(self, _is_video, fake_video):
         with pytest.raises(RuntimeError):
             VideoOps.mute_audio_range_ms(fake_video, 5000, 6000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
     def test_raises_if_no_ffmpeg(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match=re.escape(_("ffmpeg not found on PATH"))):
             VideoOps.mute_audio_range_ms(fake_video, 5000, 6000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_if_start_negative(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(
             RuntimeError,
@@ -114,20 +114,20 @@ class TestMuteAudioRangeMs:
         ):
             VideoOps.mute_audio_range_ms(fake_video, -1, 1000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_if_end_before_start(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match=re.escape(_("Mute range end must be after its start"))):
             VideoOps.mute_audio_range_ms(fake_video, 6000, 5000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_if_end_equals_start(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match=re.escape(_("Mute range end must be after its start"))):
             VideoOps.mute_audio_range_ms(fake_video, 5000, 5000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_raises_on_ffmpeg_nonzero(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc(returncode=1, stderr="codec error")
@@ -135,8 +135,8 @@ class TestMuteAudioRangeMs:
         with pytest.raises(RuntimeError, match="ffmpeg failed"):
             VideoOps.mute_audio_range_ms(fake_video, 5000, 6000, out)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_returns_output_path_on_success(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()

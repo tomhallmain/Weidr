@@ -7,15 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from compare.llm_question import track_llm_calls
+from Weidr.compare.llm_question import track_llm_calls
 from extensions.llm import GenerationResult, LLMUnavailable
 from extensions.llm.types import BackendCapabilities, TokenLogprob
-from image import llm_media_classifier as lic
-from image.image_classifier import BackendType, ImageClassifierWrapper
-from image.image_classifier_model_config import ImageClassifierModelConfig
-from utils.llm_config import with_task_context
-from utils.llm_media import MediaAttachment
-from utils.translations import _
+from Weidr.image import llm_media_classifier as lic
+from Weidr.image.image_classifier import BackendType, ImageClassifierWrapper
+from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.utils.llm_config import with_task_context
+from Weidr.utils.llm_media import MediaAttachment
+from Weidr.utils.translations import _
 
 CATEGORIES = ["cat", "dog", "bird"]
 
@@ -141,8 +141,7 @@ class _FakeClient:
 
 @pytest.fixture
 def fake_llm(monkeypatch):
-    import utils.llm_config
-    import utils.llm_media
+    from Weidr.utils import llm_config, llm_media
 
     holder = {}
 
@@ -151,8 +150,8 @@ def fake_llm(monkeypatch):
         holder["client"] = client
         return client
 
-    monkeypatch.setattr(utils.llm_config, "get_llm_client", lambda purpose: holder["client"])
-    monkeypatch.setattr(utils.llm_media, "media_attachment", lambda path, client: MediaAttachment([]))
+    monkeypatch.setattr(llm_config, "get_llm_client", lambda purpose: holder["client"])
+    monkeypatch.setattr(llm_media, "media_attachment", lambda path, client: MediaAttachment([]))
     return install
 
 
@@ -239,7 +238,7 @@ def test_wrapper_does_not_cache_fallback_scores(fake_llm, tmp_path):
 
 
 def test_discard_stored_predictions_asks_again(fake_llm, tmp_path, monkeypatch):
-    from image.image_classifier_manager import image_classifier_manager
+    from Weidr.image.image_classifier_manager import image_classifier_manager
 
     path = tmp_path / "a.png"
     path.write_bytes(b"x")
@@ -254,7 +253,7 @@ def test_discard_stored_predictions_asks_again(fake_llm, tmp_path, monkeypatch):
 
 
 def test_signature_follows_the_llm_settings(fake_llm, monkeypatch):
-    from utils.config import config
+    from Weidr.utils.config import config
 
     wrapper = ImageClassifierWrapper(_config())
     _key, first = wrapper._persisted_prediction_key()
@@ -289,7 +288,7 @@ def test_test_reports_the_fallback_reason(fake_llm):
 
 
 def test_refusal_is_asked_again(fake_llm, monkeypatch):
-    from utils.config import config
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "llm_refusal_retries", 1, raising=False)
     monkeypatch.setattr(config, "llm_refusal_retry_model", "other", raising=False)
@@ -303,7 +302,7 @@ def test_refusal_is_asked_again(fake_llm, monkeypatch):
 
 
 def test_retries_end_with_the_fallback(fake_llm, monkeypatch):
-    from utils.config import config
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "llm_refusal_retries", 2, raising=False)
     client = fake_llm(result=GenerationResult("unsure"), logprobs=False)

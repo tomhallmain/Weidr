@@ -30,14 +30,14 @@ from pathlib import Path
 
 import pytest
 
-import compare.classifier_pipeline_conditions as conditions_module
-import compare.classifier_pipeline_nodes as nodes_module
+import Weidr.compare.classifier_pipeline_conditions as conditions_module
+import Weidr.compare.classifier_pipeline_nodes as nodes_module
 
 # Deliberately imported from the parent module rather than from
 # classifier_pipeline_nodes where it is defined: call sites across the app and
 # test suite reach it through this re-export, so importing it this way keeps the
 # re-export itself covered.
-from compare.classifier_pipeline import _condition_from_dict
+from Weidr.compare.classifier_pipeline import _condition_from_dict
 
 
 def _all_condition_classes():
@@ -69,11 +69,11 @@ def _imported_compare_modules(module) -> set:
     imported = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
-            if (node.module or "").startswith("compare"):
+            if (node.module or "").startswith("Weidr.compare"):
                 imported.add(node.module)
         elif isinstance(node, ast.Import):
             imported.update(
-                alias.name for alias in node.names if alias.name.startswith("compare")
+                alias.name for alias in node.names if alias.name.startswith("Weidr.compare")
             )
     return imported
 
@@ -119,5 +119,5 @@ class TestPipelineModuleImportGraph:
         In particular not on classifier_pipeline itself, which imports nodes.
         """
         assert _imported_compare_modules(nodes_module) == {
-            "compare.classifier_pipeline_conditions"
+            "Weidr.compare.classifier_pipeline_conditions"
         }

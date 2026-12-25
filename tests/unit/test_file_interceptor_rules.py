@@ -5,18 +5,18 @@ from unittest.mock import patch
 
 import pytest
 
-from files.file_interceptor_rule import (
+from Weidr.files.file_interceptor_rule import (
     FileInterceptorRule,
     InterceptorAppliesTo,
     InterceptorBehavior,
     InterceptorTransformOp,
 )
-from files.file_interceptor_rules_manager import (
+from Weidr.files.file_interceptor_rules_manager import (
     FileInterceptorRulesManager,
     InterceptResult,
 )
-from files.marked_files import MarkedFiles
-from utils.constants import CompareMediaType
+from Weidr.files.marked_files import MarkedFiles
+from Weidr.utils.constants import CompareMediaType
 
 
 @pytest.fixture(autouse=True)
@@ -109,7 +109,7 @@ def test_conditions_combine_with_and():
         match_media_types=[CompareMediaType.IMAGE],
     )
     with patch(
-        "files.file_interceptor_rules_manager.get_media_type_for_path",
+        "Weidr.files.file_interceptor_rules_manager.get_media_type_for_path",
         return_value=CompareMediaType.IMAGE,
     ):
         assert FileInterceptorRulesManager.rule_matches(rule, "/s/draft.png", "/d", True)
@@ -122,7 +122,7 @@ def test_first_matching_rule_wins():
     second = _block_rule(name="second")
     FileInterceptorRulesManager.rules = [first, second]
     with patch(
-        "files.file_interceptor_rules_manager.get_media_type_for_path",
+        "Weidr.files.file_interceptor_rules_manager.get_media_type_for_path",
         return_value=CompareMediaType.SVG,
     ):
         matched = FileInterceptorRulesManager.find_matching_rule("/s/a.svg", "/d", True)
@@ -134,7 +134,7 @@ def test_rule_ordering_determines_precedence():
     dir_rule = _block_rule(name="dir", match_target_dirs=["/d"])
     FileInterceptorRulesManager.rules = [dir_rule, svg_rule]
     with patch(
-        "files.file_interceptor_rules_manager.get_media_type_for_path",
+        "Weidr.files.file_interceptor_rules_manager.get_media_type_for_path",
         return_value=CompareMediaType.SVG,
     ):
         matched = FileInterceptorRulesManager.find_matching_rule(

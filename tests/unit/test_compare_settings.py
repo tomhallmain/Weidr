@@ -7,21 +7,21 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from compare import compare_filters
-from compare.compare_filters import ClassifierFilter, SizeFilter
-from compare.compare_args import CompareArgs
-from compare.compare_manager import MAX_INSTANCES, CombinationLogic, CompareManager
-from compare.compare_settings import (
+from Weidr.compare import compare_filters
+from Weidr.compare.compare_filters import ClassifierFilter, SizeFilter
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_manager import MAX_INSTANCES, CombinationLogic, CompareManager
+from Weidr.compare.compare_settings import (
     apply_compare_settings,
     describe_compare_settings,
     list_classifier_models,
     parse_filter_strict,
     resolve_run_compare_mode,
 )
-from utils.config import config
-from utils.constants import CompareMode, Sort
-from utils.headless_app_actions import build_headless_app_actions
-from utils.ui_responsiveness import NullResponsiveness
+from Weidr.utils.config import config
+from Weidr.utils.constants import CompareMode, Sort
+from Weidr.utils.headless_app_actions import build_headless_app_actions
+from Weidr.utils.ui_responsiveness import NullResponsiveness
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ class TestEffectiveSettings:
         assert cm.effective_counter_limit() == config.file_counter_limit
 
     def test_color_histogram_default_is_its_distance_threshold(self, cm):
-        from compare.compare_color_histogram import CompareColorHistogram
+        from Weidr.compare.compare_color_histogram import CompareColorHistogram
         cm.set_compare_mode(CompareMode.COLOR_HISTOGRAM)
         assert cm.effective_threshold() == CompareColorHistogram.DEFAULT_THRESHOLD == 0.2
 
@@ -72,7 +72,7 @@ class TestEffectiveSettings:
         assert cm.effective_counter_limit() == 10
 
     def test_models_mode_ignores_set_threshold(self, cm):
-        from compare.compare_models import CompareModels
+        from Weidr.compare.compare_models import CompareModels
         cm.set_compare_mode(CompareMode.MODELS)
         cm.set_threshold(0.7)
         assert cm.effective_threshold() == CompareModels.THRESHOLD_MATCH
@@ -395,8 +395,8 @@ class TestParseFilterStrict:
 
 
 def test_list_classifier_models(monkeypatch):
-    import image.audio_classifier_manager as acm
-    import image.image_classifier_manager as icm
+    import Weidr.image.audio_classifier_manager as acm
+    import Weidr.image.image_classifier_manager as icm
     image_cfg = SimpleNamespace(model_name="content", model_categories=["photo", "nsfw"],
                                 positive_groups=[["nsfw"]])
     audio_cfg = SimpleNamespace(model_name="speech", model_categories=["speech", "music"],

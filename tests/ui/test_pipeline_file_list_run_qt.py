@@ -8,15 +8,15 @@ from types import SimpleNamespace
 
 import pytest
 
-import ui.compare.classifier_pipelines_tab_qt as _mod
-from compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines, NodeOutcome, OutcomeType, PipelineNode
-from compare.classifier_pipeline_conditions import EmbeddingCondition
-from compare.pipeline_file_list_run import FileListSnapshot
-from compare.pipeline_run_control import RunCheckpoint
-from compare.pipeline_run_history import PipelineRunRecord, RunStatus, pipeline_run_history
-from files.file_list_source import FileList
-from ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
-from utils.constants import ImageGenerationType
+import Weidr.ui.compare.classifier_pipelines_tab_qt as _mod
+from Weidr.compare.classifier_pipeline import ClassifierPipeline, ClassifierPipelines, NodeOutcome, OutcomeType, PipelineNode
+from Weidr.compare.classifier_pipeline_conditions import EmbeddingCondition
+from Weidr.compare.pipeline_file_list_run import FileListSnapshot
+from Weidr.compare.pipeline_run_control import RunCheckpoint
+from Weidr.compare.pipeline_run_history import PipelineRunRecord, RunStatus, pipeline_run_history
+from Weidr.files.file_list_source import FileList
+from Weidr.ui.compare.classifier_pipelines_tab_qt import ClassifierPipelinesTab
+from Weidr.utils.constants import ImageGenerationType
 
 LIST = FileList(list_path="/lists/l.csv", path_column="file", paths=["/d/b.png", "/d/a.png"])
 
@@ -77,7 +77,7 @@ def _seed_list_run(name, status=RunStatus.INTERRUPTED, file_list=LIST):
 
 
 def test_run_on_list_confirms_and_starts_in_browsing_order(qtbot, alerts, started):
-    from utils.translations import _
+    from Weidr.utils.translations import _
     pipeline = _pipeline()
     ClassifierPipelinesTab.run_on_file_list(None, _Actions(), pipeline, LIST, ["/d/a.png", "/d/b.png"],
                                             follow_moves=True)
@@ -99,8 +99,8 @@ def test_unfinished_run_on_the_same_list_offers_resume(qtbot, monkeypatch, start
 
 
 def test_start_registers_a_list_run_and_follows_moves(qtbot, monkeypatch):
-    from compare import pipeline_run_service
-    monkeypatch.setattr("utils.running_tasks_registry.start_thread", lambda fn, **kw: fn())
+    from Weidr.compare import pipeline_run_service
+    monkeypatch.setattr("Weidr.utils.running_tasks_registry.start_thread", lambda fn, **kw: fn())
     moves = [("/d/a.png", "/d/sorted/a.png")]
     monkeypatch.setattr(pipeline_run_service, "execute_run",
                         lambda active, **kw: SimpleNamespace(summary="done", moves=moves))

@@ -6,9 +6,9 @@ from __future__ import annotations
 import pytest
 
 from extensions.mcp_server import MCPServerExtension, MCPToolError
-from files.marked_files import MarkedFiles
+from Weidr.files.marked_files import MarkedFiles
 from tests.ui.app_window_fixtures import make_png
-from ui.app_window.mcp_session_qt import QtWindowMCPSession
+from Weidr.ui.app_window.mcp_session_qt import QtWindowMCPSession
 
 
 @pytest.fixture

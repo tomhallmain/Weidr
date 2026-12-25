@@ -1,4 +1,4 @@
-"""Unit tests for files.file_list_settings: the File List dialog's logic
+"""Unit tests for Weidr.files.file_list_settings: the File List dialog's logic
 (window state text, leaving list mode, the draft list, remembered settings)."""
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import os
 import pytest
 from PIL import Image
 
-from files.file_browser import FileBrowser
-from files.file_list_settings import (
+from Weidr.files.file_browser import FileBrowser
+from Weidr.files.file_list_settings import (
     MAX_RECENT_LISTS,
     MAX_SAVED_SETUPS,
     SAVED_SETUPS_KEY,
@@ -29,8 +29,8 @@ from files.file_list_settings import (
     saved_open_lists,
     saved_setups,
 )
-from files.file_list_source import FolderSwap, ListSort, build_file_list
-from utils.translations import _
+from Weidr.files.file_list_source import FolderSwap, ListSort, build_file_list
+from Weidr.utils.translations import _
 
 EXTS = (".png",)
 
@@ -162,7 +162,7 @@ class TestFileListDraft:
 
     def test_remembered_columns_that_no_longer_exist_are_ignored(self, lists):
         cache = _FakeCache()
-        from files.file_list_settings import LIST_SETTINGS_KEY, settings_key
+        from Weidr.files.file_list_settings import LIST_SETTINGS_KEY, settings_key
         cache.meta[LIST_SETTINGS_KEY] = {
             settings_key(lists["csv"], ["path", "alt", "score"]):
                 {"path_column": "gone", "sort_column": "gone", "descending": True}}
@@ -343,7 +343,7 @@ class TestReopenList:
         assert reopen_list(state, EXTS)[1] == ListSort(None, True)
 
     def test_saved_open_lists_skips_malformed_entries(self):
-        from files.file_list_settings import OPEN_LISTS_KEY
+        from Weidr.files.file_list_settings import OPEN_LISTS_KEY
         cache = _FakeCache()
         cache.meta[OPEN_LISTS_KEY] = [{"list_path": "x"}, "junk", None]
         assert saved_open_lists(cache) == [{"list_path": "x"}]

@@ -1,6 +1,6 @@
 """Animated raster extension policy (GIF/WebP/APNG) — no Qt/VLC required."""
 
-from utils.media_utils import ANIMATED_IMAGE_SUFFIXES, is_animated_image_candidate
+from Weidr.utils.media_utils import ANIMATED_IMAGE_SUFFIXES, is_animated_image_candidate
 
 
 def test_animated_image_suffixes_include_webp_and_apng():

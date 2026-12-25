@@ -14,10 +14,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from compare import trigger_scan
-from compare.classifier_action import TriggerDetail, TriggerFrameResult
-from compare.classifier_actions_manager import ClassifierActionsManager
-from image.frame_cache import SeekPosition
+from Weidr.compare import trigger_scan
+from Weidr.compare.classifier_action import TriggerDetail, TriggerFrameResult
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.image.frame_cache import SeekPosition
 
 
 class _Action:
@@ -192,7 +192,7 @@ def test_missing_file_raises_value_error(tmp_path, actions):
 
 
 def test_list_trigger_actions(actions):
-    from utils.constants import CompareMediaType
+    from Weidr.utils.constants import CompareMediaType
 
     actions(
         classifier_actions=[_Action(name="Cats")],

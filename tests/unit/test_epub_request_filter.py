@@ -3,7 +3,7 @@ interception only as a fallback."""
 
 import asyncio
 
-from image.frame_cache import _block_requests_outside
+from Weidr.image.frame_cache import _block_requests_outside
 
 
 class _FakeSession:

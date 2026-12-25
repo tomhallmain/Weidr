@@ -3,7 +3,7 @@
 
 import os
 
-from utils.utils import Utils
+from Weidr.utils.utils import Utils
 
 
 def _capture_runs(win, monkeypatch):

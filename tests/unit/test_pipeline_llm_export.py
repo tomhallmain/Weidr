@@ -5,13 +5,13 @@ import json
 
 import pytest
 
-from compare.pipeline_llm_export import (
+from Weidr.compare.pipeline_llm_export import (
     LLM_EXPORT_COLUMNS,
     LLMExportUnavailable,
     export_unreadable_llm_answers,
     llm_export_rows,
 )
-from files.file_list_source import default_path_column, read_table
+from Weidr.files.file_list_source import default_path_column, read_table
 
 
 def _dump(tmp_path, decisions, record=True):

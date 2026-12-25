@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-import utils.app_info_cache as aic
+import Weidr.utils.app_info_cache as aic
 
 
 @pytest.fixture

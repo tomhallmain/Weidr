@@ -18,7 +18,7 @@ import os
 
 import pytest
 
-from ui.app_window.media_frame import _VLC_AVAILABLE
+from Weidr.ui.app_window.media_frame import _VLC_AVAILABLE
 from tests.helpers import MALFORMED_WEBM, HangingVlcPlayer
 
 pytestmark = pytest.mark.skipif(
@@ -39,8 +39,8 @@ class TestMalformedWebmVlcStop:
         loading real media.  Also verifies that the path ends up in
         _matroska_missing_cues_paths so subsequent show_video() calls are fast.
         """
-        import ui.app_window.media_frame as mf_module
-        from ui.app_window.media_frame import VideoUI
+        import Weidr.ui.app_window.media_frame as mf_module
+        from Weidr.ui.app_window.media_frame import VideoUI
 
         # Isolate the module-level set so this test doesn't pollute others.
         monkeypatch.setattr(mf_module, "_matroska_missing_cues_paths", set())
@@ -73,7 +73,7 @@ class TestMalformedWebmVlcStop:
         Tool window that starts hidden — isVisible() returns False for children of a
         hidden parent even when the child was explicitly shown via setVisible(True).
         """
-        import ui.app_window.media_frame as mf_module
+        import Weidr.ui.app_window.media_frame as mf_module
 
         assert os.path.isfile(MALFORMED_WEBM), (
             f"Test asset not found: {MALFORMED_WEBM}"
@@ -110,7 +110,7 @@ class TestMalformedWebmVlcStop:
         implicitly by test_hanging_stop_records_path_and_replaces_player.
         """
         from PIL import Image
-        from ui.app_window.media_frame import VideoUI
+        from Weidr.ui.app_window.media_frame import VideoUI
 
         png_path = str(tmp_path / "next.png")
         Image.new("RGB", (10, 10), (128, 200, 50)).save(png_path, format="PNG")
@@ -136,7 +136,7 @@ class TestMediaBackground:
         than the area beside a video at the same background_opacity.
         """
         from PySide6.QtCore import Qt
-        from ui.app_style import AppStyle
+        from Weidr.ui.app_style import AppStyle
 
         previous = AppStyle.get_background_opacity()
         AppStyle.set_background_opacity(0.2)

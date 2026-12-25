@@ -10,9 +10,9 @@ fail before any test has a chance to corrupt user state.
 import os
 import pytest
 
-import utils.config as cfg
-import utils.app_info_cache as aic
-from utils import repo_paths
+import Weidr.utils.config as cfg
+import Weidr.utils.app_info_cache as aic
+from Weidr.utils import repo_paths
 
 # The user's real files: in the app data dir, and at the repo locations a
 # checkout wrote them to before moving them there.
@@ -85,7 +85,7 @@ class TestUserRootIsolation:
             )
 
     def test_example_pipelines_are_extracted_outside_production_locations(self):
-        from compare.example_pipelines import EXAMPLE_PIPELINES_DIRECTORY
+        from Weidr.compare.example_pipelines import EXAMPLE_PIPELINES_DIRECTORY
         directory = os.path.normcase(os.path.abspath(EXAMPLE_PIPELINES_DIRECTORY))
         for prod in (repo_paths.default_app_data_dir(), repo_paths.repo_root()):
             assert not directory.startswith(os.path.normcase(os.path.abspath(prod)) + os.sep), (
@@ -93,7 +93,7 @@ class TestUserRootIsolation:
             )
 
     def test_no_directory_compare_cache_is_outside_production_locations(self):
-        from utils.utils import Utils
+        from Weidr.utils.utils import Utils
         directory = os.path.normcase(os.path.abspath(Utils.get_no_directory_compare_cache_dir()))
         for prod in (repo_paths.default_app_data_dir(), repo_paths.repo_root(),
                      os.path.join(os.path.expanduser("~"), ".weidr")):

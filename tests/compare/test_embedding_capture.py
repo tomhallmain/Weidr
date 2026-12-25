@@ -9,8 +9,8 @@ that would require the actual embedding model dependencies to be present.
 """
 from __future__ import annotations
 
-from compare.embedding_capture import compute_media_embedding, embedding_capture_modes
-from utils.constants import CompareMode
+from Weidr.compare.embedding_capture import compute_media_embedding, embedding_capture_modes
+from Weidr.utils.constants import CompareMode
 
 
 class TestEmbeddingCaptureModes:

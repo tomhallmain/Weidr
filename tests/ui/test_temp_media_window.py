@@ -5,8 +5,8 @@ import os
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from ui.image.media_details import MediaDetails
-from ui.image.temp_media_window import TempMediaWindow
+from Weidr.ui.image.media_details import MediaDetails
+from Weidr.ui.image.temp_media_window import TempMediaWindow
 
 from tests.ui.app_window_fixtures import make_png
 
@@ -33,7 +33,7 @@ def temp_media_window(window_with_dir, qtbot, monkeypatch):
     media_path = app_win.file_browser.get_files()[0]
 
     monkeypatch.setattr(
-        "ui.app_window.media_frame.MediaFrame.show_video",
+        "Weidr.ui.app_window.media_frame.MediaFrame.show_video",
         lambda self, path: None,
     )
 
@@ -75,7 +75,7 @@ class TestTempMediaWindow:
         second = os.path.join(media_dir, "img02.png")
 
         monkeypatch.setattr(
-            "ui.app_window.media_frame.MediaFrame.show_video",
+            "Weidr.ui.app_window.media_frame.MediaFrame.show_video",
             lambda self, path: None,
         )
         monkeypatch.setattr(
@@ -138,7 +138,7 @@ class TestGoToFileRelatedImage:
 
         opened_paths = []
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+            "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
             lambda **kwargs: opened_paths.append(kwargs.get("media_path")),
         )
 
@@ -163,7 +163,7 @@ class TestGoToFileRelatedImage:
 
         opened_paths = []
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+            "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
             lambda **kwargs: opened_paths.append(kwargs.get("media_path")),
         )
 

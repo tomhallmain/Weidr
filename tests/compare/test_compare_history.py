@@ -1,11 +1,11 @@
 """CompareHistory / CompareRunSettings persistence."""
 
-from compare.compare_args import CompareArgs
-from compare.compare_history import CompareHistory, CompareRunSettings, list_entry
-from files.file_list_settings import describe_setup
-from compare.compare_manager import CompareManager, CombinationLogic
-from utils.constants import CompareMode
-from utils.translations import _
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_history import CompareHistory, CompareRunSettings, list_entry
+from Weidr.files.file_list_settings import describe_setup
+from Weidr.compare.compare_manager import CompareManager, CombinationLogic
+from Weidr.utils.constants import CompareMode
+from Weidr.utils.translations import _
 
 
 def test_run_settings_round_trip_json():

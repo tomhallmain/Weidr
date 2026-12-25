@@ -13,15 +13,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from compare.compare_args import CompareArgs
-from compare.compare_result import CompareResult
-from compare.compare_wrapper import CompareWrapper, RemovalUndoSnapshot
-from compare.group_locations import (
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_result import CompareResult
+from Weidr.compare.compare_wrapper import CompareWrapper, RemovalUndoSnapshot
+from Weidr.compare.group_locations import (
     LocationFilter, format_location_counts, load_location_filter, location_counts,
     save_location_filter,
 )
-from utils.constants import CompareMode, Mode
-from utils.translations import _
+from Weidr.utils.constants import CompareMode, Mode
+from Weidr.utils.translations import _
 
 
 LEVELS_1_1 = LocationFilter(enabled=True, start_level=1, end_level=1)

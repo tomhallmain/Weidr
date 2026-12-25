@@ -1,12 +1,12 @@
 """
-Unit tests for image.audio_classifier_model_config.AudioClassifierModelConfig.
+Unit tests for Weidr.image.audio_classifier_model_config.AudioClassifierModelConfig.
 
 Pure dataclass validation/serialization -- no torch/transformers required.
 """
 
 import pytest
 
-from image.audio_classifier_model_config import AudioClassifierModelConfig
+from Weidr.image.audio_classifier_model_config import AudioClassifierModelConfig
 
 
 def _base_dict(**overrides):

@@ -8,7 +8,7 @@ WebP, MP4) are skipped when Pillow, Qt, ffmpeg, or VLC are unavailable.
 import pytest
 from PySide6.QtGui import QImageReader
 
-from ui.app_window.media_frame import VideoUI, _VLC_AVAILABLE
+from Weidr.ui.app_window.media_frame import VideoUI, _VLC_AVAILABLE
 from tests.fixtures.show_media_assets import (
     require_extension_in_config,
     show_media_files,
@@ -120,7 +120,7 @@ class TestShowMediaSingleFrameStream:
         """When FrameCache marks a video as a single-frame stream AND a cached JPEG is
         present, show_media displays that frame as a static image and calls
         show_video(freeze_frame=True) so VLC plays audio without overpainting."""
-        from image.frame_cache import FrameCache, MediaStats
+        from Weidr.image.frame_cache import FrameCache, MediaStats
 
         # Use a real PNG as the "video path" so os.path.exists passes; use the
         # JPEG as the separately cached frame to verify which path is displayed.
@@ -134,10 +134,10 @@ class TestShowMediaSingleFrameStream:
         # scans for any key whose prefix matches.
         FrameCache.sampled_cache[f"{video_path}|0.1"] = [cached_frame]
 
-        monkeypatch.setattr("ui.app_window.media_frame._VLC_AVAILABLE", True)
+        monkeypatch.setattr("Weidr.ui.app_window.media_frame._VLC_AVAILABLE", True)
         monkeypatch.setattr(media_frame, "vlc_media_player", object())
         monkeypatch.setattr(
-            "ui.app_window.media_frame.is_video_for_display", lambda p: True
+            "Weidr.ui.app_window.media_frame.is_video_for_display", lambda p: True
         )
         show_video_calls = []
         monkeypatch.setattr(
@@ -156,7 +156,7 @@ class TestShowMediaSingleFrameStream:
     ):
         """When the stream is flagged as single-frame but no cached JPEG exists yet,
         show_media falls through to a normal show_video call (no freeze_frame)."""
-        from image.frame_cache import FrameCache, MediaStats
+        from Weidr.image.frame_cache import FrameCache, MediaStats
 
         video_path = show_media_files["png"]
 
@@ -165,10 +165,10 @@ class TestShowMediaSingleFrameStream:
         )
         # Intentionally no sampled_cache entry for this path.
 
-        monkeypatch.setattr("ui.app_window.media_frame._VLC_AVAILABLE", True)
+        monkeypatch.setattr("Weidr.ui.app_window.media_frame._VLC_AVAILABLE", True)
         monkeypatch.setattr(media_frame, "vlc_media_player", object())
         monkeypatch.setattr(
-            "ui.app_window.media_frame.is_video_for_display", lambda p: True
+            "Weidr.ui.app_window.media_frame.is_video_for_display", lambda p: True
         )
         show_video_calls = []
         monkeypatch.setattr(

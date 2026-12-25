@@ -14,8 +14,8 @@ import sys
 
 import pytest
 
-from ui.app_window.search_controller import QtTaskRunner, SearchController
-from utils.background_runner import ThreadedTaskRunner
+from Weidr.ui.app_window.search_controller import QtTaskRunner, SearchController
+from Weidr.utils.background_runner import ThreadedTaskRunner
 
 
 def _method_source(cls, method_name):

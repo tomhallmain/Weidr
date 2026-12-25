@@ -2,9 +2,9 @@
 
 import os
 
-from compare.compare_args import CompareArgs
-from ui.app_window.window_manager import WindowManager
-from utils.constants import ImageGenerationType, Mode
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.ui.app_window.window_manager import WindowManager
+from Weidr.utils.constants import ImageGenerationType, Mode
 
 
 def _search_mocks(win, monkeypatch, run_calls):
@@ -82,7 +82,7 @@ class TestImageGenerationOnDirectory:
             FakeTeikr,
         )
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.get_image_specific_generation_mode",
+            "Weidr.ui.image.media_details.MediaDetails.get_image_specific_generation_mode",
             lambda: ImageGenerationType.LAST_SETTINGS,
         )
         monkeypatch.setattr(win.search_ctrl, "_get_media_path", lambda: media_path)
@@ -167,7 +167,7 @@ class TestFileListCompareArgs:
     def test_file_list_overrides_base_dir(
         self, window_with_dir, qtbot, bypass_password, immediate_compare_debounce, monkeypatch
     ):
-        from utils.utils import Utils
+        from Weidr.utils.utils import Utils
 
         win, media_dir = window_with_dir
         immediate_compare_debounce(win.search_ctrl)

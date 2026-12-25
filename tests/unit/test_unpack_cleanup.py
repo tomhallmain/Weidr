@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from utils import unpack_cleanup
+from Weidr.utils import unpack_cleanup
 
 CURRENT = "weidr-20261009-120000"
 

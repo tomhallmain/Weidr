@@ -8,8 +8,8 @@ import re
 import pytest
 from unittest.mock import patch, MagicMock
 
-from image.video_ops import VideoCutSide, VideoOps
-from utils.translations import _
+from Weidr.image.video_ops import VideoCutSide, VideoOps
+from Weidr.utils.translations import _
 
 
 # ---------------------------------------------------------------------------
@@ -74,8 +74,8 @@ def fake_video(tmp_path):
 
 
 class TestCutVideoAtMs:
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_keep_beginning_uses_to_flag(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -86,8 +86,8 @@ class TestCutVideoAtMs:
         assert str(5.0) in cmd
         assert "-ss" not in cmd
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_keep_end_uses_ss_and_t(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -101,8 +101,8 @@ class TestCutVideoAtMs:
         assert str(50.0) in cmd
         assert "-to" not in cmd
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_maps_video_and_audio_only(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         """Metadata/data tracks (e.g. iPhone HDR/exposure telemetry) must not be mapped:
@@ -119,31 +119,31 @@ class TestCutVideoAtMs:
         assert "-c" in cmd
         assert "copy" in cmd
 
-    @patch("image.video_ops.is_video_file", return_value=False)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=False)
     def test_raises_if_not_video(self, _is_video, fake_video, tmp_path):
         with pytest.raises(RuntimeError):
             VideoOps.cut_video_at_ms(fake_video, 5000, VideoCutSide.KEEP_BEGINNING, 60000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
     def test_raises_if_no_ffmpeg(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match=re.escape(_("ffmpeg not found on PATH"))):
             VideoOps.cut_video_at_ms(fake_video, 5000, VideoCutSide.KEEP_BEGINNING, 60000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_if_cut_at_zero(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match=re.escape(_("Cut position must be after the start of the video"))):
             VideoOps.cut_video_at_ms(fake_video, 0, VideoCutSide.KEEP_BEGINNING, 60000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_if_cut_at_or_past_end(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match=re.escape(_("Cut position must be before the end of the video"))):
             VideoOps.cut_video_at_ms(fake_video, 60000, VideoCutSide.KEEP_BEGINNING, 60000)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_raises_on_ffmpeg_nonzero(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc(returncode=1, stderr="codec error")
@@ -151,8 +151,8 @@ class TestCutVideoAtMs:
         with pytest.raises(RuntimeError, match="ffmpeg failed"):
             VideoOps.cut_video_at_ms(fake_video, 5000, VideoCutSide.KEEP_BEGINNING, 60000, out)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_returns_output_path_on_success(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()

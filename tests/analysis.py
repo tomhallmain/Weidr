@@ -4,7 +4,7 @@ import json
 # import os
 
 
-#from utils.config import config
+#from Weidr.utils.config import config
 
 
 def round_table_values(table=[[]], n_digits=3):

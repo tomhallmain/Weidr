@@ -5,10 +5,10 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
-from compare.classifier_action import ClassifierAction, Prevalidation
-from compare.classifier_actions_manager import ClassifierActionsManager
-from files.directory_profile import DirectoryProfile
-from utils.constants import ClassifierActionType
+from Weidr.compare.classifier_action import ClassifierAction, Prevalidation
+from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
+from Weidr.files.directory_profile import DirectoryProfile
+from Weidr.utils.constants import ClassifierActionType
 
 
 def _noop(*_args, **_kwargs):
@@ -25,7 +25,7 @@ def _run_prevalidate(
     blur_callback=None,
     force: bool = False,
 ):
-    from compare.action_callbacks import ActionCallbacks
+    from Weidr.compare.action_callbacks import ActionCallbacks
     return ClassifierActionsManager.prevalidate_media(
         media_path,
         lambda: base_dir,

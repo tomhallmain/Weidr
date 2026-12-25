@@ -23,7 +23,7 @@ from unittest.mock import patch
 
 import pytest
 
-import utils.config as _cfg_module
+import Weidr.utils.config as _cfg_module
 
 
 RESOLVED = os.path.join("C:", os.sep, "Program Files", "GIMP 3", "bin", "gimp-3.0.exe")
@@ -43,18 +43,18 @@ def cfg():
 
 class TestResolveGimpExecutable:
     def test_bare_name_resolves_through_path_lookup(self, cfg):
-        with patch("utils.config.shutil.which", return_value=RESOLVED) as which:
+        with patch("Weidr.utils.config.shutil.which", return_value=RESOLVED) as which:
             assert cfg._resolve_gimp_executable("gimp-3.0") == RESOLVED
         which.assert_called_once_with("gimp-3.0")
 
     def test_bare_name_not_on_path_returns_none(self, cfg):
-        with patch("utils.config.shutil.which", return_value=None):
+        with patch("Weidr.utils.config.shutil.which", return_value=None):
             assert cfg._resolve_gimp_executable("gimp-3.0") is None
 
     def test_existing_file_is_used_without_path_lookup(self, cfg, tmp_path):
         exe = tmp_path / "gimp-3.0.exe"
         exe.write_text("")
-        with patch("utils.config.shutil.which") as which:
+        with patch("Weidr.utils.config.shutil.which") as which:
             assert cfg._resolve_gimp_executable(str(exe)) == str(exe)
         which.assert_not_called()
 
@@ -225,7 +225,7 @@ class TestGimpVersionProbeExecutable:
         cfg.gimp_exe_loc = str(gui)
         version = type("R", (), {"returncode": 0,
                                  "stdout": "GNU Image Manipulation Program version 3.2.6\n"})()
-        with patch("utils.config.subprocess.run", return_value=version) as run:
+        with patch("Weidr.utils.config.subprocess.run", return_value=version) as run:
             cfg.validate_and_find_gimp()
         assert cfg.gimp_exe_loc == str(gui)
         assert all(call.args[0][0] == str(console) for call in run.call_args_list)

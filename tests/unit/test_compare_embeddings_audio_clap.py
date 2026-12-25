@@ -14,11 +14,11 @@ from __future__ import annotations
 
 import os
 
-from compare.compare_args import CompareArgs
-from compare.compare_embeddings_audio_clap import CompareEmbeddingAudioClap, gather_audio_files
-from compare.compare_wrapper import CompareWrapper
-from utils.constants import CompareMode
-from utils.translations import _
+from Weidr.compare.compare_args import CompareArgs
+from Weidr.compare.compare_embeddings_audio_clap import CompareEmbeddingAudioClap, gather_audio_files
+from Weidr.compare.compare_wrapper import CompareWrapper
+from Weidr.utils.constants import CompareMode
+from Weidr.utils.translations import _
 
 
 class TestCompareModeRegistration:

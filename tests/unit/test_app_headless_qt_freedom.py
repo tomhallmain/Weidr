@@ -2,11 +2,11 @@
 utils/headless_app_actions.py -- never imports PySide6.
 
 Lives as its own file rather than folded into test_headless_app_actions.py:
-that file's subprocess test only imports utils.headless_app_actions and
+that file's subprocess test only imports Weidr.utils.headless_app_actions and
 exercises AppActions; this one imports app_headless itself and constructs a
 real HeadlessMCPSession, which additionally pulls in
-compare.compare_manager, files.file_browser, files.marked_files,
-files.skip_aware_navigation, and extensions.mcp_server -- a materially
+Weidr.compare.compare_manager, Weidr.files.file_browser, Weidr.files.marked_files,
+Weidr.files.skip_aware_navigation, and extensions.mcp_server -- a materially
 bigger import graph that deserves its own guard rather than being assumed
 clean because the smaller one is.
 

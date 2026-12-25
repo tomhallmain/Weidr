@@ -9,7 +9,7 @@ import subprocess
 import pytest
 from unittest.mock import patch, MagicMock
 
-from image.video_ops import VideoOps
+from Weidr.image.video_ops import VideoOps
 
 
 def _make_proc(returncode=0, stderr=""):
@@ -70,25 +70,25 @@ class TestDefaultOutputPathBackgroundBox:
 # ---------------------------------------------------------------------------
 
 class TestDrawBackgroundBoxOnVideoValidation:
-    @patch("image.video_ops.is_video_file", return_value=False)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=False)
     def test_raises_if_not_video(self, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="Not a video file"):
             VideoOps.draw_background_box_on_video(fake_video, 0, 0, 100, 100)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value=None)
     def test_raises_if_no_ffmpeg(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="ffmpeg not found"):
             VideoOps.draw_background_box_on_video(fake_video, 0, 0, 100, 100)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_on_zero_width(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="Invalid box dimensions"):
             VideoOps.draw_background_box_on_video(fake_video, 0, 0, 0, 100)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     def test_raises_on_negative_dimension(self, _ffmpeg, _is_video, fake_video):
         with pytest.raises(RuntimeError, match="Invalid box dimensions"):
             VideoOps.draw_background_box_on_video(fake_video, 0, 0, -10, 100)
@@ -99,8 +99,8 @@ class TestDrawBackgroundBoxOnVideoValidation:
 # ---------------------------------------------------------------------------
 
 class TestDrawBackgroundBoxOnVideoCommand:
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_four_drawbox_strips_tile_frame_minus_kept_rect(
         self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path
@@ -121,8 +121,8 @@ class TestDrawBackgroundBoxOnVideoCommand:
         # right strip: spans just the kept rect's row, from beyond its x+w
         assert "drawbox=x=110:y=20:w=iw-110:h=50:" in strips
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_all_four_strips_share_the_same_color(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -134,8 +134,8 @@ class TestDrawBackgroundBoxOnVideoCommand:
         colors = [seg.split("color=")[1].split(":")[0] for seg in strips.split(",")]
         assert len(set(colors)) == 1
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_uses_libx264_encoder(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -144,8 +144,8 @@ class TestDrawBackgroundBoxOnVideoCommand:
         cmd = mock_run.call_args[0][0]
         assert "libx264" in cmd
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_transcodes_audio_to_aac(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         # Audio is re-encoded to AAC (not stream-copied): a copied Vorbis/Opus
@@ -157,8 +157,8 @@ class TestDrawBackgroundBoxOnVideoCommand:
         ca_idx = next(i for i, v in enumerate(cmd) if v == "-c:a")
         assert cmd[ca_idx + 1] == "aac"
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_uses_explicit_output_path(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()
@@ -166,8 +166,8 @@ class TestDrawBackgroundBoxOnVideoCommand:
         result = VideoOps.draw_background_box_on_video(fake_video, 0, 0, 100, 100, output_path=out)
         assert result == out
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_default_output_path_contains_bgbox(self, mock_run, _ffmpeg, _is_video, fake_video):
         mock_run.return_value = _make_proc()
@@ -180,8 +180,8 @@ class TestDrawBackgroundBoxOnVideoCommand:
 # ---------------------------------------------------------------------------
 
 class TestDrawBackgroundBoxOnVideoErrors:
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_raises_on_nonzero_returncode(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc(returncode=1, stderr="some ffmpeg error")
@@ -189,16 +189,16 @@ class TestDrawBackgroundBoxOnVideoErrors:
         with pytest.raises(RuntimeError, match="ffmpeg background box draw failed"):
             VideoOps.draw_background_box_on_video(fake_video, 0, 0, 100, 100, output_path=out)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="ffmpeg", timeout=3600))
     def test_raises_on_timeout(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         out = str(tmp_path / "out.mp4")
         with pytest.raises(RuntimeError, match="timed out"):
             VideoOps.draw_background_box_on_video(fake_video, 0, 0, 100, 100, output_path=out)
 
-    @patch("image.video_ops.is_video_file", return_value=True)
-    @patch("image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
+    @patch("Weidr.image.video_ops.is_video_file", return_value=True)
+    @patch("Weidr.image.video_ops.VideoOps.find_ffmpeg_executable", return_value="/usr/bin/ffmpeg")
     @patch("subprocess.run")
     def test_removes_existing_output_before_run(self, mock_run, _ffmpeg, _is_video, fake_video, tmp_path):
         mock_run.return_value = _make_proc()

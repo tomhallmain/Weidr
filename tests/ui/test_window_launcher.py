@@ -4,8 +4,8 @@ import os
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from ui.app_window.window_launcher import WindowLauncher
-from utils.constants import MediaType
+from Weidr.ui.app_window.window_launcher import WindowLauncher
+from Weidr.utils.constants import MediaType
 
 
 class TestWindowLauncher:
@@ -83,7 +83,7 @@ class TestRunStaticRectActionPdfSvgSiblingNaming:
         """crop_image_to_rect on a PDF's rendered (JPEG) page must end up as a
         .jpg sibling of the .pdf source, never renamed to a .pdf extension."""
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+            "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
             lambda **kwargs: None,
         )
         media_path = str(tmp_path / "paper.pdf")
@@ -117,7 +117,7 @@ class TestRunStaticRectActionPdfSvgSiblingNaming:
 
     def test_svg_sibling_keeps_png_extension_not_svg(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+            "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
             lambda **kwargs: None,
         )
         media_path = str(tmp_path / "icon.svg")
@@ -161,7 +161,7 @@ class TestPreviewAndConfirmFill:
         launcher = WindowLauncher(MagicMock())
         fills = [object(), object()]
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.generate_box_fill_image",
+            "Weidr.image.image_ops.ImageOps.generate_box_fill_image",
             MagicMock(side_effect=fills),
         )
         monkeypatch.setattr(
@@ -181,7 +181,7 @@ class TestPreviewAndConfirmFill:
     def test_cancel_returns_none(self, tmp_path, monkeypatch):
         launcher = WindowLauncher(MagicMock())
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.generate_box_fill_image",
+            "Weidr.image.image_ops.ImageOps.generate_box_fill_image",
             MagicMock(return_value=object()),
         )
         monkeypatch.setattr(
@@ -197,7 +197,7 @@ class TestPreviewAndConfirmFill:
         launcher = WindowLauncher(MagicMock())
         fills = [object(), object(), object()]
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.generate_box_fill_image",
+            "Weidr.image.image_ops.ImageOps.generate_box_fill_image",
             MagicMock(side_effect=fills),
         )
 
@@ -220,7 +220,7 @@ class TestPreviewAndConfirmFill:
     def test_solid_color_button_switches_to_plain_fill(self, tmp_path, monkeypatch):
         launcher = WindowLauncher(MagicMock())
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.generate_box_fill_image",
+            "Weidr.image.image_ops.ImageOps.generate_box_fill_image",
             MagicMock(return_value=object()),  # the initial random fill; not asserted on here
         )
 
@@ -246,7 +246,7 @@ class TestPreviewAndConfirmFill:
     def test_preview_file_is_cleaned_up(self, tmp_path, monkeypatch):
         launcher = WindowLauncher(MagicMock())
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.generate_box_fill_image",
+            "Weidr.image.image_ops.ImageOps.generate_box_fill_image",
             MagicMock(return_value=object()),
         )
         captured_path = []
@@ -281,7 +281,7 @@ def _make_launcher_and_gv_polygon():
 class TestRunStaticRectActionPreviewFill:
     def test_accept_saves_with_the_previewed_fill(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+            "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
             lambda **kwargs: None,
         )
         monkeypatch.setattr(
@@ -366,7 +366,7 @@ class TestRunStaticRectActionPreviewFill:
         )
         gen_calls = []
         monkeypatch.setattr(
-            "image.image_ops.ImageOps.generate_box_fill_image",
+            "Weidr.image.image_ops.ImageOps.generate_box_fill_image",
             lambda w, h, use_texture=None, palette=None: gen_calls.append((w, h)) or object(),
         )
         media_path = str(tmp_path / "photo.png")
@@ -402,7 +402,7 @@ class TestRunStaticRectActionPreviewFill:
 class TestRunStaticPolygonActionPreviewFill:
     def test_accept_saves_with_the_previewed_fill(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+            "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
             lambda **kwargs: None,
         )
         monkeypatch.setattr(
@@ -449,8 +449,8 @@ class TestRunStaticPolygonActionPreviewFill:
 # Reapply the last selection to the current media
 # ---------------------------------------------------------------------------
 
-from image.selection_reapply import LastSelection, SelectionKind, StoredSelection  # noqa: E402
-from utils.translations import _  # noqa: E402
+from Weidr.image.selection_reapply import LastSelection, SelectionKind, StoredSelection  # noqa: E402
+from Weidr.utils.translations import _  # noqa: E402
 
 
 def _png_of_size(path, size):
@@ -461,7 +461,7 @@ def _png_of_size(path, size):
 
 def _no_canvas(monkeypatch):
     monkeypatch.setattr(
-        "ui.image.media_details.MediaDetails.open_temp_media_canvas",
+        "Weidr.ui.image.media_details.MediaDetails.open_temp_media_canvas",
         lambda **kwargs: None,
     )
 
@@ -550,7 +550,7 @@ class TestRecordLastSelection:
 def _reapply_launcher(tmp_path, monkeypatch, media_path, media_type, kind, produced_name):
     """Launcher whose tool table has fake apply_fns recording their calls."""
     _no_canvas(monkeypatch)
-    monkeypatch.setattr("utils.media_utils.get_media_type_for_path", lambda p: media_type)
+    monkeypatch.setattr("Weidr.utils.media_utils.get_media_type_for_path", lambda p: media_type)
     app = MagicMock()
     app.media_path = media_path
     launcher = WindowLauncher(app)

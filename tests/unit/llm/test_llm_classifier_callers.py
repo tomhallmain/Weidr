@@ -4,20 +4,20 @@ result, in rules, pipelines and compare filters."""
 
 import pytest
 
-from compare.action_callbacks import ActionCallbacks
-from compare.classifier_action import ClassifierAction, ValidationCombineMode
-from compare.classifier_pipeline_conditions import ClassifierRankCondition
-from compare.classifier_pipeline_runner import LLMQuestionUnanswered, _evaluate_condition
-from compare.compare_filters import ClassifierFilter, _apply_classifier
-from compare.dynamic_media_sampling import FrameSampling
-from image.frame_cache import FrameCache
-from image.image_classifier_manager import image_classifier_manager
-from image.llm_media_classifier import (
+from Weidr.compare.action_callbacks import ActionCallbacks
+from Weidr.compare.classifier_action import ClassifierAction, ValidationCombineMode
+from Weidr.compare.classifier_pipeline_conditions import ClassifierRankCondition
+from Weidr.compare.classifier_pipeline_runner import LLMQuestionUnanswered, _evaluate_condition
+from Weidr.compare.compare_filters import ClassifierFilter, _apply_classifier
+from Weidr.compare.dynamic_media_sampling import FrameSampling
+from Weidr.image.frame_cache import FrameCache
+from Weidr.image.image_classifier_manager import image_classifier_manager
+from Weidr.image.llm_media_classifier import (
     LLMClassificationUnavailable,
     LLMClassificationUnclear,
     LLMMediaClassifier,
 )
-from utils.constants import ClassifierActionType
+from Weidr.utils.constants import ClassifierActionType
 
 NOOP = ActionCallbacks(hide_callback=lambda *a, **k: None,
                        notify_callback=lambda *a, **k: None,
@@ -51,7 +51,7 @@ def video(tmp_path, monkeypatch):
     """A file that counts as dynamic media; sampling its frames fails the test."""
     path = tmp_path / "clip.mp4"
     path.write_bytes(b"x")
-    monkeypatch.setattr("compare.classifier_action.is_classifier_dynamic_media_path", lambda p: True)
+    monkeypatch.setattr("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", lambda p: True)
     monkeypatch.setattr(FrameCache, "is_pseudostatic_dynamic_media", classmethod(lambda cls, p: False))
 
     def no_sampling(*args, **kwargs):
@@ -117,7 +117,7 @@ def test_no_result_is_no_match(answers, video, error):
 
 
 def test_still_image_goes_as_the_file_itself(answers, tmp_path, monkeypatch):
-    monkeypatch.setattr("compare.classifier_action.is_classifier_dynamic_media_path", lambda p: False)
+    monkeypatch.setattr("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", lambda p: False)
     path = tmp_path / "a.png"
     path.write_bytes(b"x")
     calls, queue = answers
@@ -197,7 +197,7 @@ def replies(monkeypatch):
 
 @pytest.fixture
 def isolated_manager(monkeypatch):
-    from compare.classifier_actions_manager import ClassifierActionsManager
+    from Weidr.compare.classifier_actions_manager import ClassifierActionsManager
 
     monkeypatch.setattr(ClassifierActionsManager, "prevalidations", [])
     monkeypatch.setattr(ClassifierActionsManager, "classifier_actions", [])
@@ -212,7 +212,7 @@ def isolated_manager(monkeypatch):
 
 
 def test_unanswered_prevalidation_is_not_cached(replies, isolated_manager, tmp_path):
-    from compare.classifier_action import Prevalidation
+    from Weidr.compare.classifier_action import Prevalidation
 
     manager = isolated_manager
     calls, queue = replies
@@ -234,8 +234,8 @@ def test_unanswered_prevalidation_is_not_cached(replies, isolated_manager, tmp_p
 
 
 def test_unanswered_pipeline_takes_no_branch(answers, video):
-    from compare.classifier_pipeline import ClassifierPipeline, NodeOutcome, OutcomeType, PipelineNode
-    from compare.classifier_pipeline_runner import run_pipeline_with_context
+    from Weidr.compare.classifier_pipeline import ClassifierPipeline, NodeOutcome, OutcomeType, PipelineNode
+    from Weidr.compare.classifier_pipeline_runner import run_pipeline_with_context
 
     _calls, queue = answers
     queue.append(LLMClassificationUnavailable("down"))
@@ -252,7 +252,7 @@ def test_unanswered_pipeline_takes_no_branch(answers, video):
 
 @pytest.mark.parametrize("reply, matched", [("B", True), ("C", False)])
 def test_model_strategy_uses_the_positive_groups(replies, video, reply, matched):
-    from compare.classifier_action import ClassifierClassificationMode
+    from Weidr.compare.classifier_action import ClassifierClassificationMode
 
     _calls, queue = replies
     queue.append(reply)
@@ -278,8 +278,8 @@ def test_move_goes_to_the_folder_of_the_llm_category(replies, video, tmp_path, m
 
 
 def test_switched_off_llm_keeps_the_classifier_runnable(monkeypatch, tmp_path):
-    from compare.llm_question import track_llm_calls
-    from utils.config import config
+    from Weidr.compare.llm_question import track_llm_calls
+    from Weidr.utils.config import config
 
     monkeypatch.setattr(config, "llm_enabled", False, raising=False)
     image_classifier_manager.add_classifier_metadata(
@@ -301,7 +301,7 @@ def test_switched_off_llm_keeps_the_classifier_runnable(monkeypatch, tmp_path):
 # -- Order: the LLM classifier runs after the cheaper types ------------------------
 
 def _still(tmp_path, name, monkeypatch):
-    monkeypatch.setattr("compare.classifier_action.is_classifier_dynamic_media_path", lambda p: False)
+    monkeypatch.setattr("Weidr.compare.classifier_action.is_classifier_dynamic_media_path", lambda p: False)
     path = tmp_path / name
     path.write_bytes(b"x")
     return str(path)

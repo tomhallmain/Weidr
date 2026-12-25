@@ -25,9 +25,9 @@ from types import SimpleNamespace
 import pytest
 
 from tests.ui.app_window_fixtures import _teardown_app_window
-from ui.app_window.app_window import AppWindow
-from utils.config import config
-from utils.constants import CompareMode, Mode
+from Weidr.ui.app_window.app_window import AppWindow
+from Weidr.utils.config import config
+from Weidr.utils.constants import CompareMode, Mode
 
 
 # ---------------------------------------------------------------------------
@@ -166,7 +166,7 @@ class TestGroupComplementModePipeline:
         monkeypatch.setattr(config, "delete_instantly", True)
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append(path),
         )
         target = win.compare_manager.files_matched[0]
@@ -193,7 +193,7 @@ class TestGroupComplementModePipeline:
 
         monkeypatch.setattr(config, "delete_instantly", True)
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: None,
         )
 
@@ -218,7 +218,7 @@ class TestFileOpsControllerGroupComplementDelete:
         target = os.path.join(media_dir, "img02.png")
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append(path),
         )
         monkeypatch.setattr(win, "release_media_canvas", lambda: None)
@@ -262,7 +262,7 @@ class TestFileOpsControllerGroupComplementDelete:
         monkeypatch.setattr(config, "delete_instantly", True)
         removed = []
         monkeypatch.setattr(
-            "ui.app_window.file_ops_controller.Utils.remove_path",
+            "Weidr.ui.app_window.file_ops_controller.Utils.remove_path",
             lambda path, **kwargs: removed.append(path),
         )
         monkeypatch.setattr(win.media_navigator, "get_active_media_filepath", lambda: None)

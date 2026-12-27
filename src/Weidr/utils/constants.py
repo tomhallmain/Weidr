@@ -577,6 +577,7 @@ class FileActionKind(Enum):
     COPY = "copy"
     DELETE = "delete"
     IMAGE_OP = "image_op"
+    RENAME = "rename"
 
 
 class ActionType(Enum):

@@ -204,6 +204,7 @@ class HelpAndConfig(SmartDialog):
             "Shift+O": _("Open media location"),
             "Shift+P": _("Open image in GIMP"),
             "Shift+V": _("Hide current media"),
+            "F2": _("Rename current media file"),
             "Shift+B": _("Clear all hidden media"),
             "Shift+U": _("Run refacdir"),
             "Shift+S": _("Capture screenshot or copy PDF/SVG/HTML image"),

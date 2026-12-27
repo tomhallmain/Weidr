@@ -4,11 +4,13 @@ import os
 import re
 import time
 from enum import Enum
+from pathlib import Path
 from typing import Callable, Iterable
 
 from Weidr.image.image_data_extractor import image_data_extractor
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import canonical_path
 from Weidr.utils.translations import _
 
 logger = get_logger("related_image")
@@ -18,7 +20,7 @@ DEFAULT_NODE_ID = "LoadImage"
 
 # Module-level state for downstream related-image navigation.
 _downstream_index: int = 0
-_downstream_cache: dict = {}
+_downstream_cache: dict[tuple[str, str], list[str]] = {}  # (image path, searched directory) -> matches
 _downstream_browser = None  # FileBrowser, created lazily to avoid circular import at load time
 
 # Broad pattern: underscore + 1–8 alphanumeric chars at end of stem.
@@ -364,6 +366,34 @@ def parse_suffix_list(text: str) -> tuple[list[str], list[str]]:
     return suffixes, errors
 
 
+def directories_agree(directory: str, pointer_directory: str) -> bool:
+    """Whether the trailing components of both directories (up to two levels,
+    drive/root excluded, case-insensitive) are the same."""
+    def _tail_parts(path: str) -> list[str]:
+        tail = os.path.splitdrive(os.path.normpath(path))[1]
+        return [p.lower() for p in tail.replace("\\", "/").split("/") if p]
+
+    parts = _tail_parts(directory)
+    pointer_parts = _tail_parts(pointer_directory)
+    n = min(2, len(parts), len(pointer_parts))
+    return n > 0 and parts[-n:] == pointer_parts[-n:]
+
+
+def forget_cached_relations(directory: str) -> None:
+    """Drop the cached scans that can contain the files directly in
+    *directory*, after one was renamed or its reference changed: scans of the
+    directory itself and of its parents, which are recursive."""
+    own = canonical_path(directory)
+    covering = {own, *map(str, Path(own).parents)}
+    for scanned in {*_generate_gate_dir_cache, *_base_stem_dir_cache, *_exact_stem_dir_cache}:
+        if canonical_path(scanned) in covering:
+            clear_generate_gate_cache(scanned)
+            clear_base_stem_dir_cache(scanned)
+    for key in list(_downstream_cache):
+        if canonical_path(key[1]) in covering:
+            _downstream_cache.pop(key, None)
+
+
 def _find_same_directory_related_alias(image_path: str, related_image_path: str) -> str | None:
     """Rescue a stale related-image pointer whose path prefix moved.
 
@@ -382,14 +412,7 @@ def _find_same_directory_related_alias(image_path: str, related_image_path: str)
     if not pointer_dir:
         return None
 
-    def _tail_parts(directory: str) -> list[str]:
-        tail = os.path.splitdrive(os.path.normpath(directory))[1]
-        return [p.lower() for p in tail.replace("\\", "/").split("/") if p]
-
-    image_parts = _tail_parts(image_dir)
-    pointer_parts = _tail_parts(pointer_dir)
-    n = min(2, len(image_parts), len(pointer_parts))
-    if n == 0 or image_parts[-n:] != pointer_parts[-n:]:
+    if not directories_agree(image_dir, pointer_dir):
         return None
     candidate = os.path.join(image_dir, os.path.basename(related_image_path))
     if os.path.normcase(os.path.normpath(candidate)) == os.path.normcase(
@@ -466,7 +489,7 @@ def get_related_image_text(image_path: str, node_id: str = "LoadImage") -> str:
 
 
 def refresh_downstream_related_image_cache(
-    key: str, image_path: str, other_base_dir: str
+    key: tuple[str, str], image_path: str, other_base_dir: str
 ) -> None:
     global _downstream_browser, _downstream_cache
     from Weidr.files.file_browser import FileBrowser
@@ -505,7 +528,7 @@ def get_downstream_related_images(
     # from the cache rather than a fresh scan. Only varies for callers that
     # leave force_refresh False; it tells a user why a count looks stale.
     global _downstream_index, _downstream_cache
-    key = image_path + "/" + other_base_dir
+    key = (image_path, other_base_dir)
     cached = False
     if force_refresh or key not in _downstream_cache:
         refresh_downstream_related_image_cache(key, image_path, other_base_dir)

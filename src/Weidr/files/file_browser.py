@@ -14,6 +14,7 @@ from Weidr.files.sortable_file import SortableFile
 from Weidr.utils.config import config
 from Weidr.utils.constants import Sort, SortBy, Direction
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 logger = get_logger("file_browser")
@@ -136,6 +137,9 @@ class FileBrowser:
         # set any other way; everything that depends on it checks it first.
         self._file_list: Optional[FileList] = None
         self._list_sort: Optional[ListSort] = None
+        # A renamed file the filter excludes: listed while the cursor is on it,
+        # so the displayed file is the one actions apply to.
+        self._kept_file: Optional[str] = None
         # Browsing state from before enable_file_list(), restored on leaving.
         self._pre_list_state: Optional[dict] = None
         self._preferred_initial_file: Optional[str] = None
@@ -185,6 +189,7 @@ class FileBrowser:
         if config.debug:
             logger.debug(f"File browser set filter: {filter}")
         self.filter = filter
+        self._kept_file = None
 
     @staticmethod
     def _parse_filter(raw: str) -> tuple:
@@ -221,6 +226,10 @@ class FileBrowser:
             self._restore_returned_files()
         if self.use_file_paths_json:
             self.update_json_for_removed_files(removed_files)
+        if self._kept_file is not None and (
+                refresh_cursor or self.current_file() != self._kept_file
+                or not os.path.isfile(self._kept_file)):
+            self._kept_file = None
         if refresh_cursor:
             with self.cursor_lock:
                 self.file_cursor = direction.get_correction(backward_value=1)
@@ -384,6 +393,73 @@ class FileBrowser:
             return
         renamed = {path_key(old): new for old, new in applied}
         self._explicit_files = [renamed.get(path_key(f), f) for f in self._explicit_files]
+
+    def follow_rename(self, rename: PathRename) -> None:
+        """
+        Take over a file the app renamed, without rescanning: it is sorted
+        under its new name (an open list keeps its place and record), and the
+        cursor stays on the file it is on. A random order is kept as it is.
+        """
+        if self._file_list is not None:
+            old_key, taken_key = path_key(rename.old_path), path_key(rename.new_path)
+            keys = [path_key(p) for p in self._file_list.paths]
+            if old_key in keys and taken_key in keys and old_key != taken_key:
+                # The entry of the file that had this name before.
+                self._file_list.paths[:] = [
+                    p for p, key in zip(self._file_list.paths, keys) if key != taken_key]
+            self._file_list.rename_paths({old_key: rename.new_path})
+        if self._explicit_files is not None:
+            rename.in_list(self._explicit_files)
+            new_key = path_key(rename.new_path)
+            self._dropped_listed = [f for f in self._dropped_listed if path_key(f) != new_key]
+        elif self.use_file_paths_json:
+            self._rename_in_json(rename)
+
+        index = next((i for i, sf in enumerate(self._files) if rename.matches(sf.full_file_path)), None)
+        if index is None:
+            return
+        cursor_file = rename.apply(self.current_file())
+        old_entry = self._files[index].full_file_path
+        new_entry = rename.with_new_name(old_entry)
+        self._files_cache.pop(old_entry, None)
+        renamed = SortableFile(new_entry)
+        self._files_cache[new_entry] = renamed
+        self._files[index] = renamed
+        if self.sort == Sort.RANDOM and self._list_sort is None:
+            rename.in_list(self.filepaths)
+        else:
+            self.filepaths = self.get_sorted_files(self._files)
+        with self.cursor_lock:
+            # -1 is a pre-position for the next step, not a file.
+            if self.file_cursor >= 0 and cursor_file in self.filepaths:
+                self.file_cursor = self.filepaths.index(cursor_file)
+
+        self._kept_file = None
+        if cursor_file == new_entry and self._filter_excludes(new_entry):
+            self._kept_file = new_entry
+
+    def _filter_excludes(self, path: str) -> bool:
+        """Whether a scan with the current filter leaves the listed *path* out."""
+        if not self.filter:
+            return False
+        files: List[str] = []
+        self._gather_files(files)
+        return path not in files
+
+    def _rename_in_json(self, rename: PathRename) -> None:
+        files = self.load_file_paths_json()
+        if rename.in_list(files):
+            with open(self.file_paths_json_path, "w") as f:
+                json.dump(files, f, indent=4)
+
+    def is_kept_despite_filter(self) -> bool:
+        """Whether the current file was renamed to a name the filter excludes."""
+        return self._kept_file is not None and self.current_file() == self._kept_file
+
+    def forget_file_info(self, paths: Iterable[str]) -> None:
+        """Read the *paths*' metadata again at the next refresh."""
+        for path in paths:
+            self._files_cache.pop(path, None)
 
     def update_json_for_removed_files(self, removed_file_paths: List[str] = []) -> None:
         if len(removed_file_paths) == 0:
@@ -1068,6 +1144,8 @@ class FileBrowser:
             self._gather_files(files)
         finally:
             self._capture_scan_entries = False
+        if self._kept_file is not None and self._kept_file not in files:
+            files.append(self._kept_file)
 
         # NOTE using a cache may result in incorrect sorting on refresh if files were renamed to the same as a previous file
         def cache_fileinfo(f):

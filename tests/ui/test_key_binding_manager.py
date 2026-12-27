@@ -133,6 +133,7 @@ class TestShortcutRegistration:
     def test_function_keys_present(self, window):
         km = window.key_binding_mgr
         assert _has_shortcut(km, "F11")
+        assert _has_shortcut(km, "F2")
         assert _has_shortcut(km, "F1")
 
     def test_ctrl_shift_combos_present(self, window):

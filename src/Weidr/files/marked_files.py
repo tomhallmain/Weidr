@@ -1,5 +1,6 @@
 import os
 import sys
+from contextlib import contextmanager
 from typing import Tuple, Optional, Callable
 
 from Weidr.files.file_action import FileAction
@@ -10,6 +11,7 @@ from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.config import config
 from Weidr.utils.constants import ActionType
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _, compare_running_warn, marks_transfer_running_warn
 from Weidr.utils.utils import Utils
 logger = get_logger("marked_files")
@@ -33,6 +35,8 @@ class MarkedFiles():
     # running should not attempt to undo the action before the currently running one.
     is_performing_action = False
     is_cancelled_action = False
+    # Set by processing_marks(): the marks are worked through outside of a transfer.
+    is_processing_marks = False
     # Set by AppWindow.closeEvent when the window is closed during a running transfer.
     # _ask_keep_partial_progress checks this and auto-keeps without showing a dialog.
     is_shutdown_requested = False
@@ -47,9 +51,33 @@ class MarkedFiles():
     mark_target_require_gui = {}
 
     @staticmethod
+    def follow_rename(rename: PathRename) -> None:
+        """Keep a renamed file's mark at its position, and the records Ctrl+Z
+        and Go To Last Moved use pointing at it."""
+        if rename.in_list(MarkedFiles.file_marks):
+            MarkedFiles.file_marks[:] = list(dict.fromkeys(MarkedFiles.file_marks))
+        rename.in_list(MarkedFiles.previous_marks)
+        if MarkedFiles.previous_action is not None:
+            rename.in_list(MarkedFiles.previous_action.new_files)
+        MarkedFiles.last_moved_image = rename.apply(MarkedFiles.last_moved_image)
+
+    @staticmethod
     def is_transfer_running() -> bool:
         """True while a marks move/copy transfer is in progress."""
         return MarkedFiles.is_performing_action
+
+    @staticmethod
+    @contextmanager
+    def processing_marks():
+        """Mark a deletion of the marked files, or several transfers of the
+        same marks, as running. Their progress dialog blocks one window only,
+        so the others stay usable meanwhile."""
+        before = MarkedFiles.is_processing_marks
+        MarkedFiles.is_processing_marks = True
+        try:
+            yield
+        finally:
+            MarkedFiles.is_processing_marks = before
 
     @staticmethod
     def guard_mark_mutation(app_actions=None, action_label: Optional[str] = None) -> bool:

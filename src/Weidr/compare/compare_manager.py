@@ -13,6 +13,7 @@ from lib.sleep_prevention import WakeLevel, hold_wake
 from Weidr.utils.config import config
 from Weidr.utils.constants import CompareMode, Mode
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 
 logger = get_logger("compare_manager")
@@ -893,6 +894,15 @@ class CompareManager:
         if self._primary_wrapper() is not None:
             return self._primary_wrapper().is_location_filter_active()
         return False
+
+    def follow_rename(self, rename: PathRename) -> None:
+        """Take over a file the app renamed, in every instance's results."""
+        for wrapper in self._wrappers.values():
+            wrapper.follow_rename(rename)
+        for scores in (self._last_results or {}).values():
+            rename.in_dict(scores)
+        if self._combined_results:
+            rename.in_dict(self._combined_results)
 
     def update_compare_for_readded_file(self, readded_file: str):
         """Update compare for readded file (delegated to all wrappers)."""

@@ -149,6 +149,7 @@ class KeyBindingManager:
         self._bind("Shift+O", app.file_ops_ctrl.open_media_location)
         self._bind("Shift+P", app.file_ops_ctrl.open_image_in_gimp)
         self._bind("Shift+Delete", app.file_ops_ctrl.delete_media)
+        self._bind("F2", app.rename_ctrl.rename_current_media)
         self._bind("Ctrl+Shift+Delete", app.file_ops_ctrl.delete_current_base_dir)
         self._bind("Shift+V", app.file_ops_ctrl.hide_current_media)
         self._bind("Shift+B", app.file_ops_ctrl.clear_hidden_media)

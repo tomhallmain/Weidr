@@ -262,6 +262,10 @@ class ContextMenuBuilder:
             _("Open file location"),
             lambda: app.file_ops_ctrl.open_media_location(),
         )
+        menu.addAction(
+            _("Rename…"),
+            lambda: app.rename_ctrl.rename_current_media(),
+        )
 
         if media_type == MediaType.VIDEO:
             menu.addAction(

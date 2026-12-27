@@ -64,6 +64,7 @@ def _build_menu_actions(monkeypatch, media_path: str, media_type: MediaType) -> 
 # ---------------------------------------------------------------------------
 
 _OPEN_IN_GIMP           = _("Open in GIMP")
+_RENAME                 = _("Rename…")
 _RUN_IMAGE_GEN          = _("Run Image Generation")
 _RUN_IMAGE_GEN_DIR      = _("Run Image Generation on Directory")
 _REDO_EDIT_SUFFIX       = _("Redo image edit from suffix")
@@ -90,6 +91,12 @@ _DIR_SCOPED = {_RUN_IMAGE_GEN_DIR, _RUN_PREVALIDATIONS_DIR}
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+
+class TestRename:
+    @pytest.mark.parametrize("media_type", [MediaType.IMAGE, MediaType.VIDEO, MediaType.PDF])
+    def test_offered_for_every_media_type(self, qapp, monkeypatch, media_type):
+        assert _RENAME in _build_menu_actions(monkeypatch, "/some/dir/file", media_type)
+
 
 class TestImageMediaType:
     def test_image_actions(self, qapp, monkeypatch):

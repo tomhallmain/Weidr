@@ -648,32 +648,33 @@ class MarkedFileMover(SmartDialog):
 
         removed_files: list[str] = []
         failed_to_delete: list[str] = []
-        total = len(MarkedFiles.file_marks)
-        # build_marks_progress uses move_func=None → "Processing N files..." label.
-        # Override label and strip the cancel button: deletion is not reversible mid-run.
-        progress, _unused = MarkedFileMover.build_marks_progress(self, total, move_func=None)
-        if progress is not None:
-            progress.setLabelText(_("Deleting {0} files...").format(total))
-            progress.setCancelButton(None)
+        with MarkedFiles.processing_marks():
+            total = len(MarkedFiles.file_marks)
+            # build_marks_progress uses move_func=None → "Processing N files..." label.
+            # Override label and strip the cancel button: deletion is not reversible mid-run.
+            progress, _unused = MarkedFileMover.build_marks_progress(self, total, move_func=None)
+            if progress is not None:
+                progress.setLabelText(_("Deleting {0} files...").format(total))
+                progress.setCancelButton(None)
 
-        _step = max(1, total // 100)
-        for i, filepath in enumerate(MarkedFiles.file_marks):
-            try:
-                if config.enable_svgs and filepath.lower().endswith(".svg"):
-                    FrameCache.remove_from_cache(
-                        filepath, delete_temp_file=True
-                    )
-                self._app_actions.delete(filepath, manual_delete=False)
-                removed_files.append(filepath)
-            except Exception as e:
-                logger.error(_("Failed to delete {0}: {1}").format(filepath, e))
-                if os.path.exists(filepath):
-                    failed_to_delete.append(filepath)
-            done = i + 1
-            if progress is not None and (done % _step == 0 or done == total):
-                progress.setValue(done)
+            _step = max(1, total // 100)
+            for i, filepath in enumerate(MarkedFiles.file_marks):
+                try:
+                    if config.enable_svgs and filepath.lower().endswith(".svg"):
+                        FrameCache.remove_from_cache(
+                            filepath, delete_temp_file=True
+                        )
+                    self._app_actions.delete(filepath, manual_delete=False)
+                    removed_files.append(filepath)
+                except Exception as e:
+                    logger.error(_("Failed to delete {0}: {1}").format(filepath, e))
+                    if os.path.exists(filepath):
+                        failed_to_delete.append(filepath)
+                done = i + 1
+                if progress is not None and (done % _step == 0 or done == total):
+                    progress.setValue(done)
 
-        MarkedFiles.file_marks.clear()
+            MarkedFiles.file_marks.clear()
         if failed_to_delete:
             MarkedFiles.file_marks.extend(failed_to_delete)
             self._app_actions.alert(

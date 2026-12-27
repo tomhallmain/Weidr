@@ -6,6 +6,7 @@ from typing import Optional
 
 from Weidr.utils.config import config
 from Weidr.utils.constants import FileActionKind
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.utils import Utils
 from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.logging_setup import get_logger
@@ -15,6 +16,10 @@ logger = get_logger("file_action")
 
 
 def _delete_file_sentinel(path: str, *args, **kwargs) -> str:
+    return path
+
+
+def _rename_file_sentinel(path: str, *args, **kwargs) -> str:
     return path
 
 
@@ -160,6 +165,8 @@ class FileAction():
                 # (target is just the source's own directory) and don't accept
                 # a move_func signature, so they're never returnable here.
                 and not candidate.is_image_op_action()
+                # A rename has no destination directory either.
+                and not candidate.is_rename_action()
             )
             if not is_returnable_action or candidate in seen_actions:
                 start_index += 1
@@ -190,6 +197,8 @@ class FileAction():
         - Delete actions are not under consideration. Neither are image ops:
           an in-place edit output was never moved or copied into a context,
           so it carries none of the history this exemption relies on.
+          A rename doesn't count for the same reason; a file moved earlier
+          is still found under its new name (see follow_rename).
         - Multi-file actions only check their first file (bounds the scan to
           one comparison per action regardless of transfer size).
         - Only the filename is compared, not the full path.
@@ -201,7 +210,7 @@ class FileAction():
         for action in FileAction.action_history[:max_actions]:
             if auto is not None and bool(action.auto) != auto:
                 continue
-            if action.is_delete_action() or action.is_image_op_action():
+            if action.is_delete_action() or action.is_image_op_action() or action.is_rename_action():
                 continue
             if not action.new_files:
                 continue
@@ -250,6 +259,29 @@ class FileAction():
             auto,
         )
         FileAction.update_history(entry)
+
+    @staticmethod
+    def add_rename_action(old_path: str, new_path: str) -> 'FileAction':
+        entry = FileAction(
+            _rename_file_sentinel,
+            os.path.normpath(os.path.dirname(os.path.abspath(old_path))),
+            [old_path],
+            [new_path],
+            auto=False,
+        )
+        FileAction.update_history(entry)
+        return entry
+
+    @staticmethod
+    def follow_rename(rename: PathRename, undone: Optional['FileAction'] = None) -> None:
+        """Point earlier actions' results at a renamed file, so undoing one
+        still finds it. *undone* is the rename being reversed: it keeps the
+        name it gave, which no longer exists."""
+        for action in FileAction.action_history:
+            if action is undone:
+                continue
+            rename.in_list(action.new_files)
+            rename.in_list(action.reference_files)
 
     @staticmethod
     def add_file_action(action, source, target, auto=True, overwrite_existing=False):
@@ -334,7 +366,7 @@ class FileAction():
             today_only: If True, only include actions performed today
             kind: If set, restrict to actions of that FileActionKind
             auto: None = all initiators, False = user only, True = auto only
-        Returns a dictionary mapping target directories to their move/copy/delete counts.
+        Returns a dictionary mapping target directories to their counts per kind.
         """
         stats = {}
         for action in FileAction.action_history:
@@ -347,12 +379,14 @@ class FileAction():
 
             target_dir = action.target
             if target_dir not in stats:
-                stats[target_dir] = {"moved": 0, "copied": 0, "deleted": 0, "image_ops": 0}
+                stats[target_dir] = {"moved": 0, "copied": 0, "deleted": 0, "image_ops": 0, "renamed": 0}
 
             if action.is_delete_action():
                 stats[target_dir]["deleted"] += len(action.original_marks)
             elif action.is_image_op_action():
                 stats[target_dir]["image_ops"] += len(action.new_files)
+            elif action.is_rename_action():
+                stats[target_dir]["renamed"] += len(action.new_files)
             elif action.is_move_action():
                 stats[target_dir]["moved"] += len(action.new_files)
             else:
@@ -365,17 +399,22 @@ class FileAction():
                 + stats[target_dir]["copied"]
                 + stats[target_dir]["deleted"]
                 + stats[target_dir]["image_ops"]
+                + stats[target_dir]["renamed"]
             )
         
         return stats
 
-    def __init__(self, action, target, original_marks=[], new_files=[], auto=False, timestamp=None):
+    def __init__(self, action, target, original_marks=[], new_files=[], auto=False, timestamp=None,
+                 reference_files=()):
         self.action = action
         self.target = target
         self.original_marks = original_marks[:]
         self.new_files = new_files[:]
         self.auto = auto
         self.timestamp = timestamp or datetime.now()
+        # For a rename: the images whose metadata reference to the file was
+        # changed with it, and is changed back when the rename is undone.
+        self.reference_files = list(reference_files)
 
     def add_file(self, file):
         self.new_files.append(file)
@@ -394,11 +433,16 @@ class FileAction():
     def is_image_op_action(self) -> bool:
         return getattr(self.action, "__name__", None) in _IMAGE_OP_NAMES
 
+    def is_rename_action(self) -> bool:
+        return self.action is _rename_file_sentinel
+
     def action_kind(self) -> FileActionKind:
         if self.is_delete_action():
             return FileActionKind.DELETE
         if self.is_image_op_action():
             return FileActionKind.IMAGE_OP
+        if self.is_rename_action():
+            return FileActionKind.RENAME
         if self.is_move_action():
             return FileActionKind.MOVE
         return FileActionKind.COPY
@@ -447,7 +491,7 @@ class FileAction():
         return self.action
     
     def to_dict(self):
-        return {
+        dct = {
             "action": FileAction.convert_action_to_text(self.action),
             "target": self.target,
             "original_marks": self.original_marks[:],
@@ -455,6 +499,9 @@ class FileAction():
             "auto": self.auto,
             "timestamp": self.timestamp.isoformat() if self.timestamp else None
             }
+        if self.reference_files:
+            dct["reference_files"] = self.reference_files[:]
+        return dct
 
     @staticmethod
     def from_dict(dct):
@@ -468,7 +515,8 @@ class FileAction():
         
         return FileAction(FileAction.convert_action_from_text(dct["action"]),
                       dct["target"], dct["original_marks"][:], dct["new_files"][:],
-                      dct["auto"] if "auto" in dct else False, timestamp)
+                      dct["auto"] if "auto" in dct else False, timestamp,
+                      dct.get("reference_files") or ())
 
     def __eq__(self, other):
         if not isinstance(other, FileAction):
@@ -483,6 +531,8 @@ class FileAction():
             return "unknown action to " + self.target
         if self.is_delete_action():
             return "delete_file from " + self.target
+        if self.is_rename_action():
+            return "rename_file in " + self.target
         return self.action.__name__ + " to " + self.target
 
     @staticmethod
@@ -493,6 +543,8 @@ class FileAction():
             return Utils.copy_file
         elif action_text == "delete_file":
             return _delete_file_sentinel
+        elif action_text == "rename_file":
+            return _rename_file_sentinel
         elif action_text in _IMAGE_OP_NAMES:
             return _image_op_registry().get(action_text)
         else:
@@ -506,6 +558,8 @@ class FileAction():
             return "copy_file"
         elif action_func is _delete_file_sentinel:
             return "delete_file"
+        elif action_func is _rename_file_sentinel:
+            return "rename_file"
         name = getattr(action_func, "__name__", None)
         return name if name in _IMAGE_OP_NAMES else None
 

@@ -6,7 +6,7 @@ from typing import Optional
 import numpy as np
 
 from Weidr.compare.compare_args import CompareArgs
-from Weidr.compare.compare_result import CompareResult
+from Weidr.compare.compare_result import CompareResult, follow_rename_in_groups
 from Weidr.compare.compare_colors import CompareColors
 from Weidr.compare.compare_color_histogram import CompareColorHistogram
 from Weidr.compare.compare_embeddings_align import CompareEmbeddingAlign
@@ -36,6 +36,7 @@ from Weidr.utils.media_utils import get_image_dimensions
 from Weidr.utils.config import config
 from Weidr.utils.constants import Mode, CompareMode, Direction, ClassifierActionType, Sort
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 from Weidr.utils.ui_responsiveness import NullResponsiveness
 from Weidr.utils.utils import Utils
@@ -85,6 +86,17 @@ class RemovalUndoSnapshot:
             self.result_file_groups = None
             self.result_supergroups = None
             self.result_dir_files_hash = None
+
+    def follow_rename(self, rename: PathRename) -> None:
+        rename.in_list(self.removed_files)
+        rename.in_list(self.files_matched)
+        follow_rename_in_groups(rename, self.files_grouped, self.file_groups)
+        if self.result_file_groups is not None:
+            rename.in_list(self.result_dir_files_hash)
+            follow_rename_in_groups(rename, self.result_files_grouped, self.result_file_groups)
+        # CompareWrapper.follow_rename deletes the checkpoint; a restore must
+        # not write one either.
+        self.checkpoint_existed = False
 
 
 class CompareWrapper:
@@ -1320,6 +1332,29 @@ class CompareWrapper:
                     # count against it (see media_navigator.py's method of the
                     # same name for the BROWSE-mode equivalent).
                     self._app_actions.restart_slideshow_timer_after_interaction()
+
+    def follow_rename(self, rename: PathRename) -> None:
+        """
+        Keep a renamed file in its group or matches, with the same score and
+        position.
+
+        The stored checkpoint is deleted: its groups refer to positions in a
+        file list sorted by name, which the new name can change.
+        """
+        rename.in_list(self.hidden_media)
+        rename.in_list(self.files_matched)
+        follow_rename_in_groups(rename, self.files_grouped, self.file_groups)
+        self.search_media_path = rename.apply(self.search_media_path)
+        self.negative_search_media_path = rename.apply(self.negative_search_media_path)
+        if self._compare is None:
+            return
+        if self._compare.lists_file(rename):
+            # Before the compare follows: a file-list compare's checkpoint
+            # name depends on the listed paths.
+            self._remove_stored_result()
+            if self._removal_undo_snapshot is not None:
+                self._removal_undo_snapshot.follow_rename(rename)
+        self._compare.follow_rename(rename)
 
     def update_compare_for_readded_file(self, readded_file):
         self._compare.readd_files([readded_file])

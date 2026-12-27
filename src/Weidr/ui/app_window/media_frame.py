@@ -273,6 +273,9 @@ class MediaFrame(QFrame):
         """Record that the blur overlay should be shown when path is displayed."""
         self._pending_blur_path = path
 
+    def is_blurred(self) -> bool:
+        return self._blur_overlay.is_blur_active()
+
     def apply_pending_blur(self, path: str) -> None:
         """Apply or remove the blur overlay after show_media has rendered path."""
         if self._pending_blur_path == path:

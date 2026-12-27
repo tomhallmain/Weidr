@@ -305,38 +305,39 @@ class FileMarksController:
         copy_actions = [s for s in selected if not s.is_move()]
         move_actions = [s for s in selected if s.is_move()]
         total = len(marks_snapshot)
-        for step in copy_actions:
-            progress, callback = MarkedFileMover.build_marks_progress(
-                self._app, total, Utils.copy_file
-            )
-            MarkedFiles.move_marks_to_dir_static(
-                self._app.app_actions,
-                target_dir=step.target,
-                move_func=Utils.copy_file,
-                files=marks_snapshot,
-                single_image=(len(marks_snapshot) == 1),
-                current_media=current_media,
-                get_target_dir_callback=MarkedFileMover.get_target_directory,
-                progress_callback=callback,
-            )
-            if progress is not None:
-                progress.setValue(total)
-        for step in move_actions:
-            progress, callback = MarkedFileMover.build_marks_progress(
-                self._app, total, Utils.move_file
-            )
-            MarkedFiles.move_marks_to_dir_static(
-                self._app.app_actions,
-                target_dir=step.target,
-                move_func=Utils.move_file,
-                files=marks_snapshot,
-                single_image=(len(marks_snapshot) == 1),
-                current_media=current_media,
-                get_target_dir_callback=MarkedFileMover.get_target_directory,
-                progress_callback=callback,
-            )
-            if progress is not None:
-                progress.setValue(total)
+        with MarkedFiles.processing_marks():
+            for step in copy_actions:
+                progress, callback = MarkedFileMover.build_marks_progress(
+                    self._app, total, Utils.copy_file
+                )
+                MarkedFiles.move_marks_to_dir_static(
+                    self._app.app_actions,
+                    target_dir=step.target,
+                    move_func=Utils.copy_file,
+                    files=marks_snapshot,
+                    single_image=(len(marks_snapshot) == 1),
+                    current_media=current_media,
+                    get_target_dir_callback=MarkedFileMover.get_target_directory,
+                    progress_callback=callback,
+                )
+                if progress is not None:
+                    progress.setValue(total)
+            for step in move_actions:
+                progress, callback = MarkedFileMover.build_marks_progress(
+                    self._app, total, Utils.move_file
+                )
+                MarkedFiles.move_marks_to_dir_static(
+                    self._app.app_actions,
+                    target_dir=step.target,
+                    move_func=Utils.move_file,
+                    files=marks_snapshot,
+                    single_image=(len(marks_snapshot) == 1),
+                    current_media=current_media,
+                    get_target_dir_callback=MarkedFileMover.get_target_directory,
+                    progress_callback=callback,
+                )
+                if progress is not None:
+                    progress.setValue(total)
 
     def create_interpolation_gif(self, event=None) -> None:
         """Create a smooth optical-flow interpolation GIF from exactly 2 marked files."""

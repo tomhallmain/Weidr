@@ -45,3 +45,12 @@ def set_page(path: str, page_index: int) -> None:
     updated = updated[:MAX_POSITIONS]
     if updated != entries:
         app_info_cache.set_meta(POSITIONS_KEY, updated)
+
+
+def move_page(old_path: str, new_path: str) -> None:
+    """Take the stored page of a renamed document over to its new path."""
+    if canonical_path(old_path) == canonical_path(new_path):
+        return
+    page = get_page(old_path)
+    set_page(old_path, 0)
+    set_page(new_path, page)

@@ -197,6 +197,12 @@ class FileMetadataCache:
     # ------------------------------------------------------------------
     # Maintenance
     # ------------------------------------------------------------------
+    def forget(self, path: str) -> None:
+        """Drop *path*'s entry, so its metadata is read from the file again."""
+        with self._lock:
+            if self._data.pop(path, None) is not None:
+                self._dirty = True
+
     def clear(self) -> None:
         """Drop every entry. The next load of a directory re-reads from disk."""
         with self._lock:

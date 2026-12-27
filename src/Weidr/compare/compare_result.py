@@ -2,9 +2,20 @@ import os
 import pickle
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 logger = get_logger("compare_result")
+
+
+def follow_rename_in_groups(rename: PathRename, files_grouped: dict, file_groups: dict) -> None:
+    """Rename a file in a result's two dicts, in place. files_grouped is keyed
+    by path for a search, by file index for groups (nothing to rename), and
+    holds one {path: score} dict for a composite search."""
+    rename.in_dict(files_grouped)
+    for scores in list(files_grouped.values()) + list(file_groups.values()):
+        if isinstance(scores, dict):
+            rename.in_dict(scores)
 
 
 def _format_group_sizes(group_sizes: dict, summary_threshold: int = 8, top_n: int = 5) -> str:
@@ -241,6 +252,10 @@ class CompareResult:
         groups from scratch).
         '''
         self.supergroups = []
+
+    def follow_rename(self, rename: PathRename) -> None:
+        rename.in_list(self._dir_files_hash)
+        follow_rename_in_groups(rename, self.files_grouped, self.file_groups)
 
     def store(self):
         save_path = CompareResult.cache_path(

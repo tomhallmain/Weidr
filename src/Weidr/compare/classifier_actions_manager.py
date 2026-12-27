@@ -42,6 +42,7 @@ from Weidr.utils.config import config
 from Weidr.utils.media_utils import is_paged_document_path, is_unreadable_image, is_video_path_by_extension
 from Weidr.utils.constants import ClassifierActionType
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 
@@ -152,6 +153,16 @@ class ClassifierActionsManager:
     def record_prevalidation_override(media_path: str) -> None:
         """Mark *media_path* as user-overridden so prevalidation is skipped for it."""
         ClassifierActionsManager.user_prevalidation_overrides.add(media_path)
+
+    @staticmethod
+    def follow_rename(rename: PathRename) -> None:
+        """Keep a renamed file's override. A result cached under the new name
+        belongs to an earlier file."""
+        overrides = ClassifierActionsManager.user_prevalidation_overrides
+        for path in [p for p in overrides if rename.matches(p)]:
+            overrides.discard(path)
+            overrides.add(rename.with_new_name(path))
+        ClassifierActionsManager.prevalidated_cache.pop(rename.new_path, None)
 
     @staticmethod
     def _invalidate_after_prevalidation_policy_change() -> None:

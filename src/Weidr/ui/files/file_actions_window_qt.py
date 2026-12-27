@@ -115,6 +115,7 @@ class FileActionsWindow(SmartWindow):
             (_("Copy"), FileActionKind.COPY),
             (_("Delete"), FileActionKind.DELETE),
             (_("Image Op"), FileActionKind.IMAGE_OP),
+            (_("Rename"), FileActionKind.RENAME),
         ]:
             self._type_combo.addItem(label, kind)
         self._type_combo.currentIndexChanged.connect(self._on_type_filter_changed)
@@ -222,6 +223,7 @@ class FileActionsWindow(SmartWindow):
                 FileActionKind.COPY: _("copies"),
                 FileActionKind.DELETE: _("deletes"),
                 FileActionKind.IMAGE_OP: _("image ops"),
+                FileActionKind.RENAME: _("renames"),
             }
             if self._action_type_filter is not None and not self._filter_text and not self._show_today_only:
                 msg = _("No {0} in history.").format(kind_labels[self._action_type_filter])
@@ -264,6 +266,7 @@ class FileActionsWindow(SmartWindow):
                 (_("Copied"), "copied"),
                 (_("Deleted"), "deleted"),
                 (_("Image Ops"), "image_ops"),
+                (_("Renamed"), "renamed"),
                 (_("Total"), "total"),
             ]
         else:
@@ -273,6 +276,7 @@ class FileActionsWindow(SmartWindow):
                     FileActionKind.COPY: (_("Copied"), "copied"),
                     FileActionKind.DELETE: (_("Deleted"), "deleted"),
                     FileActionKind.IMAGE_OP: (_("Image Ops"), "image_ops"),
+                    FileActionKind.RENAME: (_("Renamed"), "renamed"),
                 }[self._action_type_filter]
             ]
 
@@ -302,6 +306,7 @@ class FileActionsWindow(SmartWindow):
             FileActionKind.COPY: _("Copy Statistics"),
             FileActionKind.DELETE: _("Delete Statistics"),
             FileActionKind.IMAGE_OP: _("Image Op Statistics"),
+            FileActionKind.RENAME: _("Rename Statistics"),
         }
         if self._show_today_only:
             title_text = _("Today's File Actions")
@@ -441,6 +446,8 @@ class FileActionsWindow(SmartWindow):
                 elif action.is_image_op_action():
                     op_name = FileAction.convert_action_to_text(action.action)
                     type_lbl = QLabel(self._image_op_labels().get(op_name, op_name or _("Image Op")))
+                elif action.is_rename_action():
+                    type_lbl = QLabel(_("Rename"))
                 elif action.is_move_action():
                     type_lbl = QLabel(_("Move"))
                 else:
@@ -482,6 +489,11 @@ class FileActionsWindow(SmartWindow):
                     display_name = Utils.get_centrally_truncated_string(
                         display_name, 50
                     )
+                if action.is_rename_action() and action.original_marks:
+                    old_name = Utils.get_centrally_truncated_string(
+                        os.path.basename(action.original_marks[0]), 50
+                    )
+                    display_name = f"{old_name} → {display_name}"
 
                 name_lbl = QLabel(display_name)
                 name_lbl.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
@@ -573,6 +585,16 @@ class FileActionsWindow(SmartWindow):
         # this method (reachable via the action.auto branch just below,
         # which raised TypeError: 'AppWindow' object is not callable).
         _app_master, app_actions = self._active_context()
+        if action.is_rename_action():
+            # Handled before the branches below, which delete the result of
+            # any action that is not a move.
+            error = _app_master.rename_ctrl.undo_rename(action)
+            if error:
+                app_actions.alert(_("File Action Error"), error, master=self)
+            else:
+                self._refresh_filtered_history()
+            return
+
         # If this was an automated prevalidation action, confirm that the user
         # wants to create an override so it won't fire on these files again.
         override_paths: list[str] = []
@@ -757,6 +779,7 @@ class FileActionsWindow(SmartWindow):
                 FileActionKind.COPY: _("copies only"),
                 FileActionKind.DELETE: _("deletes only"),
                 FileActionKind.IMAGE_OP: _("image ops only"),
+                FileActionKind.RENAME: _("renames only"),
             }
             parts.append(kind_labels[self._action_type_filter])
         if self._initiator_filter is not None:

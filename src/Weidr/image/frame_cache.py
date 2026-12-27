@@ -942,19 +942,32 @@ class FrameCache:
             if pdf_path not in cls.media_stats_cache:
                 with cls.pdfium_lock:
                     pdf = pdfium.PdfDocument(source_pdf)
-                    cls.media_stats_cache[pdf_path] = MediaStats(media_type="pdf", total_items=len(pdf))
+                    try:
+                        n_pages = len(pdf)
+                    finally:
+                        pdf.close()
+                cls.media_stats_cache[pdf_path] = MediaStats(media_type="pdf", total_items=n_pages)
             if page_index == 0:
                 cls.cache[pdf_path] = page_path
             return page_path
         with cls.pdfium_lock:
             pdf = pdfium.PdfDocument(source_pdf)
-            n_pages = len(pdf)
-            if n_pages == 0:
-                raise ValueError(f"PDF has no pages: {pdf_path}")
-            if page_index >= n_pages:
-                raise IndexError(f"Page {page_index} out of range for {pdf_path} ({n_pages} pages)")
-            cls.media_stats_cache[pdf_path] = MediaStats(media_type="pdf", total_items=n_pages)
-            image = pdf[page_index].render(scale=4, fill_color=(255, 255, 255, 255)).to_pil()
+            # Closed explicitly: on Windows an open document can't be renamed,
+            # moved or deleted.
+            try:
+                n_pages = len(pdf)
+                if n_pages == 0:
+                    raise ValueError(f"PDF has no pages: {pdf_path}")
+                if page_index >= n_pages:
+                    raise IndexError(f"Page {page_index} out of range for {pdf_path} ({n_pages} pages)")
+                cls.media_stats_cache[pdf_path] = MediaStats(media_type="pdf", total_items=n_pages)
+                page = pdf[page_index]
+                try:
+                    image = page.render(scale=4, fill_color=(255, 255, 255, 255)).to_pil()
+                finally:
+                    page.close()
+            finally:
+                pdf.close()
         resolved = cls._write_pil_image(image, page_path, quality=95)
         if resolved is None:
             raise OSError(f"Could not write PDF page {page_index} for {pdf_path}")
@@ -2281,6 +2294,21 @@ class FrameCache:
                             logger.warning(
                                 _("Could not remove sampled cache file {0}: {1}").format(sampled_path, e)
                             )
+
+    @classmethod
+    def forget_file(cls, media_path: str) -> None:
+        """Remove *media_path* from the cache together with every file rendered
+        from it. Renders are named after the path and reused when present, so
+        they would otherwise be shown for another file that gets this path."""
+        cls.remove_from_cache(media_path)
+        prefix = _stable_media_path_hash(media_path)
+        with os.scandir(cls.temporary_directory.name) as entries:
+            renders = [e.path for e in entries if e.name.startswith(prefix) and e.is_file()]
+        for render in renders:
+            try:
+                os.remove(render)
+            except OSError as e:
+                logger.warning(_("Could not remove cached temp file {0}: {1}").format(render, e))
 
     @classmethod
     def clear(cls) -> None:

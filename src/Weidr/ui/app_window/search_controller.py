@@ -18,6 +18,7 @@ from Weidr.ui.auth.password_utils import require_password
 from Weidr.utils.config import config
 from Weidr.utils.constants import CompareMode, ImageGenerationType, Mode, ProtectedActions, SortBy
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 
@@ -490,6 +491,15 @@ class SearchController:
                 )
                 raise AssertionError("Negative search file is not a valid file.")
         return search_file
+
+    def follow_rename(self, rename: PathRename) -> None:
+        """Keep the search path entries on a renamed file. They hold a full
+        path, or one relative to the base or search directory."""
+        directories = [d for d in (self._app.get_base_dir(), self._app.get_search_dir()) if d]
+        for box in (self._sidebar.search_media_path_box, self._sidebar.search_media_negative_path_box):
+            text = box.text().strip()
+            if text and any(rename.matches(os.path.join(d, text)) for d in directories or [""]):
+                box.setText(rename.with_new_name(text))
 
     def get_file_filter(self) -> Optional[str]:
         """Read the file filter from the sidebar entry."""

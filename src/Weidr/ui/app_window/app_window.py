@@ -46,6 +46,7 @@ from Weidr.ui.app_window.media_frame import MediaFrame
 from Weidr.ui.app_window.media_navigator import MediaNavigator
 from Weidr.ui.app_window.notification_controller import NotificationController
 from Weidr.ui.app_window.qt_responsiveness import QtResponsiveness
+from Weidr.ui.app_window.rename_controller import RenameController
 from Weidr.ui.app_window.search_controller import SearchController
 from Weidr.ui.app_window.sidebar_panel import SidebarPanel
 from Weidr.ui.app_window.window_launcher import WindowLauncher
@@ -54,6 +55,7 @@ from Weidr.utils.app_actions import AppActions
 from Weidr.utils.config import config, FileCheckConfig, SlideshowConfig, StoreCacheConfig
 from Weidr.utils.constants import Mode, Direction, ViewMode
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.repo_paths import resource_root
 from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
@@ -343,6 +345,8 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             compare_manager=self.compare_manager,
             media_navigator=self.media_navigator,
         )
+
+        self.rename_ctrl = RenameController(self)
 
         self.file_ops_ctrl = FileOpsController(
             app_window=self,
@@ -1568,6 +1572,17 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         else:
             self.notification_ctrl.set_label_state()
 
+    def follow_rename(self, rename: PathRename) -> None:
+        """Bring the display up to date with a file the app renamed. The file
+        browser and compare manager have followed the rename already."""
+        self._new_media_queue = deque(rename.apply(f) for f in self._new_media_queue)
+        self._new_media_queue_set = {rename.apply(f) for f in self._new_media_queue_set}
+        self.search_ctrl.follow_rename(rename)
+        self.media_navigator.follow_rename(rename)
+        if self.mode == Mode.BROWSE and self.file_browser.has_files():
+            self.notification_ctrl.set_label_state()
+        self._refresh_masonry_if_active()
+
     def clear_new_media_queue(self) -> None:
         """Discard the show-new-media queue (called when the mode is toggled off)."""
         self._new_media_queue.clear()
@@ -1944,6 +1959,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         from Weidr.ui.image.media_chat_window_qt import MediaChatWindow
         MediaChatWindow.close_for(self)
         self.media_navigator.shutdown_early_prevalidation()
+        self.rename_ctrl.shutdown()
         self.file_ops_ctrl.stop_file_check_timer()
         self.cache_ctrl.stop_periodic_store()
         # Ensure VLC playback is fully torn down before window destruction.

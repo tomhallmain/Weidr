@@ -25,6 +25,7 @@ from Weidr.ui.app_window.slideshow_dynamic_policy import (
 from Weidr.utils.config import config
 from Weidr.utils.constants import Direction, Mode, ViewMode
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 
@@ -589,22 +590,46 @@ class MediaNavigator:
         self._mf.show_media(media_path)
         self._mf.apply_pending_blur(media_path)
 
-        relative_filepath, basename = Utils.get_relative_dirpath_split(
-            self._app.base_dir, media_path
-        )
         self._app.prev_media_path = self._app.media_path
         self._app.media_path = media_path
         self._slideshow_media_started_monotonic = time.monotonic()
         self._sync_slideshow_dynamic_poll_timer()
         self._restart_classic_slideshow_primary_timer_if_running()
         self._early_prevalidation.on_media_shown(media_path)
+        self._show_media_name(media_path, extra_text)
 
+        # Auto-refresh the media details window if it is open
+        if self._app.app_actions.media_details_window() is not None:
+            self._app.window_launcher.open_media_details(manually_keyed=False)
+
+    def _show_media_name(self, media_path: str, extra_text: Optional[str] = None) -> None:
+        relative_filepath, basename = Utils.get_relative_dirpath_split(
+            self._app.base_dir, media_path
+        )
         text = basename if relative_filepath == "" else relative_filepath + "\n" + basename
         if extra_text is not None:
             text += "\n" + extra_text
         self._app.sidebar_panel.update_current_media_label(text)
 
-        # Auto-refresh the media details window if it is open
+    def redisplay_media(self) -> None:
+        """Show the current media again after release_media_canvas(), as the
+        same media: not a navigation step, and a blur stays."""
+        media_path = self._app.media_path
+        if not media_path:
+            return
+        if self._mf.is_blurred():
+            self._mf.request_blur(media_path)
+        self._mf.show_media(media_path)
+        self._mf.apply_pending_blur(media_path)
+
+    def follow_rename(self, rename: PathRename) -> None:
+        """Show the displayed file under its new name, if it was renamed."""
+        self._app.prev_media_path = rename.apply(self._app.prev_media_path)
+        if not rename.matches(self._app.media_path):
+            return
+        self._app.media_path = rename.apply(self._app.media_path)
+        self.redisplay_media()
+        self._show_media_name(self._app.media_path)
         if self._app.app_actions.media_details_window() is not None:
             self._app.window_launcher.open_media_details(manually_keyed=False)
 

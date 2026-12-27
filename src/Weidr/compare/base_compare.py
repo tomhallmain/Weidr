@@ -11,6 +11,7 @@ from Weidr.image.frame_cache import FrameCache
 from Weidr.utils.config import config
 from Weidr.utils.constants import CompareMode
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import PathRename
 from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 
@@ -399,6 +400,32 @@ class BaseCompare:
 
     def remove_from_groups(self, removed_files=[]):
         pass
+
+    def lists_file(self, rename: PathRename) -> bool:
+        """Whether the renamed file is part of this compare."""
+        return (any(rename.matches(f) for f in self.files)
+                or any(rename.matches(f) for f in self.compare_data.files_found))
+
+    def follow_rename(self, rename: PathRename) -> None:
+        """Keep a renamed file's place and values in this compare. Positions
+        are left alone: per-file arrays are aligned with files_found."""
+        rename.in_list(self.files)
+        rename.in_list(self.compare_data.files_found)
+        for per_file in (self.compare_data.file_data_dict,
+                         getattr(self, "_file_sizes", None),
+                         getattr(self, "_file_models", None),
+                         getattr(self, "segregation_map", None)):
+            if per_file:
+                rename.in_dict(per_file)
+        duplicates = getattr(self, "_probable_duplicates", None)
+        if duplicates:
+            duplicates[:] = [tuple(rename.apply(f) for f in pair) for pair in duplicates]
+        self.compare_result.follow_rename(rename)
+        self.search_media_path = rename.apply(self.search_media_path)
+        self.args.search_media_path = rename.apply(self.args.search_media_path)
+        self.args.negative_search_media_path = rename.apply(self.args.negative_search_media_path)
+        if self.args.file_list:
+            self.args.file_list = [rename.apply(f) for f in self.args.file_list]
 
     def readd_files(self, filepaths=[]):
         pass

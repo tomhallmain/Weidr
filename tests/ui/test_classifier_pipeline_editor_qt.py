@@ -710,6 +710,49 @@ class TestRecordColumnPanel:
         assert dlg._pipeline.nodes[0].condition == condition
 
 
+class TestOcrTextPanel:
+    def test_round_trip(self, qtbot):
+        from Weidr.compare.classifier_pipeline import OcrTextCondition
+        from Weidr.ui.compare.classifier_pipeline_editor_qt import _OcrTextPanel
+        panel = _OcrTextPanel()
+        qtbot.addWidget(panel)
+        condition = OcrTextCondition(min_characters=20, min_lines=3, min_confidence=0.65,
+                                     patterns=["Rechnung", "Quittung"], max_distance=0, case_sensitive=True)
+        panel.load(condition)
+        assert panel.get_condition() == condition
+        panel.load(None)
+        assert panel.get_condition() == OcrTextCondition()
+
+    @pytest.mark.parametrize("installed", [True, False])
+    def test_says_when_surya_is_not_installed(self, qtbot, monkeypatch, installed):
+        import Weidr.image.ocr_results as ocr_results
+        from Weidr.ui.compare.classifier_pipeline_editor_qt import _OcrTextPanel
+        monkeypatch.setattr(ocr_results, "surya_is_installed", lambda: installed)
+        panel = _OcrTextPanel()
+        qtbot.addWidget(panel)
+        assert panel._unavailable.isVisibleTo(panel) is not installed
+
+    def test_editor_keeps_an_ocr_node(self, qtbot, isolated_singletons):
+        from Weidr.compare.classifier_pipeline import OcrTextCondition
+        pipeline = _make_pipeline()
+        condition = OcrTextCondition(min_characters=5, patterns=["abc"])
+        pipeline.nodes[0].condition = condition
+        dlg = _open_dialog(qtbot, pipeline)
+        dlg._node_list.setCurrentRow(0)
+        assert dlg._cond_panels[dlg._condition_type_combo.currentIndex()] is dlg._ocr_text_panel
+        dlg._flush_node_to_model()
+        assert dlg._pipeline.nodes[0].condition == condition
+
+    def test_panels_follow_the_type_lists(self, qtbot, isolated_singletons):
+        from Weidr.ui.compare import classifier_pipeline_editor_qt as editor
+        dlg = _open_dialog(qtbot, _make_pipeline())
+        row = _SubCondRow()
+        qtbot.addWidget(row)
+        assert [p.condition_type for p in dlg._cond_panels] == editor._CONDITION_TYPES
+        assert [p.condition_type for p in row._panels] == editor._SUB_CONDITION_TYPES
+        assert [p.condition_type for p in dlg._group_panel._child_panels] == editor._SUB_CONDITION_TYPES
+
+
 class _ListAppActions(_FakeAppActions):
     """A window with a file list open."""
 

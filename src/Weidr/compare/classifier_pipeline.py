@@ -49,6 +49,7 @@ from Weidr.compare.classifier_pipeline_conditions import (  # noqa: F401
     MediaTypeCondition,
     NodeCondition,
     NodeResultCondition,
+    OcrTextCondition,
     PromptCondition,
     PrototypeCondition,
     RECORD_NUMBER_OPERATORS,
@@ -260,6 +261,24 @@ class ClassifierPipeline:
             for condition in iter_conditions(node.condition)
         )
 
+    def _ocr_node_names(self) -> list[str]:
+        """Enabled nodes with an OCR condition, nested ones included."""
+        return [
+            node.name for node in self.nodes
+            if node.enabled and any(
+                isinstance(condition, OcrTextCondition) for condition in iter_conditions(node.condition))
+        ]
+
+    def _ocr_unavailable_errors(self) -> list[str]:
+        names = self._ocr_node_names()
+        if not names:
+            return []
+        from Weidr.image.ocr_results import ocr_unavailable_reason
+        reason = ocr_unavailable_reason()
+        if reason is None:
+            return []
+        return [_("Node {0}: text can't be recognized: {1}.").format(name, reason) for name in names]
+
     def __eq__(self, other):
         return isinstance(other, ClassifierPipeline) and self.name == other.name
 
@@ -410,6 +429,13 @@ class ClassifierPipeline:
                         )
 
         return errors
+
+    def run_errors(self) -> list[str]:
+        """What keeps the pipeline from running or being activated here:
+        validate()'s errors, and optional software missing on this machine.
+        The latter doesn't keep the pipeline from being saved, where
+        validate_warnings() reports it."""
+        return self.validate() + self._ocr_unavailable_errors()
 
     def _preferred_target_category_errors(self) -> list[str]:
         category = self.preferred_target_category
@@ -724,6 +750,7 @@ class ClassifierPipeline:
           (see _warn_dedupe_without_seed_first_sort).
         - NodeResultCondition references that can never hold
           (see _warn_unreachable_node_results).
+        - OCR nodes while text recognition is unavailable on this machine.
         """
         known = set(self.category_map.values())
         warnings: list[str] = []
@@ -731,6 +758,7 @@ class ClassifierPipeline:
             self._collect_suffix_warnings(node.condition, node.name, known, warnings)
         self._warn_dedupe_without_seed_first_sort(warnings)
         self._warn_unreachable_node_results(warnings)
+        warnings.extend(self._ocr_unavailable_errors())
         return warnings
 
     def _warn_unreachable_node_results(self, warnings: list) -> None:
@@ -1026,6 +1054,18 @@ class PrevalidationPipeline(ClassifierPipeline):
 
     def __post_init__(self):
         super().__post_init__()
+
+    def validate_warnings(self) -> list[str]:
+        """The pipeline's warnings, and one when OCR is the first check."""
+        warnings = super().validate_warnings()
+        first = next((node for node in self.nodes if node.enabled), None)
+        if first is not None and first.name in self._ocr_node_names():
+            warnings.append(
+                _("Node {0}: text is recognized in every file you browse to, which can take seconds "
+                  "per file and loads the GPU. A cheaper node before it (e.g. a classifier) can "
+                  "limit this to the files that need it.").format(first.name)
+            )
+        return warnings
 
     def update_profile_instance(self, profile_name: Optional[str] = None) -> None:
         name = profile_name or self.profile_name

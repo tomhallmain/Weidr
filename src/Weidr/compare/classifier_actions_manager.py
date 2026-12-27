@@ -1065,7 +1065,8 @@ class ClassifierActionsManager:
                               media_path: str) -> bool:
         """Whether a prevalidation result may be cached: the one place that
         decides. Not when an LLM question went unanswered or got a refusal
-        or an unclear reply (the next pass may get an answer), nor when the
+        or an unclear reply, or text recognition failed (the next pass may
+        get an answer), nor when the
         result read a list row (the same file can come out differently in
         another list or without one; a key with list path and row could
         replace this), nor for actions that moved the file away."""

@@ -278,6 +278,109 @@ class FilenameContainsCondition:
         return _("FilenameContains") + f"([{terms}], {cs})"
 
 
+def _at_least_one(value) -> int:
+    try:
+        return max(1, int(value))
+    except (TypeError, ValueError, OverflowError):
+        return 1
+
+
+# Characters by which recognized text may differ from an OCR pattern by default.
+OCR_DEFAULT_MAX_DISTANCE = 2
+# Shorter patterns have to occur exactly: one wrong character in three letters
+# makes them another word.
+OCR_MIN_FUZZY_LENGTH = 4
+
+
+def ocr_allowed_distance(pattern: str, max_distance: int) -> int:
+    """*max_distance*, limited to one character per three of *pattern*, so a
+    short pattern doesn't match unrelated text."""
+    if len(pattern) < OCR_MIN_FUZZY_LENGTH:
+        return 0
+    return min(max_distance, len(pattern) // 3)
+
+
+@dataclass
+class OcrTextCondition:
+    """Checks whether text recognition (Surya OCR) finds a text in the image:
+    any of *patterns*, or any text at all without patterns.
+
+    A pattern is found when a part of the recognized text differs from it by
+    at most *max_distance* inserted, missing or wrong characters (see
+    ocr_allowed_distance for short patterns); 0 requires an exact occurrence.
+    Line breaks and repeated spaces count as one space. With
+    *case_sensitive*, a letter in the wrong case is a wrong character.
+
+    The text also needs at least *min_characters* (whitespace not counted) in
+    at least *min_lines* lines, recognized with at least *min_confidence* on
+    average. A set minimum confidence is not met by a result without one.
+
+    Videos, GIFs and documents are judged by sampled frames or pages, each of
+    which has to meet all criteria by itself. Audio files don't match.
+
+    When recognition fails, the file's evaluation ends without an action.
+
+    The score is the similarity of the closest pattern (1.0: occurs exactly),
+    or the number of characters found without patterns; of several frames, the
+    highest."""
+    condition_type: ClassVar[str] = "ocr_text"
+
+    patterns: Optional[list] = None
+    max_distance: int = OCR_DEFAULT_MAX_DISTANCE
+    case_sensitive: bool = False
+    min_characters: int = 1
+    min_lines: int = 1
+    min_confidence: float = 0.0
+
+    def __post_init__(self):
+        self.min_characters = _at_least_one(self.min_characters)
+        self.min_lines = _at_least_one(self.min_lines)
+        self.min_confidence = normalize_min_confidence(self.min_confidence) or 0.0
+        self.patterns = [str(p).strip() for p in self.patterns or [] if str(p).strip()]
+        try:
+            self.max_distance = max(0, int(self.max_distance))
+        except (TypeError, ValueError, OverflowError):
+            self.max_distance = OCR_DEFAULT_MAX_DISTANCE
+        self.case_sensitive = bool(self.case_sensitive)
+
+    def to_dict(self) -> dict:
+        return {
+            "condition_type": self.condition_type,
+            "patterns": self.patterns,
+            "max_distance": self.max_distance,
+            "case_sensitive": self.case_sensitive,
+            "min_characters": self.min_characters,
+            "min_lines": self.min_lines,
+            "min_confidence": self.min_confidence,
+        }
+
+    def summary(self) -> str:
+        parts = []
+        if self.patterns:
+            parts.append(f"[{', '.join(self.patterns)}], distance≤{self.max_distance}, "
+                         f"{'cs' if self.case_sensitive else 'ci'}")
+        parts.append(f"chars≥{self.min_characters}")
+        if self.min_lines > 1:
+            parts.append(f"lines≥{self.min_lines}")
+        if self.min_confidence > 0:
+            parts.append(f"conf≥{self.min_confidence:.2f}")
+        return f"OcrText({', '.join(parts)})"
+
+    def display_summary(self) -> str:
+        parts = []
+        if self.patterns:
+            parts.append(f"[{', '.join(self.patterns)}]")
+            parts.append(_("character distance ≤ {0}").format(self.max_distance)
+                         if self.max_distance else _("exact match"))
+            parts.append(_("case-sensitive") if self.case_sensitive else _("case-insensitive"))
+        parts.append(_("characters ≥ {0}").format(self.min_characters))
+        if self.min_lines > 1:
+            parts.append(_("lines ≥ {0}").format(self.min_lines))
+        if self.min_confidence > 0:
+            parts.append(_("confidence ≥ {0}").format(f"{self.min_confidence:.2f}"))
+        return _("OCR Text") + f"({', '.join(parts)})"
+
+
 # What an LLMQuestionCondition does when the model declines to answer.
 ON_REFUSAL_NO_MATCH = "no_match"
 ON_REFUSAL_MATCH = "match"
@@ -1032,6 +1135,7 @@ NodeCondition = (
     | PrototypeCondition
     | PromptCondition
     | FilenameContainsCondition
+    | OcrTextCondition
     | LLMQuestionCondition
     | RecordColumnCondition
     | AlwaysCondition

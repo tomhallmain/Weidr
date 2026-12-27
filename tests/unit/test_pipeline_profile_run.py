@@ -31,7 +31,7 @@ class _Pipeline:
     def has_generate_action(self):
         return self._generates
 
-    def validate(self):
+    def run_errors(self):
         return list(self._errors)
 
 

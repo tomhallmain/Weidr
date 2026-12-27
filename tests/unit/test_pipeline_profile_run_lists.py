@@ -30,7 +30,7 @@ class _Pipeline:
     def has_generate_action(self):
         return False
 
-    def validate(self):
+    def run_errors(self):
         return []
 
     def to_dict(self):

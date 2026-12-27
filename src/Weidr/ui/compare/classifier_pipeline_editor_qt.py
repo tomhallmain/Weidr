@@ -44,6 +44,7 @@ from Weidr.compare.classifier_pipeline import (
     FilenameContainsCondition,
     NodeOutcome,
     NodeResultCondition,
+    OcrTextCondition,
     OutcomeType,
     PipelineNode,
     PrevalidationPipeline,
@@ -86,6 +87,7 @@ _CONDITION_ENTRIES = [
     ("prototype",           _("Prototype")),
     ("prompt",              _("Prompt")),
     ("filename_contains",   _("Filename Contains")),
+    ("ocr_text",            _("OCR Text")),
     ("llm_question",        _("LLM Question")),
     ("related_image",       _("Related Image Exists")),
     ("base_stem_match",     _("Base Stem Match")),
@@ -823,6 +825,86 @@ class _FilenameContainsPanel(QWidget):
 
     def get_condition(self) -> FilenameContainsCondition:
         return FilenameContainsCondition(
+            patterns=self._patterns.get_items(),
+            case_sensitive=self._case_sensitive_cb.isChecked(),
+        )
+
+
+class _OcrTextPanel(QWidget):
+    condition_type = "ocr_text"
+
+    def __init__(self, on_changed: Callable = None, parent=None):
+        super().__init__(parent)
+        self._on_changed = on_changed or (lambda: None)
+        form = QFormLayout(self)
+        form.setContentsMargins(0, 4, 0, 4)
+        form.setSpacing(4)
+
+        from Weidr.image.ocr_results import surya_is_installed
+        self._unavailable = _label(
+            _("Surya OCR is not installed. The pipeline can be saved, but not run or activated."))
+        self._unavailable.setWordWrap(True)
+        form.addRow(self._unavailable)
+        if surya_is_installed():
+            self._unavailable.hide()
+
+        form.addRow(_label(_("Text to look for (match if any is found; empty: any text):")))
+        self._patterns = _StringListEditor(_("text"), on_changed=self._on_changed)
+        form.addRow(self._patterns)
+
+        # 0 shows as "Exact match".
+        self._max_distance = QSpinBox()
+        self._max_distance.setRange(0, 20)
+        self._max_distance.setSpecialValueText(_("Exact match"))
+        self._max_distance.setToolTip(
+            _("How many characters may be wrong, missing or extra, since text recognition makes "
+              "mistakes. At most one per three characters of the text to look for; texts under "
+              "four characters have to occur exactly.")
+        )
+        self._max_distance.valueChanged.connect(self._on_changed)
+        form.addRow(_("Max character distance:"), self._max_distance)
+
+        self._case_sensitive_cb = QCheckBox(_("Case-sensitive"))
+        self._case_sensitive_cb.stateChanged.connect(self._on_changed)
+        form.addRow(self._case_sensitive_cb)
+
+        self._min_characters = QSpinBox()
+        self._min_characters.setRange(1, 1_000_000)
+        self._min_characters.setToolTip(_("Spaces and line breaks are not counted."))
+        self._min_characters.valueChanged.connect(self._on_changed)
+        form.addRow(_("Min characters:"), self._min_characters)
+
+        self._min_lines = QSpinBox()
+        self._min_lines.setRange(1, 100_000)
+        self._min_lines.valueChanged.connect(self._on_changed)
+        form.addRow(_("Min lines:"), self._min_lines)
+
+        # 0 shows as "(none)": no minimum.
+        self._min_confidence = QDoubleSpinBox()
+        self._min_confidence.setRange(0.0, 1.0)
+        self._min_confidence.setSingleStep(0.05)
+        self._min_confidence.setDecimals(2)
+        self._min_confidence.setSpecialValueText(_("(none)"))
+        self._min_confidence.setToolTip(_("Average confidence of the recognized lines."))
+        self._min_confidence.valueChanged.connect(self._on_changed)
+        form.addRow(_("Min confidence:"), self._min_confidence)
+
+    def load(self, condition) -> None:
+        if not isinstance(condition, OcrTextCondition):
+            condition = OcrTextCondition()
+        self._max_distance.setValue(condition.max_distance)
+        self._min_characters.setValue(condition.min_characters)
+        self._min_lines.setValue(condition.min_lines)
+        self._min_confidence.setValue(condition.min_confidence)
+        self._patterns.set_items(condition.patterns)
+        self._case_sensitive_cb.setChecked(condition.case_sensitive)
+
+    def get_condition(self) -> OcrTextCondition:
+        return OcrTextCondition(
+            max_distance=self._max_distance.value(),
+            min_characters=self._min_characters.value(),
+            min_lines=self._min_lines.value(),
+            min_confidence=round(self._min_confidence.value(), 2),
             patterns=self._patterns.get_items(),
             case_sensitive=self._case_sensitive_cb.isChecked(),
         )
@@ -1658,6 +1740,7 @@ class _SubCondRow(QWidget):
             _PrototypePanel(on_changed=self._on_changed),
             _PromptPanel(on_changed=self._on_changed),
             _FilenameContainsPanel(on_changed=self._on_changed),
+            _OcrTextPanel(on_changed=self._on_changed),
             _LLMQuestionPanel(on_changed=self._on_changed),
             _RelatedImagePanel(on_changed=self._on_changed),
             _BaseStemMatchPanel(on_changed=self._on_changed),
@@ -1905,6 +1988,7 @@ class _GroupPanel(QWidget):
             _PrototypePanel(on_changed=changed_cb),
             _PromptPanel(on_changed=changed_cb),
             _FilenameContainsPanel(on_changed=changed_cb),
+            _OcrTextPanel(on_changed=changed_cb),
             _LLMQuestionPanel(on_changed=changed_cb),
             _RelatedImagePanel(on_changed=changed_cb),
             _BaseStemMatchPanel(on_changed=changed_cb),
@@ -2612,6 +2696,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         self._prototype_panel           = _PrototypePanel(on_changed=changed_cb)
         self._prompt_panel              = _PromptPanel(on_changed=changed_cb)
         self._filename_contains_panel   = _FilenameContainsPanel(on_changed=changed_cb)
+        self._ocr_text_panel            = _OcrTextPanel(on_changed=changed_cb)
         self._llm_question_panel        = _LLMQuestionPanel(on_changed=changed_cb)
         self._related_image_panel       = _RelatedImagePanel(on_changed=changed_cb)
         self._base_stem_match_panel     = _BaseStemMatchPanel(on_changed=changed_cb)
@@ -2629,7 +2714,8 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         self._cond_panels = [
             self._embedding_panel, self._classifier_rank_panel,
             self._prototype_panel, self._prompt_panel,
-            self._filename_contains_panel, self._llm_question_panel,
+            self._filename_contains_panel, self._ocr_text_panel,
+            self._llm_question_panel,
             self._related_image_panel,
             self._base_stem_match_panel,
             self._unknown_suffix_panel,
@@ -2891,7 +2977,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         callbacks = self._make_single_node_callbacks()
 
         def _worker():
-            from Weidr.compare.classifier_pipeline_runner import run_single_node
+            from Weidr.compare.classifier_pipeline_runner import OCRFailed, run_single_node
             from Weidr.files.related_image import clear_base_stem_dir_cache, clear_generate_gate_cache
 
             clear_base_stem_dir_cache()
@@ -2913,6 +2999,14 @@ class ClassifierPipelineEditorDialog(SmartDialog):
                 logger.info(summary)
                 try:
                     self._app_actions.title_notify(summary)
+                except Exception:
+                    pass
+            except OCRFailed as e:
+                message = _("Node {0}: text recognition failed ({1}); file left without an action.").format(
+                    node.name, e)
+                logger.warning(message)
+                try:
+                    self._app_actions.title_notify(message)
                 except Exception:
                     pass
             except Exception:
@@ -3467,7 +3561,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         if warnings:
             qt_alert(
                 self,
-                _("Category Map Warnings"),
+                _("Pipeline Warnings"),
                 "\n".join(f"• {w}" for w in warnings),
                 kind="info",
             )

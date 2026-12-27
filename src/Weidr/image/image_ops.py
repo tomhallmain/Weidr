@@ -2282,12 +2282,13 @@ class ImageOps:
     def run_ocr(image_path: str):
         """
         Run OCR on *image_path* using Surya and return a
-        :class:`~extensions.surya_ocr_client.SuryaOCRResult`.
+        :class:`~extensions.surya_ocr_client.SuryaOCRResult`. An unchanged
+        file is recognized once per session.
 
         Raises ``RuntimeError`` if Surya is not installed.
         """
-        from extensions.surya_ocr_client import run_ocr as _run_ocr
-        return _run_ocr(image_path)
+        from Weidr.image.ocr_results import recognize
+        return recognize(image_path)
 
     # ── Image analysis ───────────────────────────────────────────
 

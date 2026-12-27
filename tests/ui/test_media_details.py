@@ -8,6 +8,7 @@ from PIL import Image
 from PySide6.QtWidgets import QApplication, QPushButton
 
 from Weidr.image.frame_cache import FrameCache
+from Weidr.image.image_ops import ImageOps
 from Weidr.image.video_ops import VideoOps
 from Weidr.ui.image.media_details import MediaDetails
 from Weidr.utils.constants import CompareMediaType
@@ -451,3 +452,53 @@ class TestFileListRecordSection:
     def test_hidden_without_a_list(self, media_details_window):
         details, _app_win, _media_path, _media_dir = media_details_window
         assert not details._record_box.isVisibleTo(details)
+
+
+class TestRunOcr:
+    @pytest.fixture
+    def ocr(self, media_details_window, monkeypatch):
+        """Details window with OCR stubbed, and what it told the user."""
+        details, _app_win, _media_path, _media_dir = media_details_window
+        said = []
+        monkeypatch.setattr(details, "_app_actions", types.SimpleNamespace(
+            toast=lambda text, **_kw: said.append(text),
+            warn=lambda text, **_kw: said.append(text),
+            set_media_details_window=lambda _w: None,
+        ))
+        monkeypatch.setattr(MediaDetails, "_ocr_running", False)
+        monkeypatch.setattr(ImageOps, "is_surya_ocr_available", staticmethod(lambda: True))
+        shown = []
+        monkeypatch.setattr(details, "_show_ocr_window", lambda *args: shown.append(args))
+        return details, said, shown
+
+    def test_result_is_shown_for_the_image_it_was_run_on(self, ocr, qtbot, monkeypatch):
+        details, _said, shown = ocr
+        monkeypatch.setattr(ImageOps, "run_ocr", staticmethod(
+            lambda _path: types.SimpleNamespace(has_text=True, text="abc", avg_confidence=0.9)))
+        image_path = details._image_path
+        details.run_ocr()
+        details._image_path = "another.png"
+        qtbot.waitUntil(lambda: bool(shown), timeout=3000)
+        assert shown == [("abc", 0.9, image_path)]
+        assert not MediaDetails._ocr_running
+
+    def test_failure_is_reported(self, ocr, qtbot, monkeypatch):
+        details, said, shown = ocr
+
+        def fail(_path):
+            raise RuntimeError("out of memory")
+
+        monkeypatch.setattr(ImageOps, "run_ocr", staticmethod(fail))
+        details.run_ocr()
+        qtbot.waitUntil(lambda: _("OCR failed: ") + "out of memory" in said, timeout=3000)
+        assert not shown
+        assert not MediaDetails._ocr_running
+
+    def test_second_run_is_refused_while_one_is_running(self, ocr, monkeypatch):
+        details, said, _shown = ocr
+        calls = []
+        monkeypatch.setattr(ImageOps, "run_ocr", staticmethod(calls.append))
+        monkeypatch.setattr(MediaDetails, "_ocr_running", True)
+        details.run_ocr()
+        assert said == [_("OCR is already running")]
+        assert not calls

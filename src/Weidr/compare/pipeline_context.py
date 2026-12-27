@@ -217,11 +217,13 @@ class PipelineFileResult:
     the run ended before one was built (inactive pipeline, media type gate,
     stem group already done). *unanswered* is True when evaluation stopped
     without a verdict because an LLM question got no answer, or because a
-    list value was missing where its condition says "end"; *record_missing*
-    is then True as well.
+    list value was missing where its condition says "end" (*record_missing*
+    is then True as well), or because text recognition failed (*ocr_failed*
+    is then True as well).
     """
     action: Optional[object] = None
     context: Optional[PipelineContext] = None
     evaluated: bool = False
     unanswered: bool = False
     record_missing: bool = False
+    ocr_failed: bool = False

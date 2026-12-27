@@ -274,6 +274,19 @@ A file list (README, "File Lists") can be what a pipeline runs over and what its
 
 ---
 
+## Text Recognition (OCR)
+
+Needs the optional `surya-ocr` package (`requirements-optional.txt`); its models are downloaded on first use.
+
+- **Run OCR** in the media details window (`Shift+O`) shows the text in the current image. It runs in the background.
+- **OCR Text condition** (pipelines): matches files whose recognized text contains one of the texts you list, e.g. to sort invoices or memes with a certain phrase. Since recognition makes mistakes, **Max character distance** sets how many characters may be wrong, missing or extra (default 2, 0 for an exact match); it is limited to one per three characters, and texts under four characters have to occur exactly. The node's score is the similarity of the closest text, so a run dump shows near misses. Without texts to look for, any text matches and the score is the number of characters found. A minimum number of characters (without spaces) and lines and a minimum average confidence can be set as well. For "does not contain", put the condition in a **Composite** with NOT.
+- **Videos, GIFs and documents** are judged by sampled frames or pages with the pipeline's dynamic media ratios. Each sample is one recognition run, so long files take a while. Audio files never match.
+- **When recognition fails**, the file is left without an action and listed in the run report. Without a supported Surya version, a pipeline with an active OCR node can be saved, but not run or activated.
+- **Prevalidation**: an OCR node runs for every file you browse to; put a cheaper node before it.
+- Recognized text is kept in memory only, until Weidr exits or the file changes.
+
+---
+
 ## LLM Features
 
 Weidr can ask an LLM server about media: a local one (Basalt, llama.cpp, LM Studio or vLLM through the OpenAI-compatible API, or Ollama through its native API) or a hosted, paid API (see **Paid APIs** below). Set it up in the configuration window's **LLM** tab (`llm_*` keys in `config.json`); everything stays off until **Enable LLM Features** is on. **Test Connection** checks the server and lists its models.

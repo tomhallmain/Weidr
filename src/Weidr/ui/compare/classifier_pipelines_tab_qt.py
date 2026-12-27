@@ -439,8 +439,8 @@ class ClassifierPipelinesTab(QWidget):
 
     @staticmethod
     def refuse_if_invalid(parent: QWidget, pipeline: ClassifierPipeline, title: str) -> bool:
-        """Show *pipeline*'s validate() errors and return True when it has any."""
-        errors = pipeline.validate()
+        """Show *pipeline*'s run_errors() and return True when it has any."""
+        errors = pipeline.run_errors()
         if errors:
             qt_alert(parent, title,
                      str(pipeline_batch.PipelineValidationError(pipeline.name, errors)), kind="error")
@@ -1045,6 +1045,8 @@ class ClassifierPipelinesTab(QWidget):
                 )
                 if outcome.record_missing:
                     summary += "\n" + _("A file list value was missing, so no action was taken.")
+                elif outcome.ocr_failed:
+                    summary += "\n" + _("Text recognition failed, so no action was taken.")
                 elif outcome.unanswered:
                     summary += "\n" + _("An LLM question got no answer, so no action was taken.")
                 if context is not None and context.substituted:

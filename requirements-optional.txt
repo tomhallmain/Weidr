@@ -10,8 +10,10 @@ mcp
 # Project-specific: EXIF data manipulation for images
 piexif
 
-# Surya OCR for OCR extraction from images
-surya-ocr>=0.4.0
+# Surya OCR for OCR extraction from images. From 0.20 on, Surya runs its model
+# in a separate inference server and has a different API, which
+# extensions/surya_ocr_client.py does not support.
+surya-ocr>=0.17.1,<0.20
 requests>=2.28.0  # Required by surya-ocr at runtime but missing from its declared dependencies
 
 # OQS (post-quantum) key encapsulation for utils/encryptor.py PersonalQuantumEncryptor.

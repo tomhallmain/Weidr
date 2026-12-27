@@ -30,8 +30,8 @@ logger = get_logger("classifier_pipeline_batch")
 
 
 class PipelineValidationError(ValueError):
-    """A batch run refused because the pipeline fails validate(); *errors*
-    are validate()'s messages."""
+    """A batch run refused because the pipeline can't run; *errors* are
+    run_errors()'s messages."""
 
     def __init__(self, pipeline_name: str, errors: list[str]):
         self.errors = list(errors)
@@ -381,7 +381,7 @@ def run_pipeline_over_directories(
 
     Blocking and single-threaded; run it on a worker thread if the caller must
     stay responsive. Raises PipelineValidationError, before touching any file,
-    when the pipeline fails validate().
+    when the pipeline has run_errors().
 
     *run_control* makes the run stoppable and resumable: it is checked for
     cancellation before every file, told about each processed file and each
@@ -425,7 +425,7 @@ def _run_batch(
 ) -> PipelineRunOutcome:
     """The file loop shared by directory and file list runs: each section's
     files in turn, with one stem-group gate, report, checkpoint and dump."""
-    errors = pipeline.validate()
+    errors = pipeline.run_errors()
     if errors:
         raise PipelineValidationError(pipeline.name, errors)
 

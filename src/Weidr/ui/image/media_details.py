@@ -15,11 +15,12 @@ import math
 import os
 import random
 import re
+import threading
 from datetime import datetime
 from typing import Optional
 
 from PIL import Image
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
@@ -134,6 +135,11 @@ class MediaDetails(SmartWindow):
     previous_image_generation_adapter_path: Optional[str] = None
     metadata_viewer_window: Optional[MetadataViewerWindow] = None
     ocr_text_window: Optional[OCRTextWindow] = None
+    # One OCR at a time, whichever details window asked for it.
+    _ocr_running = False
+
+    _ocr_finished = Signal(str, object)  # image path, SuryaOCRResult
+    _ocr_failed = Signal(str)            # error text
 
     COL_0_WIDTH = 100
 
@@ -195,6 +201,8 @@ class MediaDetails(SmartWindow):
         media_ext = os.path.splitext(self._media_path)[1].lower()
         self._show_temp_path = media_ext in {".svg", ".pdf", ".epub", ".html", ".htm"} and self._temp_path is not None
         self._app_actions = app_actions
+        self._ocr_finished.connect(self._on_ocr_finished)
+        self._ocr_failed.connect(self._on_ocr_failed)
         self._do_refresh = do_refresh
         self._take_focus = take_focus
         self._has_closed = False
@@ -1629,35 +1637,60 @@ class MediaDetails(SmartWindow):
     # ── OCR ──────────────────────────────────────────────────────
 
     def run_ocr(self) -> None:
-        """Run Surya OCR on the current image and show the result."""
+        """Run Surya OCR on the current image in the background and show the result."""
         if not self.media_type.supports_raster_image_details():
             self._app_actions.toast(_("OCR is only available for images"))
             return
         if not ImageOps.is_surya_ocr_available():
             self._app_actions.warn(_("Surya OCR is not installed"))
             return
+        if MediaDetails._ocr_running:
+            self._app_actions.toast(_("OCR is already running"))
+            return
+        MediaDetails._ocr_running = True
+        self._app_actions.toast(_("Running OCR. The first run loads the models, which can take a while."))
+        # A daemon thread: destroying a running QThread at exit aborts the process.
+        threading.Thread(
+            target=self._ocr_worker, args=(self._image_path,), name="ocr", daemon=True
+        ).start()
+
+    def _ocr_worker(self, image_path: str) -> None:
+        """Runs off the UI thread; the signals carry the outcome back to it."""
         try:
-            result = ImageOps.run_ocr(self._image_path)
-            if not result.has_text:
-                self._app_actions.toast(_("No text found in image"))
-                return
-            self._show_ocr_window(result.text, result.avg_confidence)
-        except RuntimeError as e:
-            self._app_actions.warn(str(e))
+            result = ImageOps.run_ocr(image_path)
+            signal, args = self._ocr_finished, (image_path, result)
         except Exception as e:
             logger.error(_("OCR failed: {0}").format(e))
-            self._app_actions.warn(_("OCR failed: ") + str(e))
+            signal, args = self._ocr_failed, (str(e),)
+        finally:
+            MediaDetails._ocr_running = False
+        try:
+            signal.emit(*args)
+        except RuntimeError:
+            logger.debug("OCR outcome dropped: the details window was destroyed")
 
-    def _show_ocr_window(self, ocr_text: str, confidence: float | None) -> None:
+    def _on_ocr_finished(self, image_path: str, result) -> None:
+        if self._has_closed:
+            return
+        if not result.has_text:
+            self._app_actions.toast(_("No text found in image"))
+            return
+        self._show_ocr_window(result.text, result.avg_confidence, image_path)
+
+    def _on_ocr_failed(self, error: str) -> None:
+        if not self._has_closed:
+            self._app_actions.warn(_("OCR failed: ") + error)
+
+    def _show_ocr_window(self, ocr_text: str, confidence: float | None, image_path: str) -> None:
         w = MediaDetails.ocr_text_window
         if w is None or w.has_closed:
             MediaDetails.ocr_text_window = OCRTextWindow(
-                self, self._app_actions, ocr_text, self._image_path,
+                self, self._app_actions, ocr_text, image_path,
                 confidence=confidence,
             )
             MediaDetails.ocr_text_window.show()
         else:
-            w.update_text(ocr_text, self._image_path, confidence)
+            w.update_text(ocr_text, image_path, confidence)
 
     # ── Color analysis ───────────────────────────────────────────
 

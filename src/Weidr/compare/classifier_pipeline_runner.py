@@ -40,6 +40,7 @@ from Weidr.compare.classifier_pipeline import (
     MediaTypeCondition,
     NodeOutcome,
     NodeResultCondition,
+    OcrTextCondition,
     OutcomeType,
     PromptCondition,
     PrototypeCondition,
@@ -935,7 +936,8 @@ def run_single_node(
       - prior-node conditions (node_result etc.) see no prior results and
         evaluate as no-match.
 
-    Returns (matched, fired_action_type_or_None).
+    Returns (matched, fired_action_type_or_None). Raises OCRFailed, without
+    firing an action, when text recognition failed.
     """
     node_results: dict[str, bool] = {}
     node_scores: dict[str, object] = {}
@@ -950,6 +952,8 @@ def run_single_node(
             output_root=pipeline.output_root,
             sampling=pipeline.frame_sampling(),
         )
+    except OCRFailed:
+        raise
     except Exception:
         logger.exception(
             _("Pipeline {0!r}: error in node {1!r} on {2} — treating as no-match").format(pipeline.name, node.name, image_path)
@@ -1109,6 +1113,9 @@ def _evaluate_untraced(
 
     if isinstance(condition, FilenameContainsCondition):
         return _eval_filename_contains(condition, image_path)
+
+    if isinstance(condition, OcrTextCondition):
+        return _eval_ocr_text(condition, image_path, sampling)
 
     if isinstance(condition, MediaTypeCondition):
         return _eval_media_type(condition, image_path)
@@ -1413,26 +1420,37 @@ class RecordValueMissing(LLMQuestionUnanswered):
     action, the same way as for an unanswered question."""
 
 
+class OCRFailed(LLMQuestionUnanswered):
+    """Text recognition failed for an OCR condition: the file's evaluation
+    ends without an action, the same way as for an unanswered question."""
+
+
 _unanswered_warned: set = set()
 
 
 def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnanswered,
                     context, report, ledger, *, node_results: Optional[dict] = None,
                     node_scores: Optional[dict] = None) -> PipelineFileResult:
-    """End a file's evaluation on an unanswered LLM question, without an
-    action. Warns once per pipeline per session; each file goes to the run
+    """End a file's evaluation on an unanswered LLM question or failed text
+    recognition (OCRFailed, marked ``ocr_failed``), without an action. Warns
+    once per pipeline and kind per session; each file goes to the run
     report, and with record_node_verdicts gets a decision record marked
     ``unanswered``, with the nodes evaluated so far. A missing list value
     (RecordValueMissing) is marked ``record_missing`` and not logged: the
     batch warns about absent columns when a list section starts."""
     missing = isinstance(error, RecordValueMissing)
+    ocr_failed = isinstance(error, OCRFailed)
     if missing:
         detail = _("Node {0}: {1}; file left without an action.").format(node_name, error)
+    elif ocr_failed:
+        detail = _("Node {0}: text recognition failed ({1}); file left without an action.").format(
+            node_name, error)
     else:
         detail = _("Node {0}: the LLM got no answer ({1}); file left without an action.").format(
             node_name, error)
-    if not missing and pipeline.name not in _unanswered_warned:
-        _unanswered_warned.add(pipeline.name)
+    warned_key = (pipeline.name, ocr_failed)
+    if not missing and warned_key not in _unanswered_warned:
+        _unanswered_warned.add(warned_key)
         logger.warning(_("Pipeline {0}: {1}").format(pipeline.name, detail))
     if report is not None:
         report.add("WARNING", node_name, path, detail)
@@ -1443,15 +1461,19 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
                     pipeline.name, path, None, node_results or {}, node_scores or {},
                     context=context, llm_answers=llm_answers,
                 )
-                record["record_missing" if missing else "unanswered"] = True
+                record["record_missing" if missing else "ocr_failed" if ocr_failed else "unanswered"] = True
                 report.add_decision(record)
             except Exception:
                 logger.exception(
                     _("Pipeline {0!r}: failed to record decision for {1}").format(pipeline.name, path)
                 )
     if ledger is not None:
-        ledger.decision_terminal(node_name, "record_missing" if missing else "llm_unanswered")
-    return PipelineFileResult(context=context, unanswered=True, record_missing=missing)
+        ledger.decision_terminal(
+            node_name,
+            "record_missing" if missing else "ocr_failed" if ocr_failed else "llm_unanswered",
+        )
+    return PipelineFileResult(context=context, unanswered=True, record_missing=missing,
+                              ocr_failed=ocr_failed)
 
 
 def _when_missing(when_missing: str, detail: str) -> tuple[bool, object]:
@@ -1617,6 +1639,73 @@ def _eval_filename_contains(
         if p and p in filename:
             return True, pattern
     return False, None
+
+
+def _ocr_pattern_match(condition: OcrTextCondition, text: str) -> tuple[bool, float]:
+    """(whether any pattern is found, similarity of the closest one)."""
+    from Weidr.compare.classifier_pipeline_conditions import ocr_allowed_distance
+    from Weidr.utils.text_distance import closest_substring_distance
+
+    def normalized(s: str) -> str:
+        s = " ".join(s.split())
+        return s if condition.case_sensitive else s.casefold()
+
+    text = normalized(text)
+    found, best = False, 0.0
+    for pattern in map(normalized, condition.patterns):
+        distance = closest_substring_distance(pattern, text)
+        found = found or distance <= ocr_allowed_distance(pattern, condition.max_distance)
+        best = max(best, 1.0 - distance / len(pattern))
+    return found, best
+
+
+def _ocr_text_matches(condition: OcrTextCondition, result) -> tuple[bool, object]:
+    """(matched, score) for one image's SuryaOCRResult."""
+    characters = sum(not c.isspace() for c in result.text)
+    found, score = True, characters
+    if condition.patterns:
+        found, score = _ocr_pattern_match(condition, result.text)
+    if characters < condition.min_characters or result.line_count < condition.min_lines:
+        return False, score
+    if condition.min_confidence > 0 and (
+        result.avg_confidence is None or result.avg_confidence < condition.min_confidence
+    ):
+        return False, score
+    return found, score
+
+
+def _eval_ocr_text(
+    condition: OcrTextCondition, image_path: str, sampling: Optional[FrameSampling]
+) -> tuple[bool, object]:
+    """Raises OCRFailed when the file or any of its judged frames could not
+    be read and the others don't already make a match."""
+    from Weidr.compare.llm_question import _note_unanswered
+    from Weidr.image.frame_cache import FrameCache
+    from Weidr.image.image_ops import ImageOps
+    from Weidr.utils.media_utils import is_audio_path_by_extension
+
+    if is_audio_path_by_extension(image_path):
+        return False, None
+    errors: list[Exception] = []
+
+    def text_match(path: str) -> tuple[bool, object]:
+        # Collected here: frame sampling drops a frame's exception.
+        try:
+            return _ocr_text_matches(condition, ImageOps.run_ocr(FrameCache.get_image_path(path)))
+        except Exception as e:
+            errors.append(e)
+            return False, None
+
+    try:
+        matched, score = _match_frames(image_path, sampling, text_match)
+    except Exception as e:
+        errors.append(e)
+        matched, score = False, None
+    if errors and not matched:
+        # Keeps prevalidation from caching the result.
+        _note_unanswered()
+        raise OCRFailed(f"{type(errors[0]).__name__}: {errors[0]}") from errors[0]
+    return matched, score
 
 
 def _eval_lookahead(

@@ -240,7 +240,7 @@ class PipelineProfileRuns:
                     "start a new run instead"
                 )
             pipeline = check.pipeline
-            errors = pipeline.validate()
+            errors = pipeline.run_errors()
             if errors:
                 raise pipeline_batch.PipelineValidationError(pipeline.name, errors)
             record = check.record
@@ -316,7 +316,7 @@ class PipelineProfileRuns:
         if pipeline is None:
             raise ValueError(f"no pipeline named {pipeline_name!r}")
         # Checked here too so the caller hears of it, not only the run thread.
-        errors = pipeline.validate()
+        errors = pipeline.run_errors()
         if errors:
             raise pipeline_batch.PipelineValidationError(pipeline.name, errors)
         launch_kwargs = dict(

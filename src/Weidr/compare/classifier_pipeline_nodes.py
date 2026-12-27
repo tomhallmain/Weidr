@@ -33,6 +33,8 @@ from Weidr.compare.classifier_pipeline_conditions import (
     LookaheadCondition,
     MediaTypeCondition,
     NodeResultCondition,
+    OCR_DEFAULT_MAX_DISTANCE,
+    OcrTextCondition,
     PromptCondition,
     PrototypeCondition,
     RecordColumnCondition,
@@ -87,6 +89,15 @@ def _condition_from_dict(d: dict):
         )
     if ct == "filename_contains":
         return FilenameContainsCondition(
+            patterns=d.get("patterns", []),
+            case_sensitive=d.get("case_sensitive", False),
+        )
+    if ct == "ocr_text":
+        return OcrTextCondition(
+            max_distance=d.get("max_distance", OCR_DEFAULT_MAX_DISTANCE),
+            min_characters=d.get("min_characters", 1),
+            min_lines=d.get("min_lines", 1),
+            min_confidence=d.get("min_confidence", 0.0),
             patterns=d.get("patterns", []),
             case_sensitive=d.get("case_sensitive", False),
         )

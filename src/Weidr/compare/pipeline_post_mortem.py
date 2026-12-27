@@ -89,16 +89,29 @@ def _json_safe(value) -> Any:
 
 class ConditionTrace:
     """Collects one node's condition tree while it is evaluated: every
-    condition's type, label, result and score, nested as evaluated."""
+    condition's type, label, result and score, nested as evaluated.
 
-    def __init__(self) -> None:
+    With *evidence*, an entry also holds what the condition noted about how
+    it came to its result, e.g. the files it found. A run leaves it off, since
+    the entries are written to its dump."""
+
+    def __init__(self, evidence: bool = False) -> None:
         self._stack: list[list] = [[]]
+        self._notes: list[dict] = [{}]
+        self.evidence = evidence
 
     def enter(self) -> None:
         self._stack.append([])
+        self._notes.append({})
+
+    def note(self, **details) -> None:
+        """Evidence for the condition being evaluated."""
+        if self.evidence:
+            self._notes[-1].update(details)
 
     def leave(self, condition, matched, score, error: Optional[str] = None) -> None:
         children = self._stack.pop() if len(self._stack) > 1 else []
+        notes = self._notes.pop() if len(self._notes) > 1 else {}
         entry = {
             "type": getattr(condition, "condition_type", type(condition).__name__),
             "label": condition_label(condition),
@@ -110,6 +123,8 @@ class ConditionTrace:
             entry["operator"] = operator
         if children:
             entry["children"] = children
+        if notes:
+            entry["evidence"] = notes
         if error is not None:
             entry["error"] = error
         self._stack[-1].append(entry)
@@ -1324,6 +1339,12 @@ def _disposition_label(code: str) -> str:
         "not_reached": _("Not reached"),
         "pipeline_inactive": _("Pipeline did not evaluate"),
     }.get(code, code)
+
+
+def skip_label(code: str) -> str:
+    """Why a run skips a stem group: *code* is a skip code, or a case label of
+    _resolve_stem_group."""
+    return _skip_label(_MALFORMED_SKIP_CODES.get(code, code))
 
 
 def _skip_label(code: Optional[str]) -> str:

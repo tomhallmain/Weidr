@@ -27,6 +27,7 @@ from Weidr.files.related_image import suffix_is_numeric
 from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.constants import ClassifierActionType, CompareMediaType, ImageGenerationType, SortBy
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.path_utils import is_rooted_path
 from Weidr.utils.translations import _
 
 # Re-exported for backward compatibility: these types moved to the sibling
@@ -88,14 +89,6 @@ def _group_child_keys(condition, prefix: str) -> set:
             keys.add(key)
             keys |= _group_child_keys(child.condition, key)
     return keys
-
-
-def is_rooted_path(path: str) -> bool:
-    """True when *path* does not depend on the working directory: absolute,
-    or on Windows starting at a drive or a root separator. os.path.isabs
-    alone is False for "/x" on Windows from Python 3.13."""
-    return (os.path.isabs(path) or path.startswith(("/", "\\"))
-            or bool(os.path.splitdrive(path)[0]))
 
 
 def resolve_pipeline_path(path: str, output_root: str) -> Optional[str]:

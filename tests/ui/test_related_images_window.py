@@ -70,7 +70,15 @@ class TestRelatedImagesWindow:
         rw = _open_window(win, qtbot)
         texts = [b.text() for b in rw.findChildren(QPushButton)]
         rw.close()
-        assert len(texts) == 10
+        assert len(texts) == 19
+        assert _("Correct references to the current directory") in texts
+        assert _("Report for current stem group") in texts
+        assert _("Report for all stem groups") in texts
+        assert _("Mark files referring to this directory") in texts
+        assert _("Mark files whose related image is not at the stored path") in texts
+        assert _("Mark the largest group whose originals are now here") in texts
+        assert _("Move marked files…") in texts
+        assert _("Change references of marked files…") in texts
         assert _("Search all open windows for downstream images") in texts
         assert _("Mark related image family of current image") in texts
         assert _("Mark families with a missing seed in current directory") in texts

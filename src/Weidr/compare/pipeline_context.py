@@ -96,6 +96,23 @@ class PipelineContext:
             return "preferred"
         return None
 
+    def source_for(self, suffix: str) -> str:
+        """The file a GENERATE for *suffix* starts from: the evaluated file,
+        or, with the preferred file missing, the seed for the preferred
+        suffix and the preferred file's expected path for the others."""
+        if self.preferred_to_generate is None:
+            return self.evaluated_path
+        if suffix == self.preferred_suffix:
+            return self.seed_path
+        return self.preferred_to_generate
+
+    def represents(self, suffix: str) -> bool:
+        """Whether a file the group already has stands for *suffix*'s
+        category, so that nothing is generated for it."""
+        if self.preferred_to_generate is not None:
+            return suffix == self.seed_suffix
+        return self.skips_generate(suffix) is not None
+
     @cached_property
     def seed_path(self) -> Optional[str]:
         """The group's seed among the working directory's own files, or None.

@@ -132,6 +132,7 @@ class AppActions:
           found_by_dir   dict  per-directory counts, post-deduplication
           files          list  the affected paths
           scanned        int   candidates examined, as a hit-rate denominator
+          details        list  further lines, already translated, shown as given
           by_mechanism   dict  which rule claimed each result: metadata /
                                basename / stem (the latter two are heuristics)
           cached         bool  result came from cache, not a fresh scan

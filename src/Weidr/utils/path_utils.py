@@ -18,6 +18,14 @@ def canonical_path(path: str) -> str:
     return os.path.normcase(os.path.normpath(os.path.abspath(os.path.expanduser(path))))
 
 
+def is_rooted_path(path: str) -> bool:
+    """True when *path* does not depend on the working directory: absolute,
+    or on Windows starting at a drive or a root separator. os.path.isabs
+    alone is False for "/x" on Windows from Python 3.13."""
+    return (os.path.isabs(path) or path.startswith(("/", "\\"))
+            or bool(os.path.splitdrive(path)[0]))
+
+
 class PathRename:
     """One renamed file, applied to paths stored elsewhere.
 
@@ -73,17 +81,19 @@ class PathRename:
         return True
 
 
-def paths_overlap(a: str, b: str) -> bool:
-    """True if *a* and *b* are the same directory or one contains the other."""
-    ca, cb = canonical_path(a), canonical_path(b)
-    if ca == cb:
-        return True
+def contains_path(directory: str, path: str) -> bool:
+    """True if *path* is *directory* or lies somewhere below it."""
+    container = canonical_path(directory)
     try:
-        common = os.path.commonpath([ca, cb])
+        return os.path.commonpath([container, canonical_path(path)]) == container
     except ValueError:
         # Different drives, or a mix of absolute and relative paths.
         return False
-    return common in (ca, cb)
+
+
+def paths_overlap(a: str, b: str) -> bool:
+    """True if *a* and *b* are the same directory or one contains the other."""
+    return contains_path(a, b) or contains_path(b, a)
 
 
 def overlapping_pairs(dirs_a: Iterable[str], dirs_b: Iterable[str]) -> List[Tuple[str, str]]:

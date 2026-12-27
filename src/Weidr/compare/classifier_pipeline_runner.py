@@ -214,6 +214,23 @@ def _resolve_stem_group(
     return case("type2", (True, True))
 
 
+def _stem_group_gate(pipeline, context: PipelineContext, case_out: Optional[list] = None) -> tuple:
+    """(should_evaluate, should_mark_done) of a batch run for *context*'s stem
+    group; *case_out* as in _resolve_stem_group."""
+    if context.preferred_to_generate is not None:
+        return _resolve_stem_group(
+            context.seed_path, context.base_stem, True, require_filed_seed=True, case_out=case_out)
+    if context.substitution_enabled:
+        # The preferred file's presence is already established; whether the
+        # seed is filed does not matter for it.
+        return True, True
+    return _resolve_stem_group(
+        context.reached_path, context.base_stem,
+        context.reached_is_seed_by_name or context.assume_seed,
+        require_filed_seed=_can_generate(pipeline), case_out=case_out,
+    )
+
+
 def _can_generate(pipeline) -> bool:
     """True when a run of *pipeline* can dispatch GENERATE, from a node outcome
     or from its default_action."""
@@ -401,23 +418,14 @@ def _run_pipeline_with_context(
     should_mark_done = False
     stem_case: list = []
     if processed_stems is not None and base_stem:
-        if substitution:
-            # The preferred file's presence is already established; whether
-            # the seed is filed does not matter for it.
-            should_mark_done = True
-        else:
-            should_evaluate, should_mark_done = _resolve_stem_group(
-                image_path, base_stem, context.reached_is_seed_by_name or assume_seed,
-                require_filed_seed=_can_generate(pipeline),
-                case_out=stem_case,
-            )
-            if not should_evaluate:
-                if config.debug:
-                    logger.debug("Pipeline %r: stem group resolve says skip %s", pipeline.name, image_path)
-                if ledger is not None:
-                    ledger.decision_stem_resolved(stem_case[0] if stem_case else None, evaluate=False)
-                processed_stems.add(base_stem)
-                return PipelineFileResult(context=context)
+        should_evaluate, should_mark_done = _stem_group_gate(pipeline, context, case_out=stem_case)
+        if not should_evaluate:
+            if config.debug:
+                logger.debug("Pipeline %r: stem group resolve says skip %s", pipeline.name, image_path)
+            if ledger is not None:
+                ledger.decision_stem_resolved(stem_case[0] if stem_case else None, evaluate=False)
+            processed_stems.add(base_stem)
+            return PipelineFileResult(context=context)
     if ledger is not None:
         ledger.decision_evaluating(
             _evaluated_kind(context, base_stem, processed_stems, should_mark_done, stem_case),
@@ -753,6 +761,7 @@ def _category_unfilled(
     base_directory: Optional[str],
     report: Optional[PipelineRunReport],
     checks_out: Optional[list] = None,
+    evidence: bool = False,
 ) -> bool:
     """Whether one of *nodes* passes all its presence checks for *source_path*.
 
@@ -762,6 +771,9 @@ def _category_unfilled(
 
     *checks_out*, when given, receives one dict per node checked (node name,
     each check's summary and result, or the error), for the post-mortem.
+    With *evidence*, each check also carries its traced condition tree
+    ("trace", see ConditionTrace) with the evidence noted in it, and the
+    checks after the first one that fails are evaluated as well.
     """
     is_seed = context.base_stem is not None and (
         os.path.splitext(os.path.basename(source_path))[0].lower() == context.base_stem.lower()
@@ -773,6 +785,7 @@ def _category_unfilled(
         try:
             passed = True
             for check in _presence_checks(node.condition):
+                trace = ConditionTrace(evidence=True) if evidence else None
                 matched = _evaluate_condition(
                     check, source_path, {}, {}, base_directory,
                     node_name=node.name, report=report,
@@ -780,11 +793,15 @@ def _category_unfilled(
                     is_seed=is_seed,
                     output_root=pipeline.output_root,
                     context=context,
+                    trace=trace,
                 )[0]
                 checked.append({"check": _condition_label(check), "matched": bool(matched)})
+                if trace is not None:
+                    checked[-1]["trace"] = trace.root()
                 if not matched:
                     passed = False
-                    break
+                    if not evidence:
+                        break
             if passed:
                 return True
         except Exception as e:
@@ -835,7 +852,8 @@ def _generate_missing_preferred(
             report, processed_stems,
         )
 
-    def unfilled(nodes: list, source_path: str, suffix: str) -> bool:
+    def unfilled(nodes: list, suffix: str) -> bool:
+        source_path = context.source_for(suffix)
         checks: Optional[list] = [] if ledger is not None else None
         result = _category_unfilled(
             pipeline, nodes, source_path, context, base_directory, report, checks_out=checks,
@@ -846,9 +864,7 @@ def _generate_missing_preferred(
 
     if processed_stems is not None:
         stem_case: list = []
-        should_evaluate, _should_mark_done = _resolve_stem_group(
-            seed, context.base_stem, True, require_filed_seed=True, case_out=stem_case,
-        )
+        should_evaluate, _should_mark_done = _stem_group_gate(pipeline, context, case_out=stem_case)
         if ledger is not None:
             ledger.decision_stem_resolved(stem_case[0] if stem_case else None, evaluate=None)
         if not should_evaluate:
@@ -861,19 +877,18 @@ def _generate_missing_preferred(
         return skip(_("No preferred source file {0}, and no enabled GENERATE node for category "
                       "'{1}' to generate it; stem group skipped.").format(
             wanted, context.preferred_target_category), "no_generate_node_for_preferred")
-    if not unfilled(preferred_nodes, seed, context.preferred_suffix):
+    if not unfilled(preferred_nodes, context.preferred_suffix):
         return skip(_("No preferred source file {0}, and category '{1}' is already filled for "
                       "this stem group; stem group skipped.").format(
             wanted, context.preferred_target_category), "preferred_already_filled")
 
-    requests = [(seed, context.preferred_suffix)]
-    excluded = {context.preferred_suffix, context.seed_suffix}
+    requests = [(context.source_for(context.preferred_suffix), context.preferred_suffix)]
     for suffix in dict.fromkeys(node.on_match.action_modifier for node in pipeline.nodes):
-        if not suffix or suffix in excluded:
+        if not suffix or suffix == context.preferred_suffix or context.represents(suffix):
             continue
         nodes = _generate_nodes(pipeline, suffix)
-        if nodes and unfilled(nodes, expected, suffix):
-            requests.append((expected, suffix))
+        if nodes and unfilled(nodes, suffix):
+            requests.append((context.source_for(suffix), suffix))
     if ledger is not None:
         ledger.decision_preferred_requested(expected)
 
@@ -1143,7 +1158,7 @@ def _evaluate_untraced(
         return _eval_base_stem_match(condition, image_path, base_directory=base_directory,
                                      node_name=node_name, report=report,
                                      pipeline_categories=pipeline_categories,
-                                     output_root=output_root)
+                                     output_root=output_root, trace=trace)
 
     if isinstance(condition, UnknownSuffixCondition):
         return _eval_unknown_suffix(condition, image_path, base_directory=base_directory,
@@ -1152,7 +1167,7 @@ def _evaluate_untraced(
     if isinstance(condition, RelatedImageCondition):
         return _eval_related_image(condition, image_path, base_directory,
                                    node_name=node_name, output_root=output_root,
-                                   context=context)
+                                   context=context, trace=trace)
 
     if isinstance(condition, VarianceFromOriginalCondition):
         return _eval_variance_from_original(condition, image_path, is_seed)
@@ -1768,6 +1783,7 @@ def _eval_base_stem_match(
     report: Optional[PipelineRunReport] = None,
     pipeline_categories: list = [],
     output_root: str = "",
+    trace: Optional[ConditionTrace] = None,
 ) -> tuple[bool, object]:
     base_stem = extract_filename_base_stem(image_path)
     if not base_stem:
@@ -1803,6 +1819,8 @@ def _eval_base_stem_match(
         ]
         if config.debug:
             logger.debug("BaseStemMatch[%s]: after suffix filter %s → %d matches", node_name, condition.suffix_filter, len(matches))
+    if trace is not None:
+        trace.note(directories=list(dirs), files=list(matches), suffixes=list(condition.suffix_filter or ()))
 
     # Overflow-detection mode: active when max_stem_group_size > 0, or when < 0
     # (explicit auto-compute sentinel), or when 0 with no search_directory set
@@ -2000,8 +2018,11 @@ def _eval_related_image(
     node_name: str = "",
     output_root: str = "",
     context: Optional[PipelineContext] = None,
+    trace: Optional[ConditionTrace] = None,
 ) -> tuple[bool, object]:
-    from Weidr.files.related_image import should_run_generate_action
+    from Weidr.files.related_image import (
+        downstream_variants_in_dir, should_run_generate_action, upstream_source_in_dir,
+    )
     # The preferred file is itself a derivative of the seed in the working
     # directory, so the upstream-source block would stop every generation
     # from it. Its own derivatives are still counted.
@@ -2018,10 +2039,18 @@ def _eval_related_image(
     if not dirs:
         return False, None
     for search_dir in dirs:
-        if not should_run_generate_action(
+        needed = should_run_generate_action(
             image_path, condition.edit_suffix, search_dir, condition.count_threshold,
             **gate_kwargs,
-        ):
+        )
+        if trace is not None and trace.evidence:
+            trace.note(
+                directories=list(dirs),
+                files=downstream_variants_in_dir(image_path, condition.edit_suffix, search_dir),
+                suffixes=[condition.edit_suffix],
+                blocked_by=None if gate_kwargs else upstream_source_in_dir(image_path, search_dir),
+            )
+        if not needed:
             return False, None
     return True, None
 

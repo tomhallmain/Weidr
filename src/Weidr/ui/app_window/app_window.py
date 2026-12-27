@@ -46,6 +46,8 @@ from Weidr.ui.app_window.media_frame import MediaFrame
 from Weidr.ui.app_window.media_navigator import MediaNavigator
 from Weidr.ui.app_window.notification_controller import NotificationController
 from Weidr.ui.app_window.qt_responsiveness import QtResponsiveness
+from Weidr.ui.app_window.file_task import FileTask
+from Weidr.ui.app_window.related_files_controller import RelatedFilesController
 from Weidr.ui.app_window.rename_controller import RenameController
 from Weidr.ui.app_window.search_controller import SearchController
 from Weidr.ui.app_window.sidebar_panel import SidebarPanel
@@ -347,6 +349,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         )
 
         self.rename_ctrl = RenameController(self)
+        self.related_files_ctrl = RelatedFilesController(self)
 
         self.file_ops_ctrl = FileOpsController(
             app_window=self,
@@ -1959,7 +1962,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         from Weidr.ui.image.media_chat_window_qt import MediaChatWindow
         MediaChatWindow.close_for(self)
         self.media_navigator.shutdown_early_prevalidation()
-        self.rename_ctrl.shutdown()
+        FileTask.shutdown(self)
         self.file_ops_ctrl.stop_file_check_timer()
         self.cache_ctrl.stop_periodic_store()
         # Ensure VLC playback is fully torn down before window destruction.

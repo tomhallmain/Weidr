@@ -671,6 +671,13 @@ def _scan_dir_cached(directory: str) -> list[tuple[str, str | None]]:
     return _generate_gate_dir_cache[directory]
 
 
+def matched_by_number_only(paths: Iterable[str], suffixes: list) -> bool:
+    """Whether *paths*, files _matches_any_valid_suffix accepted for
+    *suffixes*, were all accepted for a numeric tail and none for a suffix."""
+    stems = [os.path.splitext(os.path.basename(p))[0] for p in paths]
+    return bool(stems) and not any(_stem_matches_any_suffix(stem, suffixes) for stem in stems)
+
+
 def should_run_generate_action(
     image_path: str,
     edit_suffix: str,
@@ -694,30 +701,39 @@ def should_run_generate_action(
     Directory listings and related-image metadata are cached per search_dir to avoid
     re-scanning the directory for every image in a prevalidation batch.
     """
-    dir_entries = _scan_dir_cached(search_dir)
+    if not ignore_upstream_source and upstream_source_in_dir(image_path, search_dir) is not None:
+        return False
+    return len(downstream_variants_in_dir(image_path, edit_suffix, search_dir)) < count_threshold
 
-    related_path, _ = get_related_image_path(image_path, check_extra_directories=None)
-    if related_path is not None and not ignore_upstream_source:
-        related_basename = os.path.basename(related_path)
-        source_in_search_dir = any(
-            fp == related_path
-            or (len(related_basename) > 10 and os.path.basename(fp) == related_basename)
-            for fp, _r in dir_entries
-        )
-        if source_in_search_dir:
-            return False
 
+def upstream_source_in_dir(image_path: str, search_dir: str) -> str | None:
+    """The file in search_dir that image_path names as its related image, by
+    path or by a file name of more than 10 characters; None without one."""
+    related_path, _found = get_related_image_path(image_path, check_extra_directories=None)
+    if related_path is None:
+        return None
+    related_basename = os.path.basename(related_path)
+    for fp, _related in _scan_dir_cached(search_dir):
+        if fp == related_path or (
+                len(related_basename) > 10 and os.path.basename(fp) == related_basename):
+            return fp
+    return None
+
+
+def downstream_variants_in_dir(image_path: str, edit_suffix: str, search_dir: str) -> list[str]:
+    """The files in search_dir that should_run_generate_action counts as
+    image_path's variants for edit_suffix."""
     source_basename = os.path.basename(image_path)
     source_stem, source_ext = os.path.splitext(source_basename)
 
-    downstream_stems: list[str] = []
-    for fp, related in dir_entries:
+    downstream: list[str] = []
+    for fp, related in _scan_dir_cached(search_dir):
         if related is not None:
             if related == image_path:
-                downstream_stems.append(os.path.splitext(os.path.basename(fp))[0])
+                downstream.append(fp)
                 continue
             if len(os.path.basename(related)) > 10 and os.path.basename(related) == source_basename:
-                downstream_stems.append(os.path.splitext(os.path.basename(fp))[0])
+                downstream.append(fp)
                 continue
         fp_stem, fp_ext = os.path.splitext(os.path.basename(fp))
         # Filename-pattern fallback when metadata is absent.  Use a direct prefix
@@ -730,10 +746,12 @@ def should_run_generate_action(
             and fp_stem[: len(source_stem)].lower() == source_stem.lower()
             and not fp_stem[len(source_stem)].isalnum()
         ):
-            downstream_stems.append(fp_stem)
+            downstream.append(fp)
 
-    suffix_count = sum(1 for stem in downstream_stems if _matches_any_valid_suffix(stem, [edit_suffix]))
-    return suffix_count < count_threshold
+    return [
+        fp for fp in downstream
+        if _matches_any_valid_suffix(os.path.splitext(os.path.basename(fp))[0], [edit_suffix])
+    ]
 
 
 def get_image_edit_redo_params(

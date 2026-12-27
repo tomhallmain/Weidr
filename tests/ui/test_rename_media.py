@@ -14,7 +14,7 @@ from Weidr.files import file_rename
 from Weidr.files.file_action import FileAction
 from Weidr.files.file_action_set import FileActionSets
 from Weidr.files.marked_files import MarkedFiles
-from Weidr.ui.app_window.rename_controller import RenameController
+from Weidr.ui.app_window.file_task import FileTask
 from Weidr.ui.files.file_actions_window_qt import FileActionsWindow
 from Weidr.ui.files.marked_file_mover_qt import MarkedFileMover
 from Weidr.ui.files.rename_file_dialog_qt import RenameFileDialog
@@ -61,7 +61,7 @@ def shown(window_with_dir):
 
 
 def _wait_for_references(qtbot):
-    qtbot.waitUntil(lambda: RenameController._worker is None, timeout=5000)
+    qtbot.waitUntil(lambda: not FileTask.is_running(), timeout=5000)
 
 
 class TestRename:
@@ -276,7 +276,7 @@ class TestReferences:
         win, _media_dir, _first = shown
         answer("zzz", references=False)
         win.rename_ctrl.rename_current_media()
-        assert RenameController._worker is None
+        assert not FileTask.is_running()
         assert self._reference(derived) == "img01.png"
 
 

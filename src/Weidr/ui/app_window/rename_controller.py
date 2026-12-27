@@ -3,19 +3,16 @@ RenameController -- renames the displayed media file, and undoes a rename.
 
 The rename itself is files/file_rename.py. This class refuses it while other
 work holds file paths, releases and redisplays the file in every open window,
-and runs the reference update of related images in the background.
+and starts the reference update of related images in the background.
 """
 
 from __future__ import annotations
 
 import os
-import threading
 from typing import TYPE_CHECKING, Callable, List, Optional
 
-from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtWidgets import QProgressDialog, QWidget
+from PySide6.QtWidgets import QWidget
 
-from Weidr.compare import pipeline_run_service
 from Weidr.files.file_action import FileAction
 from Weidr.files.file_browser import count_matching_files
 from Weidr.files.file_rename import (
@@ -26,60 +23,20 @@ from Weidr.files.marked_files import MarkedFiles
 from Weidr.files.related_image_references import (
     ReferenceUpdate, reference_candidates, update_references,
 )
+from Weidr.ui.app_window.file_task import FileTask, open_windows, path_change_refusal
 from Weidr.ui.auth.password_utils import check_password_required, require_password
 from Weidr.utils.config import config
 from Weidr.utils.constants import Mode, ProtectedActions
-from Weidr.utils.logging_setup import get_logger
-from Weidr.utils.path_utils import PathRename, paths_overlap
-from Weidr.utils.translations import _, compare_running_warn, marks_transfer_running_warn
+from Weidr.utils.path_utils import PathRename
+from Weidr.utils.translations import _
 
 if TYPE_CHECKING:
     from Weidr.ui.app_window.app_window import AppWindow
-logger = get_logger("rename_controller")
-
-_SHUTDOWN_WAIT_MS = 5000
-
-
-class _ReferenceWorker(QThread):
-    """Runs one update_references() call off the UI thread."""
-
-    succeeded = Signal(object)
-    failed = Signal(str)
-    progress = Signal(int)
-
-    def __init__(self, run: Callable[[Callable[[int], None]], ReferenceUpdate], parent=None):
-        super().__init__(parent)
-        self._run = run
-
-    def run(self) -> None:
-        try:
-            result = self._run(self.progress.emit)
-        except Exception as e:
-            logger.exception(_("Updating related image references failed"))
-            self.failed.emit(str(e))
-            return
-        self.succeeded.emit(result)
 
 
 class RenameController:
-    # Shared by all windows: a rename in one must not overlap an update
-    # started in another.
-    _worker: Optional[_ReferenceWorker] = None
-
     def __init__(self, app_window: AppWindow):
         self._app = app_window
-        self._progress: Optional[QProgressDialog] = None
-        self._cancelled = threading.Event()
-
-    def shutdown(self) -> None:
-        """Stop this window's reference update before the window goes away.
-        The image being written is finished first."""
-        worker = RenameController._worker
-        if self._progress is None or worker is None:
-            return
-        self._cancelled.set()
-        worker.wait(_SHUTDOWN_WAIT_MS)
-        self._close_progress()
 
     # ==================================================================
     # Entry points
@@ -158,23 +115,8 @@ class RenameController:
 
     def _refusal(self, media_path: str) -> Optional[str]:
         """Why nothing can be renamed now: other work holds collected paths."""
-        action = _("rename file")
-        if MarkedFiles.is_transfer_running():
-            return marks_transfer_running_warn(action)
-        if MarkedFiles.is_processing_marks:
-            return _("Marked files are still being processed, action not available: {0}").format(action)
-        windows = self._windows()
-        if any(window.is_compare_running() for window in windows):
-            return compare_running_warn(action)
-        if pipeline_run_service.active_run_ids():
-            return _("A pipeline run is active, action not available: {0}").format(action)
         directory = os.path.dirname(os.path.abspath(media_path))
-        if any(window.file_browser.is_incremental_loading
-               and paths_overlap(window.file_browser.directory, directory) for window in windows):
-            return _("The directory is still loading, action not available: {0}").format(action)
-        if RenameController._worker is not None:
-            return _("Related images are still being updated, action not available: {0}").format(action)
-        return None
+        return path_change_refusal(self._app, directory, _("rename file"))
 
     def _replace(self, media_path: str, existing: str, dialog: QWidget) -> Optional[str]:
         """Delete *existing*, whose name *media_path* is to take, if the user
@@ -203,7 +145,7 @@ class RenameController:
                 [ProtectedActions.DELETE_MEDIA], dialog, app_actions=self._app.app_actions):
             return taken
 
-        windows = self._windows()
+        windows = open_windows(self._app)
         affected = [PathRename(path, path) for path in (media_path, existing)]
         showing = [w for w in windows if any(f.matches(w.media_path) for f in affected)]
         for window in showing:
@@ -239,11 +181,6 @@ class RenameController:
         # Removing from groups notes how to restore them, for an undone move.
         window.compare_manager.invalidate_removal_undo_snapshot()
 
-    def _windows(self) -> List[AppWindow]:
-        from Weidr.ui.app_window.window_manager import WindowManager
-        windows = WindowManager.get_open_windows()
-        return windows if self._app in windows else [self._app] + windows
-
     def _run(
         self,
         media_path: str,
@@ -255,7 +192,7 @@ class RenameController:
         refusal = self._refusal(media_path)
         if refusal:
             return refusal
-        windows = self._windows()
+        windows = open_windows(self._app)
         current = PathRename(media_path, media_path)
         showing = [w for w in windows if current.matches(w.media_path)]
         for window in showing:
@@ -297,60 +234,16 @@ class RenameController:
         if not candidates:
             return
         rename = PathRename(action.original_marks[0], action.new_files[0])
-        # One event per run: a finished progress dialog can still report cancel.
-        cancelled = self._cancelled = threading.Event()
-
-        self._progress = QProgressDialog(
-            _("Updating references in related images…"), _("Cancel"), 0, len(candidates), self._app)
-        self._progress.setWindowTitle(_("Rename File"))
-        self._progress.setWindowModality(Qt.WindowModality.WindowModal)
-        self._progress.setMinimumDuration(500)
-        self._progress.canceled.connect(cancelled.set)
-
-        worker = _ReferenceWorker(
-            lambda report: update_references(
+        FileTask.start(
+            self._app, _("Rename File"), _("Updating references in related images…"),
+            lambda progress, is_cancelled: update_references(
                 rename, candidates, changed_files=action.reference_files,
-                progress=report, is_cancelled=cancelled.is_set),
+                progress=progress, is_cancelled=is_cancelled),
+            on_done=self._on_references_updated,
+            on_failed=self._app.related_files_ctrl.warn_references_failed,
+            total=len(candidates), after_close=True,
         )
-        worker.progress.connect(self._on_progress)
-        worker.succeeded.connect(self._on_references_updated)
-        worker.failed.connect(self._on_references_failed)
-        worker.finished.connect(RenameController._forget_worker)
-        RenameController._worker = worker
-        worker.start()
-
-    @staticmethod
-    def _forget_worker() -> None:
-        worker, RenameController._worker = RenameController._worker, None
-        if worker is not None:
-            worker.deleteLater()
-
-    def _on_progress(self, files_done: int) -> None:
-        if self._progress is not None and not self._progress.wasCanceled():
-            self._progress.setValue(files_done)
-
-    def _close_progress(self) -> None:
-        if self._progress is not None:
-            self._progress.close()
-            self._progress.deleteLater()
-            self._progress = None
-
-    def _on_references_failed(self, message: str) -> None:
-        self._close_progress()
-        self._app.app_actions.warn(_("The references could not be updated: {0}").format(message))
 
     def _on_references_updated(self, result: ReferenceUpdate) -> None:
-        self._close_progress()
-        for window in self._windows():
-            window.file_browser.forget_file_info(result.changed)
-        self._app.app_actions.store_info_cache()
-
-        message = _("References to the file changed in {0} image(s).").format(len(result.changed))
-        if result.failed:
-            message += "\n" + _("{0} image(s) could not be changed, see the log.").format(len(result.failed))
-        if result.cancelled:
-            message += "\n" + _("Cancelled before all images were checked.")
-        if result.failed or result.cancelled:
-            self._app.app_actions.warn(message)
-        else:
-            self._app.notification_ctrl.toast(message)
+        self._app.related_files_ctrl.announce_reference_update(
+            result, _("References to the file changed in {0} image(s).").format(len(result.changed)))

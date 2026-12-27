@@ -360,6 +360,11 @@ class SidebarPanel(QWidget):
         # ========== Run context-aware UI ==================================
         self._add_label(_("Compare actions"))
 
+        self.label_compare_mode = self._add_label("")
+        self.label_compare_mode.setWordWrap(True)
+        self.refresh_compare_mode_label()
+        self._app.compare_manager.set_modes_changed_callback(self.refresh_compare_mode_label)
+
         self.compare_settings_btn = self._make_button(
             _("Compare Settings"),
             lambda: self._app.window_launcher.open_compare_settings_window(),
@@ -694,6 +699,22 @@ class SidebarPanel(QWidget):
     def set_mode_label(self, text: str) -> None:
         """Update the mode indicator label."""
         self.label_mode.setText(text)
+
+    def refresh_compare_mode_label(self) -> None:
+        """Show the compare mode the next compare uses, or how many are
+        combined, with their names in the tooltip."""
+        manager = self._app.compare_manager
+        modes = list(dict.fromkeys(
+            cfg.compare_mode for cfg in manager.get_mode_instances() if cfg.enabled))
+        if len(modes) > 1:
+            text = _("Multiple compare modes ({0})").format(len(modes))
+            tooltip = "\n".join(mode.get_text() for mode in modes)
+        else:
+            mode = modes[0] if modes else manager.compare_mode
+            text = _("Compare mode: {0}").format(mode.get_text() if mode else _("None"))
+            tooltip = ""
+        self.label_compare_mode.setText(text)
+        self.label_compare_mode.setToolTip(tooltip)
 
     def update_base_dir_display(self, base_dir: str) -> None:
         """Update the base directory entry widget."""

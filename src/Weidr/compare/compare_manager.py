@@ -1,6 +1,6 @@
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 from enum import Enum
 
 from Weidr.compare.compare_wrapper import CompareWrapper
@@ -50,7 +50,10 @@ class CompareManager:
     and composite comparison modes. Acts as the interface between App
     and CompareWrapper.
     """
-    
+
+    # Called without arguments after the compare mode instances changed.
+    _modes_changed_callback: Optional[Callable[[], None]] = None
+
     def __init__(self, master=None, app_actions=None, get_base_dir=None,
                  responsiveness=None):
         self._master = master
@@ -137,7 +140,16 @@ class CompareManager:
             wrapper._app_actions = app_actions
 
     # ========== Mode Management ==========
-    
+
+    def set_modes_changed_callback(self, callback: Optional[Callable[[], None]]) -> None:
+        """Set what is called after an instance is added or removed or the
+        primary mode is set. One operation can call it several times."""
+        self._modes_changed_callback = callback
+
+    def _notify_modes_changed(self) -> None:
+        if self._modes_changed_callback is not None:
+            self._modes_changed_callback()
+
     def _generate_instance_id(self, compare_mode: CompareMode) -> str:
         """Generate a unique instance ID for a compare mode."""
         self._instance_counter += 1
@@ -180,6 +192,7 @@ class CompareManager:
         self._ensure_wrapper(instance_id, compare_mode)
         self._is_composite_mode = len(self._mode_configs) > 1
         logger.info(f"Primary compare mode set to: {compare_mode.name} (composite mode: {self._is_composite_mode})")
+        self._notify_modes_changed()
 
     def get_primary_mode_text(self) -> Optional[str]:
         """Get the primary comparison mode."""
@@ -221,6 +234,7 @@ class CompareManager:
         self._ensure_wrapper(instance_id, compare_mode)
         self._is_composite_mode = len(self._mode_configs) > 1
         logger.info(f"Added compare mode instance: {instance_id} ({compare_mode.name}, weight={weight}, threshold={threshold}, composite={self._is_composite_mode})")
+        self._notify_modes_changed()
         return instance_id
     
     def add_mode(self, compare_mode: CompareMode, weight: float = 1.0, 
@@ -252,6 +266,7 @@ class CompareManager:
         
         self._is_composite_mode = len(self._mode_configs) > 1
         logger.info(f"Removed compare mode instance: {instance_id} (composite={self._is_composite_mode}, primary={self._primary_mode.name if self._primary_mode else None})")
+        self._notify_modes_changed()
     
     def remove_mode(self, compare_mode: CompareMode) -> None:
         """Remove all instances of a comparison mode (backward compatibility wrapper)."""
@@ -558,6 +573,7 @@ class CompareManager:
                 first_instance_id = next(iter(self._mode_configs.keys()))
                 self._mode_configs = {first_instance_id: self._mode_configs[first_instance_id]}
             self._is_composite_mode = False
+            self._notify_modes_changed()
     
     def set_compare_mode(self, mode: CompareMode):
         """
@@ -1471,14 +1487,17 @@ class CompareManager:
                     cfg.threshold = inst.get("threshold")
                     cfg.search_text = inst.get("search_text")
                     cfg.search_text_negative = inst.get("search_text_negative")
+                    cfg.enabled = inst.get("enabled", True)
             else:
-                self.add_mode_instance(
+                iid = self.add_mode_instance(
                     compare_mode=mode,
                     weight=inst.get("weight", 1.0),
                     threshold=inst.get("threshold"),
                     search_text=inst.get("search_text"),
                     search_text_negative=inst.get("search_text_negative"),
                 )
+                self._mode_configs[iid].enabled = inst.get("enabled", True)
+        self._notify_modes_changed()
         # Restore combination logic
         try:
             self.set_combination_logic(CombinationLogic(h.combination_logic))

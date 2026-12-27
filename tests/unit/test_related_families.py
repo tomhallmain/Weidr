@@ -69,6 +69,23 @@ class TestGroupRelatedFamilies:
         paths = _paths(tmp_path, "img.png", "img_c.png", "img_c_b.png")
         assert group_related_families(paths) == {"img.png": paths}
 
+    @pytest.mark.parametrize("shorter, dated", [
+        ("photo_20260101", "photo_20260101_120000"),
+        ("photo_2026-01-01", "photo_2026-01-01_120000"),
+        ("photo_2026_01", "photo_2026_01_01"),
+        ("photo_2026_01_01_12", "photo_2026_01_01_12_30"),
+    ])
+    def test_part_of_a_date_is_not_a_suffix(self, tmp_path, shorter, dated):
+        paths = _paths(tmp_path, f"{shorter}.png", f"{dated}.png", f"{dated}_edit.png")
+        assert group_related_families(paths) == {
+            f"{shorter}.png": [paths[0]],
+            f"{dated}.png": [paths[1], paths[2]],
+        }
+
+    def test_number_that_is_no_date_stays_a_suffix(self, tmp_path):
+        paths = _paths(tmp_path, "photo_20260230.png", "photo_20260230_120000.png")
+        assert group_related_families(paths) == {"photo_20260230.png": paths}
+
     def test_groups_by_metadata(self, tmp_path):
         seed = _make_png(str(tmp_path / "seed_image.png"))
         derived = _make_png(str(tmp_path / "ComfyUI_00001_.png"), related_image=seed)

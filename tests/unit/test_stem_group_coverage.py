@@ -219,6 +219,14 @@ class TestDirectory:
         # RelatedImageCondition looks at the files directly in its directory.
         assert _states(group)["Banana"] is CoverageState.MISSING
 
+    def test_photos_of_one_day_are_separate_groups(self, work):
+        first, second = "IMG_20260101_120000", "IMG_20260101_120500"
+        _make(work, f"{first}.png", f"{first}_apple.png", f"{second}.png")
+        groups = {g.base_stem: g for g in report_coverage(_pipeline(), str(work)).groups}
+        assert set(groups) == {first, second}
+        assert _states(groups[first])["Apple"] is CoverageState.COVERED
+        assert _states(groups[second])["Apple"] is CoverageState.MISSING
+
     def test_one_group_gives_the_same_as_all(self, work):
         _make(work, f"{ROSE}.png", f"{ROSE}_apple.png", f"{LILY}_banana.png")
         everything = {g.base_stem: g for g in report_coverage(_pipeline(), str(work)).groups}

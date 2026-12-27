@@ -166,6 +166,13 @@ class TestMatchesAnyValidSuffix:
         # user-defined marker, so it should never be flagged as unrecognised.
         assert _matches_any_valid_suffix("tumblr_o8ztc16hkz1tttyh3o1_1280", FRUIT_SUFFIXES)
 
+    def test_numeric_suffix_after_a_date(self):
+        assert _matches_any_valid_suffix("photo_2026-01-01_12-00_1280", FRUIT_SUFFIXES)
+        assert _matches_any_valid_suffix("photo_2026.01.01_12.00_1280", FRUIT_SUFFIXES)
+
+    def test_time_of_day_is_not_a_suffix(self):
+        assert not _matches_any_valid_suffix("IMG_20260101_120000", FRUIT_SUFFIXES)
+
     def test_alpha_suffix_with_numeric_variant_accepted(self):
         # _apple_1 is a valid suffix with a variant marker — still accepted.
         assert _matches_any_valid_suffix("tumblr_o8ztc16hkz1tttyh3o1_apple_1", FRUIT_SUFFIXES)

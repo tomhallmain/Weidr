@@ -3,9 +3,10 @@ import glob
 import os
 import re
 import time
+from datetime import date
 from enum import Enum
 from pathlib import Path
-from typing import Callable, Iterable
+from typing import Callable, Iterable, Iterator
 
 from Weidr.image.image_data_extractor import image_data_extractor
 from Weidr.utils.config import config
@@ -93,11 +94,11 @@ def validate_related_image_suffix(suffix: str) -> str | None:
 def _stem_suffix_is_numeric(stem: str) -> bool:
     """Return True if the entire suffix portion of *stem* is only digits (and separators).
 
-    Uses ``extract_filename_base_stem`` to find where the base ends, then
+    Uses the rule of ``extract_filename_base_stem`` to find where the base ends, then
     delegates to ``suffix_is_numeric``.  ``_apple_1`` returns False (contains
     alpha); ``_1280`` returns True.
     """
-    base = extract_filename_base_stem(stem)
+    base = _base_stem_of(stem)
     if not base or len(base) >= len(stem):
         return False
     return suffix_is_numeric(stem[len(base):])
@@ -130,10 +131,13 @@ def _infer_parent_basename(
     With stem_lookup (stem -> basenames in basename_lookup), a parent with
     another extension is accepted when no file has the same extension and
     exactly one file has that stem; several are ambiguous and give None.
+
+    The end of a date or its time ("_120000" in "x_20260101_120000") is not a
+    variant suffix.
     """
     stem, ext = os.path.splitext(entry.basename)
     m = _VARIANT_SUFFIX_RE.match(stem)
-    if not m:
+    if not m or any(start < m.end(1) < end for start, end in _date_spans(stem)):
         return None
     candidate = m.group(1) + ext
     if candidate in basename_lookup and candidate not in visited:
@@ -891,16 +895,83 @@ def _get_char_category(char: str) -> _CharCategory:
     return _CharCategory.OTHER
 
 
+# A date by its digits, with the time of day following it if there is one.
+# _date_spans checks that the day exists. The separator is the same within the
+# date and within the time, so a counter after either ("12-00_02") is not taken
+# for a part of it unless it uses that separator too; between the two it can
+# differ. Four digits in a row are not a time: "_1024" and "_1920" are image
+# sizes as well.
+_DATE_RE = re.compile(
+    r"(?<![0-9])(?:"
+    r"(?P<y1>(?:19|20|21)[0-9]{2})(?P<sep>[-_. ]?)(?P<a1>[0-9]{2})(?P=sep)(?P<b1>[0-9]{2})"
+    r"|(?P<a2>[0-9]{2})(?P<sep2>[-_. ])(?P<b2>[0-9]{2})(?P=sep2)(?P<y2>(?:19|20|21)[0-9]{2})"
+    r")(?![0-9])"
+    r"(?:(?:[-_. ]{1,3}|T)(?:"
+    r"(?:[01][0-9]|2[0-3])(?P<tsep>[-_. ])[0-5][0-9](?:(?P=tsep)[0-5][0-9])?"
+    r"|(?:[01][0-9]|2[0-3])[0-5][0-9][0-5][0-9](?:[0-9]{3})?"
+    r")(?![0-9]))?"
+)
+
+
+def _is_calendar_day(year: int, a: int, b: int) -> bool:
+    """Whether *a* and *b* are month and day, in either order, of a day in *year*."""
+    for month, day in ((a, b), (b, a)):
+        try:
+            date(year, month, day)
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def _date_spans(stem: str) -> Iterator[tuple[int, int]]:
+    """(start, end) of each date in *stem*, its time of day included."""
+    position = 0
+    while match := _DATE_RE.search(stem, position):
+        year, a, b = match.group("y1", "a1", "b1") if match["y1"] else match.group("y2", "a2", "b2")
+        if _is_calendar_day(int(year), int(a), int(b)):
+            yield match.span()
+            position = match.end()
+        else:
+            position = match.start() + 1
+
+
 def extract_filename_base_stem(filename: str) -> str | None:
     """
-    Extract the base stem from filename using common delimiter heuristics.
+    Extract the base stem from filename using common delimiter heuristics. A
+    date in or right after that part belongs to it, with its time of day.
 
-    Example: "SDWebUI_17602175357792320_0_s.png" -> "SDWebUI_17602175357792320"
+    Examples:
+      "SDWebUI_17602175357792320_0_s.png" -> "SDWebUI_17602175357792320"
+      "photo_2026-01-01_12-00_edit.png" -> "photo_2026-01-01_12-00"
 
     Works for any file type, not just images.
     """
-    basename = os.path.splitext(os.path.basename(filename))[0]
+    return _base_stem_of(os.path.splitext(os.path.basename(filename))[0])
 
+
+def _base_stem_of(stem: str) -> str:
+    """extract_filename_base_stem for a file name without its extension."""
+    base = _delimited_base_stem(stem)
+    span = next(_date_spans(stem), None)
+    if span is None:
+        return base or stem
+    start, end = span
+    if not base:
+        return stem[:end]
+    if end <= len(base):
+        return base
+    if start >= len(base):
+        if stem[len(base):start].strip("_-. \t"):
+            return base  # something else is in between
+        if len(base) >= 30 or re.search(r"[0-9]{10}$", base):
+            return base  # identifies the file already; the date was appended
+    return stem[:end]
+
+
+def _delimited_base_stem(basename: str) -> str:
+    """The leading part of *basename* that delimiters and part lengths suggest
+    as its base stem; empty when its parts are too short to tell."""
     delimiter_pattern = r"([_\s\-\.]+)"
     parts = re.split(delimiter_pattern, basename)
 
@@ -922,7 +993,7 @@ def extract_filename_base_stem(filename: str) -> str | None:
     if len(parts) < 3:
         if len(base_stem) >= 3 and any(c.isalnum() for c in base_stem):
             return base_stem
-        return basename
+        return ""
 
     delimiter = parts[1]
     second_part = parts[2]
@@ -930,7 +1001,7 @@ def extract_filename_base_stem(filename: str) -> str | None:
     if not second_part or len(second_part) <= 4:
         if len(base_stem) >= 3 and any(c.isalnum() for c in base_stem):
             return base_stem
-        return basename
+        return ""
 
     base_stem = base_stem + delimiter + second_part
 
@@ -957,7 +1028,7 @@ def extract_filename_base_stem(filename: str) -> str | None:
 
     if len(base_stem) >= 3 and any(c.isalnum() for c in base_stem):
         return base_stem
-    return basename
+    return ""
 
 
 def _check_base_stem_boundary(

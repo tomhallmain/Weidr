@@ -78,6 +78,83 @@ class TestExtractFilenameBaseStem:
         assert ".png" not in result
 
 
+class TestDateInBaseStem:
+    @pytest.mark.parametrize("base", [
+        "photo_2026-01-01_12-00",
+        "photo_2026-01-01_12-00-59",
+        "photo_2026_01_01-12_00_59",
+        "photo 2026.01.01 12.00",
+        "photo_2026-01-01__12-00",
+        "photo_2026-01-01T12-00",
+        "photo_2026-01-01_120000",
+        "photo_2026-01-01",
+        "photo_31.12.2025",
+        "photo_12-31-2025_23-59",
+        "2026-01-01_12-00",
+        "2026-01-01",
+        "31-12-2025",
+        "IMG_20260101_120000",
+        "PXL_20260101_120000123",
+        "20260101_120000",
+        "Screenshot_2026-01-01-12-00-00",
+        "holiday beach 2026-01-01 12-00",
+        # Parts too short for the delimiter rules alone.
+        "my_cat_2026-01-01_12-00",
+    ])
+    def test_date_and_time_belong_to_the_base(self, base):
+        assert extract_filename_base_stem(f"{base}.png") == base
+        for suffix in ("_edit", "_apple", "__che_2", "_01", "_1280", "_1024", "-1920"):
+            assert extract_filename_base_stem(f"{base}{suffix}.png") == base
+
+    @pytest.mark.parametrize("stem, base", [
+        ("photo_2026-13-32", "photo"),  # no such day in either order
+        ("photo_2026-13-13", "photo"),
+        ("photo_2026-02-30", "photo"),
+        ("photo_2026-02-29", "photo"),
+        ("photo_2024-02-29", "photo_2024-02-29"),  # a leap year
+        ("photo_31.04.2026", "photo"),
+        ("photo_2026-00-10", "photo"),
+        ("photo_1826-01-01", "photo"),
+        ("photo_2226-01-01", "photo"),
+        ("photo_1926-01-01", "photo_1926-01-01"),
+        ("photo_2126-01-01", "photo_2126-01-01"),
+        ("photo_2026-31-01", "photo_2026-31-01"),  # day before month
+        ("photo_31-02-2026-01-15", "photo"),  # a valid date, but not next to the name
+        ("IMG_20260230_120000", "IMG_20260230"),
+        ("photo_2026-01_02", "photo"),  # a counter after year and month
+        ("photo_2026-01-01_25-00", "photo_2026-01-01"),  # no such hour
+        ("photo_2026-01-01_12-00_30", "photo_2026-01-01_12-00"),
+        ("cat_edit_2026-01-01", "cat"),
+        # With one separator throughout, a counter reads as seconds.
+        ("photo_2026_01_01_12_00_02", "photo_2026_01_01_12_00_02"),
+    ])
+    def test_where_the_date_ends(self, stem, base):
+        assert extract_filename_base_stem(f"{stem}.png") == base
+
+    @pytest.mark.parametrize("base", ["SDWebUI_17602175357792320", "17602175357792320", "a" * 30])
+    def test_date_appended_to_an_id(self, base):
+        assert extract_filename_base_stem(f"{base}_2026-01-01_12-00.png") == base
+
+    @pytest.mark.parametrize("stem, base", [
+        ("photo_20240101_final", "photo_20240101"),
+        ("20240101_photo_edit", "20240101_photo"),
+        ("ComfyUI_00012_", "ComfyUI_00012"),
+        ("cat_banana", "cat_banana"),
+        ("MyFile_01", "MyFile"),
+        ("ab_01", "ab_01"),
+        ("tumblr_o8ztc16hkz1tttyh3o1_1280", "tumblr_o8ztc16hkz1tttyh3o1"),
+    ])
+    def test_other_names(self, stem, base):
+        assert extract_filename_base_stem(f"{stem}.png") == base
+
+    def test_search_finds_the_files_of_one_photo(self, tmp_path):
+        d = _write(tmp_path, "photo_2026-01-01_12-00.png", "photo_2026-01-01_12-00_edit.png",
+                   "photo_2026-01-01_12-01.png", "photo_2026-01-02_12-00.png")
+        base = extract_filename_base_stem("photo_2026-01-01_12-00_edit.png")
+        assert [os.path.basename(p) for p in find_files_by_base_stem([d], base)] == [
+            "photo_2026-01-01_12-00.png", "photo_2026-01-01_12-00_edit.png"]
+
+
 # ---------------------------------------------------------------------------
 # _check_base_stem_boundary
 # ---------------------------------------------------------------------------

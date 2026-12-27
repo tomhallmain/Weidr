@@ -9,6 +9,8 @@ from __future__ import annotations
 import functools
 import os
 import re
+import threading
+from typing import TYPE_CHECKING
 
 from Weidr.utils.audio_media import (
     has_real_video_stream,
@@ -21,7 +23,13 @@ from Weidr.utils.constants import MediaType
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.translations import _
 
+if TYPE_CHECKING:
+    from PIL import Image as PILImage
+
 logger = get_logger("media_utils")
+
+# Held while Pillow's process-wide LOAD_TRUNCATED_IMAGES is switched on.
+_truncated_loading_lock = threading.Lock()
 
 # Used when ``config.video_types`` is missing or empty (matches media_frame fallback).
 DEFAULT_VIDEO_EXTENSIONS = (
@@ -359,6 +367,68 @@ def get_image_dimensions(path: str) -> tuple[int, int] | None:
             return img.size
     except Exception:
         return None
+
+
+def load_tolerating_truncation(path: str) -> tuple[PILImage.Image, bool]:
+    """Load *path* fully decoded, in its own mode; return ``(image, was_truncated)``.
+
+    A file missing bytes at its end is decoded as far as its data goes, as
+    image viewers do. Any other failure raises. For analysis only: saving
+    the image would turn the missing part into image content.
+    """
+    from PIL import Image, ImageFile
+
+    def _load():
+        img = Image.open(path)
+        try:
+            img.load()
+        except BaseException:
+            img.close()
+            raise
+        return img
+
+    try:
+        return _load(), False
+    except OSError as e:
+        if "truncated" not in str(e).lower():
+            raise
+    with _truncated_loading_lock:
+        previous = ImageFile.LOAD_TRUNCATED_IMAGES
+        ImageFile.LOAD_TRUNCATED_IMAGES = True
+        try:
+            img = _load()
+        finally:
+            ImageFile.LOAD_TRUNCATED_IMAGES = previous
+    logger.warning(_("Image {0} is truncated; using the part that could be decoded").format(path))
+    return img, True
+
+
+def open_tolerating_truncation(path: str) -> PILImage.Image:
+    """The image of :func:`load_tolerating_truncation`, for use in a ``with`` statement."""
+    return load_tolerating_truncation(path)[0]
+
+
+def is_unreadable_image(path: str) -> bool:
+    """True when *path* is an image file of which not even a part can be decoded.
+
+    A file that cannot be accessed, or that exceeds Pillow's pixel limit, may
+    still have content and doesn't count.
+    """
+    if get_media_type_for_path(path) != MediaType.IMAGE:
+        return False
+    from Weidr.image.frame_cache import FrameCache
+    try:
+        # Formats Pillow cannot read are rendered to an image it can.
+        with open_tolerating_truncation(FrameCache.get_image_path(path)):
+            return False
+    except OSError as e:
+        # File system errors carry an errno, Pillow's decoding errors don't.
+        return e.errno is None
+    except SyntaxError:
+        # Raised by Pillow for a broken PNG.
+        return True
+    except Exception:
+        return False
 
 
 def is_classifier_dynamic_media_path(path: str) -> bool:

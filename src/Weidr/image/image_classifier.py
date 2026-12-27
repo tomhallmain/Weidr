@@ -5,7 +5,6 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
-from PIL import Image
 
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
@@ -25,6 +24,7 @@ from Weidr.image.classifier_utils import (
     top_category,
 )
 from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.utils.media_utils import open_tolerating_truncation
 from Weidr.utils.translations import _
 
 logger = get_logger("image_classifier")
@@ -369,7 +369,7 @@ class H5ImageClassifier(BaseImageClassifier):
     def preprocess_image(self, image_path: str) -> np.ndarray:
         """Preprocess image with safety checks"""
         try:
-            with Image.open(image_path) as img:
+            with open_tolerating_truncation(image_path) as img:
                 img = img.convert('RGB')
                 img = img.resize(self.input_shape)
                 img_array = np.array(img, dtype=np.float32) / 255.0
@@ -811,7 +811,7 @@ class PyTorchImageClassifier(BaseImageClassifier):
             raise ValueError("Model not loaded")
         
         try:
-            with Image.open(image_path) as img:
+            with open_tolerating_truncation(image_path) as img:
                 img = img.convert('RGB')
                 if self.use_transformers_auto_model:
                     if self.processor is None:
@@ -966,7 +966,7 @@ class ONNXImageClassifier(BaseImageClassifier):
             raise ValueError("Model not loaded")
 
         try:
-            with Image.open(image_path) as img:
+            with open_tolerating_truncation(image_path) as img:
                 img = img.convert('RGB')
                 img = img.resize(self.input_shape)
                 img_array = np.array(img, dtype=np.float32)
@@ -1174,7 +1174,7 @@ class TFLiteImageClassifier(BaseImageClassifier):
             raise ValueError("Model not loaded")
 
         try:
-            with Image.open(image_path) as img:
+            with open_tolerating_truncation(image_path) as img:
                 img = img.convert('RGB')
                 img = img.resize(self.input_shape)
                 pixels = np.array(img, dtype=np.float32)
@@ -1395,7 +1395,7 @@ class DetectionImageClassifier(BaseImageClassifier):
         if not self.is_loaded:
             raise ValueError("Model not loaded")
         try:
-            with Image.open(image_path) as img:
+            with open_tolerating_truncation(image_path) as img:
                 img = img.convert('RGB')
                 width, height = img.size
                 inputs = self.processor(images=img, return_tensors="pt")

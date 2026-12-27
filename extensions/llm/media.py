@@ -11,7 +11,7 @@ from __future__ import annotations
 import io
 import mimetypes
 import os
-from typing import Iterable, List, Optional
+from typing import Callable, Iterable, List, Optional, Tuple
 
 from PIL import Image, ImageOps
 
@@ -38,6 +38,14 @@ VIDEO_MIME_TYPES = {
 }
 
 
+# Opens an image file; returns it and whether part of its data is missing.
+ImageLoader = Callable[[str], Tuple[Image.Image, bool]]
+
+
+def _open_image(path: str) -> Tuple[Image.Image, bool]:
+    return Image.open(path), False
+
+
 def _needs_rotation(img: Image.Image) -> bool:
     try:
         return img.getexif().get(EXIF_ORIENTATION_TAG, 1) not in (None, 1)
@@ -51,18 +59,22 @@ def _has_alpha(img: Image.Image) -> bool:
 
 def encode_image(
     path: str, max_dim: int, strip_metadata: bool = False, as_jpeg: bool = False,
+    load_image: ImageLoader = _open_image,
 ) -> tuple[bytes, str]:
     """The image at *path* as (bytes, MIME type), no larger than *max_dim*
-    on either side and upright. Files already in a passthrough format, small
-    enough and without EXIF rotation are sent unchanged, unless
+    on either side and upright. Complete files already in a passthrough
+    format, small enough and without EXIF rotation are sent unchanged, unless
     *strip_metadata* or *as_jpeg*: re-encoding drops EXIF (camera, GPS) and
     text chunks (generation parameters). With *as_jpeg* every image goes as
-    JPEG, transparent areas on white."""
+    JPEG, transparent areas on white. *load_image* can supply the decodable
+    part of an incomplete file, which is then re-encoded."""
     try:
-        with Image.open(path) as img:
+        loaded, truncated = load_image(path)
+        with loaded as img:
             fmt = img.format
             if (
-                not strip_metadata
+                not truncated
+                and not strip_metadata
                 and not as_jpeg
                 and fmt in PASSTHROUGH_FORMATS
                 and max(img.size) <= max_dim
@@ -90,19 +102,20 @@ def encode_image(
 
 def image_part(
     path: str, max_dim: int, source_path: Optional[str] = None, strip_metadata: bool = False,
-    as_jpeg: bool = False,
+    as_jpeg: bool = False, load_image: ImageLoader = _open_image,
 ) -> ContentPart:
     """*path* is the raster to send; *source_path* the media file it shows,
     when that differs (a rendered PDF page, a video frame)."""
-    data, mime = encode_image(path, max_dim, strip_metadata, as_jpeg)
+    data, mime = encode_image(path, max_dim, strip_metadata, as_jpeg, load_image)
     return ContentPart.of_image(data, mime, source_path=source_path or path)
 
 
 def frame_parts(
     paths: Iterable[str], max_dim: int, source_path: Optional[str] = None, strip_metadata: bool = False,
-    as_jpeg: bool = False,
+    as_jpeg: bool = False, load_image: ImageLoader = _open_image,
 ) -> List[ContentPart]:
-    return [image_part(p, max_dim, source_path=source_path, strip_metadata=strip_metadata, as_jpeg=as_jpeg)
+    return [image_part(p, max_dim, source_path=source_path, strip_metadata=strip_metadata, as_jpeg=as_jpeg,
+                       load_image=load_image)
             for p in paths]
 
 

@@ -46,7 +46,11 @@ def media_attachment(media_path: str, client) -> MediaAttachment:
     dynamic media, else one image (the first frame or page for formats that
     are not rasters). Raises LLMUnavailable for audio and unreadable media."""
     from Weidr.image.frame_cache import FrameCache
-    from Weidr.utils.media_utils import is_classifier_dynamic_media_path, is_video_path_by_extension
+    from Weidr.utils.media_utils import (
+        is_classifier_dynamic_media_path,
+        is_video_path_by_extension,
+        load_tolerating_truncation,
+    )
 
     if is_audio_for_display(media_path):
         raise LLMUnavailable(_("The LLM cannot read audio files"))
@@ -76,11 +80,11 @@ def media_attachment(media_path: str, client) -> MediaAttachment:
                 frames.close()
             if len(paths) > 1:
                 return MediaAttachment(frame_parts(paths, max_dim, source_path=media_path, strip_metadata=remote,
-                                                   as_jpeg=as_jpeg),
+                                                   as_jpeg=as_jpeg, load_image=load_tolerating_truncation),
                                        frame_count=len(paths))
         raster = FrameCache.get_image_path(media_path)
         return MediaAttachment([image_part(raster, max_dim, source_path=media_path, strip_metadata=remote,
-                                           as_jpeg=as_jpeg)])
+                                           as_jpeg=as_jpeg, load_image=load_tolerating_truncation)])
     except LLMUnavailable:
         raise
     except Exception as e:

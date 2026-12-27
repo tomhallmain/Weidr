@@ -39,7 +39,7 @@ from lib.file_invalidation_cache import (
 )
 from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.config import config
-from Weidr.utils.media_utils import is_paged_document_path, is_video_path_by_extension
+from Weidr.utils.media_utils import is_paged_document_path, is_unreadable_image, is_video_path_by_extension
 from Weidr.utils.constants import ClassifierActionType
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.translations import _
@@ -630,6 +630,11 @@ class ClassifierActionsManager:
         - **List rows:** A result that read a list row (a column condition or
           an LLM question placeholder) is not cached at all; see
           ``_evaluation_cacheable``.
+
+        - **Failing rules:** An exception in one rule doesn't keep the others
+          and the pipelines from running. If none of them matches, it is
+          raised, so the file doesn't pass as checked, unless the file is an
+          image with no decodable content to check.
         """
         list_path = ClassifierActionsManager._list_path_from(get_list_path_func)
         with ClassifierActionsManager.evaluation_lock:
@@ -760,7 +765,9 @@ class ClassifierActionsManager:
         a pipeline run over a list.
 
         Returns (action, matched prevalidation, early result); the early
-        result is _NO_EARLY_RESULT unless early mode returns before caching."""
+        result is _NO_EARLY_RESULT unless early mode returns before caching.
+        Raises the first rule's exception if nothing matched, unless the
+        file is an image that cannot be decoded at all."""
         if list_path is not None:
             base_dir = os.path.dirname(media_path)
             applicable = ClassifierActionsManager.applicable_prevalidations(
@@ -776,14 +783,21 @@ class ClassifierActionsManager:
 
         prevalidation_action = None
         matched_prevalidation: Optional[Prevalidation] = None
+        first_error: Optional[Exception] = None
         for prevalidation in applicable:
             deferred = early and prevalidation.action in EARLY_DEFERRED_ACTION_TYPES
-            prevalidation_action = prevalidation.run_on_media_path(
-                media_path,
-                callbacks,
-                base_directory=base_dir,
-                dry_run=deferred,
-            )
+            try:
+                prevalidation_action = prevalidation.run_on_media_path(
+                    media_path,
+                    callbacks,
+                    base_directory=base_dir,
+                    dry_run=deferred,
+                )
+            except Exception as e:
+                logger.error(
+                    _("Error running prevalidation {0} for {1}: {2}").format(prevalidation.name, media_path, e))
+                first_error = first_error or e
+                continue
             if prevalidation_action is not None:
                 if deferred:
                     return prevalidation_action, None, prevalidation_action
@@ -791,6 +805,8 @@ class ClassifierActionsManager:
                 break
 
         if prevalidation_action is None and early:
+            if first_error is not None and not is_unreadable_image(media_path):
+                raise first_error
             if _pipelines():
                 return None, None, None
         elif prevalidation_action is None:
@@ -812,6 +828,8 @@ class ClassifierActionsManager:
             except Exception:
                 logger.exception(_("Error running classifier pipelines for {0}").format(media_path))
 
+        if prevalidation_action is None and first_error is not None and not is_unreadable_image(media_path):
+            raise first_error
         return prevalidation_action, matched_prevalidation, _NO_EARLY_RESULT
 
     @staticmethod

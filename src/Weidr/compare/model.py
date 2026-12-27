@@ -8,6 +8,7 @@ import clip
 from Weidr.image.frame_cache import FrameCache
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.media_utils import open_tolerating_truncation
 from Weidr.utils.pillow_plugins import ensure_pillow_plugins_registered
 
 ensure_pillow_plugins_registered()
@@ -407,13 +408,13 @@ def embedding_similarity(embedding0, embedding1):
 
 def image_embeddings_clip(image_path):
     try:
-        with Image.open(image_path) as pil_img:
+        with open_tolerating_truncation(image_path) as pil_img:
             image = _get_clip_preprocess()(pil_img).unsqueeze(0).to(device)
     except Image.DecompressionBombError:
         raise
     except Exception as e:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as pil_img:
+        with open_tolerating_truncation(image_path) as pil_img:
             image = _get_clip_preprocess()(pil_img).unsqueeze(0).to(device)
     with torch.no_grad():
         embedding = _get_clip_model().encode_image(image)
@@ -433,14 +434,14 @@ def text_embeddings_clip(text):
 
 def image_embeddings_siglip(image_path):
     try:
-        with Image.open(image_path) as pil_img:
+        with open_tolerating_truncation(image_path) as pil_img:
             # Process image with SIGLIP processor
             inputs = _get_siglip_processor()(images=pil_img, return_tensors="pt").to(device)
     except Image.DecompressionBombError:
         raise
     except Exception as e:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as pil_img:
+        with open_tolerating_truncation(image_path) as pil_img:
             inputs = _get_siglip_processor()(images=pil_img, return_tensors="pt").to(device)
     
     with torch.no_grad():
@@ -466,7 +467,7 @@ def text_embeddings_siglip(text):
 
 def image_embeddings_flava(image_path):
     try:
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             # Process image with FLAVA processor
             inputs = _get_flava_processor()(images=image, return_tensors="pt").to(device)
@@ -475,7 +476,7 @@ def image_embeddings_flava(image_path):
         raise
     except Exception as e:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             inputs = _get_flava_processor()(images=image, return_tensors="pt").to(device)
             image.close()
@@ -505,7 +506,7 @@ def text_embeddings_flava(text):
 
 def image_embeddings_align(image_path):
     try:
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             # Process image with ALIGN processor
             inputs = _get_align_processor()(images=image, return_tensors="pt").to(device)
@@ -514,7 +515,7 @@ def image_embeddings_align(image_path):
         raise
     except Exception as e:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             inputs = _get_align_processor()(images=image, return_tensors="pt").to(device)
             image.close()
@@ -545,7 +546,7 @@ def text_embeddings_align(text):
 
 def image_embeddings_xvlm(image_path):
     try:
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             # Process image with XVLM transform
             image_tensor = _get_xvlm_img_transform()(image).unsqueeze(0).to(device)
@@ -554,7 +555,7 @@ def image_embeddings_xvlm(image_path):
         raise
     except Exception as e:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             image_tensor = _get_xvlm_img_transform()(image).unsqueeze(0).to(device)
             image.close()
@@ -585,7 +586,7 @@ def text_embeddings_xvlm(text):
 
 def image_embeddings_laion(image_path):
     try:
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             # Process image with LAION processor
             inputs = _get_laion_processor()(images=image, return_tensors="pt").to(device)
@@ -594,7 +595,7 @@ def image_embeddings_laion(image_path):
         raise
     except Exception as e:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = img.convert("RGB")
             inputs = _get_laion_processor()(images=image, return_tensors="pt").to(device)
             image.close()
@@ -622,13 +623,13 @@ def text_embeddings_laion(text):
 
 def image_embeddings_eva_clip(image_path):
     try:
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = _get_eva_clip_preprocess()(img.convert("RGB")).unsqueeze(0).to(device)
     except Image.DecompressionBombError:
         raise
     except Exception:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             image = _get_eva_clip_preprocess()(img.convert("RGB")).unsqueeze(0).to(device)
     if config.eva_clip_half_precision:
         image = image.half()
@@ -650,13 +651,13 @@ def text_embeddings_eva_clip(text):
 
 def image_embeddings_metaclip(image_path):
     try:
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             inputs = _get_metaclip_processor()(images=img.convert("RGB"), return_tensors="pt").to(device)
     except Image.DecompressionBombError:
         raise
     except Exception:
         image_path = FrameCache.get_image_path(image_path)
-        with Image.open(image_path) as img:
+        with open_tolerating_truncation(image_path) as img:
             inputs = _get_metaclip_processor()(images=img.convert("RGB"), return_tensors="pt").to(device)
     if config.metaclip_half_precision:
         inputs = {k: v.half() if v.is_floating_point() else v for k, v in inputs.items()}
@@ -691,7 +692,7 @@ def _sample_vjepa2_frames(media_path: str, num_frames: int) -> "np.ndarray":
     is_image = ext in Image.registered_extensions()
 
     if is_image:
-        with Image.open(media_path) as img:
+        with open_tolerating_truncation(media_path) as img:
             arr = np.array(img.convert("RGB"))
         return np.stack([arr] * num_frames)
 
@@ -721,7 +722,7 @@ def _sample_vjepa2_frames(media_path: str, num_frames: int) -> "np.ndarray":
             raise ValueError("no frames decoded")
     except Exception:
         frame_path = FrameCache.get_image_path(media_path)
-        with Image.open(frame_path) as img:
+        with open_tolerating_truncation(frame_path) as img:
             arr = np.array(img.convert("RGB"))
         return np.stack([arr] * num_frames)
 

@@ -115,13 +115,13 @@ def run_ocr(image_path: str) -> SuryaOCRResult:
     if not os.path.exists(image_path):
         raise FileNotFoundError(f"Image file not found: {image_path}")
 
-    from PIL import Image
     from surya.common.surya.schema import TaskNames
+    from Weidr.utils.media_utils import open_tolerating_truncation
 
     _ensure_predictors()
 
     logger.info(f"Running OCR on: {image_path}")
-    with Image.open(image_path) as image:
+    with open_tolerating_truncation(image_path) as image:
         predictions = _rec_predictor(
             [image],
             task_names=[TaskNames.ocr_with_boxes],

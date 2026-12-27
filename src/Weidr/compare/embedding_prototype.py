@@ -616,10 +616,6 @@ class EmbeddingPrototype:
             Cosine similarity score (0-1, higher is more similar)
         """
         try:
-            # Check session cache first if session_cache_key is provided
-            if session_cache_key is None:
-                raise ValueError("session_cache_key is required")
-            
             # Select the appropriate cache based on prototype type
             if negative_prototype == 0:
                 cache_dict = _session_comparison_caches_positive
@@ -627,7 +623,7 @@ class EmbeddingPrototype:
                 cache_dict = _session_comparison_caches_negative
             
             # Check cache and return early if found
-            if session_cache_key in cache_dict:
+            if session_cache_key is not None and session_cache_key in cache_dict:
                 type_cache = cache_dict[session_cache_key]
                 if image_path in type_cache:
                     # Return cached result
@@ -642,10 +638,8 @@ class EmbeddingPrototype:
             # Embeddings are already normalized, so dot product is cosine similarity
             similarity_score = float(dot_product)
             
-            # Cache the result
-            if session_cache_key not in cache_dict:
-                cache_dict[session_cache_key] = {}
-            cache_dict[session_cache_key][image_path] = similarity_score
+            if session_cache_key is not None:
+                cache_dict.setdefault(session_cache_key, {})[image_path] = similarity_score
             
             return similarity_score
         except Exception as e:

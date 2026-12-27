@@ -114,6 +114,8 @@ NEUTRAL_RETURN_ACTIONS: Dict[str, Any] = {
     # non-fatal and carry on.
     "go_to_file": False,
     "go_to_file_by_index": False,
+    # Turns the page of the document on screen; without a screen there is none.
+    "go_to_page": False,
     # Advance-and-render: moves the browser cursor, then displays what it
     # landed on. The cursor half stands on its own as FileBrowser.next_file(),
     # so a caller that wants to advance does not come through here. Its one

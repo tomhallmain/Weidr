@@ -850,6 +850,15 @@ class MediaFrame(QFrame):
         if self._pdf_viewer is not None:
             self._pdf_viewer.navigate(delta)
 
+    def pdf_page_count(self) -> int:
+        """Pages of the displayed PDF/ePub, 0 if none is displayed or an ePub is
+        still being rendered."""
+        return self._pdf_viewer.page_count if self._pdf_viewer is not None else 0
+
+    def pdf_go_to_page(self, page_index: int) -> bool:
+        """Show the 0-based *page_index* of the displayed PDF/ePub."""
+        return self._pdf_viewer is not None and self._pdf_viewer.go_to_page(page_index)
+
     def pdf_current_page_path(self) -> str | None:
         """Return the JPEG path of the currently displayed PDF/ePub page, or None."""
         if self._pdf_viewer is not None:

@@ -3,6 +3,7 @@ GoToFile window.
 
 All functionality:
   - Go-to-file by name, closest match, or index
+  - Go-to-page in the displayed PDF/ePub
   - File picker via QFileDialog
   - Go-to-last-moved shortcut
   - Related-files search by base ID in a target directory
@@ -216,6 +217,27 @@ class GoToFile(SmartDialog):
         root.addWidget(self._sort_by_row)
         self._toggle_closest_options()
 
+        # Page row: acts on the document displayed when it is submitted
+        page_row = QHBoxLayout()
+        page_label = QLabel(_("Page in current PDF/ePub:"))
+        page_label.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
+        page_row.addWidget(page_label)
+
+        self._page_entry = QLineEdit()
+        self._page_entry.setFixedWidth(80)
+        self._page_entry.setStyleSheet(
+            f"color: {AppStyle.FG_COLOR}; background: {AppStyle.BG_INPUT}; "
+            f"border: 1px solid {AppStyle.BORDER_COLOR}; padding: 2px 4px;"
+        )
+        self._page_entry.returnPressed.connect(self.go_to_page)
+        page_row.addWidget(self._page_entry)
+
+        page_btn = QPushButton(_("Go To Page"))
+        page_btn.clicked.connect(self.go_to_page)
+        page_row.addWidget(page_btn)
+        page_row.addStretch()
+        root.addLayout(page_row)
+
         # ==============================================================
         # Separator
         # ==============================================================
@@ -404,6 +426,16 @@ class GoToFile(SmartDialog):
             prompt_if_filtered=True,
         )
         self.close()
+
+    def go_to_page(self) -> None:
+        """Show the entered page of the displayed PDF/ePub."""
+        try:
+            page = int(self._page_entry.text().strip())
+        except ValueError:
+            self._app_actions.warn(_("Please enter a valid page number."))
+            return
+        if self._app_actions.go_to_page(page):
+            self.close()
 
     def pick_file(self) -> None:
         """Open file picker dialog and go to selected file."""
@@ -782,6 +814,15 @@ class GoToFile(SmartDialog):
         color = "orange" if warn else AppStyle.FG_COLOR
         self._status_label.setText(text)
         self._status_label.setStyleSheet(f"color: {color};")
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        # QLineEdit passes Enter on to the dialog, which would click its
+        # default button, "Go To", after the page entry has handled the key.
+        if (event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                and self.focusWidget() is self._page_entry):
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def close_windows(self) -> None:
         self.close()

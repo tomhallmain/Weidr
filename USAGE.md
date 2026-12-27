@@ -97,6 +97,8 @@ You can change extension lists in `config.json` or the **type configuration** wi
 
 **Go to file** can open paths outside `file_types`; browse and compare gathering respect the configured lists. Its related-file search looks in a target directory, or in a saved file list picked under **Saved file lists** in the Target Directories window; editing the field or picking a directory returns to a directory.
 
+**PDF and ePub pages**: `Up` / `Down` turn pages, and **Go To Page** in the Go to file window (`Ctrl+G`) jumps to a page of the displayed document. A document reopens at the page last viewed, also after a restart; this is kept for the 500 documents paged through most recently, by file path, so a moved or renamed file opens at its first page.
+
 `media_volume_use_eq` controls how per-instance video volume is applied. When `true` (default), an audio equalizer preamp is used to give each player its own independent volume level. When `false`, the legacy `audio_set_volume` call is used instead, which is global across all players but has no equalizer drawbacks (preamp floor, slight transition delay).
 
 `file_check_interval_seconds` defines the interval between auto-updates to identify recent file changes.

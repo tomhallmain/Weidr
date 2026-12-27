@@ -80,7 +80,8 @@ The UI can be used as a media file browser. The following features are available
     <li>Auto-refresh directory files</li>
     <li>Slideshow (customizable)</li>
     <li>Optionally play and compare video files and other media - typically will use the first image found for the comparison.</li>
-    <li>Go to file by string search or by index (1-based)</li>
+    <li>Go to file by string search or by index (1-based), or to a page of the displayed PDF/ePub</li>
+    <li>PDFs and ePubs reopen at the page last viewed</li>
     <li>Mark groups of files to enable quick transitions and comparisons</li>
     <li>Mark favorite media and access them quickly via the Favorites window</li>
     <li>Save reusable embedding vectors ("search seeds") from a supergroup or single file, independent of the source media, via the Embedding Seed Library</li>

@@ -551,6 +551,24 @@ class MediaNavigator:
 
         return False
 
+    def go_to_page(self, page: int) -> bool:
+        """Show the 1-based *page* of the displayed PDF/ePub."""
+        page_count = self._mf.pdf_page_count()
+        if page_count == 0:
+            self._app.app_actions.warn(
+                _("No PDF or ePub with rendered pages is displayed.")
+            )
+            return False
+        if not 1 <= page <= page_count:
+            self._app.app_actions.warn(
+                _("Please enter a page number from 1 to {0}.").format(page_count)
+            )
+            return False
+        if not self._mf.pdf_go_to_page(page - 1):
+            self._app.app_actions.warn(_("Page {0} could not be displayed.").format(page))
+            return False
+        return True
+
     def go_to_previous_media(self, event=None) -> None:
         """Navigate back to the previously viewed media file."""
         if self._app.prev_media_path is not None:

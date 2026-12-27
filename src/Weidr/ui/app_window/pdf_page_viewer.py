@@ -2,7 +2,8 @@
 PdfPageViewer — manages PDF and ePub page-by-page navigation within a MediaFrameQt.
 
 All page rendering logic and page state live here; MediaFrameQt only calls
-``show(path)`` on new files and ``handle_key(key)`` for Up/Down navigation.
+``show(path)`` on new files, ``navigate(delta)`` for Up/Down and
+``go_to_page(index)`` for a direct jump.
 """
 
 from __future__ import annotations
@@ -12,9 +13,10 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QThread, Qt, Signal
 from PySide6.QtWidgets import QLabel
 
+from Weidr.files import document_positions
 from Weidr.ui.app_style import AppStyle
 from Weidr.utils.logging_setup import get_logger
-from Weidr.utils.media_utils import is_epub_path
+from Weidr.utils.media_utils import get_pdf_page_count, is_epub_path
 from Weidr.utils.translations import _
 
 if TYPE_CHECKING:
@@ -55,6 +57,9 @@ class PdfPageViewer:
     An ePub is paged through a PDF rendered from the whole book. Until that
     build lands, the cover is shown, the label has no page total, and Up/Down
     presses are queued and applied once it finishes.
+
+    A document opens at the page it was last left on. Only page turns made by
+    the user are stored, so opening a document leaves its stored page as it is.
     """
 
     def __init__(self, media_frame: MediaFrameQt) -> None:
@@ -87,15 +92,22 @@ class PdfPageViewer:
     def is_building(self) -> bool:
         return self._building_path is not None
 
+    @property
+    def page_count(self) -> int:
+        """Pages of the displayed document, 0 when inactive or still building."""
+        return self._total_pages
+
     def show(self, path: str) -> None:
-        """Open *path* at page 0."""
+        """Open *path* at its last viewed page, or at the first one."""
         self._path = path
         self._page_index = 0
         self._building_path = None
         self._queued_delta = 0
         if is_epub_path(path) and self._start_epub_build(path):
             return
-        self._render(0)
+        start = self._start_page(path)
+        if not self._render(start) and start > 0:
+            self._render(0)
 
     def navigate(self, delta: int) -> None:
         """Advance by *delta* pages (+1 forward, -1 back). No-op when inactive."""
@@ -106,7 +118,14 @@ class PdfPageViewer:
             return
         target = (min(self._page_index + 1, self._total_pages - 1) if delta > 0
                   else max(self._page_index - 1, 0))
-        self._render(target)
+        self._turn_to(target)
+
+    def go_to_page(self, page_index: int) -> bool:
+        """Jump to the 0-based *page_index*. False when inactive, out of range
+        or the page can't be rendered."""
+        if self.is_building or not 0 <= page_index < self._total_pages:
+            return False
+        return self._turn_to(page_index)
 
     def current_jpeg_path(self) -> str | None:
         """Return the JPEG path of the currently displayed page, or None if inactive."""
@@ -129,11 +148,29 @@ class PdfPageViewer:
     # Internal helpers
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _start_page(path: str) -> int:
+        """The stored page of *path*, clamped to its current page count."""
+        stored = document_positions.get_page(path)
+        if stored == 0:
+            return 0
+        return max(0, min(stored, get_pdf_page_count(path, build=False) - 1))
+
+    def _turn_to(self, page_index: int) -> bool:
+        """Render the page the user asked for and store it as the last viewed one."""
+        if not self._render(page_index):
+            return False
+        # A failed ePub build leaves one page, the cover; storing that would
+        # drop the page reached when the book could be rendered.
+        if self._total_pages > 1:
+            document_positions.set_page(self._path, page_index)
+        return True
+
     def _start_epub_build(self, path: str) -> bool:
         """Show the cover and build the ePub's PDF in the background.
 
         Returns False when there is nothing to wait for (already built, or known
-        to be unpageable) and the caller should render page 0 directly.
+        to be unpageable) and the caller should render the page directly.
         """
         from Weidr.image.frame_cache import FrameCache
         if FrameCache.get_cached_epub_pdf(path) or FrameCache.is_epub_unpageable(path):
@@ -173,9 +210,14 @@ class PdfPageViewer:
         self._label.hide()
         stats = FrameCache.media_stats_cache.get(path)
         total = (stats.total_items or 1) if stats else 1
-        self._render(max(0, min(queued, total - 1)))
+        target = max(0, min(document_positions.get_page(path) + queued, total - 1))
+        if queued:
+            self._turn_to(target)
+        else:
+            self._render(target)
 
-    def _render(self, page_index: int) -> None:
+    def _render(self, page_index: int) -> bool:
+        """Display *page_index*. False, with the display unchanged, on failure."""
         from Weidr.image.frame_cache import FrameCache
         try:
             jpeg_path = FrameCache.get_pdf_page(self._path, page_index)
@@ -183,13 +225,14 @@ class PdfPageViewer:
             logger.warning(
                 _("PDF page render failed path={0} page={1}: {2}").format(self._path, page_index, exc)
             )
-            return
+            return False
         stats = FrameCache.media_stats_cache.get(self._path)
         self._total_pages = (stats.total_items or 0) if stats else 0
         self._page_index = page_index
         self._current_jpeg = jpeg_path
         self._frame._show_image_in_view(jpeg_path)
         self._update_label()
+        return True
 
     def _update_label(self) -> None:
         if self._total_pages < 2:

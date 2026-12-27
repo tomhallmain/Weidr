@@ -5,6 +5,7 @@ Covers:
 - PdfPageViewer.navigate(): forward, backward, clamping at boundaries
 - PdfPageViewer.deactivate(): resets state and hides label
 - PdfPageViewer.current_jpeg_path(): tracks the displayed page JPEG
+- PdfPageViewer.go_to_page() and the page a document reopens at
 - MediaFrame.show_media PDF dispatch (with pypdfium2 mocked)
 - MediaFrame.pdf_navigate / pdf_current_page_path delegation
 - _copy_cached_media_to_clipboard: prefers current page over page-0 cache
@@ -19,6 +20,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from PySide6.QtWidgets import QApplication
 
+from Weidr.files import document_positions
 from Weidr.image.frame_cache import FrameCache
 from Weidr.ui.app_window.pdf_page_viewer import PdfPageViewer, _EpubBuildWorker
 from Weidr.utils.constants import MediaType
@@ -177,6 +179,74 @@ class TestPdfPageViewerNavigation:
 
 
 # ---------------------------------------------------------------------------
+# Direct jump and last viewed page
+# ---------------------------------------------------------------------------
+
+def _show(viewer, path, total_pages):
+    with _mock_frame_cache(path, "/tmp/page.jpg", total_pages), \
+         patch("Weidr.ui.app_window.pdf_page_viewer.get_pdf_page_count",
+               return_value=total_pages):
+        viewer.show(path)
+
+
+class TestGoToPage:
+    def test_jumps_and_stores_the_page(self, media_frame):
+        viewer = _make_viewer(media_frame)
+        _show(viewer, "doc.pdf", 100)
+        with _mock_frame_cache("doc.pdf", "/tmp/page.jpg", 100):
+            assert viewer.go_to_page(86) is True
+        assert viewer._page_index == 86
+        assert document_positions.get_page("doc.pdf") == 86
+
+    @pytest.mark.parametrize("page_index", [-1, 5])
+    def test_out_of_range_is_refused(self, media_frame, page_index):
+        viewer = _make_viewer(media_frame)
+        _show(viewer, "doc.pdf", 5)
+        assert viewer.go_to_page(page_index) is False
+        assert viewer._page_index == 0
+
+    def test_refused_when_inactive(self, media_frame):
+        assert _make_viewer(media_frame).go_to_page(0) is False
+
+
+class TestReopenAtLastPage:
+    def test_reopens_at_the_page_left(self, media_frame):
+        viewer = _make_viewer(media_frame)
+        _show(viewer, "doc.pdf", 5)
+        with _mock_frame_cache("doc.pdf", "/tmp/page.jpg", 5):
+            viewer.navigate(1)
+            viewer.navigate(1)
+        _show(viewer, "other.pdf", 5)
+        assert viewer._page_index == 0
+        _show(viewer, "doc.pdf", 5)
+        assert viewer._page_index == 2
+
+    def test_clamped_when_the_document_got_shorter(self, media_frame):
+        document_positions.set_page("doc.pdf", 86)
+        viewer = _make_viewer(media_frame)
+        _show(viewer, "doc.pdf", 40)
+        assert viewer._page_index == 39
+        assert document_positions.get_page("doc.pdf") == 86
+
+    def test_falls_back_to_the_first_page_when_the_stored_one_fails(self, media_frame):
+        document_positions.set_page("doc.pdf", 3)
+        viewer = _make_viewer(media_frame)
+
+        def render(_path, page_index):
+            if page_index:
+                raise OSError("bad page")
+            return "/tmp/page.jpg"
+
+        stats = MagicMock(total_items=5)
+        with patch.object(FrameCache, "get_pdf_page", side_effect=render), \
+             patch.object(FrameCache, "media_stats_cache", {"doc.pdf": stats}), \
+             patch("Weidr.ui.app_window.pdf_page_viewer.get_pdf_page_count", return_value=5):
+            viewer.show("doc.pdf")
+        assert viewer.is_active
+        assert viewer._page_index == 0
+
+
+# ---------------------------------------------------------------------------
 # MediaFrame.pdf_navigate / pdf_current_page_path
 # ---------------------------------------------------------------------------
 
@@ -271,6 +341,30 @@ class TestPdfPageViewerEpub:
             viewer._on_epub_build_finished(path)
 
         get_page.assert_called_once_with(path, 1)
+
+    def test_build_opens_at_stored_page_plus_queued_navigation(self, media_frame):
+        path = "book.epub"
+        document_positions.set_page(path, 10)
+        viewer = _make_viewer(media_frame)
+        with _epub_not_built():
+            viewer.show(path)
+        viewer.navigate(1)
+        with _mock_frame_cache(path, "/tmp/p.jpg", 50):
+            viewer._on_epub_build_finished(path)
+        assert viewer._page_index == 11
+        assert document_positions.get_page(path) == 11
+
+    def test_failed_build_keeps_the_stored_page(self, media_frame):
+        path = "book.epub"
+        document_positions.set_page(path, 10)
+        viewer = _make_viewer(media_frame)
+        with _epub_not_built():
+            viewer.show(path)
+        viewer.navigate(1)
+        with _mock_frame_cache(path, "/tmp/cover.jpg", 1):
+            viewer._on_epub_build_finished(path)
+        assert viewer._page_index == 0
+        assert document_positions.get_page(path) == 10
 
     def test_result_discarded_after_moving_to_another_file(self, media_frame):
         path = "book.epub"

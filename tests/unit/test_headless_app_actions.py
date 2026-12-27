@@ -151,9 +151,9 @@ class TestDomainActions:
         assert "show_next_media" not in DOMAIN_ACTIONS
         assert build_headless_app_actions().show_next_media() is False
 
-    @pytest.mark.parametrize("action", ["go_to_file", "go_to_file_by_index"])
+    @pytest.mark.parametrize("action", ["go_to_file", "go_to_file_by_index", "go_to_page"])
     def test_navigation_reports_that_it_did_not_navigate(self, action):
-        # These search for a file and display it; without a screen there is
+        # These display a file or a page of one; without a screen there is
         # nothing to do. They return bool, so the stub must answer False --
         # "did not navigate" -- rather than a bare None.
         assert action in NEUTRAL_RETURN_ACTIONS

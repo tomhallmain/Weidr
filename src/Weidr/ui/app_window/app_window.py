@@ -692,6 +692,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             "go_to_file": ts(self.media_navigator.go_to_file),
             "file_filter_hiding": ts(self.media_navigator.file_filter_hiding),
             "go_to_file_by_index": ts(self.media_navigator.go_to_file_by_index),
+            "go_to_page": ts(self.media_navigator.go_to_page),
             "set_base_dir": ts(self.set_base_dir),
             "get_base_dir": self.get_base_dir,
             # File operations

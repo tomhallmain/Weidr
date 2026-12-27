@@ -170,7 +170,7 @@ class VideoOps:
             detail = f": {stderr}" if stderr else ""
             raise RuntimeError(f"ffmpeg rotate failed{detail}")
 
-        logger.info("Wrote rotated video: %s", out_path)
+        logger.info(_("Wrote rotated video: {0}").format(out_path))
         return out_path
 
     @staticmethod
@@ -241,7 +241,7 @@ class VideoOps:
             detail = f": {stderr}" if stderr else ""
             raise RuntimeError(f"ffmpeg crop failed{detail}")
 
-        logger.info("Wrote cropped video: %s", out_path)
+        logger.info(_("Wrote cropped video: {0}").format(out_path))
         return out_path
 
     @staticmethod
@@ -314,7 +314,7 @@ class VideoOps:
             detail = f": {stderr}" if stderr else ""
             raise RuntimeError(f"ffmpeg box draw failed{detail}")
 
-        logger.info("Wrote video with box: %s", out_path)
+        logger.info(_("Wrote video with box: {0}").format(out_path))
         return out_path
 
     @staticmethod
@@ -394,7 +394,7 @@ class VideoOps:
             detail = f": {stderr}" if stderr else ""
             raise RuntimeError(f"ffmpeg background box draw failed{detail}")
 
-        logger.info("Wrote video with background box: %s", out_path)
+        logger.info(_("Wrote video with background box: {0}").format(out_path))
         return out_path
 
     @staticmethod
@@ -470,7 +470,7 @@ class VideoOps:
             detail = f": {err}" if err else ""
             raise RuntimeError(f"ffmpeg failed{detail}")
 
-        logger.info("Wrote video without audio: %s", out_path)
+        logger.info(_("Wrote video without audio: {0}").format(out_path))
         return out_path
 
     @staticmethod
@@ -544,7 +544,7 @@ class VideoOps:
             detail = f": {err}" if err else ""
             raise RuntimeError(f"ffmpeg failed{detail}")
 
-        logger.info("Wrote audio-only file: %s", out_path)
+        logger.info(_("Wrote audio-only file: {0}").format(out_path))
         return out_path
 
     @staticmethod
@@ -630,7 +630,7 @@ class VideoOps:
             detail = f": {err}" if err else ""
             raise RuntimeError(f"ffmpeg failed{detail}")
 
-        logger.info("Wrote video without metadata: %s -> %s", video_path, out)
+        logger.info(_("Wrote video without metadata: {0} -> {1}").format(video_path, out))
         return out
 
     @staticmethod
@@ -758,7 +758,7 @@ class VideoOps:
             detail = f": {err}" if err else ""
             raise RuntimeError(f"ffmpeg failed{detail}")
 
-        logger.info("Cut video (%s) at %d ms → %s", side.value, cut_ms, out)
+        logger.info(_("Cut video ({0}) at {1} ms → {2}").format(side.value, cut_ms, out))
         return out
 
     @staticmethod
@@ -854,7 +854,7 @@ class VideoOps:
             detail = f": {err}" if err else ""
             raise RuntimeError(f"ffmpeg failed{detail}")
 
-        logger.info("Muted audio [%d, %d) ms in video → %s", start_ms, end_ms, out)
+        logger.info(_("Muted audio [{0}, {1}) ms in video → {2}").format(start_ms, end_ms, out))
         return out
 
     @staticmethod

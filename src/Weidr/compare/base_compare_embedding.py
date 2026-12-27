@@ -13,6 +13,7 @@ from Weidr.image.frame_cache import FrameCache
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.media_utils import is_classifier_dynamic_media_path
+from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 
 logger = get_logger("base_compare_embedding")
@@ -227,8 +228,10 @@ class BaseCompareEmbedding(BaseCompare):
         if len(self.compare_data.files_found) != len(self._file_embeddings):
             # Indexes into _file_embeddings would point at the wrong files.
             logger.error(
-                "Skipping group centroids: files_found (%d) and file_embeddings (%d) are out of sync",
-                len(self.compare_data.files_found), len(self._file_embeddings),
+                _(
+                    "Skipping group centroids: files_found ({0}) and file_embeddings ({1}) are out "
+                    "of sync"
+                ).format(len(self.compare_data.files_found), len(self._file_embeddings))
             )
             return {}
         path_to_index = {p: i for i, p in enumerate(self.compare_data.files_found)}
@@ -269,16 +272,19 @@ class BaseCompareEmbedding(BaseCompare):
         '''
         if self.embedding_similarity_threshold < self.SUPERGROUP_MIN_VIABLE_THRESHOLD:
             logger.info(
-                "Supergroups skipped: embedding_similarity_threshold %.3f is below "
-                "SUPERGROUP_MIN_VIABLE_THRESHOLD %.3f",
-                self.embedding_similarity_threshold, self.SUPERGROUP_MIN_VIABLE_THRESHOLD,
+                _(
+                    "Supergroups skipped: embedding_similarity_threshold {0:.3f} is below "
+                    "SUPERGROUP_MIN_VIABLE_THRESHOLD {1:.3f}"
+                ).format(self.embedding_similarity_threshold, self.SUPERGROUP_MIN_VIABLE_THRESHOLD)
             )
             self.compare_result.clear_supergroups()
             return []
 
         centroids = self.compute_group_centroids()
         if len(centroids) < 2:
-            logger.info("Supergroups skipped: only %d group(s) have a usable centroid", len(centroids))
+            logger.info(
+                _("Supergroups skipped: only {0} group(s) have a usable centroid").format(len(centroids))
+            )
             self.compare_result.clear_supergroups()
             return []
 
@@ -328,7 +334,7 @@ class BaseCompareEmbedding(BaseCompare):
                         sample_dynamic_media=not self.EMBEDS_DYNAMIC_MEDIA_NATIVELY,
                     )
                 except Image.DecompressionBombError as e:
-                    logger.warning(f"{f} - skipping, image too large: {e}")
+                    logger.warning(_("{0} - skipping, image too large: {1}").format(f, e))
                     continue
                 except OSError as e:
                     logger.error(f"{f} - {e}")
@@ -427,7 +433,9 @@ class BaseCompareEmbedding(BaseCompare):
 
         # Ensure we have correct counts of data compared to files found
         if len(self.compare_data.files_found) != len(self._file_embeddings):
-            logger.error(f"Warning: Mismatch between files_found ({len(self.compare_data.files_found)}) and file_embeddings ({len(self._file_embeddings)})")
+            logger.error(
+                _("Warning: Mismatch between files_found ({0}) and file_embeddings ({1})").format(len(self.compare_data.files_found), len(self._file_embeddings))
+            )
 
         if self.verbose:
             logger.info("Identifying groups of similar image files...")
@@ -443,8 +451,12 @@ class BaseCompareEmbedding(BaseCompare):
                 self._handle_progress(self.compare_result.i, n_files_found_even, gathering_data=False)
 
             if self.compare_data.n_files_found > 5000:
-                logger.warning("\nWARNING: Large image file set found, comparison between all"
-                                 + " images may take a while.\n")
+                logger.warning(
+                    "\n" + _(
+                        "WARNING: Large image file set found, comparison between all images may "
+                        "take a while."
+                    ) + "\n"
+                )
 
             for i in range(self.compare_data.n_files_found):
                 if i == 0:  # At this roll index the data would compare to itself
@@ -603,7 +615,7 @@ class BaseCompareEmbedding(BaseCompare):
                     break
                 search_media_path = Utils.get_valid_file(self.base_dir, search_media_path)
                 if search_media_path is None:
-                    logger.error("Invalid filepath provided.")
+                    logger.error(_("Invalid filepath provided."))
                 else:
                     logger.info("")
 
@@ -763,11 +775,17 @@ class BaseCompareEmbedding(BaseCompare):
             negative_embeddings.extend(self.args.negative_seed_vectors)
 
         if len(positive_embeddings) == 0 and len(negative_embeddings) == 0:
-            logger.error(f"Failed to generate embeddings.\n"
-                  f"search media = {self.args.search_media_path}\n"
-                  f"negative search media = {self.args.negative_search_media_path}\n"
-                  f"search text = {self.args.search_text}\n"
-                  f"search text negative = {self.args.search_text_negative}")
+            logger.error(
+                _(
+                    "Failed to generate embeddings.\nsearch media = {0}\nnegative search media = "
+                    "{1}\nsearch text = {2}\nsearch text negative = {3}"
+                ).format(
+                    self.args.search_media_path,
+                    self.args.negative_search_media_path,
+                    self.args.search_text,
+                    self.args.search_text_negative,
+                )
+            )
             return files_grouped  # TODO better exception handling
 
         files_grouped = self.find_similars_to_embeddings(positive_embeddings, negative_embeddings)
@@ -878,7 +896,7 @@ class BaseCompareEmbedding(BaseCompare):
                         sample_dynamic_media=not self.EMBEDS_DYNAMIC_MEDIA_NATIVELY,
                     )
                 except OSError as e:
-                    logger.error(f"Error generating embedding from file {f}: {e}")
+                    logger.error(_("Error generating embedding from file {0}: {1}").format(f, e))
                     continue
                 if embedding is None:
                     continue

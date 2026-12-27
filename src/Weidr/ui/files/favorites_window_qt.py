@@ -203,7 +203,7 @@ class FavoritesWindow(SmartDialog):
 
         for base_dir, favorites in self._favorites_by_dir.items():
             # Directory header
-            header = QLabel(f"{_('Directory')}: {os.path.normpath(base_dir)}")
+            header = QLabel(_("Directory") + f": {os.path.normpath(base_dir)}")
             header.setStyleSheet(
                 f"color: {AppStyle.FG_COLOR}; background: {AppStyle.BG_COLOR}; "
                 f"font-weight: bold; padding-top: 8px;"

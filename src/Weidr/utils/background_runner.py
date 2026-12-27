@@ -29,6 +29,7 @@ import traceback
 from typing import Any, Callable, Optional, Sequence
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("background_runner")
 
@@ -107,7 +108,7 @@ class ThreadedTaskRunner:
                 try:
                     on_finished()
                 except Exception:
-                    logger.exception("on_finished callback raised.")
+                    logger.exception(_("on_finished callback raised."))
 
     def is_running(self) -> bool:
         """True from start() until the task function has returned."""

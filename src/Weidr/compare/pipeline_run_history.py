@@ -402,7 +402,7 @@ def _remove_file(path: str) -> None:
         if os.path.exists(path):
             os.remove(path)
     except OSError as e:
-        logger.warning(f"Could not remove {path}: {e}")
+        logger.warning(_("Could not remove {0}: {1}").format(path, e))
 
 
 class PipelineRunHistory:
@@ -527,7 +527,9 @@ class PipelineRunHistory:
                 _encrypt_atomically(json.dumps(checkpoint.to_json()).encode("utf-8"),
                                     _progress_path(run_id))
             except Exception as e:
-                logger.error(f"Failed to write pipeline run checkpoint for {run_id}: {e}")
+                logger.error(
+                    _("Failed to write pipeline run checkpoint for {0}: {1}").format(run_id, e)
+                )
         if first:
             self._write_index()
 
@@ -543,7 +545,7 @@ class PipelineRunHistory:
         try:
             return RunCheckpoint.from_json(_decrypt_json(path))
         except Exception as e:
-            logger.error(f"Failed to read pipeline run checkpoint {path}: {e}")
+            logger.error(_("Failed to read pipeline run checkpoint {0}: {1}").format(path, e))
             return None
 
     def mark_stop_requested(self, run_id: str) -> None:
@@ -596,7 +598,7 @@ class PipelineRunHistory:
                 _encrypt_atomically(json.dumps(counters.to_json()).encode("utf-8"),
                                     _progress_path(run_id))
             except Exception as e:
-                logger.error(f"Failed to write final checkpoint for {run_id}: {e}")
+                logger.error(_("Failed to write final checkpoint for {0}: {1}").format(run_id, e))
         self._write_index()
 
     def link_resume(self, original_id: str, new_id: str) -> None:
@@ -741,11 +743,11 @@ class PipelineRunHistory:
         try:
             payload = _decrypt_json(path)
         except Exception as e:
-            logger.error(f"Failed to load pipeline run history {path}: {e}")
+            logger.error(_("Failed to load pipeline run history {0}: {1}").format(path, e))
             self._set_aside_unreadable(path)
             return {}
         if not isinstance(payload, dict) or payload.get("version") != FORMAT_VERSION:
-            logger.warning(f"Ignoring pipeline run history with unknown format: {path}")
+            logger.warning(_("Ignoring pipeline run history with unknown format: {0}").format(path))
             return {}
         records = {}
         for item in payload.get("runs") or []:
@@ -763,9 +765,11 @@ class PipelineRunHistory:
             return
         try:
             os.replace(path, aside)
-            logger.error(f"Moved unreadable pipeline run history to {aside}")
+            logger.error(_("Moved unreadable pipeline run history to {0}").format(aside))
         except OSError as e:
-            logger.error(f"Could not move unreadable pipeline run history {path}: {e}")
+            logger.error(
+                _("Could not move unreadable pipeline run history {0}: {1}").format(path, e)
+            )
 
     def _write_index(self) -> None:
         with self._lock:
@@ -788,7 +792,7 @@ class PipelineRunHistory:
                 _encrypt_atomically(json.dumps(payload).encode("utf-8"), path)
             except Exception as e:
                 # No plaintext fallback: records hold directory paths.
-                logger.error(f"Failed to store pipeline run history {path}: {e}")
+                logger.error(_("Failed to store pipeline run history {0}: {1}").format(path, e))
                 with self._lock:
                     self._dirty = True
 

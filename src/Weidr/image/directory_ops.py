@@ -22,6 +22,7 @@ from typing import Callable, Optional
 
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("directory_ops")
 
@@ -154,7 +155,7 @@ def convert_files_to_jpg(
             result.converted += 1
         except Exception as e:
             result.failed += 1
-            logger.warning(f"Failed to convert to JPG: {filepath} - {e}")
+            logger.warning(_("Failed to convert to JPG: {0} - {1}").format(filepath, e))
 
     return result
 
@@ -224,7 +225,7 @@ def convert_svgs_to_png(
             result.converted += 1
         except Exception as e:
             result.failed += 1
-            logger.warning(f"Failed to convert to PNG: {filepath} - {e}")
+            logger.warning(_("Failed to convert to PNG: {0} - {1}").format(filepath, e))
     return result
 
 
@@ -321,7 +322,7 @@ def scale_images(survey: ScaleSurvey) -> ScaleResult:
                 result.skipped += 1
         except Exception as e:
             result.failed += 1
-            logger.warning("Failed to scale image: %s — %s", filepath, e)
+            logger.warning(_("Failed to scale image: {0} — {1}").format(filepath, e))
     return result
 
 
@@ -378,7 +379,7 @@ def strip_video_metadata(
             result.written += 1
         except Exception as e:
             result.failed += 1
-            logger.warning("Copy without metadata failed for %s: %s", filepath, e)
+            logger.warning(_("Copy without metadata failed for {0}: {1}").format(filepath, e))
     return result
 
 
@@ -481,7 +482,7 @@ def extract_frames_for_directory(
                 result.skipped += 1
         except Exception as e:
             result.failed += 1
-            logger.warning("Frame extraction failed for %s: %s", filepath, e)
+            logger.warning(_("Frame extraction failed for {0}: {1}").format(filepath, e))
         if progress_callback is not None and progress_callback(files_done, total) is False:
             result.cancelled = True
             break

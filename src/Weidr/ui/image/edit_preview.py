@@ -52,7 +52,7 @@ def _remove_preview(path: str) -> None:
         try:
             os.remove(path)
         except OSError:
-            logger.warning("Could not remove preview file %s", path)
+            logger.warning(_("Could not remove preview file {0}").format(path))
 
 
 def preview_and_confirm_op(
@@ -91,7 +91,7 @@ def preview_and_confirm_op(
         try:
             run_op(preview_path)
         except Exception as e:
-            logger.exception("Preview render failed for %s", source_path)
+            logger.exception(_("Preview render failed for {0}").format(source_path))
             app_actions.warn(_("Could not render preview: {0}").format(str(e)))
             return False
         finally:

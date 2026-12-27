@@ -15,6 +15,7 @@ from Weidr.image.frame_cache import FrameCache
 from Weidr.image.video_ops import VideoOps
 from Weidr.utils.audio_media import audio_placeholder_title, is_audio_for_display
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 if TYPE_CHECKING:
     from Weidr.ui.app_window.media_frame import MediaFrame
@@ -72,7 +73,7 @@ def show_in_frame(frame: "MediaFrame", path: str) -> None:
 
     if frame.vlc_media_player.play() == -1:
         frame._show_placeholder(audio_placeholder_title(path))
-        logger.warning("VLC failed to play audio path=%s", path)
+        logger.warning(_("VLC failed to play audio path={0}").format(path))
         return
 
     _show_cover_or_placeholder(frame, path)

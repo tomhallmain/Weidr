@@ -11,6 +11,7 @@ from PIL.Image import Image as PilImage
 from Weidr.image.image_ops import ImageOps
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("smart_crop")
 
@@ -149,20 +150,20 @@ class Cropper:
     def smart_crop_simple(image_path: str, new_filename: str) -> None:
         new_filepath = ImageOps.new_filepath(image_path, new_filename)
         if os.path.exists(new_filepath):
-            logger.info("Skipping crop already run: " + new_filepath)
+            logger.info(_("Skipping crop already run: {0}").format(new_filepath))
             return
         try:
             with Image.open(image_path) as im:
                 cropped_image, is_cropped = Cropper.remove_borders(im)
         except Exception as e:
-            logger.warning("smart_crop_simple could not open %s: %s", image_path, e)
+            logger.warning(_("smart_crop_simple could not open {0}: {1}").format(image_path, e))
             raise
         if is_cropped:
             cropped_image.save(new_filepath)
             cropped_image.close()
-            logger.info("Cropped image: " + new_filepath)
+            logger.info(_("Cropped image: {0}").format(new_filepath))
         else:
-            logger.info("No cropping")
+            logger.info(_("No cropping"))
 
     @staticmethod
     def smart_crop_multi_detect(image_path: str, new_filename: str) -> list[str]:
@@ -175,13 +176,15 @@ class Cropper:
         saved_files = []
         new_filepath = ImageOps.new_filepath(image_path, new_filename)
         if os.path.exists(new_filepath):
-            logger.info("Skipping crop already run: " + new_filepath)
+            logger.info(_("Skipping crop already run: {0}").format(new_filepath))
             return saved_files
         try:
             with Image.open(image_path) as im:
                 cropped_images, is_cropped = Cropper.remove_borders_by_division_detection(im)
         except Exception as e:
-            logger.warning("smart_crop_multi_detect could not open %s: %s", image_path, e)
+            logger.warning(
+                _("smart_crop_multi_detect could not open {0}: {1}").format(image_path, e)
+            )
             raise
         if is_cropped:
             index_filepaths = len(cropped_images) > 1
@@ -192,9 +195,9 @@ class Cropper:
                 cropped_image.save(new_filepath)
                 cropped_image.close()
                 saved_files.append(new_filepath)
-            logger.info("Cropped image: " + new_filepath)
+            logger.info(_("Cropped image: {0}").format(new_filepath))
         else:
-            logger.info("No cropping")
+            logger.info(_("No cropping"))
         return saved_files
 
     @staticmethod
@@ -501,9 +504,10 @@ class Cropper:
         grid_count = (len(xs) - 1) * (len(ys) - 1)
         if grid_count > max_subimages:
             logger.warning(
-                f"Aborting split: division detection produced {grid_count} cells "
-                f"({len(xs) - 1}×{len(ys) - 1}), which exceeds the limit of {max_subimages}. "
-                "Returning original image."
+                _(
+                    "Aborting split: division detection produced {0} cells ({1}×{2}), which "
+                    "exceeds the limit of {3}. Returning original image."
+                ).format(grid_count, len(xs) - 1, len(ys) - 1, max_subimages)
             )
             return [im]
         for x in range(len(xs) - 1):
@@ -806,7 +810,7 @@ if __name__ == '__main__':
     extensions = [".jpg", ".jpeg", ".png", ".webp", ".tiff"]
     directory_to_process = sys.argv[1]
     if not os.path.isdir(directory_to_process):
-        logger.error('not a directory: "' + directory_to_process + '"')
+        logger.error(_("not a directory: \"{0}\"").format(directory_to_process))
         sys.exit()
     files_to_crop = []
     for f in os.listdir(directory_to_process):
@@ -818,6 +822,6 @@ if __name__ == '__main__':
         try:
             Cropper.smart_crop_multi_detect(f, "")
         except Exception as e:
-            logger.error("Error processing file " + f)
+            logger.error(_("Error processing file {0}").format(f))
             logger.error(e)
 

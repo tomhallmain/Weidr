@@ -12,9 +12,12 @@ from Weidr.utils.constants import (
     CompareMediaType,
     CompareMode,
     Direction,
+    Mode,
     ProtectedActions,
+    Sort,
     SortBy,
 )
+from Weidr.utils.legacy_enum_labels import LEGACY_ENUM_LABELS
 from Weidr.utils.translations import _
 
 
@@ -86,6 +89,34 @@ class TestSortBy:
     def test_get_text_non_empty_for_all(self):
         for s in SortBy:
             assert isinstance(s.get_text(), str) and len(s.get_text()) > 0
+
+
+class TestStoredLabels:
+    """Mode names are stored; older data holds labels translated in any locale."""
+
+    @pytest.mark.parametrize("enum_cls", [CompareMode, SortBy, Sort])
+    def test_every_stored_form_resolves(self, enum_cls):
+        for member in enum_cls:
+            legacy = LEGACY_ENUM_LABELS[enum_cls.__name__].get(member.name, ())
+            for text in (member.name, member.value, member.get_text(), *legacy):
+                assert enum_cls.get(text) is member, text
+
+    @pytest.mark.parametrize("enum_cls", [CompareMode, SortBy, Sort])
+    def test_legacy_labels_belong_to_one_member(self, enum_cls):
+        labels = [x for names in LEGACY_ENUM_LABELS[enum_cls.__name__].values() for x in set(names)]
+        assert len(labels) == len(set(labels))
+
+    def test_pickled_translated_value_resolves(self):
+        # Unpickling a member calls the class with its pickled value.
+        assert CompareMode("Farbanpassung") is CompareMode.COLOR_MATCHING
+
+    def test_invalid_sort_direction_raises(self):
+        with pytest.raises(Exception):
+            Sort.get("NOT_A_DIRECTION")
+
+    @pytest.mark.parametrize("enum_cls", [Mode, CompareMode, SortBy, Sort])
+    def test_labels_are_distinct(self, enum_cls):
+        assert len({m.get_text() for m in enum_cls}) == len(enum_cls)
 
 
 class TestCompareMediaType:

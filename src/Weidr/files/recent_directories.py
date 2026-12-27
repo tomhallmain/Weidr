@@ -70,7 +70,7 @@ class RecentDirectories:
                 pass
                 
         except Exception as e:
-            logger.error(f"Error updating recent directories during delete: {e}")
+            logger.error(_("Error updating recent directories during delete: {0}").format(e))
 
     @staticmethod
     def find_replacement_directory(current_base_dir: str, open_window_directories: list[str]) -> str:
@@ -103,7 +103,7 @@ class RecentDirectories:
             if os.path.isdir(home_dir):
                 return home_dir
         except Exception as e:
-            logger.error(f"Error getting home directory: {e}")
+            logger.error(_("Error getting home directory: {0}").format(e))
         
         # Final fallback - use current working directory
         try:
@@ -111,7 +111,7 @@ class RecentDirectories:
             if os.path.isdir(cwd) and cwd != current_base_dir:
                 return cwd
         except Exception as e:
-            logger.error(f"Error getting current working directory: {e}")
+            logger.error(_("Error getting current working directory: {0}").format(e))
         
         # If all else fails, raise an error
         raise ValueError("No suitable replacement directory found")

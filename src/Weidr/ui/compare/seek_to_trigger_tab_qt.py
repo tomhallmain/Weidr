@@ -88,7 +88,7 @@ class SeekToTriggerWorker(QThread):
             else:
                 self.not_found.emit(scan.samples_scanned, scan.no_match_detail)
         except Exception as exc:
-            logger.exception("SeekToTriggerWorker failed for %s", self._media_path)
+            logger.exception(_("SeekToTriggerWorker failed for {0}").format(self._media_path))
             self.error.emit(str(exc))
 
 
@@ -455,7 +455,7 @@ class SeekToTriggerTab(QWidget):
         self._app_actions.toast(msg)
 
     def _on_error(self, message: str) -> None:
-        logger.error("SeekToTriggerWorker error: %s", message)
+        logger.error(_("SeekToTriggerWorker error: {0}").format(message))
         msg = _("Error during trigger scan: {0}").format(message)
         self._set_status(msg)
         self._set_detail(_NBSP)
@@ -644,7 +644,7 @@ class SeekToTriggerTab(QWidget):
             )
 
         def _on_error(msg):
-            logger.error("Headless seek-to-trigger error: %s", msg)
+            logger.error(_("Headless seek-to-trigger error: {0}").format(msg))
             app_actions.toast(_("Error during trigger scan: {0}").format(msg))
 
         worker.found.connect(_on_found)

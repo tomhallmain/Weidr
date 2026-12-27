@@ -108,10 +108,12 @@ def _cleanup_stale_temp_directories() -> None:
                             logger.debug(f"Keeping temp directory with recent files: {stale_dir}")
                             
             except Exception as e:
-                logger.warning(f"Error cleaning up stale temp directory {stale_dir}: {e}")
+                logger.warning(
+                    _("Error cleaning up stale temp directory {0}: {1}").format(stale_dir, e)
+                )
                 
     except Exception as e:
-        logger.error(f"Error during stale temp directory cleanup: {e}")
+        logger.error(_("Error during stale temp directory cleanup: {0}").format(e))
 
 
 # Clean up stale temp directories on module import
@@ -213,7 +215,9 @@ class GimpWrapper:
                 # File is still locked, wait a bit before retry
                 time.sleep(0.5)
         
-        logger.warning(f"File {filepath} still locked after {max_wait_seconds}s timeout")
+        logger.warning(
+            _("File {0} still locked after {1}s timeout").format(filepath, max_wait_seconds)
+        )
         return False
     
     def _safe_calculate_hash(self, filepath: str) -> Optional[str]:
@@ -232,13 +236,17 @@ class GimpWrapper:
                 return Utils.calculate_hash(filepath)
             except (PermissionError, OSError, IOError) as e:
                 if attempt < max_retries - 1:
-                    logger.warning(f"Hash calculation failed (attempt {attempt + 1}), retrying: {e}")
+                    logger.warning(
+                        _("Hash calculation failed (attempt {0}), retrying: {1}").format(attempt + 1, e)
+                    )
                     time.sleep(1)
                 else:
-                    logger.error(f"Hash calculation failed after {max_retries} attempts: {e}")
+                    logger.error(
+                        _("Hash calculation failed after {0} attempts: {1}").format(max_retries, e)
+                    )
                     return None
             except Exception as e:
-                logger.error(f"Unexpected error calculating hash: {e}")
+                logger.error(_("Unexpected error calculating hash: {0}").format(e))
                 return None
         return None
     
@@ -284,13 +292,15 @@ class GimpWrapper:
             
             # Additional check: ensure file handles are released
             if not self._wait_for_file_release(self._temp_file_path):
-                logger.warning("GIMP process terminated but file still locked, proceeding anyway")
+                logger.warning(
+                    _("GIMP process terminated but file still locked, proceeding anyway")
+                )
             
             # Handle the completion
             self._handle_gimp_completion()
             
         except Exception as e:
-            logger.error(f"Error monitoring GIMP process: {e}")
+            logger.error(_("Error monitoring GIMP process: {0}").format(e))
             traceback.print_exc()
             self.app_actions.alert(
                 _("Process Error"),
@@ -320,7 +330,9 @@ class GimpWrapper:
                 # Wait for file handles to be released
                 if previous_wrapper._temp_file_path:
                     if not previous_wrapper._wait_for_file_release(previous_wrapper._temp_file_path):
-                        logger.warning("Previous wrapper's temp file still locked, proceeding anyway")
+                        logger.warning(
+                            _("Previous wrapper's temp file still locked, proceeding anyway")
+                        )
                 
                 # Process the completion as if GIMP had just closed
                 previous_wrapper._handle_gimp_completion()
@@ -329,14 +341,14 @@ class GimpWrapper:
                 logger.info("Previous wrapper was using direct mode or temp directory was deleted, no completion needed")
                 
         except Exception as e:
-            logger.error(f"Error handling previous wrapper completion: {e}")
+            logger.error(_("Error handling previous wrapper completion: {0}").format(e))
             traceback.print_exc()
             # Don't show error to user as this is internal cleanup
             # Just clean up the temp directory to avoid resource leaks
             try:
                 previous_wrapper._cleanup_temp_directory()
             except Exception as cleanup_error:
-                logger.error(f"Error cleaning up previous wrapper: {cleanup_error}")
+                logger.error(_("Error cleaning up previous wrapper: {0}").format(cleanup_error))
     
     def unload_current_file_from_gimp(self, gimp_exe_loc: str) -> None:
         """
@@ -353,9 +365,9 @@ class GimpWrapper:
             subprocess.call(unload_command, env=self._build_gimp_launch_env(), timeout=5)
             logger.info("GIMP unload command completed")
         except subprocess.TimeoutExpired:
-            logger.warning("GIMP unload command timed out, proceeding anyway")
+            logger.warning(_("GIMP unload command timed out, proceeding anyway"))
         except Exception as e:
-            logger.warning(f"GIMP unload command failed: {e}, proceeding anyway")
+            logger.warning(_("GIMP unload command failed: {0}, proceeding anyway").format(e))
         
     def open_image_in_gimp(self, filepath: str, gimp_exe_loc: str) -> None:
         """
@@ -408,7 +420,7 @@ class GimpWrapper:
         try:
             return self.files_threshold_reached()
         except Exception as e:
-            logger.warning(f"Error checking if directory is slow: {e}")
+            logger.warning(_("Error checking if directory is slow: {0}").format(e))
             return False
     
     def _open_directly(self, filepath: str, gimp_exe_loc: str) -> None:
@@ -463,7 +475,7 @@ class GimpWrapper:
                     time.sleep(1)
                 
             except Exception as e:
-                logger.error(f"Error in direct GIMP process: {e}")
+                logger.error(_("Error in direct GIMP process: {0}").format(e))
                 traceback.print_exc()
                 self.app_actions.alert(
                     _("GIMP Error"), 
@@ -521,7 +533,7 @@ class GimpWrapper:
                     self._monitor_gimp_process(process)
                     
                 except Exception as e:
-                    logger.error(f"Error in GIMP process: {e}")
+                    logger.error(_("Error in GIMP process: {0}").format(e))
                     traceback.print_exc()
                     
                     # Show error to user via alert
@@ -543,7 +555,7 @@ class GimpWrapper:
             start_thread(gimp_process)
             
         except Exception as e:
-            logger.error(f"Error setting up temporary directory: {e}")
+            logger.error(_("Error setting up temporary directory: {0}").format(e))
             traceback.print_exc()
             self.app_actions.alert(
                 _("Setup Error"),
@@ -594,7 +606,7 @@ class GimpWrapper:
             self._handle_scenarios(states, temp_files)
             
         except Exception as e:
-            logger.error(f"Error handling GIMP completion: {e}")
+            logger.error(_("Error handling GIMP completion: {0}").format(e))
             traceback.print_exc()
             
             # Show error to user
@@ -648,7 +660,9 @@ class GimpWrapper:
         if os.path.exists(temp_original_path):
             current_hash = self._safe_calculate_hash(temp_original_path)
             if current_hash is None:
-                logger.error(f"Failed to calculate hash for temp file: {temp_original_path}")
+                logger.error(
+                    _("Failed to calculate hash for temp file: {0}").format(temp_original_path)
+                )
                 # Assume file was modified if we can't calculate hash
                 states[FileGroup.ORIGINAL_FILE] = FileState.CONFLICT
             elif current_hash == self._original_file_hash:
@@ -719,7 +733,7 @@ class GimpWrapper:
         Args:
             temp_files: List of files in temporary directory
         """
-        logger.info("Original file was modified - updating source file")
+        logger.info(_("Original file was modified - updating source file"))
         
         original_filename = os.path.basename(self._original_file_path)
         temp_original_path = os.path.join(self._temp_dir, original_filename)
@@ -728,13 +742,15 @@ class GimpWrapper:
             try:
                 # Move the modified file back to original location
                 shutil.move(temp_original_path, self._original_file_path)
-                logger.info(f"Moving modified file back: {os.path.basename(self._original_file_path)}")
+                logger.info(
+                    _("Moving modified file back: {0}").format(os.path.basename(self._original_file_path))
+                )
                 
                 # Show toast notification
                 self.app_actions.toast(_("File updated: {0}").format(original_filename))
                 
             except Exception as e:
-                logger.error(f"Error moving file back: {e}")
+                logger.error(_("Error moving file back: {0}").format(e))
                 self.app_actions.alert(_("Error"), _("Failed to update file: {0}").format(str(e)))
     
     def _handle_new_files_no_conflict(self, temp_files: List[str]) -> None:
@@ -763,7 +779,7 @@ class GimpWrapper:
                 self.app_actions.success(_("{0} new files created").format(file_count))
                 
         except Exception as e:
-            logger.error(f"Error moving new files: {e}")
+            logger.error(_("Error moving new files: {0}").format(e))
             self.app_actions.alert(_("Error"), _("Failed to move new files: {0}").format(str(e)))
     
     def _handle_new_files_conflict(self, temp_files: List[str]) -> None:
@@ -796,7 +812,7 @@ class GimpWrapper:
                 # User confirmed, proceed with moving files
                 self._handle_new_files_no_conflict(temp_files)
             else:
-                logger.info("User cancelled file overwrite")
+                logger.info(_("User cancelled file overwrite"))
                 self.app_actions.toast(_("File overwrite cancelled"))
     
     def _cleanup_temp_directory(self) -> None:
@@ -806,7 +822,7 @@ class GimpWrapper:
                 shutil.rmtree(self._temp_dir)
                 logger.info(f"Cleaned up temporary directory: {self._temp_dir}")
             except Exception as e:
-                logger.error(f"Error cleaning up temporary directory: {e}")
+                logger.error(_("Error cleaning up temporary directory: {0}").format(e))
         
         # Reset instance variables
         self._temp_dir = None

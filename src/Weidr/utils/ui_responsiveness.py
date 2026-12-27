@@ -27,6 +27,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("ui_responsiveness")
 
@@ -45,5 +46,5 @@ class NullResponsiveness:
         try:
             return func()
         except Exception:
-            logger.exception("Background work failed.")
+            logger.exception(_("Background work failed."))
             return None

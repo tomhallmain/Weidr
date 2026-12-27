@@ -422,7 +422,9 @@ class _InstalledModelEditDialog(SmartDialog):
             self._initial_backend, self._initial_model_location, backend, model_location,
         )
         if dropped:
-            logger.info(f"Dropped model_kwargs not accepted by backend {backend!r} for {model_name!r}: {dropped}")
+            logger.info(
+                _("Dropped model_kwargs not accepted by backend {0!r} for {1!r}: {2}").format(backend, model_name, dropped)
+            )
         hf_pretrained_path = (self._hf_pretrained_path_edit.text() or "").strip()
         if self._is_detection_backend():
             if hf_pretrained_path:
@@ -977,7 +979,7 @@ class HfModelManagerWindow(SmartDialog):
         self._suggested_install_worker = None
         if worker is not None:
             worker.deleteLater()
-        logger.error("Suggested model install failed for %r: %s", model_name, error)
+        logger.error(_("Suggested model install failed for {0!r}: {1}").format(model_name, error))
         self._app_actions.alert(
             _("Install Failed"),
             f"{model_name}\n\n{error}",
@@ -998,7 +1000,9 @@ class HfModelManagerWindow(SmartDialog):
                 text=card_text,
             ).show()
         except Exception as e:
-            logger.error(f"Failed to fetch model card for {suggestion.hf_repo_id}: {e}")
+            logger.error(
+                _("Failed to fetch model card for {0}: {1}").format(suggestion.hf_repo_id, e)
+            )
             self._app_actions.alert(_("Model Card Error"), str(e), kind="error", master=self)
 
     def _api(self) -> HfHubApiBackend:
@@ -1082,7 +1086,7 @@ class HfModelManagerWindow(SmartDialog):
                 self._search_tree.setCurrentItem(self._search_tree.topLevelItem(0))
             self._app_actions.toast(_("Found {0} results").format(len(results)))
         except Exception as e:
-            logger.error(f"HF Hub search failed: {e}")
+            logger.error(_("HF Hub search failed: {0}").format(e))
             self._app_actions.alert(_("HF Hub Search Error"), str(e), kind="error", master=self)
 
     def _apply_search_tree_sort(
@@ -1130,7 +1134,7 @@ class HfModelManagerWindow(SmartDialog):
             _populate_repo_file_combo(
                 self._filename_combo, files, self._MODEL_FILE_EXTENSIONS, fallback_text="model.safetensors")
         except Exception as e:
-            logger.error(f"Failed to load repo file list for {repo_id}: {e}")
+            logger.error(_("Failed to load repo file list for {0}: {1}").format(repo_id, e))
 
     def _guess_transformers_auto_model_default(self, repo_id: str) -> bool:
         files = self._repo_files_cache.get(repo_id, [])
@@ -1165,7 +1169,7 @@ class HfModelManagerWindow(SmartDialog):
                 text=card_text,
             ).show()
         except Exception as e:
-            logger.error(f"Failed to fetch model card for {repo_id}: {e}")
+            logger.error(_("Failed to fetch model card for {0}: {1}").format(repo_id, e))
             self._app_actions.alert(_("Model Card Error"), str(e), kind="error", master=self)
 
     def _download_and_install_selected(self) -> None:
@@ -1205,7 +1209,7 @@ class HfModelManagerWindow(SmartDialog):
             if downloaded_path is None:
                 raise RuntimeError(_("Unable to locate selected file in downloaded snapshot: {0}").format(filename))
         except Exception as e:
-            logger.error(f"HF Hub download failed: {e}")
+            logger.error(_("HF Hub download failed: {0}").format(e))
             self._app_actions.alert(_("HF Hub Download Error"), str(e), kind="error", master=self)
             return
 
@@ -1369,7 +1373,7 @@ class HfModelManagerWindow(SmartDialog):
                 image_classifier_manager.set_classifier_metadata(config.image_classifier_models)
             ClassifierActionsManager.reset_prevalidation_lazy_init()
         except Exception as e:
-            logger.error(f"Failed to persist model details: {e}")
+            logger.error(_("Failed to persist model details: {0}").format(e))
             self._app_actions.alert(_("Config Update Error"), str(e), kind="error", master=self)
             return False
 
@@ -1579,7 +1583,7 @@ class HfModelManagerWindow(SmartDialog):
             self._refresh_installed_models()
             self._app_actions.success(_("Saved model '{0}'.").format(model_name))
         except Exception as e:
-            logger.error(f"Failed saving installed model details: {e}")
+            logger.error(_("Failed saving installed model details: {0}").format(e))
             self._app_actions.alert(_("Config Update Error"), str(e), kind="error", master=self)
 
     def _test_selected_model_on_current_image(self) -> None:
@@ -1643,7 +1647,9 @@ class HfModelManagerWindow(SmartDialog):
         self._test_worker = None
         if worker is not None:
             worker.deleteLater()
-        logger.error("Classifier test failed for %r on %r: %s", model_name, image_path, error)
+        logger.error(
+            _("Classifier test failed for {0!r} on {1!r}: {2}").format(model_name, image_path, error)
+        )
         self._app_actions.alert(
             _("Classifier Test Failed"),
             f"{model_name}\n{image_path}\n\n{error}",
@@ -1701,7 +1707,7 @@ class HfModelManagerWindow(SmartDialog):
         self._preload_worker = None
         if worker is not None:
             worker.deleteLater()
-        logger.error("Classifier preload failed for %r: %s", model_name, error)
+        logger.error(_("Classifier preload failed for {0!r}: {1}").format(model_name, error))
         self._app_actions.alert(
             _("Preload Failed"),
             f"{model_name}\n\n{error}",
@@ -1832,7 +1838,7 @@ class HfModelManagerWindow(SmartDialog):
                 image_classifier_manager.set_classifier_metadata(config.image_classifier_models)
             ClassifierActionsManager.reset_prevalidation_lazy_init()
         except Exception as e:
-            logger.error(f"Failed to remove model details: {e}")
+            logger.error(_("Failed to remove model details: {0}").format(e))
             self._app_actions.alert(_("Config Update Error"), str(e), kind="error", master=self)
             return
 

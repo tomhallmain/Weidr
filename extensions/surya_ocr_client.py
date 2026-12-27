@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("surya_ocr_client")
 
@@ -33,7 +34,7 @@ def is_surya_available() -> bool:
             _surya_available = True
         except ImportError:
             _surya_available = False
-            logger.info("Surya OCR is not installed -- OCR features disabled")
+            logger.info(_("Surya OCR is not installed -- OCR features disabled"))
     return _surya_available
 
 
@@ -221,5 +222,5 @@ def run_ocr(image_path: str) -> SuryaOCRResult:
         avg_confidence=avg_conf,
     )
 
-    logger.info(f"OCR complete -- {result.line_count} line(s) extracted")
+    logger.info(_("OCR complete -- {0} line(s) extracted").format(result.line_count))
     return result

@@ -1001,7 +1001,7 @@ def _exact_stem_index(directory: str) -> tuple[dict[str, list[str]], float]:
                     if entry.is_file():
                         index.setdefault(os.path.splitext(entry.name)[0].lower(), []).append(entry.name)
         except OSError:
-            logger.exception("Error scanning %r for exact stem index", directory)
+            logger.exception(_("Error scanning {0!r} for exact stem index").format(directory))
         for names in index.values():
             names.sort(key=str.lower)
         cached = (index, time.time())
@@ -1126,7 +1126,7 @@ def find_files_by_base_stem(
                             ))
                 except Exception:
                     logger.exception(
-                        "Error scanning %r for base stem cache", directory
+                        _("Error scanning {0!r} for base stem cache").format(directory)
                     )
                 entries.sort(key=lambda x: x[1])
                 stems = [s for _, s in entries]
@@ -1184,7 +1184,7 @@ def find_files_by_base_stem(
                             matching.append(os.path.join(root_dir, fname))
             except Exception:
                 logger.exception(
-                    "Error searching %r for base stem %r", directory, base_stem
+                    _("Error searching {0!r} for base stem {1!r}").format(directory, base_stem)
                 )
 
     matching.sort(key=lambda x: os.path.basename(x).lower())

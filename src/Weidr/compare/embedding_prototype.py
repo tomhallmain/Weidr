@@ -85,7 +85,7 @@ class EmbeddingPrototype:
             Average embedding vector as numpy array, or None if no images found
         """
         if not os.path.isdir(directory_path):
-            logger.error(f"Directory does not exist: {directory_path}")
+            logger.error(_("Directory does not exist: {0}").format(directory_path))
             return None
         
         # Gather all image files from directory
@@ -105,7 +105,7 @@ class EmbeddingPrototype:
         )
         
         if not image_files:
-            logger.warning(f"No image files found in directory: {directory_path}")
+            logger.warning(_("No image files found in directory: {0}").format(directory_path))
             return None
         
         # Sort files for consistent ID generation
@@ -150,16 +150,20 @@ class EmbeddingPrototype:
                 if notify_callback and (i + 1) % 10 == 0:
                     notify_callback(_("Processed {0}/{1} images...").format(i + 1, len(image_files)))
             except Exception as e:
-                logger.error(f"Error calculating embedding for {image_path}: {e}")
+                logger.error(_("Error calculating embedding for {0}: {1}").format(image_path, e))
                 failed_count += 1
                 continue
         
         if not embeddings:
-            logger.error(f"Failed to calculate embeddings for any images in {directory_path}")
+            logger.error(
+                _("Failed to calculate embeddings for any images in {0}").format(directory_path)
+            )
             return None
         
         if failed_count > 0:
-            logger.warning(f"Failed to calculate embeddings for {failed_count} out of {len(image_files)} images")
+            logger.warning(
+                _("Failed to calculate embeddings for {0} out of {1} images").format(failed_count, len(image_files))
+            )
         
         # Calculate mean/average embedding
         if notify_callback:
@@ -178,7 +182,7 @@ class EmbeddingPrototype:
             try:
                 cache.save_data(overwrite=False, verbose=False)
             except Exception as e:
-                logger.warning(f"Error saving cache for {directory_path}: {e}")
+                logger.warning(_("Error saving cache for {0}: {1}").format(directory_path, e))
             EmbeddingPrototype._remove_cache_from_memory(directory_path)
         
         # Cache the result
@@ -251,7 +255,7 @@ class EmbeddingPrototype:
                 return None
             return np.array(prototype_list)
         except Exception as e:
-            logger.error(f"Error loading cached prototype: {e}")
+            logger.error(_("Error loading cached prototype: {0}").format(e))
             return None
     
     @staticmethod
@@ -284,7 +288,9 @@ class EmbeddingPrototype:
                         try:
                             cache.save_data(overwrite=False, verbose=False)
                         except Exception as e:
-                            logger.warning(f"Error saving cache for {previous_directory}: {e}")
+                            logger.warning(
+                                _("Error saving cache for {0}: {1}").format(previous_directory, e)
+                            )
                         cache.has_new_file_data = False
                         EmbeddingPrototype._remove_cache_from_memory(previous_directory)
                     cache = EmbeddingPrototype._get_cache_for_directory(base_directory)
@@ -314,7 +320,7 @@ class EmbeddingPrototype:
                 if notify_callback and (i + 1) % 1000 == 0:
                     notify_callback(_("Computed embeddings for {0}/{1} images...").format(i + 1, len(image_paths_with_dirs)))
             except Exception as e:
-                logger.error(f"Error calculating embedding for {image_path}: {e}")
+                logger.error(_("Error calculating embedding for {0}: {1}").format(image_path, e))
                 continue
         
         # Save caches for directories with new data and remove from memory
@@ -325,7 +331,7 @@ class EmbeddingPrototype:
                 try:
                     cache.save_data(overwrite=False, verbose=False)
                 except Exception as e:
-                    logger.warning(f"Error saving cache for {directory}: {e}")
+                    logger.warning(_("Error saving cache for {0}: {1}").format(directory, e))
                 EmbeddingPrototype._remove_cache_from_memory(directory)
         
         if not embeddings:
@@ -493,7 +499,7 @@ class EmbeddingPrototype:
         image_paths_with_dirs = []  # List of (image_path, base_directory) tuples
         for directory in directories:
             if not os.path.isdir(directory):
-                logger.warning(f"Directory does not exist: {directory}")
+                logger.warning(_("Directory does not exist: {0}").format(directory))
                 continue
             
             abs_directory = os.path.abspath(directory)
@@ -544,7 +550,7 @@ class EmbeddingPrototype:
             
             if len(embeddings_array) == 0:
                 if batch_idx == 0:
-                    logger.warning("No valid embeddings computed for batch prototype validation")
+                    logger.warning(_("No valid embeddings computed for batch prototype validation"))
                     return []
                 continue
             
@@ -578,13 +584,15 @@ class EmbeddingPrototype:
                 score_path_pairs.sort(key=lambda x: x[0], reverse=True)
                 # Log top 5
                 top_5 = score_path_pairs[:5]
-                logger.info(f"No images met the threshold of {threshold:.4f}. Top 5 similarity scores:")
+                logger.info(
+                    _("No images met the threshold of {0:.4f}. Top 5 similarity scores:").format(threshold)
+                )
                 for score, path in top_5:
                     logger.info(f"  {score:.4f}: {path}")
 
         if notify_callback:
             notify_callback(_("Found {0} images that meet the threshold...").format(len(all_matching_paths)))
-        logger.info(f"Found {len(all_matching_paths)} images that meet the threshold")
+        logger.info(_("Found {0} images that meet the threshold").format(len(all_matching_paths)))
 
         return all_matching_paths
     
@@ -641,7 +649,7 @@ class EmbeddingPrototype:
             
             return similarity_score
         except Exception as e:
-            logger.error(f"Error comparing image {image_path} with prototype: {e}")
+            logger.error(_("Error comparing image {0} with prototype: {1}").format(image_path, e))
             return 0.0
     
     @staticmethod
@@ -726,5 +734,5 @@ try:
     if cleaned_count > 0:
         logger.info(f"Cleaned up {cleaned_count} embedding prototype cache entries on startup")
 except Exception as e:
-    logger.warning(f"Failed to clean up embedding prototype file lists on startup: {e}")
+    logger.warning(_("Failed to clean up embedding prototype file lists on startup: {0}").format(e))
 

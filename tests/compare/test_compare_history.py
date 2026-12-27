@@ -54,6 +54,38 @@ def test_manager_snapshot_restores_run_settings():
     assert mgr2.get_counter_limit() == 1234
 
 
+def test_snapshot_stores_the_mode_name():
+    mgr = CompareManager()
+    mgr.set_primary_mode(CompareMode.SIZE)  # added to the instances already there
+    snap = mgr.snapshot(CompareArgs(base_dir="/data/photos"))
+    stored = [i["compare_mode"] for i in snap.instances]
+    assert "SIZE" in stored
+    assert all(name in CompareMode.__members__ for name in stored)
+    assert CompareMode.SIZE.get_text() in snap.label()
+
+
+def test_entry_with_a_translated_mode_label_loads():
+    """Older entries hold the label of whatever locale was active."""
+    entry = {
+        "directory": "/tmp", "timestamp": "t", "combination_logic": "AND", "filter_dict": None,
+        "instances": [{"compare_mode": "Farbanpassung", "weight": 1.0}],
+    }
+    h = CompareHistory.from_json(entry)
+    assert h.instances == [{"compare_mode": "COLOR_MATCHING", "weight": 1.0}]
+    mgr = CompareManager()
+    mgr.apply_snapshot(h)
+    assert mgr.compare_mode == CompareMode.COLOR_MATCHING
+
+
+def test_entry_with_an_unknown_mode_still_loads():
+    h = CompareHistory.from_json({
+        "directory": "/tmp", "timestamp": "t", "combination_logic": "AND", "filter_dict": None,
+        "instances": [{"compare_mode": "not a mode"}],
+    })
+    assert h.instances == [{"compare_mode": "not a mode"}]
+    assert "not a mode" in h.label()
+
+
 def test_file_filter_serialises_under_new_key():
     h = CompareHistory(
         directory="/tmp",
@@ -113,7 +145,7 @@ def test_history_json_identity_includes_run_settings():
     h1 = CompareHistory(
         directory="/a",
         timestamp="t1",
-        instances=[{"compare_mode": CompareMode.CLIP_EMBEDDING.value}],
+        instances=[{"compare_mode": CompareMode.CLIP_EMBEDDING.name}],
         combination_logic=CombinationLogic.AND.value,
         filter_dict=None,
         run_settings=CompareRunSettings(use_matrix_comparison=False),
@@ -121,7 +153,7 @@ def test_history_json_identity_includes_run_settings():
     h2 = CompareHistory(
         directory="/a",
         timestamp="t2",
-        instances=[{"compare_mode": CompareMode.CLIP_EMBEDDING.value}],
+        instances=[{"compare_mode": CompareMode.CLIP_EMBEDDING.name}],
         combination_logic=CombinationLogic.AND.value,
         filter_dict=None,
         run_settings=CompareRunSettings(use_matrix_comparison=True),
@@ -139,7 +171,7 @@ _SETUP = {"list_path": "/lists/shots.csv", "path_column": "path", "filter_column
 def _list_history(files, setup, timestamp="t"):
     return CompareHistory(
         directory="/cache/no_dir", timestamp=timestamp,
-        instances=[{"compare_mode": CompareMode.CLIP_EMBEDDING.value}],
+        instances=[{"compare_mode": CompareMode.CLIP_EMBEDDING.name}],
         combination_logic=CombinationLogic.AND.value, filter_dict=None,
         file_list=list_entry(files, setup))
 

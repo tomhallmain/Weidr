@@ -42,7 +42,7 @@ class _EpubBuildWorker(QThread):
         try:
             FrameCache.get_epub_pdf(self._epub_path)
         except Exception as exc:
-            logger.warning("ePub build failed path=%s: %s", self._epub_path, exc)
+            logger.warning(_("ePub build failed path={0}: {1}").format(self._epub_path, exc))
         self.finished_build.emit(self._epub_path)
 
 
@@ -181,7 +181,7 @@ class PdfPageViewer:
             jpeg_path = FrameCache.get_pdf_page(self._path, page_index)
         except Exception as exc:
             logger.warning(
-                "PDF page render failed path=%s page=%s: %s", self._path, page_index, exc
+                _("PDF page render failed path={0} page={1}: {2}").format(self._path, page_index, exc)
             )
             return
         stats = FrameCache.media_stats_cache.get(self._path)

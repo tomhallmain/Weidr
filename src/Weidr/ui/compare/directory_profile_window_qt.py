@@ -386,8 +386,7 @@ class DirectoryProfileWindow(SmartDialog):
         ]
 
     def _generate_profile_copy_name(self, source_name: str) -> str:
-        copy_token = _("Copy")
-        copy_suffix = f" {copy_token}"
+        copy_suffix = _(" Copy")
         fallback_suffix = " Copy"
         split_suffix = copy_suffix if copy_suffix in source_name else fallback_suffix
         if split_suffix in source_name:
@@ -410,8 +409,7 @@ class DirectoryProfileWindow(SmartDialog):
 
     def _generate_prevalidation_copy_name(self, source_name: str, taken_names: Optional[set[str]] = None) -> str:
         existing = taken_names if taken_names is not None else {pv.name for pv in ClassifierActionsManager.prevalidations}
-        copy_token = _("Copy")
-        copy_suffix = f" {copy_token}"
+        copy_suffix = _(" Copy")
         fallback_suffix = " Copy"
         split_suffix = copy_suffix if copy_suffix in source_name else fallback_suffix
         if split_suffix in source_name:

@@ -132,7 +132,7 @@ def write_png_with_related_image(pil_image, out_path: str, source_path: str) -> 
     try:
         pil_image.save(out_path, "PNG", pnginfo=info)
     except Exception:
-        logger.exception("Failed to write PNG frame to %s", out_path)
+        logger.exception(_("Failed to write PNG frame to {0}").format(out_path))
         return False
     return os.path.isfile(out_path)
 
@@ -247,7 +247,9 @@ def extract_video_frames_at_timestamps(
                 if write_png_with_related_image(pil_frame, out_path, video_path):
                     result.written.append(out_path)
             except Exception:
-                logger.exception("Failed to extract video frame at %.3fs from %s", seconds, video_path)
+                logger.exception(
+                    _("Failed to extract video frame at {0:.3f}s from {1}").format(seconds, video_path)
+                )
     finally:
         container.close()
     return result
@@ -281,7 +283,9 @@ def extract_gif_frames_at_timestamps(
                 if write_png_with_related_image(frame, out_path, gif_path):
                     result.written.append(out_path)
             except Exception:
-                logger.exception("Failed to extract GIF frame at %.3fs from %s", seconds, gif_path)
+                logger.exception(
+                    _("Failed to extract GIF frame at {0:.3f}s from {1}").format(seconds, gif_path)
+                )
     return result
 
 
@@ -488,7 +492,7 @@ def extract_frames_all(
                 start_slot=start_slot, sample_ratio=sample_ratio, seen=seen,
             )
         except Exception as e:
-            logger.warning("%s extraction failed for %s: %s", strategy, media_path, e)
+            logger.warning(_("{0} extraction failed for {1}: {2}").format(strategy, media_path, e))
             combined.errors.append(f"{strategy}: {e}")
             continue
         combined.frames_written.extend(outcome.frames_written)
@@ -569,7 +573,7 @@ def _decode_last_frame_from(container, stream, start_seconds: float):
             last = frame
         return last
     except Exception:
-        logger.exception("Failed to decode the last frame from %.3fs", start_seconds)
+        logger.exception(_("Failed to decode the last frame from {0:.3f}s").format(start_seconds))
         return None
 
 

@@ -608,7 +608,7 @@ class MediaNavigator:
             if os.path.isfile(search_path):
                 self.create_media(search_path, extra_text=_("(search media)"))
             else:
-                logger.warning(search_path)
+                logger.warning(_("Search file not found: {0}").format(search_path))
                 self._app.notification_ctrl.handle_error(
                     _("Somehow, the search file is invalid")
                 )

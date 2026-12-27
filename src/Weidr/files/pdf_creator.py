@@ -57,7 +57,7 @@ class PDFCreator:
             default_name = options.get('filename', combined_images) if options else combined_images
             
             if save_file_callback is None:
-                logger.error("save_file_callback is required when output_path is not provided")
+                logger.error(_("save_file_callback is required when output_path is not provided"))
                 return False
             output_path = save_file_callback(default_dir, default_name)
             if not output_path:
@@ -102,7 +102,9 @@ class PDFCreator:
                                         try:
                                             os.remove(temp_path)
                                         except Exception as e:
-                                            logger.error(f"Error cleaning up temp file {temp_path}: {str(e)}")
+                                            logger.error(
+                                                _("Error cleaning up temp file {0}: {1}").format(temp_path, e)
+                                            )
                             else:
                                 # Quality preservation mode - use PIL to convert to bitmap
                                 bitmap = pdfium.PdfBitmap.from_pil(img)
@@ -122,7 +124,7 @@ class PDFCreator:
                     successful_pages += 1
                         
                 except Exception as e:
-                    logger.error(f"Error processing {file_path}: {str(e)}")
+                    logger.error(_("Error processing {0}: {1}").format(file_path, e))
                     continue
 
             if successful_pages > 0:
@@ -223,7 +225,7 @@ class PDFCreator:
                     try:
                         pdf_inputs.append(get_paged_document_pdf(path))
                     except Exception as e:
-                        logger.error("Could not render ePub for diff %s: %s", path, e)
+                        logger.error(_("Could not render ePub for diff {0}: {1}").format(path, e))
                         app_actions.alert(
                             _("Error"),
                             _("Failed to render ePub for diff: {0}").format(path),
@@ -278,20 +280,20 @@ class PDFCreator:
                 except Exception as e:
                     # TODO: Remove fallback once temp image/media windows fully
                     # support non-image absolute-path navigation (e.g. PDFs).
-                    logger.warning(f"Absolute-path navigation failed for diff PDF: {e}")
+                    logger.warning(_("Absolute-path navigation failed for diff PDF: {0}").format(e))
                     try:
                         app_actions.go_to_file(
                             search_text=os.path.basename(output_path),
                             exact_match=True,
                         )
                     except Exception as nested:
-                        logger.warning(f"Basename fallback navigation failed: {nested}")
+                        logger.warning(_("Basename fallback navigation failed: {0}").format(nested))
                 app_actions.toast(_("Created diff PDF: {0}").format(os.path.basename(output_path)))
                 return True
 
             stderr_text = (result.stderr or "").strip()
             if stderr_text:
-                logger.warning(f"diff-pdf stderr: {stderr_text}")
+                logger.warning(_("diff-pdf stderr: {0}").format(stderr_text))
             app_actions.alert(
                 _("Error"),
                 _("diff-pdf did not create an output file."),

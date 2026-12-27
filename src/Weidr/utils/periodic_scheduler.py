@@ -20,6 +20,7 @@ import threading
 from typing import Callable, Optional
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("periodic_scheduler")
 
@@ -66,7 +67,7 @@ class ThreadedScheduler:
                 callback()
             except Exception:
                 # One failing tick must not end the schedule.
-                logger.exception("Periodic callback failed.")
+                logger.exception(_("Periodic callback failed."))
 
     def stop(self) -> None:
         with self._lock:

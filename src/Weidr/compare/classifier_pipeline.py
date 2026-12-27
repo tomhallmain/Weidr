@@ -974,9 +974,7 @@ class ClassifierPipeline:
                 return None
             if not isinstance(val, str):
                 return val
-            if val in SortBy.__members__:
-                return SortBy[val]
-            return SortBy.get(val)  # translated text, as older configs stored it
+            return SortBy.get(val)  # also accepts the translated text older configs stored
 
         raw_map = d.get("category_map")
         if raw_map is None:
@@ -1142,7 +1140,7 @@ class ClassifierPipelines:
             try:
                 result.append(ClassifierPipelines.from_dict(d))
             except Exception:
-                logger.exception("Failed to load pipeline from cache entry")
+                logger.exception(_("Failed to load pipeline from cache entry"))
         ClassifierPipelines.pipelines = result
         ClassifierPipelines._rebuild_type_cache()
 

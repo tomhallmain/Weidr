@@ -368,7 +368,7 @@ class ClassifierPipelinesTab(QWidget):
             try:
                 label = ", ".join(p.name for p in ClassifierPipelines.read_json_file(path))
             except (OSError, ValueError):
-                logger.exception("Failed to read example pipeline file %s", path)
+                logger.exception(_("Failed to read example pipeline file {0}").format(path))
                 label = os.path.basename(path)
             action = self._example_menu.addAction(label)
             action.triggered.connect(lambda _=False, fp=path: self._import_file(fp))
@@ -504,7 +504,7 @@ class ClassifierPipelinesTab(QWidget):
         candidate = base + _(" (copy)")
         counter = 2
         while candidate in existing_names:
-            candidate = f"{base} ({_('copy')} {counter})"
+            candidate = base + _(" (copy {0})").format(counter)
             counter += 1
         new_pipeline.name = candidate
         ClassifierPipelines.add_pipeline(new_pipeline)
@@ -903,7 +903,7 @@ class ClassifierPipelinesTab(QWidget):
                     blur_callback=app_actions.request_media_blur,
                 )
             except Exception as e:
-                logger.exception("Pipeline run %s failed", active.run_id)
+                logger.exception(_("Pipeline run {0} failed").format(active.run_id))
                 try:
                     app_actions.title_notify(
                         _("Pipeline {0} failed: {1}").format(pipeline.name, e))
@@ -920,8 +920,9 @@ class ClassifierPipelinesTab(QWidget):
                 try:
                     app_actions.follow_file_list_moves(followed, moves)
                 except Exception:
-                    logger.exception("Pipeline run %s: the open list could not follow the moves",
-                                     active.run_id)
+                    logger.exception(
+                        _("Pipeline run {0}: the open list could not follow the moves").format(active.run_id)
+                    )
 
         from Weidr.utils.running_tasks_registry import start_thread
         try:
@@ -956,7 +957,7 @@ class ClassifierPipelinesTab(QWidget):
         try:
             media_path = self._app_actions.get_active_media_filepath()
         except Exception:
-            logger.exception("Failed to resolve active media filepath")
+            logger.exception(_("Failed to resolve active media filepath"))
         if not media_path:
             qt_alert(self, _("Run Pipeline"), _("No active media to run on."))
             return
@@ -1067,7 +1068,7 @@ class ClassifierPipelinesTab(QWidget):
                 except Exception:
                     pass
             except Exception:
-                logger.exception("Pipeline run error on %s", media_path)
+                logger.exception(_("Pipeline run error on {0}").format(media_path))
 
         from Weidr.utils.running_tasks_registry import start_thread
         start_thread(_worker, use_asyncio=False)
@@ -1137,7 +1138,7 @@ class ClassifierPipelinesTab(QWidget):
                     TeikrClient().run_batch(gen_type, batch_args)
                     gen_count = len(generates)
                 except Exception:
-                    logger.exception("Rerun: generate batch dispatch failed")
+                    logger.exception(_("Rerun: generate batch dispatch failed"))
 
             if scrambles:
                 from concurrent.futures import ThreadPoolExecutor
@@ -1154,7 +1155,7 @@ class ClassifierPipelinesTab(QWidget):
                             f.result()
                             scr_count += 1
                         except Exception:
-                            logger.exception("Rerun: scramble item failed")
+                            logger.exception(_("Rerun: scramble item failed"))
 
             summary = _(
                 "Rerun complete for '{name}'.\n"

@@ -44,6 +44,7 @@ around it.
 from typing import Any, Callable, Optional
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("mcp_server")
 
@@ -983,15 +984,17 @@ class MCPServerExtension:
         """
         refusal = self.refuses_to_start()
         if refusal:
-            logger.warning(f"MCP server not started: {refusal}")
+            logger.warning(_("MCP server not started: {0}").format(refusal))
             return False
 
         try:
             from mcp.server import MCPServer  # noqa: F401
         except ImportError:
             logger.info(
-                "MCP server not started: the 'mcp' package is not installed "
-                "(see requirements-optional.txt)"
+                _(
+                    "MCP server not started: the 'mcp' package is not installed (see "
+                    "requirements-optional.txt)"
+                )
             )
             return False
 
@@ -1000,7 +1003,7 @@ class MCPServerExtension:
             self._serve()
             return True
         except Exception as e:
-            logger.error(f"MCP server stopped: {e}")
+            logger.error(_("MCP server stopped: {0}").format(e))
             return False
         finally:
             self._running = False

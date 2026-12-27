@@ -4,6 +4,7 @@ import difflib
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Optional
+from Weidr.utils.translations import _
 
 
 @dataclass(slots=True)
@@ -97,8 +98,10 @@ class AudioClassifierModelConfig:
                 close = difflib.get_close_matches(unknown, list(cls.KNOWN_KEYS), n=1)
                 if close:
                     suggestions.append(f"{unknown}->{close[0]}")
-            suggestion_text = f" (did you mean: {', '.join(suggestions)})" if suggestions else ""
-            logger.warning(f"Unsupported audio model config keys ignored: {unknown_keys}{suggestion_text}")
+            suggestion_text = _(" (did you mean: {0})").format(", ".join(suggestions)) if suggestions else ""
+            logger.warning(
+                _("Unsupported audio model config keys ignored: {0}{1}").format(unknown_keys, suggestion_text)
+            )
 
         model_name = str(data.get("model_name", "") or "").strip()
         model_location = str(data.get("model_location", "") or "").strip()

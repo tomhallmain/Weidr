@@ -271,7 +271,9 @@ class CompareManager:
             self._mode_configs[instance_id].weight = weight
             logger.info(f"Set weight for instance {instance_id} to {weight}")
         else:
-            logger.warning(f"Cannot set weight for instance {instance_id} - instance not found")
+            logger.warning(
+                _("Cannot set weight for instance {0} - instance not found").format(instance_id)
+            )
     
     def get_combination_logic(self) -> CombinationLogic:
         """Get current combination logic."""
@@ -1103,8 +1105,10 @@ class CompareManager:
             # silently switching it to a full GROUP compare.
             if not args.not_searching() and instance_args.not_searching():
                 logger.warning(
-                    f"Skipping instance {instance_id} ({config.compare_mode.name}) in search run: "
-                    f"mode does not support text search and no image search path is set."
+                    _(
+                        "Skipping instance {0} ({1}) in search run: mode does not support text "
+                        "search and no image search path is set."
+                    ).format(instance_id, config.compare_mode.name)
                 )
                 instance_results[instance_id] = {}
                 skipped_instance_ids.add(instance_id)
@@ -1132,7 +1136,9 @@ class CompareManager:
                 instance_results[instance_id] = {}
                 raise  # propagate — abort the whole composite run
             except Exception as e:
-                logger.error(f"Error running instance {instance_id} ({config.compare_mode.name}): {e}")
+                logger.error(
+                    _("Error running instance {0} ({1}): {2}").format(instance_id, config.compare_mode.name, e)
+                )
                 instance_results[instance_id] = {}
 
         # If every enabled instance was skipped because none support text search,
@@ -1421,7 +1427,7 @@ class CompareManager:
         instances = [
             {
                 "instance_id": cfg.instance_id,
-                "compare_mode": cfg.compare_mode.value,
+                "compare_mode": cfg.compare_mode.name,
                 "weight": cfg.weight,
                 "threshold": cfg.threshold,
                 "enabled": cfg.enabled,
@@ -1450,15 +1456,12 @@ class CompareManager:
             self.remove_mode_instance(iid)
         # Re-add from snapshot
         for i, inst in enumerate(h.instances):
-            mode_str = inst.get("compare_mode", CompareMode.CLIP_EMBEDDING.value)
+            mode_str = inst.get("compare_mode", CompareMode.CLIP_EMBEDDING.name)
             try:
-                mode = CompareMode(mode_str)
-            except ValueError:
-                try:
-                    mode = CompareMode[mode_str]
-                except KeyError:
-                    logger.warning(f"Unknown compare mode in snapshot: {mode_str!r}")
-                    continue
+                mode = CompareMode.get(mode_str)
+            except Exception:
+                logger.warning(_("Unknown compare mode in snapshot: {0}").format(repr(mode_str)))
+                continue
             if i == 0:
                 self.set_primary_mode(mode)
                 primary_iid = self._primary_instance_id
@@ -1480,7 +1483,9 @@ class CompareManager:
         try:
             self.set_combination_logic(CombinationLogic(h.combination_logic))
         except ValueError:
-            logger.warning(f"Unknown combination logic in snapshot: {h.combination_logic!r}")
+            logger.warning(
+                _("Unknown combination logic in snapshot: {0!r}").format(h.combination_logic)
+            )
         # Restore filter and global run settings
         self.set_data_filter(filter_from_dict(h.filter_dict))
         self._apply_run_settings(h.run_settings)

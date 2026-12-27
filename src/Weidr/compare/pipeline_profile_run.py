@@ -23,6 +23,7 @@ from Weidr.files.directory_profile import DirectoryProfile
 from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.background_runner import ThreadedTaskRunner
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("pipeline_profile_run")
 
@@ -436,12 +437,14 @@ class PipelineProfileRuns:
                     try:
                         follow_moves(list_path, moves)
                     except Exception:
-                        logger.exception("File list %s could not follow the run's moves", list_path)
+                        logger.exception(
+                            _("File list {0} could not follow the run's moves").format(list_path)
+                        )
             if notify_callback is not None:
                 try:
                     notify_callback(outcome.summary)
                 except Exception:
-                    logger.exception("Pipeline completion notification failed")
+                    logger.exception(_("Pipeline completion notification failed"))
 
         def on_error(message: str) -> None:
             with self._lock:

@@ -307,7 +307,7 @@ class FileOpsController:
                 try:
                     win.on_closing()
                 except Exception as e:
-                    logger.error(f"Error closing window for deleted directory: {e}")
+                    logger.error(_("Error closing window for deleted directory: {0}").format(e))
 
         MarkedFiles.remove_marks_for_base_dir(base_dir, self._app.app_actions)
 
@@ -749,7 +749,7 @@ class FileOpsController:
         try:
             out_path = VideoOps.copy_video_without_audio(filepath)
         except Exception as e:
-            logger.warning("Strip audio failed: %s", e)
+            logger.warning(_("Strip audio failed: {0}").format(e))
             self._app.app_actions.warn(str(e))
             return
 
@@ -795,7 +795,7 @@ class FileOpsController:
         try:
             out_path = VideoOps.copy_video_without_metadata(filepath)
         except Exception as e:
-            logger.warning("Copy without metadata failed: %s", e)
+            logger.warning(_("Copy without metadata failed: {0}").format(e))
             self._app.app_actions.warn(str(e))
             return
 
@@ -880,7 +880,7 @@ class FileOpsController:
                 self._app.notification_ctrl.toast(_("Cut video saved: {0}").format(out_path))
                 self._app.refresh()
             except Exception as e:
-                logger.warning("Cut video failed: %s", e)
+                logger.warning(_("Cut video failed: {0}").format(e))
                 self._app.notification_ctrl.toast(_("Cut video failed: {0}").format(e))
             finally:
                 _cutting[0] = False
@@ -963,7 +963,7 @@ class FileOpsController:
                 self._app.notification_ctrl.toast(_("Muted audio saved: {0}").format(out_path))
                 self._app.refresh()
             except Exception as e:
-                logger.warning("Mute audio failed: %s", e)
+                logger.warning(_("Mute audio failed: {0}").format(e))
                 self._app.notification_ctrl.toast(_("Mute audio failed: {0}").format(e))
 
         start_thread(_do_mute, use_asyncio=False)
@@ -1325,10 +1325,12 @@ class FileOpsController:
                 from Weidr.files.randomize_filenames import main as randomize_filenames_main
                 exit_code = randomize_filenames_main(argv)
                 if exit_code:
-                    logger.error("randomize_filenames exited %s; see %s", exit_code, log_path)
+                    logger.error(
+                        _("randomize_filenames exited {0}; see {1}").format(exit_code, log_path)
+                    )
             except BaseException:
                 # argparse raises SystemExit on bad arguments.
-                logger.exception("randomize_filenames failed; see %s", log_path)
+                logger.exception(_("randomize_filenames failed; see {0}").format(log_path))
             finally:
                 _randomize_filenames_lock.release()
 

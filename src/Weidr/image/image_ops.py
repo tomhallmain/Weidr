@@ -19,6 +19,7 @@ logger = get_logger("image_ops")
 
 from Weidr.image.fill_palette import FillPalette
 from Weidr.utils.pillow_plugins import ensure_pillow_plugins_registered
+from Weidr.utils.translations import _
 ensure_pillow_plugins_registered()
 
 
@@ -94,7 +95,7 @@ class ImageOps:
                     img.crop((left, upper, right, lower)).save(new_path)
             return new_path
         except Exception as e:
-            logger.error("Error in crop_image_to_rect: %s", e)
+            logger.error(_("Error in crop_image_to_rect: {0}").format(e))
             return ""
 
     @staticmethod
@@ -174,7 +175,7 @@ class ImageOps:
                     out.save(new_path)
             return new_path
         except Exception as e:
-            logger.error("Error in draw_box_at_rect: %s", e)
+            logger.error(_("Error in draw_box_at_rect: {0}").format(e))
             return ""
 
     @staticmethod
@@ -233,7 +234,7 @@ class ImageOps:
                     out.save(new_path)
             return new_path
         except Exception as e:
-            logger.error("Error in draw_background_box_at_rect: %s", e)
+            logger.error(_("Error in draw_background_box_at_rect: {0}").format(e))
             return ""
 
     @staticmethod
@@ -296,7 +297,7 @@ class ImageOps:
                     cropped.save(new_path)
             return new_path
         except Exception as e:
-            logger.error("Error in crop_image_to_polygon: %s", e)
+            logger.error(_("Error in crop_image_to_polygon: {0}").format(e))
             return ""
 
     @staticmethod
@@ -347,7 +348,7 @@ class ImageOps:
                     Image.composite(fill, src, mask).save(new_path)
             return new_path
         except Exception as e:
-            logger.error("Error in draw_box_at_polygon: %s", e)
+            logger.error(_("Error in draw_box_at_polygon: {0}").format(e))
             return ""
 
     @staticmethod
@@ -402,7 +403,7 @@ class ImageOps:
                     Image.composite(fill, src, inverted_mask).save(new_path)
             return new_path
         except Exception as e:
-            logger.error("Error in draw_background_box_at_polygon: %s", e)
+            logger.error(_("Error in draw_background_box_at_polygon: {0}").format(e))
             return ""
 
     @staticmethod
@@ -421,7 +422,7 @@ class ImageOps:
             cv2.imwrite(new_filepath, rotated)
             return new_filepath
         except Exception as e:
-            logger.error(f'Error in rotate image: {e}')
+            logger.error(_("Error in rotate image: {0}").format(e))
             return None
 
     @staticmethod
@@ -439,7 +440,9 @@ class ImageOps:
         try:
             normalized_degrees = degrees % 360
             if normalized_degrees % 90 != 0:
-                logger.error(f"rotate_image_to_degrees: unsupported angle {degrees}, must be a multiple of 90")
+                logger.error(
+                    _("rotate_image_to_degrees: unsupported angle {0}, must be a multiple of 90").format(degrees)
+                )
                 return None
             if normalized_degrees == 0:
                 # Nothing to rotate, so nothing to audit-trail -- don't spawn a
@@ -454,7 +457,7 @@ class ImageOps:
             target_path = output_path or Utils.unique_sibling_path(image_path, "_rot")
             img = cv2.imread(image_path)
             if img is None:
-                logger.error(f"rotate_image_to_degrees: could not read {image_path}")
+                logger.error(_("rotate_image_to_degrees: could not read {0}").format(image_path))
                 return None
             rotated = np.rot90(img, k=-(normalized_degrees // 90))
 
@@ -462,7 +465,7 @@ class ImageOps:
                 cv2.imwrite(target_path, rotated)
             return target_path
         except Exception as e:
-            logger.error(f'Error in rotate_image_to_degrees: {e}')
+            logger.error(_("Error in rotate_image_to_degrees: {0}").format(e))
             return None
 
     @staticmethod
@@ -480,7 +483,9 @@ class ImageOps:
         try:
             normalized_degrees = degrees % 360
             if normalized_degrees % 90 != 0:
-                logger.error(f"rotate_gif_to_degrees: unsupported angle {degrees}, must be a multiple of 90")
+                logger.error(
+                    _("rotate_gif_to_degrees: unsupported angle {0}, must be a multiple of 90").format(degrees)
+                )
                 return None
 
             from Weidr.utils.utils import Utils
@@ -509,7 +514,7 @@ class ImageOps:
                 )
             return new_path
         except Exception as e:
-            logger.error(f'Error in rotate_gif_to_degrees: {e}')
+            logger.error(_("Error in rotate_gif_to_degrees: {0}").format(e))
             return None
 
     @staticmethod
@@ -530,7 +535,7 @@ class ImageOps:
         use_texture = random.random() < texture_probability
         
         if image is None:
-            logger.error("rotate_image_partial: could not read %s", image_path)
+            logger.error(_("rotate_image_partial: could not read {0}").format(image_path))
             return None
         rotated = ImageOps._rotate_image_partial(image, angle=angle, center=center, scale=scale, use_texture=use_texture)
         new_filepath = ImageOps.new_filepath(image_path, append_part="_rot")
@@ -844,20 +849,20 @@ class ImageOps:
             contrasted.close()
             return new_file
         except Exception as e:
-            logger.warning("enhance_image failed for %s: %s", image_path, e)
+            logger.warning(_("enhance_image failed for {0}: {1}").format(image_path, e))
             raise
 
     @staticmethod
     def flip_image(image_path, top_bottom=False):
         try:
             with PIL.Image.open(image_path) as original_img:
-                mod_img, _ = ImageOps._flip_image(original_img, top_bottom=top_bottom)
+                mod_img, _unused = ImageOps._flip_image(original_img, top_bottom=top_bottom)
             new_filepath = ImageOps.new_filepath(image_path, append_part="_flip")
             mod_img.save(new_filepath)
             mod_img.close()
             return new_filepath
         except Exception as e:
-            logger.warning("flip_image failed for %s: %s", image_path, e)
+            logger.warning(_("flip_image failed for {0}: {1}").format(image_path, e))
             raise
 
     @staticmethod
@@ -894,7 +899,9 @@ class ImageOps:
                 has_non_jfif_info = len(info_keys - jfif_container_keys) > 0
                 if not has_exif and not has_non_jfif_info:
                     image.close()
-                    logger.info(f"Skipped JPG conversion (no EXIF to strip): {image_path}")
+                    logger.info(
+                        _("Skipped JPG conversion (no EXIF to strip): {0}").format(image_path)
+                    )
                     return image_path
             
             # Convert to RGB if necessary (JPG doesn't support alpha channel)
@@ -921,11 +928,11 @@ class ImageOps:
             image.save(new_filepath, 'JPEG', quality=quality, optimize=True)
             image.close()
             
-            logger.info(f"Converted {image_path} to JPG: {new_filepath}")
+            logger.info(_("Converted {0} to JPG: {1}").format(image_path, new_filepath))
             return new_filepath
             
         except Exception as e:
-            logger.error(f"Error converting image to JPG: {e}")
+            logger.error(_("Error converting image to JPG: {0}").format(e))
             raise
 
     @staticmethod
@@ -1006,8 +1013,7 @@ class ImageOps:
             img.close()
 
         logger.info(
-            "Scaled %s: %dx%d → %dx%d (target %d²=%d px)",
-            image_path, orig_w, orig_h, new_w, new_h, target_side, target_pixels,
+            _("Scaled {0}: {1}x{2} → {3}x{4} (target {5}²={6} px)").format(image_path, orig_w, orig_h, new_w, new_h, target_side, target_pixels)
         )
         return dest, True
 
@@ -1123,7 +1129,7 @@ class ImageOps:
             cropped.save(new_filepath)
             return new_filepath
         except Exception as e:
-            logger.warning("random_crop_and_upscale failed for %s: %s", image_path, e)
+            logger.warning(_("random_crop_and_upscale failed for {0}: {1}").format(image_path, e))
             raise
 
     @staticmethod
@@ -1195,7 +1201,7 @@ class ImageOps:
         try:
             im = PIL.Image.open(image_path)
         except Exception as e:
-            logger.warning("randomly_modify_image could not open %s: %s", image_path, e)
+            logger.warning(_("randomly_modify_image could not open {0}: {1}").format(image_path, e))
             raise
         try:
             cfg = config.image_edit_configuration
@@ -1219,7 +1225,7 @@ class ImageOps:
             # Weighted sampling without replacement
             selected = []
             pool = list(available)
-            for _ in range(k):
+            for _i in range(k):
                 weights = [w for w, _, _ in pool]
                 (chosen,) = random.choices(pool, weights=weights, k=1)
                 selected.append(chosen)
@@ -1228,7 +1234,7 @@ class ImageOps:
             # Apply in original declaration order (operations are order-sensitive)
             selected.sort(key=lambda x: x[1])
 
-            for _, _, name in selected:
+            for _score, _index, name in selected:
                 if name == "rotate":
                     cv2_image = ImageOps.pil_to_cv2(im)
                     angle_diff = int(random.random() * 55)
@@ -1265,7 +1271,7 @@ class ImageOps:
             im.close()
             return new_filepath
         except Exception as e:
-            logger.warning("randomly_modify_image failed for %s: %s", image_path, e)
+            logger.warning(_("randomly_modify_image failed for {0}: {1}").format(image_path, e))
             try:
                 im.close()
             except Exception:
@@ -1421,7 +1427,7 @@ class ImageOps:
             logger.info("scramble_image: strategies=%s → %s", chosen, dest)
             return dest
         except Exception as e:
-            logger.warning("scramble_image failed for %s: %s", image_path, e)
+            logger.warning(_("scramble_image failed for {0}: {1}").format(image_path, e))
             if img is not None:
                 try:
                     img.close()
@@ -1517,7 +1523,7 @@ class ImageOps:
             n_regions = random.randint(1, 4)
             applied: list[str] = []
 
-            for _ in range(n_regions):
+            for _i in range(n_regions):
                 rh = max(16, random.randint(int(h * 0.20), int(h * 0.60)))
                 rw = max(16, random.randint(int(w * 0.20), int(w * 0.60)))
                 if rh >= h or rw >= w:
@@ -1562,7 +1568,7 @@ class ImageOps:
             logger.info("semi_scramble_image: effects=%s → %s", applied, dest)
             return dest
         except Exception as e:
-            logger.warning("semi_scramble_image failed for %s: %s", image_path, e)
+            logger.warning(_("semi_scramble_image failed for {0}: {1}").format(image_path, e))
             if img is not None:
                 try:
                     img.close()
@@ -1579,7 +1585,7 @@ class ImageOps:
                 image.save(new_filepath)
             return new_filepath
         except Exception as e:
-            logger.warning("random_draw failed for %s: %s", image_path, e)
+            logger.warning(_("random_draw failed for {0}: {1}").format(image_path, e))
             raise
 
     @staticmethod
@@ -1954,14 +1960,14 @@ class ImageOps:
                 ImageOps._gegl_validation_cache = True
                 return True
             else:
-                logger.warning(f"GEGL setup validation failed: {', '.join(errors)}")
+                logger.warning(_("GEGL setup validation failed: {0}").format(', '.join(errors)))
                 # Update config to disable GEGL for this session
                 config.gimp_gegl_enabled = False
                 ImageOps._gegl_validation_cache = False
                 return False
                 
         except Exception as e:
-            logger.error(f"Failed to validate GEGL setup: {e}")
+            logger.error(_("Failed to validate GEGL setup: {0}").format(e))
             # Update config to disable GEGL for this session
             config.gimp_gegl_enabled = False
             ImageOps._gegl_validation_cache = False
@@ -2000,7 +2006,7 @@ class ImageOps:
             with GimpGeglClient() as client:
                 return client.apply_gegl_operation(image_path, operation_name, parameters, output_path, opacity, blend_mode)
         except Exception as e:
-            logger.error(f"GEGL operation failed: {e}")
+            logger.error(_("GEGL operation failed: {0}").format(e))
             raise RuntimeError(f"GEGL operation '{operation_name}' failed: {e}")
 
     @staticmethod
@@ -2196,7 +2202,7 @@ class ImageOps:
             with GimpGeglClient() as client:
                 return client.get_available_operations()
         except Exception as e:
-            logger.error(f"Failed to get GEGL operations: {e}")
+            logger.error(_("Failed to get GEGL operations: {0}").format(e))
             return []
 
     @staticmethod
@@ -2209,7 +2215,7 @@ class ImageOps:
             with GimpGeglClient() as client:
                 return client.get_operation_schema(operation_name)
         except Exception as e:
-            logger.error(f"Failed to get GEGL operation schema: {e}")
+            logger.error(_("Failed to get GEGL operation schema: {0}").format(e))
             return {}
 
     @staticmethod
@@ -2224,7 +2230,7 @@ class ImageOps:
             from extensions.gimp.gimp_gegl_validator import get_validation_report
             return get_validation_report()
         except Exception as e:
-            logger.error(f"Failed to generate validation report: {e}")
+            logger.error(_("Failed to generate validation report: {0}").format(e))
             return f"Error generating validation report: {e}"
 
     @staticmethod
@@ -2237,7 +2243,7 @@ class ImageOps:
             from extensions.gimp.gimp_gegl_client import GimpBlendMode
             return [mode.value for mode in GimpBlendMode]
         except Exception as e:
-            logger.error(f"Failed to get blend modes: {e}")
+            logger.error(_("Failed to get blend modes: {0}").format(e))
             return []
 
     @staticmethod
@@ -2258,7 +2264,7 @@ class ImageOps:
         try:
             return GimpGeglClient(default_opacity=default_opacity, default_blend_mode=default_blend_mode)
         except Exception as e:
-            logger.error(f"Failed to create GEGL client: {e}")
+            logger.error(_("Failed to create GEGL client: {0}").format(e))
             raise RuntimeError(f"Failed to create GEGL client: {e}")
 
     # ── Surya OCR ──────────────────────────────────────────────────
@@ -2449,7 +2455,7 @@ class ImageOps:
             return np.array_equal(arr1, arr2)
             
         except Exception as e:
-            logger.error(f"Error comparing image content: {e}")
+            logger.error(_("Error comparing image content: {0}").format(e))
             return False
 
     @staticmethod

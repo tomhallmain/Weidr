@@ -971,7 +971,9 @@ class WindowLauncher:
             with Image.open(source_path) as img:
                 target_size = img.size
         except Exception as e:
-            logger.warning("Could not read image size for reapply path=%s: %s", source_path, e)
+            logger.warning(
+                _("Could not read image size for reapply path={0}: {1}").format(source_path, e)
+            )
             self._app.notification_ctrl.toast(_("Could not read this image to reapply the selection"))
             return
 
@@ -1159,14 +1161,14 @@ class WindowLauncher:
                 kind="askokcancel",
             )
             if not ok:
-                logger.info("User canceled prevalidations task")
+                logger.info(_("User canceled prevalidations task"))
                 return
 
         if self._app.is_compare_running():
             self._app.app_actions.warn(compare_running_warn(_("run prevalidations")))
             return
 
-        logger.warning("Running prevalidations for " + self._app.get_base_dir())
+        logger.warning(_("Running prevalidations for {0}").format(self._app.get_base_dir()))
         from PySide6.QtWidgets import QApplication
         from Weidr.files.marked_files import MarkedFiles
 
@@ -1213,7 +1215,9 @@ class WindowLauncher:
                 QApplication.processEvents()
                 # closeEvent may have fired inside processEvents — bail out cleanly
                 if self._app._closing:
-                    logger.info("Prevalidations for base dir: application closing, stopping early")
+                    logger.info(
+                        _("Prevalidations for base dir: application closing, stopping early")
+                    )
                     break
             if directory_was_excluded:
                 PrevalidationsTab.add_directory_to_exclusion_list(self._app.get_base_dir())

@@ -84,7 +84,7 @@ class CacheController:
 
             return app_info_cache.get_meta("base_dir")
         except Exception as e:
-            logger.error(f"Error loading info cache: {e}")
+            logger.error(_("Error loading info cache: {0}").format(e))
             import traceback
             logger.error(traceback.format_exc())
             return None
@@ -127,8 +127,8 @@ class CacheController:
                 app_info_cache.set(base_dir, "file_cursor", os.path.basename(cursor_media_path))
 
             app_info_cache.set(base_dir, "recursive", self._fb.is_recursive())
-            app_info_cache.set(base_dir, "sort_by", self._fb.get_sort_by().get_text())
-            app_info_cache.set(base_dir, "sort", self._fb.sort.get_text())
+            app_info_cache.set(base_dir, "sort_by", self._fb.get_sort_by().name)
+            app_info_cache.set(base_dir, "sort", self._fb.sort.name)
             app_info_cache.set(
                 base_dir, "compare_mode",
                 self._app.compare_manager.get_primary_mode_name(),
@@ -165,7 +165,9 @@ class CacheController:
                     app_info_cache.set_display_position(self._app)
                     app_info_cache.set_virtual_screen_info(self._app)
                 except Exception as e:
-                    logger.warning(f"Failed to store display position or virtual screen info: {e}")
+                    logger.warning(
+                        _("Failed to store display position or virtual screen info: {0}").format(e)
+                    )
 
         from Weidr.files.auto_sort_confirmation import AutoSortConfirmation
         from Weidr.files.file_interceptor_rules_manager import FileInterceptorRulesManager
@@ -212,7 +214,7 @@ class CacheController:
             if not position_data:
                 return False
             if not position_data.is_valid():
-                logger.warning("Invalid cached display position data")
+                logger.warning(_("Invalid cached display position data"))
                 return False
             virtual_info = app_info_cache.get_virtual_screen_info()
             if not position_data.is_visible_on_display(self._app, virtual_info):
@@ -225,7 +227,7 @@ class CacheController:
             )
             return True
         except Exception as e:
-            logger.warning(f"Failed to apply cached display position: {e}")
+            logger.warning(_("Failed to apply cached display position: {0}").format(e))
             return False
 
     # ------------------------------------------------------------------

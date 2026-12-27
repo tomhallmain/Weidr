@@ -30,6 +30,7 @@ from typing import Dict, Any, Optional, List, Union
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.subprocess_flags import NO_CONSOLE_WINDOW
+from Weidr.utils.translations import _
 from extensions.gimp.gimp_gegl_validator import validate_gegl_operation
 
 logger = get_logger("gimp_gegl_client")
@@ -219,7 +220,7 @@ class GimpGeglClient:
             if version_line:
                 version_text = version_line[0]
                 if '3.' not in version_text:
-                    logger.warning(f"GIMP version may not be 3.x: {version_text}")
+                    logger.warning(_("GIMP version may not be 3.x: {0}").format(version_text))
                     
             logger.info(f"GIMP validation successful: {self.gimp_exe}")
             
@@ -383,7 +384,9 @@ if __name__ == "__main__":
                     validated_params[param_name] = value
                     
                 except (ValueError, TypeError) as e:
-                    logger.warning(f"Invalid parameter {param_name}={value}: {e}. Using default.")
+                    logger.warning(
+                        _("Invalid parameter {0}={1}: {2}. Using default.").format(param_name, value, e)
+                    )
                     validated_params[param_name] = param_schema["default"]
             else:
                 # Use default value
@@ -519,7 +522,7 @@ if __name__ == "__main__":
                 shutil.rmtree(self._temp_dir)
                 logger.debug(f"Cleaned up temporary directory: {self._temp_dir}")
             except Exception as e:
-                logger.warning(f"Failed to clean up temporary directory: {e}")
+                logger.warning(_("Failed to clean up temporary directory: {0}").format(e))
         
         self._temp_dir = None
         self._script_path = None

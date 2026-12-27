@@ -71,9 +71,10 @@ except (ImportError, OSError) as exc:
     vlc = None  # type: ignore[assignment]
     _VLC_AVAILABLE = False
     logger.warning(
-        "Video playback is unavailable because VLC was not found (%s). "
-        "Run python scripts/install_native_extras.py from the repository, then restart.",
-        exc,
+        _(
+            "Video playback is unavailable because VLC was not found ({0}). Run python "
+            "scripts/install_native_extras.py from the repository, then restart."
+        ).format(exc)
     )
 
 
@@ -562,7 +563,9 @@ class MediaFrame(QFrame):
     @Slot(int, str, str)
     def _on_promotion_failed(self, request_id: int, path: str, _message: str) -> None:
         if request_id == self._image_request_id and path == self.path:
-            logger.warning("Large-image promotion decode failed: path=%s request_id=%s message=%s", path, request_id, _message)
+            logger.warning(
+                _("Large-image promotion decode failed: path={0} request_id={1} message={2}").format(path, request_id, _message)
+            )
             worker = self._decode_worker
             self._decode_worker = None
             self._release_decode_worker(worker)
@@ -710,7 +713,9 @@ class MediaFrame(QFrame):
             if qimg.isNull():
                 qimg = self._load_image_to_qimage(path)
             if qimg.isNull():
-                logger.warning("Large-image load failed (both preview and fallback decode): path=%s", path)
+                logger.warning(
+                    _("Large-image load failed (both preview and fallback decode): path={0}").format(path)
+                )
                 return
             self._display_qimage(qimg, source_dims)
             self._start_large_image_promotion(path, request_id, source_dims)
@@ -831,13 +836,13 @@ class MediaFrame(QFrame):
             try:
                 self._show_image_in_view(FrameCache.get_image_path(path))
             except Exception as e:
-                logger.warning("Failed to render HTML path=%s error=%s", path, e)
+                logger.warning(_("Failed to render HTML path={0} error={1}").format(path, e))
                 self._show_placeholder(_("Unable to display this file: ") + os.path.basename(path))
             return
         try:
             self._show_image_in_view(self.path)
         except Exception as e:
-            logger.warning("Failed to render media path=%s error=%s", self.path, e)
+            logger.warning(_("Failed to render media path={0} error={1}").format(self.path, e))
             self._show_placeholder(_("Unable to display this file: ") + os.path.basename(path))
 
     def pdf_navigate(self, delta: int) -> None:
@@ -954,7 +959,7 @@ class MediaFrame(QFrame):
             self._set_vlc_drawable(0)
             logger.debug("detach_vlc_output: drawable reset on %s", platform.system())
         except Exception as exc:
-            logger.warning("detach_vlc_output: failed — %s", exc)
+            logger.warning(_("detach_vlc_output: failed — {0}").format(exc))
         self._video_embed.bound_hwnd = 0
         self._video_embed.hide_host()
 

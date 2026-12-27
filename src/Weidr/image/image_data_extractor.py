@@ -22,7 +22,7 @@ try:
         has_imported_sd_prompt_reader = True
 except Exception as e:
     logger.error(e)
-    logger.error("Failed to import SD Prompt Reader!")
+    logger.error(_("Failed to import SD Prompt Reader!"))
 
 
 class SoftwareType(Enum):
@@ -108,7 +108,7 @@ class ImageDataExtractor:
         except (TypeError, ValueError) as e:
             # Fallback to string representation if JSON serialization fails
             # (e.g., if info contains non-serializable types)
-            logger.warning(f"Could not serialize metadata to JSON: {e}")
+            logger.warning(_("Could not serialize metadata to JSON: {0}").format(e))
             return str(info)
 
     def extract_prompt(self, image_path):
@@ -121,7 +121,7 @@ class ImageDataExtractor:
                     try:
                         params_val = params_val.decode("utf-8", errors="replace")
                     except Exception as e:
-                        logger.warning(f"Failed to decode A1111 parameters bytes: {e}")
+                        logger.warning(_("Failed to decode A1111 parameters bytes: {0}").format(e))
                         return None, None
                 return self._build_a1111_prompt_info_object(params_val), SoftwareType.A1111
             if ImageDataExtractor.COMFYUI_PROMPT_KEY in info:
@@ -131,7 +131,7 @@ class ImageDataExtractor:
                     try:
                         prompt_value = prompt_value.decode("utf-8", errors="replace")
                     except Exception as e:
-                        logger.warning(f"Failed to decode prompt bytes: {e}")
+                        logger.warning(_("Failed to decode prompt bytes: {0}").format(e))
                         return None, None
                 # Handle both string (newer ComfyUI) and dict (legacy) formats
                 if isinstance(prompt_value, str):
@@ -144,7 +144,7 @@ class ImageDataExtractor:
                     # Legacy format where prompt is already a dict
                     prompt = prompt_value
                 else:
-                    logger.warning(f"Unexpected prompt type: {type(prompt_value)}")
+                    logger.warning(_("Unexpected prompt type: {0}").format(type(prompt_value)))
                     return None, None
                 return prompt, SoftwareType.COMFYUI
             else:
@@ -152,7 +152,7 @@ class ImageDataExtractor:
                 # logger.debug("Unhandled exif data: " + image_path)
                 pass
         else:
-            logger.warning("Exif data not found: " + image_path)
+            logger.warning(_("Exif data not found: {0}").format(image_path))
         return None, None
 
     def get_input_by_node_id(self, image_path, node_id, input_name):
@@ -182,7 +182,7 @@ class ImageDataExtractor:
                 # TODO IPTC Info handling maybe.
                 pass
         else:
-            logger.warning("Exif data not found: " + image_path)
+            logger.warning(_("Exif data not found: {0}").format(image_path))
         return None
 
     ## TODO TODO
@@ -518,7 +518,7 @@ class ImageDataExtractor:
         with Image.open(image_path) as image:
             # strip exif
             new_image_path = self.new_image_with_info(image, image_path=image_path, image_copy_path=image_copy_path, target_dir=target_dir)
-        logger.info("Copied image without exif data to: " + new_image_path)
+        logger.info(_("Copied image without exif data to: {0}").format(new_image_path))
         return new_image_path
 
     def new_image_with_info(self, image, info=None, image_path=None, image_copy_path=None, target_dir=None, append="_"):

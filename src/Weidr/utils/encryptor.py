@@ -17,6 +17,7 @@ import keyring
 
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.repo_paths import resource_root
+from Weidr.utils.translations import _
 
 logger = get_logger("encryptor")
 
@@ -32,8 +33,9 @@ try:
 except Exception as e:
     # ImportError without liboqs-python; liboqs-python itself raises other
     # errors when it cannot find or build the liboqs shared library.
-    logger.warning(f"oqs library not available ({type(e).__name__}: {e}). "
-                   "OQS key encapsulation will not be available.")
+    logger.warning(
+        _("oqs library not available ({0}: {1}). OQS key encapsulation will not be available.").format(type(e).__name__, e)
+    )
     KeyEncapsulation = None
 
 

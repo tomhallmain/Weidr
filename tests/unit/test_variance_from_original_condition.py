@@ -17,6 +17,7 @@ from Weidr.compare.classifier_pipeline_nodes import (
 )
 import Weidr.compare.classifier_pipeline_runner as runner
 from Weidr.utils.constants import ClassifierActionType
+from Weidr.utils.translations import _
 
 
 class _FakeMode:
@@ -91,7 +92,10 @@ class TestValidation:
         condition = VarianceFromOriginalCondition(min_similarity=0.0, max_similarity=1.0)
         pipeline = ClassifierPipeline(name="p", nodes=[_node(condition)])
         assert pipeline.validate() == []
-        assert any("wide" in w for w in pipeline.validate_warnings())
+        expected = _(
+            "Node {0}: similarity band {1}-{2} is very wide — the condition will rarely fire."
+        ).format("Variance", 0.0, 1.0)
+        assert expected in pipeline.validate_warnings()
 
 
 class TestEvaluator:

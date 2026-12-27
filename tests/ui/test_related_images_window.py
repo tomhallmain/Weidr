@@ -132,7 +132,7 @@ class TestRelatedImagesWindow:
         assert "detail payload result 456" in text
         assert "IMG_2201.png" in text
         assert ": 8" in text
-        assert _("{0} large unconfirmed director(ies) skipped").format(1) in text
+        assert _("large unconfirmed directories skipped: {0}").format(1) in text
 
     def test_result_area_renders_match_provenance(self, window_with_dir, qtbot):
         win, media_dir = window_with_dir
@@ -311,7 +311,7 @@ class TestAllWindowsDownstreamSearch:
         MarkedFiles.file_marks = []  # don't leak fake paths into teardown
         assert other_dir not in queried
         assert marks == ["/x/a.png"]
-        expected_skip_frag = _("Skipped {0} large unconfirmed director(ies).").format(1)
+        expected_skip_frag = _("Skipped large unconfirmed directories: {0}.").format(1)
         assert any(expected_skip_frag in t for t in toasts)
         # Breakdown: a skipped directory is absent from found_by_dir entirely
         # (0 would mean "searched, nothing found"), and appears in skipped_dirs.

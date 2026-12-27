@@ -5,6 +5,7 @@ import functools
 import threading
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("running_tasks_registry")
 
@@ -44,7 +45,9 @@ def start_thread(callable, use_asyncio=True, args=None):
                 if asyncio.iscoroutine(result):
                     asyncio.run(result)
                 else:
-                    logger.error(f"Asyncio wrapper called with non-coroutine type: {type(result)} ({result})")
+                    logger.error(
+                        _("Asyncio wrapper called with non-coroutine type: {0} ({1})").format(type(result), result)
+                    )
 
         target_func = asyncio_wrapper
     else:

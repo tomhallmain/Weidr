@@ -18,6 +18,7 @@ from Weidr.utils.encryptor import (
 )
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.repo_paths import user_root
+from Weidr.utils.translations import _
 
 logger = get_logger(__name__)
 
@@ -95,14 +96,18 @@ class InflationMonitor(ABC):
                         
                         # Check for immediate issues with large lists
                         if len(value) > self.INFLATION_MAX_LIST_SIZE:
-                            logger.warning(f"Large initial list at {current_path}: {len(value)} items")
+                            logger.warning(
+                                _("Large initial list at {0}: {1} items").format(current_path, len(value))
+                            )
                     elif isinstance(value, dict):
                         _traverse_and_record(value, current_path)
             elif isinstance(data, list):
                 self._initial_list_sizes[path] = len(data)
                 logger.debug(f"Tracking list: {path} = {len(data)} items")
                 if len(data) > self.INFLATION_MAX_LIST_SIZE:
-                    logger.warning(f"Large initial list at {path}: {len(data)} items")
+                    logger.warning(
+                        _("Large initial list at {0}: {1} items").format(path, len(data))
+                    )
         
         if cache_dict:
             _traverse_and_record(cache_dict, path=scope_key)
@@ -152,11 +157,16 @@ class InflationMonitor(ABC):
                     
                     if list_path not in self._suspected_keys:
                         logger.warning(
-                            f"⚠️ LIST INFLATION DETECTED: {list_path}\n"
-                            f"   Initial size: {initial_size}\n"
-                            f"   Current size: {current_size}\n"
-                            f"   Growth factor: {current_size/initial_size:.1f}x\n"
-                            f"   This may indicate duplicate entries or append-instead-of-update."
+                            _(
+                                "⚠️ LIST INFLATION DETECTED: {0}\n   Initial size: {1}\n   Current "
+                                "size: {2}\n   Growth factor: {3:.1f}x\n   This may indicate "
+                                "duplicate entries or append-instead-of-update."
+                            ).format(
+                                list_path,
+                                initial_size,
+                                current_size,
+                                current_size/initial_size,
+                            )
                         )
                         
                         # Try to identify if it's likely a duplication issue
@@ -314,7 +324,7 @@ class AppInfoCache(InflationMonitor):
                     self._has_changes = False
                     return True  # Encryption successful
                 except Exception as e:
-                    logger.error(f"Error encrypting cache: {e}")
+                    logger.error(_("Error encrypting cache: {0}").format(e))
 
             try:
                 with open(json_loc, "w", encoding="utf-8") as f:
@@ -360,14 +370,26 @@ class AppInfoCache(InflationMonitor):
                     return
 
                 if os.path.exists(self._json_loc):
-                    logger.info(f"Detected JSON-format application cache, will attempt migration to encrypted store")
+                    logger.info(
+                        _(
+                            "Detected JSON-format application cache, will attempt migration to "
+                            "encrypted store"
+                        )
+                    )
                     with open(self._json_loc, "r", encoding="utf-8") as f:
                         self._cache = json.load(f)
                     if self.store():
-                        logger.info(f"Migrated application cache from {self._json_loc} to encrypted store")
+                        logger.info(
+                            _("Migrated application cache from {0} to encrypted store").format(self._json_loc)
+                        )
                         os.remove(self._json_loc)
                     else:
-                        logger.warning("Encrypted store of application cache failed; keeping JSON cache file")
+                        logger.warning(
+                            _(
+                                "Encrypted store of application cache failed; keeping JSON cache "
+                                "file"
+                            )
+                        )
                     return
 
                 # Try encrypted cache and backups in order
@@ -383,11 +405,12 @@ class AppInfoCache(InflationMonitor):
                             migrated_from = self._load_cache_from_file_with_fallback(path)
                             if migrated_from:
                                 logger.warning(
-                                    f"Decrypted {path} using legacy app identifier "
-                                    f"'{migrated_from}' instead of '{AppInfo.APP_IDENTIFIER}'. "
-                                    f"Credentials for '{migrated_from}' were left in place; "
-                                    f"only remove them manually once you've confirmed this "
-                                    f"migration succeeded."
+                                    _(
+                                        "Decrypted {0} using legacy app identifier '{1}' instead "
+                                        "of '{2}'. Credentials for '{1}' were left in place; only "
+                                        "remove them manually once you've confirmed this migration "
+                                        "succeeded."
+                                    ).format(path, migrated_from, AppInfo.APP_IDENTIFIER)
                                 )
                             # Only rotate backups if we loaded from the main file
                             if path == self._cache_loc:
@@ -397,7 +420,7 @@ class AppInfoCache(InflationMonitor):
                                     message += f", rotated {rotated_count} backups"
                                 logger.info(message)
                             else:
-                                logger.warning(f"Loaded cache from backup: {path}")
+                                logger.warning(_("Loaded cache from backup: {0}").format(path))
                             if migrated_from and path == self._cache_loc:
                                 self.store()
                                 logger.info(
@@ -405,12 +428,12 @@ class AppInfoCache(InflationMonitor):
                                 )
                             return
                         except Exception as e:
-                            logger.error(f"Failed to load cache from {path}: {e}")
+                            logger.error(_("Failed to load cache from {0}: {1}").format(path, e))
                             continue
                 # If we get here, all attempts failed (but at least one file existed)
                 raise Exception(f"Failed to load cache from all locations: {cache_paths}")
             except Exception as e:
-                logger.error(f"Error loading cache: {e}")
+                logger.error(_("Error loading cache: {0}").format(e))
                 raise e
 
     def _keys_need_unavailable_oqs(self) -> bool:
@@ -424,7 +447,7 @@ class AppInfoCache(InflationMonitor):
         try:
             return stored_keys_need_unavailable_oqs(AppInfo.SERVICE_NAME, AppInfo.APP_IDENTIFIER)
         except Exception as e:
-            logger.error(f"Could not read the stored encryption key type: {e}")
+            logger.error(_("Could not read the stored encryption key type: {0}").format(e))
             return False
 
     def _start_without_encrypted_cache(self):
@@ -433,9 +456,11 @@ class AppInfoCache(InflationMonitor):
         a process with OQS."""
         self._encrypted_cache_unreadable = True
         logger.warning(
-            f"The encryption keys are quantum (OQS) keys and this process has no OQS "
-            f"(a build needs --with-oqs). Starting without {self._cache_loc}; it is left "
-            f"untouched, and this session's changes are saved to {self._no_oqs_json_loc} only."
+            _(
+                "The encryption keys are quantum (OQS) keys and this process has no OQS (a build "
+                "needs --with-oqs). Starting without {0}; it is left untouched, and this session's "
+                "changes are saved to {1} only."
+            ).format(self._cache_loc, self._no_oqs_json_loc)
         )
         if os.path.exists(self._no_oqs_json_loc):
             try:
@@ -443,7 +468,9 @@ class AppInfoCache(InflationMonitor):
                     self._cache = json.load(f)
                 logger.info(f"Loaded cache from {self._no_oqs_json_loc}")
             except (OSError, ValueError) as e:
-                logger.error(f"Could not read {self._no_oqs_json_loc}, starting empty: {e}")
+                logger.error(
+                    _("Could not read {0}, starting empty: {1}").format(self._no_oqs_json_loc, e)
+                )
 
     def validate(self):
         with self._lock:
@@ -457,7 +484,7 @@ class AppInfoCache(InflationMonitor):
                         if not os.path.isdir(base_dir):
                             continue
                     del directory_info[d]
-                    logger.info(f"Removed stale directory reference: {d}")
+                    logger.info(_("Removed stale directory reference: {0}").format(d))
 
     def _get_directory_info(self):
         with self._lock:
@@ -502,7 +529,7 @@ class AppInfoCache(InflationMonitor):
             if pd is not None:
                 self.set_meta("virtual_screen_info", pd.to_dict())
         except Exception as e:
-            logger.warning(f"Failed to store virtual screen info: {e}")
+            logger.warning(_("Failed to store virtual screen info: {0}").format(e))
 
     def get_virtual_screen_info(self):
         """Get the cached virtual screen info, returns None if not set or invalid."""
@@ -584,7 +611,7 @@ class AppInfoCache(InflationMonitor):
                     secondary_base_dirs = [d for d in secondary_base_dirs if d != base_dir]
                     self.set_meta("secondary_base_dirs", secondary_base_dirs)
             except Exception as e:
-                logger.error(f"Error updating secondary base dirs during delete: {e}")
+                logger.error(_("Error updating secondary base dirs during delete: {0}").format(e))
 
             # Clear per-directory cached settings (favorites, cursors, etc.)
             try:
@@ -593,14 +620,14 @@ class AppInfoCache(InflationMonitor):
                     del directory_info[normalized_base_dir]
                     self._has_changes = True
             except Exception as e:
-                logger.error(f"Error clearing directory cache during delete: {e}")
+                logger.error(_("Error clearing directory cache during delete: {0}").format(e))
 
             # If this was the stored main base_dir, clear it
             try:
                 if self.get_meta("base_dir") == base_dir:
                     self.set_meta("base_dir", "")
             except Exception as e:
-                logger.error(f"Error clearing meta base_dir during delete: {e}")
+                logger.error(_("Error clearing meta base_dir during delete: {0}").format(e))
 
     def _get_backup_paths(self):
         """Get list of backup file paths in order of preference"""

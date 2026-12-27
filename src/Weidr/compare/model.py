@@ -32,16 +32,18 @@ def _torch_version_tuple() -> tuple:
 
 if _torch_version_tuple() < _MIN_TRANSFORMERS_TORCH_VERSION:
     logger.warning(
-        "Detected PyTorch %s (transformers recommends >= %s). Some transformers-based "
-        "embedding modes may not be available; this does not necessarily affect other "
-        "model backends, and compatibility here is not guaranteed either way.",
-        torch.__version__, ".".join(map(str, _MIN_TRANSFORMERS_TORCH_VERSION)),
+        _(
+            "Detected PyTorch {0} (transformers recommends >= {1}). Some transformers-based "
+            "embedding modes may not be available; this does not necessarily affect other model "
+            "backends, and compatibility here is not guaranteed either way."
+        ).format(torch.__version__, ".".join(map(str, _MIN_TRANSFORMERS_TORCH_VERSION)))
     )
     logging.getLogger("transformers").setLevel(logging.ERROR)
 
 from transformers import AutoModel, AutoProcessor, FlavaProcessor, FlavaModel, AlignProcessor, AlignModel, ClapModel, ClapProcessor
 
 from Weidr.image.audio_classifier import decode_audio_waveform
+from Weidr.utils.translations import _
 
 # XVLM may not be loaded if the config.json file is not updated
 # or if the model files are not downloaded
@@ -54,7 +56,9 @@ try:
     eva_clip_loaded = True
     logger.info("open_clip available — EVA CLIP mode enabled")
 except ImportError:
-    logger.info("open_clip not installed — EVA CLIP mode unavailable (pip install open-clip-torch)")
+    logger.info(
+        _("open_clip not installed — EVA CLIP mode unavailable (pip install open-clip-torch)")
+    )
 
 # InsightFace requires insightface + onnxruntime (or onnxruntime-gpu)
 insightface_loaded = False
@@ -63,7 +67,12 @@ try:
     insightface_loaded = True
     logger.info("insightface available — Face Embedding mode enabled")
 except ImportError:
-    logger.info("insightface not installed — Face Embedding mode unavailable (pip install insightface onnxruntime-gpu)")
+    logger.info(
+        _(
+            "insightface not installed — Face Embedding mode unavailable (pip install insightface "
+            "onnxruntime-gpu)"
+        )
+    )
 
 if config.xvlm_loc is not None:
     logger.info(f"Loading XVLM modules from {config.xvlm_loc}")
@@ -76,7 +85,7 @@ if config.xvlm_loc is not None:
         logger.info("XVLM modules loaded")
         xvlm_loaded = True
     except Exception as e:
-        logger.error(f"Error loading XVLM modules: {e}")
+        logger.error(_("Error loading XVLM modules: {0}").format(e))
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 

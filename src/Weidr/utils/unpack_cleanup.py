@@ -19,6 +19,7 @@ from typing import Optional
 
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.repo_paths import is_compiled, resource_root
+from Weidr.utils.translations import _
 
 logger = get_logger("unpack_cleanup")
 
@@ -46,7 +47,7 @@ def _running_executables() -> Optional[set]:
         # A process this user may not inspect reports exe as None.
         return {_normalize(p.info["exe"]) for p in psutil.process_iter(["exe"]) if p.info.get("exe")}
     except Exception as e:
-        logger.warning(f"Could not list running processes: {e}")
+        logger.warning(_("Could not list running processes: {0}").format(e))
         return None
 
 
@@ -79,18 +80,20 @@ def remove_stale_unpack_dirs(prefix: str = UNPACK_DIR_PREFIX) -> list:
     parent = os.path.dirname(_normalize(current))
     if (os.path.basename(parent) != UNPACK_PARENT_NAME
             or _unpack_dir_kind(os.path.basename(_normalize(current))) != prefix):
-        logger.warning(f"Not cleaning up old build folders: {current} is not an unpack folder")
+        logger.warning(
+            _("Not cleaning up old build folders: {0} is not an unpack folder").format(current)
+        )
         return []
     executables = _running_executables()
     if executables is None:
         if not _IS_WINDOWS:
-            logger.info("Not cleaning up old build folders: running processes cannot be listed")
+            logger.info(_("Not cleaning up old build folders: running processes cannot be listed"))
             return []
         executables = set()  # the rename alone guards running builds
     try:
         names = sorted(os.listdir(parent))
     except OSError as e:
-        logger.error(f"Could not list {parent}: {e}")
+        logger.error(_("Could not list {0}: {1}").format(parent, e))
         return []
     removed = []
     for name in names:
@@ -99,7 +102,7 @@ def remove_stale_unpack_dirs(prefix: str = UNPACK_DIR_PREFIX) -> list:
                 or _is_same_folder(path, current)):
             continue
         if _holds_running_executable(path, executables):
-            logger.info(f"Not removing {path}: a running build uses it")
+            logger.info(_("Not removing {0}: a running build uses it").format(path))
             continue
         if not name.endswith(_REMOVING_SUFFIX):
             # Marks the folder so a delete cut short is finished at the next
@@ -108,13 +111,15 @@ def remove_stale_unpack_dirs(prefix: str = UNPACK_DIR_PREFIX) -> list:
             try:
                 os.rename(path, renamed)
             except OSError as e:
-                logger.info(f"Not removing {path}, possibly in use: {e}")
+                logger.info(_("Not removing {0}, possibly in use: {1}").format(path, e))
                 continue
             path = renamed
         shutil.rmtree(path, ignore_errors=True)
         if os.path.exists(path):
-            logger.warning(f"Could not fully remove {path}; trying again at the next start")
+            logger.warning(
+                _("Could not fully remove {0}; trying again at the next start").format(path)
+            )
         else:
-            logger.info(f"Removed old build folder {path}")
+            logger.info(_("Removed old build folder {0}").format(path))
             removed.append(path)
     return removed

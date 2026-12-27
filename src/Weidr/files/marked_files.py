@@ -85,7 +85,7 @@ class MarkedFiles():
                     if not os.path.isdir(base_dir):
                         continue
                 MarkedFiles.mark_target_dirs.remove(d)
-                logger.warning(f"Removed stale target directory reference: {d}")
+                logger.warning(_("Removed stale target directory reference: {0}").format(d))
         MarkedFiles._cleanup_target_dir_require_gui()
 
     @staticmethod
@@ -453,11 +453,11 @@ class MarkedFiles():
         automatically without showing a dialog, to avoid data loss.
         """
         if MarkedFiles.is_shutdown_requested:
-            logger.warning(
-                "App shutdown during marks transfer; keeping %d partially %s file(s).",
-                n_moved,
-                "moved" if is_moving else "copied",
-            )
+            if is_moving:
+                message = _("App shutdown during marks transfer; keeping {0} moved file(s).")
+            else:
+                message = _("App shutdown during marks transfer; keeping {0} copied file(s).")
+            logger.warning(message.format(n_moved))
             return True
         action_verb = _("moved") if is_moving else _("copied")
         revert_verb = _("move back") if is_moving else _("delete")
@@ -623,7 +623,9 @@ class MarkedFiles():
     ) -> Tuple[bool, bool]:
         some_files_already_present = False
         if len(files_to_move) > 1:
-            logger.warning(f"{action_part1} {len(files_to_move)} files to directory: {target_dir}")
+            logger.warning(
+                _("{0} {1} files to directory: {2}").format(action_part1, len(files_to_move), target_dir)
+            )
         exceptions = {}
         invalid_files = []
         set_last_moved_file = False
@@ -686,7 +688,9 @@ class MarkedFiles():
                         try:
                             MarkedFiles.delete_file_static(marked_file, app_actions, toast=False, manual_delete=False)
                         except Exception as e:
-                            logger.warning(f"Failed to remove SVG after moving PNG: {marked_file} - {e}")
+                            logger.warning(
+                                _("Failed to remove SVG after moving PNG: {0} - {1}").format(marked_file, e)
+                            )
             else:
                 exceptions[marked_file] = (result, new_filename)  # result is error message
                 if not os.path.exists(marked_file):
@@ -696,7 +700,7 @@ class MarkedFiles():
                 progress_callback(files_done, total_files)
         if MarkedFiles.is_cancelled_action:
             MarkedFiles.is_cancelled_action = False
-            logger.warning(f"Cancelled {action_part1} to {target_dir}")
+            logger.warning(_("Cancelled {0} to {1}").format(action_part1, target_dir))
             if MarkedFiles.previous_marks:
                 if MarkedFiles._ask_keep_partial_progress(
                     app_actions, is_moving, target_dir, len(MarkedFiles.previous_marks)
@@ -727,8 +731,7 @@ class MarkedFiles():
             exceptions, invalid_files, is_moving, target_dir, app_actions
         )
         if exceptions_present:
-            action_part3 = "move" if is_moving else "copy"
-            logger.error(f"Failed to {action_part3} some files:")
+            logger.error(_("Failed to move some files:") if is_moving else _("Failed to copy some files:"))
             names_are_short = False
             matching_files = False
             content_matching_files = False
@@ -761,7 +764,12 @@ class MarkedFiles():
                             # Hash comparison failed, but check if image content is identical
                             # (different EXIF data but same visual content)
                             logger.info(f"File hashes differ but image content matches: {marked_file} <> {target_filepath}")
-                            logger.info("Replacing target file with source file (source has more EXIF data)")
+                            logger.info(
+                                _(
+                                    "Replacing target file with source file (source has more EXIF "
+                                    "data)"
+                                )
+                            )
                             try:
                                 # Replace target with source file (source has more information)
                                 success, result = MarkedFiles._process_single_file_operation(
@@ -770,18 +778,20 @@ class MarkedFiles():
                                 )
                                 if success:
                                     content_matching_files = True
-                                    logger.info("Replaced target file with source: " + marked_file)
+                                    logger.info(
+                                        _("Replaced target file with source: {0}").format(marked_file)
+                                    )
                                     # Remove from exceptions since it was successfully handled
                                     del exceptions[marked_file]
                                     # Add to successful operations
                                     action.add_file(target_filepath)
                                     MarkedFiles.previous_marks.append(marked_file)
                                 else:
-                                    error_text = f"Failed to replace target file with source: {marked_file} - {result}"
+                                    error_text = _("Failed to replace target file with source: {0} - {1}").format(marked_file, result)
                                     logger.warning(error_text)
                                     app_actions.title_notify(error_text)
                             except Exception as e:
-                                error_text = f"Failed to replace target file with source: {marked_file} - {e}"
+                                error_text = _("Failed to replace target file with source: {0} - {1}").format(marked_file, e)
                                 logger.warning(error_text)
                                 app_actions.title_notify(error_text)
                         elif len(os.path.basename(marked_file)) < 13 and not names_are_short:
@@ -794,10 +804,12 @@ class MarkedFiles():
                                     app_actions.copy_media_path(target_filepath)
                                     logger.info(f"Copied first target file path to clipboard: {target_filepath}")
                                 except Exception as e:
-                                    logger.warning(f"Failed to copy file path to clipboard: {e}")
+                                    logger.warning(
+                                        _("Failed to copy file path to clipboard: {0}").format(e)
+                                    )
             if some_files_already_present:
                 if config.clear_marks_with_errors_after_move and not single_image:
-                    logger.info("Cleared invalid marks by config option")
+                    logger.info(_("Cleared invalid marks by config option"))
                 warning = _("Existing filenames match!")
                 if matching_files:
                     warning += "\n" + _("WARNING: Exact file match.")
@@ -884,7 +896,9 @@ class MarkedFiles():
             destination_dir = get_destination_dir_callback(os.path.dirname(pairs[0][0]))
             if not destination_dir or not os.path.isdir(destination_dir):
                 raise Exception(f"{action_part1} previously marked files failed: invalid directory {destination_dir}")
-        logger.warning(f"Undoing action: {action_part1} {len(pairs)} files from directory:\n{target_dir}")
+        logger.warning(
+            _("Undoing action: {0} {1} files from directory:\n{2}").format(action_part1, len(pairs), target_dir)
+        )
         exceptions = {}
         destinations = set()
         for source, new_file in pairs:
@@ -893,10 +907,14 @@ class MarkedFiles():
                     destination = destination_dir or os.path.dirname(source)
                     Utils.move_file(new_file, destination, overwrite_existing=config.move_marks_overwrite_existing_file)
                     destinations.add(destination)
-                    logger.info(f"Moved back file from {target_dir} to {destination}: {os.path.basename(new_file)}")
+                    logger.info(
+                        _("Moved back file from {0} to {1}: {2}").format(target_dir, destination, os.path.basename(new_file))
+                    )
                 else:
                     os.remove(new_file)
-                    logger.info(f"Removed file from {target_dir}: {os.path.basename(new_file)}")
+                    logger.info(
+                        _("Removed file from {0}: {1}").format(target_dir, os.path.basename(new_file))
+                    )
             except Exception as e:
                 exceptions[source] = str(e)
         n_done = len(pairs) - len(exceptions)
@@ -939,7 +957,7 @@ class MarkedFiles():
         for marked_file in MarkedFiles.file_marks:
             new_filename = os.path.join(target_dir, os.path.basename(marked_file))
             if os.path.isfile(new_filename):
-                logger.warning(f"{marked_file} is already present in {target_dir}")
+                logger.warning(_("{0} is already present in {1}").format(marked_file, target_dir))
                 found_files.append((marked_file, new_filename))
 #        MarkedFiles.file_marks.clear() MAYBE use if not config.clear_marks_with_errors_after_move and not single_image
         names_are_short = False
@@ -1092,12 +1110,16 @@ class MarkedFiles():
             ).format(os.path.basename(marked_file), target_dir)
             if app_actions.alert(_("Potential Mistake Detected"), warning_message, kind="askokcancel"):
                 # User chose to continue with deletion
-                logger.warning(f"User confirmed deletion after copy-then-move detection for {marked_file}")
+                logger.warning(
+                    _("User confirmed deletion after copy-then-move detection for {0}").format(marked_file)
+                )
                 MarkedFiles.gimp_opened_in_last_action = False
                 return True
             else:
                 # User cancelled - don't delete
-                logger.warning(f"User cancelled deletion after copy-then-move detection for {marked_file}")
+                logger.warning(
+                    _("User cancelled deletion after copy-then-move detection for {0}").format(marked_file)
+                )
                 MarkedFiles.gimp_opened_in_last_action = False
                 return False
         
@@ -1127,7 +1149,7 @@ class MarkedFiles():
                     MarkedFiles.file_marks.remove(marked_file)
                 app_actions.warn(_("Removed marked file from source: {0}").format(marked_file))
         except Exception as e:
-            error_text = f"Failed to remove marked file from source: {marked_file} - {e}"
+            error_text = _("Failed to remove marked file from source: {0} - {1}").format(marked_file, e)
             logger.warning(error_text)
             app_actions.title_notify(error_text)
         return deleted
@@ -1177,8 +1199,8 @@ class MarkedFiles():
                     overwrite_existing=overwrite_existing,
                 )
 
-            action_part2 = _("Moved") if is_moving else _("Copied")
-            logger.info(f"{action_part2} file to {new_filename}")
+            message = _("Moved file to {0}") if is_moving else _("Copied file to {0}")
+            logger.info(message.format(new_filename))
             return True, new_filename
 
         except Exception as e:

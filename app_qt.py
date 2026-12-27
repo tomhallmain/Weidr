@@ -90,7 +90,7 @@ def _report_source_drift(app_window):
     try:
         result = source_drift()
     except Exception as e:
-        logger.error(f"Could not compare this build with its source checkout: {e}")
+        logger.error(_("Could not compare this build with its source checkout: {0}").format(e))
         return
     if result:
         drifted, message = result
@@ -167,7 +167,7 @@ def main():
         from Weidr.utils.crash_log import enable_fault_log
         enable_fault_log()
     except Exception as e:
-        logger.error(f"Could not open the fault log: {e}")
+        logger.error(_("Could not open the fault log: {0}").format(e))
     # Deleting an older build's unpack folder can take a while (several GB).
     threading.Thread(target=remove_stale_unpack_dirs, name="unpack-cleanup", daemon=True).start()
 
@@ -208,7 +208,7 @@ def main():
         nonlocal app_window
 
         if not result:
-            logger.info("User cancelled password dialog, exiting application")
+            logger.info(_("User cancelled password dialog, exiting application"))
             cleanup_lock()
             sys.exit(0)
 
@@ -236,7 +236,7 @@ def main():
             threading.Thread(target=_report_source_drift, args=(app_window,),
                              name="source-drift", daemon=True).start()
         except Exception as e:
-            logger.critical(f"Failed to create main window: {e}", exc_info=True)
+            logger.critical(_("Failed to create main window: {0}").format(e), exc_info=True)
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.critical(
                 None, "Startup Error",

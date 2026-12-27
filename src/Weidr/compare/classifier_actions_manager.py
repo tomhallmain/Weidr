@@ -484,9 +484,7 @@ class ClassifierActionsManager:
                 prevalidation.can_run = False
                 prevalidation.initialization_error = str(e)
                 logger.error(
-                    "Prevalidation %r cannot run until fixed (kept in list): %s",
-                    prevalidation.name,
-                    e,
+                    _("Prevalidation {0!r} cannot run until fixed (kept in list): {1}").format(prevalidation.name, e)
                 )
         # Load ClassifierPipelines (load() also resolves prevalidation
         # pipelines' profiles) for the pipeline loop in prevalidate_media().
@@ -494,7 +492,7 @@ class ClassifierActionsManager:
             from Weidr.compare.classifier_pipeline import ClassifierPipelines
             ClassifierPipelines.load()
         except Exception:
-            logger.exception("Failed to load ClassifierPipelines during post-init")
+            logger.exception(_("Failed to load ClassifierPipelines during post-init"))
 
         ClassifierActionsManager._prevalidations_initialized = True
 
@@ -542,7 +540,7 @@ class ClassifierActionsManager:
         all_paths: List[tuple] = []
         for directory in directory_paths:
             if not Utils.isdir_with_retry(directory):
-                logger.warning(f"Directory does not exist: {directory}")
+                logger.warning(_("Directory does not exist: {0}").format(directory))
                 continue
             sort_by = config.sort_by
             cached_sort_by = app_info_cache.get(directory, "sort_by", default_val=None)
@@ -554,7 +552,9 @@ class ClassifierActionsManager:
                         else cached_sort_by
                     )
                 except Exception:
-                    logger.warning(f"Invalid cached sort_by {cached_sort_by!r} for {directory}, using default")
+                    logger.warning(
+                        _("Invalid cached sort_by {0!r} for {1}, using default").format(cached_sort_by, directory)
+                    )
             fb = FileBrowser(directory, recursive=True, sort_by=sort_by)
             fb.set_directory(directory)
             while fb.is_incremental_loading:
@@ -810,7 +810,7 @@ class ClassifierActionsManager:
                         prevalidation_action = pipeline_action
                         break
             except Exception:
-                logger.exception("Error running classifier pipelines for %s", media_path)
+                logger.exception(_("Error running classifier pipelines for {0}").format(media_path))
 
         return prevalidation_action, matched_prevalidation, _NO_EARLY_RESULT
 
@@ -1000,8 +1000,9 @@ class ClassifierActionsManager:
                         dry_run=True,
                     )
                 except Exception:
-                    logger.exception("Error dry-running prevalidation %s for %s",
-                                     prevalidation.name, media_path)
+                    logger.exception(
+                        _("Error dry-running prevalidation {0} for {1}").format(prevalidation.name, media_path)
+                    )
                     continue
                 if action is not None:
                     return action, prevalidation.name
@@ -1029,7 +1030,7 @@ class ClassifierActionsManager:
                 if action is not None:
                     return action, pipeline.name
         except Exception:
-            logger.exception("Error dry-running classifier pipelines for %s", media_path)
+            logger.exception(_("Error dry-running classifier pipelines for {0}").format(media_path))
 
         return None, None
 
@@ -1353,9 +1354,7 @@ class ClassifierActionsManager:
                 classifier_action.can_run = False
                 classifier_action.initialization_error = str(e)
                 logger.error(
-                    "Classifier action %r cannot run until fixed (kept in list): %s",
-                    classifier_action.name,
-                    e,
+                    _("Classifier action {0!r} cannot run until fixed (kept in list): {1}").format(classifier_action.name, e)
                 )
             if classifier_action not in ClassifierActionsManager.classifier_actions:
                 ClassifierActionsManager.classifier_actions.append(classifier_action)

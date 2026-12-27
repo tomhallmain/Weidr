@@ -4,6 +4,7 @@ from typing import Dict, List, Optional, Tuple
 
 from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("directory_notes")
 
@@ -170,7 +171,7 @@ class DirectoryNotes:
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(content)
         
-        logger.info(f"Exported directory notes to {output_path}")
+        logger.info(_("Exported directory notes to {0}").format(output_path))
         return output_path
     
     @staticmethod
@@ -216,9 +217,9 @@ class DirectoryNotes:
                         elif entry.is_dir(follow_symlinks=False) and recursive:
                             search_directory(entry.path)
             except PermissionError:
-                logger.warning(f"Permission denied: {directory}")
+                logger.warning(_("Permission denied: {0}").format(directory))
             except Exception as e:
-                logger.error(f"Error searching directory {directory}: {e}")
+                logger.error(_("Error searching directory {0}: {1}").format(directory, e))
         
         search_directory(normalized_dir)
         return found_files
@@ -262,7 +263,9 @@ class DirectoryNotes:
             else:
                 not_found_filenames.append(filename)
         
-        logger.info(f"Imported {added_count} files from text file, {len(not_found_filenames)} not found")
+        logger.info(
+            _("Imported {0} files from text file, {1} not found").format(added_count, len(not_found_filenames))
+        )
         return added_count, len(not_found_filenames), not_found_filenames
     
     @staticmethod
@@ -281,7 +284,9 @@ class DirectoryNotes:
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(marked_files, f, indent=4)
 
-        logger.info(f"Generated file list ({len(marked_files)} entries) to {output_path}")
+        logger.info(
+            _("Generated file list ({0} entries) to {1}").format(len(marked_files), output_path)
+        )
         return output_path
 
     @staticmethod
@@ -326,6 +331,8 @@ class DirectoryNotes:
             else:
                 invalid_paths.append(filepath)
         
-        logger.info(f"Imported {added_count} files from JSON file, {len(invalid_paths)} invalid/missing")
+        logger.info(
+            _("Imported {0} files from JSON file, {1} invalid/missing").format(added_count, len(invalid_paths))
+        )
         return added_count, len(invalid_paths), invalid_paths
 

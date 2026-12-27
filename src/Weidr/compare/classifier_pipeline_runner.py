@@ -88,7 +88,7 @@ def _load_prototype(directory: str, cache: dict) -> object:
         cache[directory] = proto
         return proto
     except Exception:
-        logger.exception("Failed to load prototype from %s", directory)
+        logger.exception(_("Failed to load prototype from {0}").format(directory))
         cache[directory] = None
         return None
 
@@ -448,7 +448,7 @@ def _run_pipeline_with_context(
             except Exception:
                 # Recording is an audit aid; never let it break the run.
                 logger.exception(
-                    "Pipeline %r: failed to record decision for %s", pipeline.name, evaluated_path
+                    _("Pipeline {0!r}: failed to record decision for {1}").format(pipeline.name, evaluated_path)
                 )
         return PipelineFileResult(action=action, context=context, evaluated=True)
 
@@ -532,8 +532,7 @@ def _run_pipeline_with_context(
                                        node_results=node_results, node_scores=node_scores)
             except Exception as e:
                 logger.exception(
-                    "Pipeline %r: error in node %r on %s — treating as no-match",
-                    pipeline.name, node.name, evaluated_path,
+                    _("Pipeline {0!r}: error in node {1!r} on {2} — treating as no-match").format(pipeline.name, node.name, evaluated_path)
                 )
                 result, score = False, None
                 error_text = f"{type(e).__name__}: {e}"
@@ -631,7 +630,7 @@ def _lookup_record(record_lookup, path: str) -> Optional[dict]:
     try:
         record = record_lookup(path)
     except Exception:
-        logger.exception("Record lookup failed for %s", path)
+        logger.exception(_("Record lookup failed for {0}").format(path))
         return None
     return record if isinstance(record, dict) else None
 
@@ -789,8 +788,10 @@ def _category_unfilled(
                 return True
         except Exception as e:
             logger.exception(
-                "Pipeline %r: error in presence check of node %r on %s — treating as filled",
-                pipeline.name, node.name, source_path,
+                _(
+                    "Pipeline {0!r}: error in presence check of node {1!r} on {2} — treating as "
+                    "filled"
+                ).format(pipeline.name, node.name, source_path)
             )
             if checks_out is not None:
                 checks_out[-1]["error"] = f"{type(e).__name__}: {e}"
@@ -951,8 +952,7 @@ def run_single_node(
         )
     except Exception:
         logger.exception(
-            "Pipeline %r: error in node %r on %s — treating as no-match",
-            pipeline.name, node.name, image_path,
+            _("Pipeline {0!r}: error in node {1!r} on {2} — treating as no-match").format(pipeline.name, node.name, image_path)
         )
         matched, score = False, None
     logger.info(
@@ -1127,8 +1127,7 @@ def _evaluate_untraced(
         prior = node_results.get(condition.node_name)
         if prior is None:
             logger.warning(
-                "NodeResultCondition references %r which has no result yet",
-                condition.node_name,
+                _("NodeResultCondition references {0!r} which has no result yet").format(condition.node_name)
             )
             return False, None
         return (prior == condition.expected_result), float(prior)
@@ -1168,7 +1167,7 @@ def _evaluate_untraced(
         prior = node_results.get(key)
         if prior is None:
             logger.warning(
-                "GroupChildResultCondition references %r which has no result yet", key
+                _("GroupChildResultCondition references {0!r} which has no result yet").format(key)
             )
             return False, None
         return (prior == condition.expected_result), float(prior)
@@ -1218,7 +1217,7 @@ def _eval_classifier_rank(
     classifier = image_classifier_manager.get_classifier(condition.classifier_name)
     if classifier is None:
         logger.error(
-            "ClassifierRankCondition: classifier %r not found", condition.classifier_name
+            _("ClassifierRankCondition: classifier {0!r} not found").format(condition.classifier_name)
         )
         return False, None
 
@@ -1300,7 +1299,7 @@ def _eval_audio_classifier_rank(
     classifier = audio_classifier_manager.get_classifier(condition.classifier_name)
     if classifier is None:
         logger.error(
-            "AudioClassifierRankCondition: classifier %r not found", condition.classifier_name
+            _("AudioClassifierRankCondition: classifier {0!r} not found").format(condition.classifier_name)
         )
         return False, None
 
@@ -1447,7 +1446,9 @@ def _end_unanswered(pipeline, node_name: str, path: str, error: LLMQuestionUnans
                 record["record_missing" if missing else "unanswered"] = True
                 report.add_decision(record)
             except Exception:
-                logger.exception("Pipeline %r: failed to record decision for %s", pipeline.name, path)
+                logger.exception(
+                    _("Pipeline {0!r}: failed to record decision for {1}").format(pipeline.name, path)
+                )
     if ledger is not None:
         ledger.decision_terminal(node_name, "record_missing" if missing else "llm_unanswered")
     return PipelineFileResult(context=context, unanswered=True, record_missing=missing)
@@ -1627,7 +1628,7 @@ def _eval_lookahead(
     lookahead = Lookahead.get_lookahead_by_name(condition.lookahead_name)
     if lookahead is None:
         logger.warning(
-            "LookaheadCondition: lookahead %r not found", condition.lookahead_name
+            _("LookaheadCondition: lookahead {0!r} not found").format(condition.lookahead_name)
         )
         return False, None
 
@@ -1661,8 +1662,10 @@ def _resolved_search_directory(search_directory: str, output_root: str,
     resolved = resolve_pipeline_path(search_directory, output_root)
     if resolved is None:
         logger.error(
-            "Node %r: search directory %r is relative and the pipeline has no absolute "
-            "output root; treated as no-match", node_name, search_directory,
+            _(
+                "Node {0!r}: search directory {1!r} is relative and the pipeline has no absolute "
+                "output root; treated as no-match"
+            ).format(node_name, search_directory)
         )
     return resolved
 
@@ -1872,7 +1875,7 @@ def _infer_category_from_file(
         classifier = image_classifier_manager.get_classifier(classifier_name)
         if classifier is None:
             logger.warning(
-                "UnknownSuffixCondition: classifier %r not found", classifier_name
+                _("UnknownSuffixCondition: classifier {0!r} not found").format(classifier_name)
             )
             return False
         ranked = classifier.predict_image_ranked(file_path)
@@ -1895,7 +1898,7 @@ def _infer_category_from_file(
         return False
     except Exception:
         logger.exception(
-            "UnknownSuffixCondition: classifier inference failed for %s", file_path
+            _("UnknownSuffixCondition: classifier inference failed for {0}").format(file_path)
         )
         return False
 
@@ -1992,7 +1995,7 @@ def _eval_variance_from_original(
     mode = _resolve_embedding_mode(condition.compare_mode)
     if mode is None:
         logger.warning(
-            "VarianceFromOriginal: %r is not an embedding capture mode", condition.compare_mode
+            _("VarianceFromOriginal: {0!r} is not an embedding capture mode").format(condition.compare_mode)
         )
         return condition.match_on_unresolved, None
 
@@ -2044,8 +2047,7 @@ def _eval_group(
             raise
         except Exception:
             logger.exception(
-                "Group %r: error evaluating child %r — treating as no-match",
-                outer_node_name, child.name,
+                _("Group {0!r}: error evaluating child {1!r} — treating as no-match").format(outer_node_name, child.name)
             )
             child_result, child_score = False, None
         node_results[key] = child_result
@@ -2096,7 +2098,7 @@ def _eval_composite(
         return not sub_results[0], None
     if op == "XOR":
         return (sub_results[0] != sub_results[1]), None
-    logger.error("Unknown composite operator %r", op)
+    logger.error(_("Unknown composite operator {0!r}").format(op))
     return False, None
 
 
@@ -2177,16 +2179,17 @@ def _dispatch_action(
             target_directory = resolve_pipeline_path(action_modifier, output_root)
             if target_directory is None:
                 logger.error(
-                    "Pipeline %r: %s target %r is relative and the pipeline has no absolute "
-                    "output root; %s skipped",
-                    pipeline_name, action_type.value, action_modifier, image_path,
+                    _(
+                        "Pipeline {0!r}: {1} target {2!r} is relative and the pipeline has no "
+                        "absolute output root; {3} skipped"
+                    ).format(pipeline_name, action_type.value, action_modifier, image_path)
                 )
                 return "target_unresolved"
         else:
             target_directory = base_directory
         if not target_directory:
             logger.error(
-                "Pipeline %r: MOVE/COPY has no target directory", pipeline_name
+                _("Pipeline {0!r}: MOVE/COPY has no target directory").format(pipeline_name)
             )
             return "target_unresolved"
         if not os.path.exists(target_directory):
@@ -2194,7 +2197,7 @@ def _dispatch_action(
                 os.makedirs(target_directory, exist_ok=True)
             except Exception as e:
                 logger.error(
-                    "Pipeline %r: could not create %s: %s", pipeline_name, target_directory, e
+                    _("Pipeline {0!r}: could not create {1}: {2}").format(pipeline_name, target_directory, e)
                 )
                 return "target_create_failed"
         already_at_target = (
@@ -2227,8 +2230,7 @@ def _dispatch_action(
                     callbacks.moved_callback(image_path, new_path)
             except Exception as e:
                 logger.error(
-                    "Pipeline %r: file action failed for %s -> %s: %s",
-                    pipeline_name, image_path, target_directory, e,
+                    _("Pipeline {0!r}: file action failed for {1} -> {2}: {3}").format(pipeline_name, image_path, target_directory, e)
                 )
                 result = "file_action_failed"
 
@@ -2243,7 +2245,7 @@ def _dispatch_action(
                 os.remove(image_path)
         except Exception as e:
             logger.error(
-                "Pipeline %r: delete failed for %s: %s", pipeline_name, image_path, e
+                _("Pipeline {0!r}: delete failed for {1}: {2}").format(pipeline_name, image_path, e)
             )
             result = "delete_failed"
 
@@ -2291,8 +2293,10 @@ def _dispatch_action(
         # label to derive a rotation angle from -- needs that plumbing added
         # before ROTATE (or any future action type) can work here too.
         logger.warning(
-            "Pipeline %r: action type %s is not implemented in the pipeline engine, skipping",
-            pipeline_name, action_type,
+            _(
+                "Pipeline {0!r}: action type {1} is not implemented in the pipeline engine, "
+                "skipping"
+            ).format(pipeline_name, action_type)
         )
         result = "not_implemented"
     return result

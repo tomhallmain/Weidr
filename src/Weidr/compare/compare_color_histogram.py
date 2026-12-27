@@ -123,7 +123,7 @@ class CompareColorHistogram(BaseCompare):
                 image_path = FrameCache.get_image_path(file_path)
                 return ImageOps.color_histogram(image_path)
         except Exception as e:
-            logger.warning("color_histogram failed for %s: %s", file_path, e)
+            logger.warning(_("color_histogram failed for {0}: {1}").format(file_path, e))
             return None
 
     # ── Data gathering ────────────────────────────────────────────────────────

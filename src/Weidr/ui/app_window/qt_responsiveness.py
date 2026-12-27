@@ -12,6 +12,7 @@ from PySide6.QtCore import QEventLoop, QThread
 from PySide6.QtWidgets import QApplication
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("qt_responsiveness")
 
@@ -34,7 +35,7 @@ class _CallableWorker(QThread):
         try:
             self.result = self._func()
         except Exception:
-            logger.exception("Background work failed.")
+            logger.exception(_("Background work failed."))
 
 
 class QtResponsiveness:

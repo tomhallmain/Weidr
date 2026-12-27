@@ -7,9 +7,12 @@ from Weidr.utils.translations import I18N, format_shortcut
 
 @pytest.fixture
 def restore_locale():
-    previous = I18N.locale
+    # Until install_locale runs, I18N.locale is "en" while translate holds the
+    # system language's catalog, so the locale name alone cannot restore it.
+    locale, translate = I18N.locale, I18N.translate
     yield
-    I18N.install_locale(previous, verbose=False)
+    I18N.locale, I18N.translate = locale, translate
+    translate.install()
 
 
 class TestFormatShortcut:

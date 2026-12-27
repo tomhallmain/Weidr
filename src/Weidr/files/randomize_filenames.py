@@ -57,6 +57,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
 
+from Weidr.utils.translations import _
+
 
 # 32 bytes -> 64 hex chars; vanishing collision risk vs any existing or assigned name.
 _RANDOM_ID_BYTES = 32
@@ -315,10 +317,12 @@ def load_cache_payload(cache_path: Path) -> dict:
         with cache_path.open("r", encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
-        logger.warning("Could not load existing cache %s: %s", cache_path, e)
+        logger.warning(_("Could not load existing cache {0}: {1}").format(cache_path, e))
         return {}
     if not isinstance(data, dict):
-        logger.warning("Ignoring invalid cache format in %s (expected object).", cache_path)
+        logger.warning(
+            _("Ignoring invalid cache format in {0} (expected object).").format(cache_path)
+        )
         return {}
     return data
 
@@ -331,16 +335,18 @@ def load_keys_to_remove(removal_path: Path) -> list[str]:
         with removal_path.open("r", encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
-        logger.warning("Could not load removal list %s: %s", removal_path, e)
+        logger.warning(_("Could not load removal list {0}: {1}").format(removal_path, e))
         return []
     if not isinstance(data, list):
-        logger.warning("Ignoring invalid removal list in %s (expected JSON array).", removal_path)
+        logger.warning(
+            _("Ignoring invalid removal list in {0} (expected JSON array).").format(removal_path)
+        )
         return []
     out: list[str] = []
     for item in data:
         if isinstance(item, str) and item.strip():
             out.append(item)
-    logger.info("Loaded %s removal entr(y/ies) from %s.", len(out), removal_path)
+    logger.info(_("Removal entries loaded from {0}: {1}").format(removal_path, len(out)))
     return out
 
 
@@ -416,14 +422,14 @@ def parse_removal_entry(raw: str, root: Path) -> tuple[str, str, str] | None:
     try:
         p = p.resolve()
     except OSError:
-        logger.warning("Could not resolve removal path: %s", raw)
+        logger.warning(_("Could not resolve removal path: {0}").format(raw))
         return None
 
     root_r = root.resolve()
     try:
         rel = p.relative_to(root_r)
     except ValueError:
-        logger.warning("Removal path not under file root %s: %s", root_r, raw)
+        logger.warning(_("Removal path not under file root {0}: {1}").format(root_r, raw))
         return None
 
     if not rel.parts:
@@ -665,9 +671,7 @@ def plan_global_renames(
             break
         else:
             logger.error(
-                "Could not assign a globally unique name for %s after %s attempts",
-                p,
-                max_per_file,
+                _("Could not assign a globally unique name for {0} after {1} attempts").format(p, max_per_file)
             )
             return None, None
 
@@ -711,11 +715,7 @@ def try_rename_file(src: Path, dst: Path, *, verbose: bool = False) -> bool:
         src.rename(dst)
     except OSError as e:
         logger.error(
-            "Rename failed: %s -> %s (%s: %s)",
-            src,
-            dst,
-            e.__class__.__name__,
-            e,
+            _("Rename failed: {0} -> {1} ({2}: {3})").format(src, dst, e.__class__.__name__, e)
         )
         if verbose:
             logger.debug("Rename traceback", exc_info=True)
@@ -820,9 +820,7 @@ def _log_config_resolution(args: argparse.Namespace) -> None:
     logger.info("Config: checked for %s", checked)
     used: Path | None = getattr(args, "config_file_used", None)
     if used is None:
-        logger.info(
-            "Config: file not found; using command-line and built-in defaults only"
-        )
+        logger.info(_("Config: file not found; using command-line and built-in defaults only"))
         return
 
     logger.info("Config: loaded %s", used)
@@ -929,7 +927,7 @@ def _run(args: argparse.Namespace) -> int:
 
     root = args.directory
     if not root.is_dir():
-        logger.error("Not a directory: %s", root)
+        logger.error(_("Not a directory: {0}").format(root))
         return 1
 
     root = root.resolve()
@@ -944,18 +942,14 @@ def _run(args: argparse.Namespace) -> int:
     )
     if cache_modified_by_removals:
         logger.info(
-            "Removed invalid cache key(s) per %s (see %s).",
-            removal_path.name,
-            removal_path,
+            _("Removed invalid cache key(s) per {0} (see {1}).").format(removal_path.name, removal_path)
         )
     elif keys_to_remove:
         logger.warning(
-            "None of the %s removal entr(y/ies) changed %s. "
-            "Use a basename to drop that name from all maps, or a full path under %s "
-            "(absolute or relative to the file root).",
-            len(keys_to_remove),
-            out_path,
-            root,
+            _(
+                "None of the {0} removal entries changed {1}. Use a basename to drop that name "
+                "from all maps, or a full path under {2} (absolute or relative to the file root)."
+            ).format(len(keys_to_remove), out_path, root)
         )
     cached_target_names = extract_cached_target_names(existing_cache_payload)
     cached_subdir_review_pairs = extract_cached_subdirectory_review_pairs(
@@ -990,15 +984,10 @@ def _run(args: argparse.Namespace) -> int:
 
     review_moves = plan_review_moves(review_batch, review_dir)
     logger.info(
-        (
-            "Found %s file(s) on disk; %s media file(s) selected under %s "
-            "(%s planned rename(s), %s planned review move(s))"
-        ),
-        len(all_files),
-        len(batch),
-        root,
-        len(rename_batch),
-        len(review_moves),
+        _(
+            "Found {0} file(s) on disk; {1} media file(s) selected under {2} ({3} planned "
+            "rename(s), {4} planned review move(s))"
+        ).format(len(all_files), len(batch), root, len(rename_batch), len(review_moves))
     )
 
     if cached_target_names:
@@ -1028,7 +1017,7 @@ def _run(args: argparse.Namespace) -> int:
         with out_path.open("w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, ensure_ascii=False)
             f.write("\n")
-        logger.info("Wrote mapping: %s", out_path)
+        logger.info(_("Wrote mapping: {0}").format(out_path))
     elif cache_modified_by_removals:
         # Dry run: do not persist planned renames; only persist cache key pruning from the removal list.
         payload = copy.deepcopy(existing_cache_payload)
@@ -1042,20 +1031,18 @@ def _run(args: argparse.Namespace) -> int:
             json.dump(payload, f, indent=2, ensure_ascii=False)
             f.write("\n")
         logger.info(
-            "Updated %s (removed invalid key(s) only; dry run did not record planned renames).",
-            out_path,
+            _("Updated {0} (removed invalid key(s) only; dry run did not record planned renames).").format(out_path)
         )
     else:
         logger.info(
-            "Dry run: not writing %s (planned renames are not cached until --execute).",
-            out_path,
+            _("Dry run: not writing {0} (planned renames are not cached until --execute).").format(out_path)
         )
 
     ordered = sorted(pairs, key=lambda on: str(on[0]).lower())
     review_ordered = sorted(review_moves, key=lambda on: str(on[0]).lower())
 
     if not args.execute:
-        logger.info("Dry run - no changes will be made. Pass --execute to apply.")
+        logger.info(_("Dry run - no changes will be made. Pass --execute to apply."))
         for old, new in review_ordered:
             logger.info("[dry-run][review] %s -> %s", old, new)
         for old, new in ordered:
@@ -1077,9 +1064,7 @@ def _run(args: argparse.Namespace) -> int:
                 failed += 1
         if failed:
             logger.error(
-                "Finished with %s failed operation(s) out of %s.",
-                failed,
-                len(review_ordered) + len(ordered),
+                _("Finished with {0} failed operation(s) out of {1}.").format(failed, len(review_ordered) + len(ordered))
             )
             return 1
         logger.info("Done.")

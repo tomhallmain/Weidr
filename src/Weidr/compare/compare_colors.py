@@ -263,7 +263,7 @@ class CompareColors(BaseCompare):
                 try:
                     image_array = get_image_array(image_file_path)
                 except Image.DecompressionBombError as e:
-                    logger.warning(f"{f} - skipping, image too large: {e}")
+                    logger.warning(_("{0} - skipping, image too large: {1}").format(f, e))
                     continue
                 except OSError as e:
                     logger.error(f"{f} - {e}")
@@ -370,7 +370,7 @@ class CompareColors(BaseCompare):
                 search_media_path = Utils.get_valid_file(
                     self.base_dir, search_media_path)
                 if search_media_path is None:
-                    logger.error("Invalid filepath provided.")
+                    logger.error(_("Invalid filepath provided."))
                 else:
                     logger.info("")
 
@@ -430,8 +430,12 @@ class CompareColors(BaseCompare):
             self._handle_progress(self.compare_result.i, n_files_found_even, gathering_data=False)
 
         if self.compare_data.n_files_found > 5000:
-            logger.warning("\nWARNING: Large image file set found, comparison between all"
-                  + " images may take a while.\n")
+            logger.warning(
+                "\n" + _(
+                    "WARNING: Large image file set found, comparison between all images may take a "
+                    "while."
+                ) + "\n"
+            )
         if self.verbose:
             logger.info("Identifying groups of similar image files...")
         else:
@@ -439,7 +443,9 @@ class CompareColors(BaseCompare):
 
         # Ensure we have correct counts of data compared to files found
         if len(self.compare_data.files_found) != len(self._file_colors):
-            logger.error(f"Warning: Mismatch between files_found ({len(self.compare_data.files_found)}) and file_colors ({len(self._file_colors)})")
+            logger.error(
+                _("Warning: Mismatch between files_found ({0}) and file_colors ({1})").format(len(self.compare_data.files_found), len(self._file_colors))
+            )
 
         for i in range(self.compare_data.n_files_found):
             if i == 0:  # At this roll index the data would compare to itself

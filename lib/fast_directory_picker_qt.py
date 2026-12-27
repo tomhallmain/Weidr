@@ -158,7 +158,7 @@ class _DirectoryPickerCache:
                 roots.append((normalized_root, label))
                 seen_roots.add(normalized_root.casefold())
         except Exception as e:
-            logger.error(f"Failed to enumerate Windows drives: {e}")
+            logger.error(_("Failed to enumerate Windows drives: {0}").format(e))
 
         if not roots:
             roots = [("C:\\", "C:\\")]
@@ -210,7 +210,7 @@ class _DirectoryPickerCache:
 
                 is_network = fs in {"nfs", "cifs", "smbfs", "sshfs"} or "://" in device
                 if is_network:
-                    label = f"{mountpoint} ({_('Network')})"
+                    label = f"{mountpoint} (" + _("Network") + ")"
                 else:
                     label = mountpoint
                 add_root(mountpoint, label)
@@ -416,7 +416,7 @@ class FastDirectoryPickerDialog(SmartDialog):
             self._status_label.setText(_("A folder with that name already exists."))
             self._status_label.setVisible(True)
         except OSError as e:
-            logger.warning(f"Failed to create directory '{target_path}': {e}")
+            logger.warning(_("Failed to create directory '{0}': {1}").format(target_path, e))
             self._status_label.setText(
                 _("Failed to create folder (check permissions/path).")
             )

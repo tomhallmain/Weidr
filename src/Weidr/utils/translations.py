@@ -18,7 +18,7 @@ elif _locale is not None and "_" in _locale:
 class I18N:
     localedir = os.path.join(resource_root(), 'locale')
     locale = "en"
-    translate = gettext.translation('base', localedir, languages=[_locale])
+    translate = gettext.translation('base', localedir, languages=[_locale], fallback=True)
 
     @staticmethod
     def install_locale(locale, verbose=True):

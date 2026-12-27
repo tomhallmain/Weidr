@@ -25,6 +25,7 @@ from typing import Optional
 from Weidr.utils.constants import AppInfo
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.repo_paths import resource_root, user_root
+from Weidr.utils.translations import _
 
 logger = get_logger("example_pipelines")
 
@@ -88,7 +89,7 @@ def read_archive(archive: Optional[str] = None) -> dict[str, bytes]:
             name = info.filename
             if (info.is_dir() or os.path.basename(name) != name
                     or name in (".", "..") or not name.lower().endswith(".json")):
-                logger.warning("Example pipeline archive: ignoring entry %r", name)
+                logger.warning(_("Example pipeline archive: ignoring entry {0!r}").format(name))
                 continue
             files[name] = zf.read(info)
     return files
@@ -146,12 +147,12 @@ def ensure_extracted(directory: Optional[str] = None, archive: Optional[str] = N
     try:
         files = read_archive(archive)
     except Exception:
-        logger.exception("Could not read the example pipeline archive %s", archive)
+        logger.exception(_("Could not read the example pipeline archive {0}").format(archive))
         return False
     os.makedirs(directory, exist_ok=True)
     for name, content in files.items():
         with open(os.path.join(directory, name), "wb") as f:
             f.write(content)
     _write_marker(directory, digest)
-    logger.info("Extracted %d example pipeline(s) to %s", len(files), directory)
+    logger.info(_("Extracted {0} example pipeline(s) to {1}").format(len(files), directory))
     return True

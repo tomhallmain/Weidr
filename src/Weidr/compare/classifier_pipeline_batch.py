@@ -118,7 +118,7 @@ def make_scramble_batch_state(
                 try:
                     f.result()
                 except Exception as e:
-                    logger.exception("Scramble batch item failed")
+                    logger.exception(_("Scramble batch item failed"))
                     failures[path] = f"{type(e).__name__}: {e}"
         if on_result is not None:
             on_result(failures)
@@ -176,7 +176,7 @@ def make_generate_batch_state(
             TeikrClient().run_batch(generation_type, batch_args)
         except Exception as e:
             logger.exception(
-                "Intermediate generate batch failed; items in all_generates for rerun"
+                _("Intermediate generate batch failed; items in all_generates for rerun")
             )
             error = f"{type(e).__name__}: {e}"
         if on_result is not None:
@@ -277,10 +277,10 @@ def write_pipeline_run_dump(
         safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in pipeline.name)
         dump_path = get_log_dir() / f"pipeline_run_{ts}_{safe_name}.json"
         dump_path.write_text(json.dumps(dump, indent=2, default=str), encoding="utf-8")
-        logger.info("Pipeline run data written to %s", dump_path)
+        logger.info(_("Pipeline run data written to {0}").format(dump_path))
         return dump_path
     except Exception:
-        logger.exception("Failed to write pipeline run dump")
+        logger.exception(_("Failed to write pipeline run dump"))
         return None
 
 
@@ -631,7 +631,7 @@ def _run_batch(
                         logger.info("Pipeline %r: %s", pipeline.name, summary)
             except Exception as e:
                 errors += 1
-                logger.exception("Pipeline run error on %s", image_path)
+                logger.exception(_("Pipeline run error on {0}").format(image_path))
                 ledger.file_error(image_path, e)
             ledger.file_finished(image_path)
             if run_control is not None:
@@ -652,7 +652,9 @@ def _run_batch(
             run_control.directory_finished(key)
 
     if cancelled:
-        logger.info("Pipeline %r: run cancelled after %d file(s)", pipeline.name, total)
+        logger.info(
+            _("Pipeline {0!r}: run cancelled after {1} file(s)").format(pipeline.name, total)
+        )
 
     gen_label = generation_type.get_text() if generation_type is not None else None
     stats = PipelineRunStats(
@@ -754,7 +756,9 @@ def _record_moves_in_lists(pipeline, sections, moves: list) -> None:
                              "file list {1}: {2}").format(pipeline.name, snapshot.list_path, e))
             continue
         except Exception:
-            logger.exception("Pipeline %s: recording moves in %s failed", pipeline.name, snapshot.list_path)
+            logger.exception(
+                _("Pipeline {0}: recording moves in {1} failed").format(pipeline.name, snapshot.list_path)
+            )
             continue
         if count:
             logger.info(_("Pipeline {0}: recorded {1} moved file(s) in the column {2} of the file "

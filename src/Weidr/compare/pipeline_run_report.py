@@ -115,7 +115,7 @@ class PipelineRunReport:
     ) -> int:
         """Add a message and return its index in messages()."""
         if severity not in self.SEVERITIES:
-            logger.warning("PipelineRunReport.add: unknown severity %r", severity)
+            logger.warning(_("PipelineRunReport.add: unknown severity {0!r}").format(severity))
         with self._lock:
             index = len(self._messages)
             self._messages.append(PipelineMessage(severity, node, image_path, detail, data))
@@ -341,7 +341,7 @@ class PipelineRunReport:
                     _("  {0}× {1}").format(count, label)
                 )
         else:
-            lines.append(f"  {_('(none)')}")
+            lines.append("  " + _("(none)"))
 
         if stats.generates_queued:
             if stats.generation_type_label:

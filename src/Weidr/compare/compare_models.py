@@ -24,7 +24,7 @@ def extract_models_from_media(media_path: str) -> Tuple[List[str], List[str]]:
         models, loras = image_data_extractor.get_models(media_path)
         return models, loras
     except Exception as e:
-        logger.error(f"Error extracting models from {media_path}: {e}")
+        logger.error(_("Error extracting models from {0}: {1}").format(media_path, e))
         return [], []
 
 
@@ -284,7 +284,13 @@ class CompareModels(BaseCompare):
         if not search_models and not search_loras:
             # Check if we have any search criteria at all
             if self.args.search_media_path is None and (self.args.search_text is None or self.args.search_text.strip() == ""):
-                logger.error("No model search criteria provided. Use search_media_path or search_text with model names, or empty search_text to search for images without models.")
+                logger.error(
+                    _(
+                        "No model search criteria provided. Use search_media_path or search_text "
+                        "with model names, or empty search_text to search for images without "
+                        "models."
+                    )
+                )
                 return files_grouped
             # User provided search criteria but it resulted in no models - search for images without models
             search_for_no_models = True
@@ -353,8 +359,12 @@ class CompareModels(BaseCompare):
             self._handle_progress(self.compare_result.i, n_files_found_even, gathering_data=False)
 
         if self.compare_data.n_files_found > 5000:
-            logger.warning("\nWARNING: Large image file set found, comparison between all"
-                  + " images may take a while.\n")
+            logger.warning(
+                "\n" + _(
+                    "WARNING: Large image file set found, comparison between all images may take a "
+                    "while."
+                ) + "\n"
+            )
         if self.verbose:
             logger.info("Identifying groups of similar model files...")
         else:
@@ -488,7 +498,7 @@ class CompareModels(BaseCompare):
             models1, loras1 = extract_models_from_media(media1)
             models2, loras2 = extract_models_from_media(media2)
         except OSError as e:
-            logger.error(f"{media1} or {media2} - {e}")
+            logger.error(_("{0} or {1} - {2}").format(media1, media2, e))
             raise AssertionError(
                 "Encountered an error accessing the provided file paths in the file system.")
         except Exception as e:

@@ -555,7 +555,7 @@ class CompareSettingsWindow(SmartDialog):
             self._compare_manager.set_combination_logic(logic)
             self._refresh_instance_list()
         except ValueError:
-            logger.warning(f"Invalid combination logic: {logic_str}")
+            logger.warning(_("Invalid combination logic: {0}").format(logic_str))
 
     # ------------------------------------------------------------------
     # Add Instance
@@ -590,7 +590,9 @@ class CompareSettingsWindow(SmartDialog):
             try:
                 self._compare_manager.set_mode_weight(instance_id, float(weight_edit.text()))
             except ValueError:
-                logger.warning(f"Invalid weight for {instance_id}: {weight_edit.text()!r}")
+                logger.warning(
+                    _("Invalid weight for {0}: {1!r}").format(instance_id, weight_edit.text())
+                )
 
         # Global threshold
         primary_mode = self._compare_manager.compare_mode
@@ -603,7 +605,9 @@ class CompareSettingsWindow(SmartDialog):
                 )
                 self._compare_manager.set_threshold(threshold)
             except ValueError:
-                logger.warning(f"Invalid threshold: {self._threshold_combo.currentText()!r}")
+                logger.warning(
+                    _("Invalid threshold: {0!r}").format(self._threshold_combo.currentText())
+                )
 
         # Counter limit
         try:
@@ -612,7 +616,9 @@ class CompareSettingsWindow(SmartDialog):
                 None if cl_str == "" else int(cl_str)
             )
         except ValueError:
-            logger.warning(f"Invalid counter limit: {self._counter_limit_edit.text()!r}")
+            logger.warning(
+                _("Invalid counter limit: {0!r}").format(self._counter_limit_edit.text())
+            )
 
         # Boolean options
         self._compare_manager.set_overwrite(self._overwrite_cb.isChecked())

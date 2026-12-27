@@ -84,14 +84,15 @@ class TeikrClient:
                 last_error = e
                 if attempt < max_retries - 1:
                     logger.warning(
-                        f"Teikr connection refused (attempt {attempt + 1}/{max_retries}),"
-                        f" retrying in {retry_delay}s..."
+                        _("Teikr connection refused (attempt {0}/{1}), retrying in {2}s...").format(attempt + 1, max_retries, retry_delay)
                     )
                     time.sleep(retry_delay)
             except Exception as e:
-                logger.error(f"Failed to connect to Teikr: {e}")
+                logger.error(_("Failed to connect to Teikr: {0}").format(e))
                 raise
-        logger.error(f"Failed to connect to Teikr after {max_retries} attempts: {last_error}")
+        logger.error(
+            _("Failed to connect to Teikr after {0} attempts: {1}").format(max_retries, last_error)
+        )
         raise last_error
 
     def send(self, msg):
@@ -114,7 +115,7 @@ class TeikrClient:
             self._conn = None
             logger.debug("Closed Teikr Client")
         except Exception as e:
-            logger.error(f"Failed to close Teikr Client: {e}")
+            logger.error(_("Failed to close Teikr Client: {0}").format(e))
             raise e
 
     def validate_connection(self):
@@ -187,7 +188,7 @@ class TeikrClient:
             except queue.Empty:
                 continue
             except Exception as e:
-                logger.error(f"Error in worker thread: {e}")
+                logger.error(_("Error in worker thread: {0}").format(e))
 
     def _run_internal(
         self,
@@ -220,7 +221,7 @@ class TeikrClient:
             if "error" in resp:
                 self.close()
                 raise Exception(f'Teikr failed to start run {_type} on file {base_image}\n{resp["error"]}: {resp["data"]}')
-            logger.info(f"Teikr started run {_type} on file {base_image}")
+            logger.info(_("Teikr started run {0} on file {1}").format(_type, base_image))
             self.close()
             return resp['data'] if "data" in resp else None
         except Exception as e:
@@ -277,7 +278,7 @@ class TeikrClient:
             if "error" in resp:
                 self.close()
                 raise Exception(f'Teikr failed to start run {_type} on directory {directory_path}\n{resp["error"]}: {resp["data"]}')
-            logger.info(f"Teikr started run {_type} on directory {directory_path}")
+            logger.info(_("Teikr started run {0} on directory {1}").format(_type, directory_path))
             self.close()
             return resp['data'] if "data" in resp else None
         except Exception as e:
@@ -342,7 +343,7 @@ class TeikrClient:
                 )
                 logger.info("Teikr queued %d %s request(s):\n%s", count, _type.value, lines)
             else:
-                logger.info("Teikr queued %d batch generation request(s)", count)
+                logger.info(_("Teikr queued {0} batch generation request(s)").format(count))
             return count
         finally:
             self.close()

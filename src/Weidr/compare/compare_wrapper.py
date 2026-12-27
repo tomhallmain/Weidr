@@ -588,7 +588,7 @@ class CompareWrapper:
                     except Exception as exc:
                         errors += 1
                         logger.error(
-                            "Random purge: failed to delete %s: %s", filepath, exc
+                            _("Random purge: failed to delete {0}: {1}").format(filepath, exc)
                         )
 
                 self._app_actions._set_label_state(
@@ -1376,7 +1376,7 @@ class CompareWrapper:
         try:
             self._compare.readd_files(list(snap.removed_files))
         except Exception as exc:
-            logger.error("Failed to re-add returned files to compare data: %s", exc)
+            logger.error(_("Failed to re-add returned files to compare data: {0}").format(exc))
         self.files_grouped = snap.files_grouped
         self.file_groups = snap.file_groups
         self.files_matched = snap.files_matched
@@ -1402,9 +1402,10 @@ class CompareWrapper:
                 try:
                     compare_result.store()
                 except Exception as exc:
-                    logger.error("Failed to store restored compare result: %s", exc)
-        logger.info("Restored compare state for %s file(s) moved back to %s",
-                    len(snap.removed_files), snap.base_dir)
+                    logger.error(_("Failed to store restored compare result: {0}").format(exc))
+        logger.info(
+            _("Restored compare state for {0} file(s) moved back to {1}").format(len(snap.removed_files), snap.base_dir)
+        )
         return snap
 
     def _checkpoint_path(self) -> str:
@@ -1463,7 +1464,7 @@ class CompareWrapper:
             compare_result.store()
         except Exception as exc:
             logger.error(
-                "Failed to update compare result after deletion of %s: %s", filepath, exc
+                _("Failed to update compare result after deletion of {0}: {1}").format(filepath, exc)
             )
 
     def _remove_stored_result(self) -> None:
@@ -1475,7 +1476,7 @@ class CompareWrapper:
             if os.path.exists(cache_path):
                 os.remove(cache_path)
         except Exception as exc:
-            logger.error("Failed to remove stored compare result: %s", exc)
+            logger.error(_("Failed to remove stored compare result: {0}").format(exc))
 
     def get_grouped_filepaths(self, app_mode) -> list:
         """Return all comparison files ordered group-by-group.

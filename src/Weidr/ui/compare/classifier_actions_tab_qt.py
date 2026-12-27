@@ -366,11 +366,11 @@ class ClassifierActionsTab(QWidget):
     def _get_selected_profile(self) -> Optional[DirectoryProfile]:
         name = self._profile_combo.currentText().strip()
         if not name:
-            logger.error("No profile selected")
+            logger.error(_("No profile selected"))
             return None
         profile = DirectoryProfile.get_profile_by_name(name)
         if profile is None:
-            logger.error(f"Profile {name} not found")
+            logger.error(_("Profile {0} not found").format(name))
         return profile
 
     def _format_directory_message(self, directories: list[str]) -> str:
@@ -505,8 +505,8 @@ class ClassifierActionsTab(QWidget):
             len(active)
         )
         full = (
-            f"{msg}\n\n{_('Active actions:')}\n{action_list}"
-            f"\n\n{_('Directories:')}\n{dir_list}"
+            f"{msg}\n\n" + _("Active actions:") + f"\n{action_list}"
+            "\n\n" + _("Directories:") + f"\n{dir_list}"
         ) + self._format_file_lists_message(profile)
 
         if not qt_alert(self, _("Run All Classifier Actions"), full, kind="askokcancel"):

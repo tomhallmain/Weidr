@@ -24,6 +24,7 @@ from Weidr.image.classifier_utils import (
 )
 from Weidr.image.image_classifier import ImageClassifierWrapper
 from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.utils.translations import _
 
 
 class TestLogitsToProbabilities:
@@ -216,7 +217,7 @@ class TestReportWeightLoading:
     def test_long_key_lists_are_truncated(self):
         log = _RecordingLog()
         report_weight_loading({"missing_keys": [f"k{i:02d}" for i in range(25)]}, "m", log=log)
-        assert "(15 more)" in log.records[0][1]
+        assert _(", ... ({0} more)").format(15) in log.records[0][1]
 
 
 class TestFromPretrainedChecked:

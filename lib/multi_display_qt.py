@@ -13,6 +13,7 @@ from PySide6.QtCore import Qt, QRect
 import platform
 import logging
 import os
+from Weidr.utils.translations import _
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +105,7 @@ class MultiDisplayManager:
             }
             
         except Exception as e:
-            logger.error(f"Error getting window display info: {e}")
+            logger.error(_("Error getting window display info: {0}").format(e))
             # Return default primary display info
             try:
                 screen = QApplication.primaryScreen()
@@ -216,7 +217,7 @@ class MultiDisplayManager:
             return final_rect
             
         except Exception as e:
-            logger.error(f"Error positioning window: {e}")
+            logger.error(_("Error positioning window: {0}").format(e))
             # Fallback to simple offset positioning
             try:
                 parent_x = parent_window.x()
@@ -253,7 +254,7 @@ class MultiDisplayManager:
                 return (screen_geometry.x(), screen_geometry.y(), 
                        screen_geometry.width(), screen_geometry.height())
         except Exception as e:
-            logger.error(f"Error getting display bounds: {e}")
+            logger.error(_("Error getting display bounds: {0}").format(e))
             try:
                 screen = QApplication.primaryScreen()
                 screen_geometry = screen.geometry()
@@ -278,7 +279,7 @@ class MultiDisplayManager:
                 return True  # Assume primary if we can't determine
             return (screen == QApplication.primaryScreen())
         except Exception as e:
-            logger.error(f"Error checking primary display: {e}")
+            logger.error(_("Error checking primary display: {0}").format(e))
             return True  # Assume primary if we can't determine
 
 
@@ -371,7 +372,7 @@ class SmartWindow(QWidget):
                 )
                 
             except Exception as e:
-                logger.warning(f"Failed to position SmartWindow on same display: {e}")
+                logger.warning(_("Failed to position SmartWindow on same display: {0}").format(e))
                 # Fallback to simple offset positioning with bounds checking
                 try:
                     parent_x = position_parent.x()
@@ -388,7 +389,7 @@ class SmartWindow(QWidget):
                     screen_height = screen_geometry.height()
                     
                     # Get window height for bounds checking
-                    _, window_height = self._extract_window_dimensions(geometry, self)
+                    _width, window_height = self._extract_window_dimensions(geometry, self)
                     
                     # Check if window would go off bottom of screen
                     if new_y + window_height > screen_y + screen_height - BUFFER_DISTANCE_FROM_SCREEN_BOTTOM:
@@ -402,7 +403,7 @@ class SmartWindow(QWidget):
                     self.setGeometry(fallback_rect)
                     logger.debug(f"Fallback positioning: {fallback_rect}")
                 except Exception as fallback_e:
-                    logger.warning(f"Fallback positioning also failed: {fallback_e}")
+                    logger.warning(_("Fallback positioning also failed: {0}").format(fallback_e))
                     pass  # Use default positioning
         elif position_parent and not auto_position and not geometry_has_position:
             # Parent provided but auto_position is False - still position relative to parent
@@ -421,7 +422,7 @@ class SmartWindow(QWidget):
                 screen_height = screen_geometry.height()
                 
                 # Get window height for bounds checking
-                _, window_height = self._extract_window_dimensions(geometry)
+                _width, window_height = self._extract_window_dimensions(geometry)
                 
                 # Check if window would go off bottom of screen
                 if new_y + window_height > screen_y + screen_height - BUFFER_DISTANCE_FROM_SCREEN_BOTTOM:
@@ -437,7 +438,7 @@ class SmartWindow(QWidget):
                 logger.debug(f"Positioning relative to parent (auto_position=False): {final_rect}")
                 
             except Exception as e:
-                logger.warning(f"Failed to position relative to parent: {e}")
+                logger.warning(_("Failed to position relative to parent: {0}").format(e))
         else:
             if geometry_has_position:
                 # Apply position from geometry string (e.g. "900x700+100+0").
@@ -453,7 +454,9 @@ class SmartWindow(QWidget):
                     self.resize(width, height)
                     logger.debug(f"Applied positioned geometry: {geometry}")
                 except (ValueError, AttributeError) as e:
-                    logger.warning(f"Failed to parse positioned geometry {geometry!r}: {e}")
+                    logger.warning(
+                        _("Failed to parse positioned geometry {0!r}: {1}").format(geometry, e)
+                    )
             else:
                 logger.debug(f"Skipping positioning - position_parent={position_parent}, auto_position={auto_position}")
 
@@ -493,7 +496,7 @@ class SmartWindow(QWidget):
                 center=center
             )
         except Exception as e:
-            logger.warning(f"Failed to reposition SmartWindow: {e}")
+            logger.warning(_("Failed to reposition SmartWindow: {0}").format(e))
     
     def position_on_same_display(self, parent: QWidget, offset_x=50, offset_y=50, center=False):
         """
@@ -567,7 +570,7 @@ class SmartWindow(QWidget):
             self.setGeometry(new_rect)
             
         except Exception as e:
-            logger.warning(f"Failed to center window on display: {e}")
+            logger.warning(_("Failed to center window on display: {0}").format(e))
     
     def _extract_window_dimensions(self, geometry, window=None):
         """
@@ -670,7 +673,7 @@ class SmartDialog(QDialog):
                     respect_title_bar=respect_title_bar,
                 )
             except Exception as e:
-                logger.warning(f"Failed to position SmartDialog on same display: {e}")
+                logger.warning(_("Failed to position SmartDialog on same display: {0}").format(e))
 
     # ── Key handling ──────────────────────────────────────────────
     def keyPressEvent(self, event):  # noqa: N802
@@ -777,7 +780,7 @@ class SmartMainWindow(QMainWindow):
                 self._center_on_primary_display()
                 self._geometry_restored = True
         except Exception as e:
-            logger.error(f"Error restoring window geometry: {e}")
+            logger.error(_("Error restoring window geometry: {0}").format(e))
             self._center_on_primary_display()
             self._geometry_restored = True
     
@@ -795,7 +798,7 @@ class SmartMainWindow(QMainWindow):
                 
                 self.setGeometry(QRect(center_x, center_y, width, height))
         except Exception as e:
-            logger.error(f"Error centering window: {e}")
+            logger.error(_("Error centering window: {0}").format(e))
     
     def closeEvent(self, event):
         """Handle window close event - save geometry if enabled"""
@@ -818,7 +821,7 @@ class SmartMainWindow(QMainWindow):
                 geometry = self.geometry()
                 logger.debug(f"Saved window geometry to app_info_cache: {geometry.x()}, {geometry.y()}, {geometry.width()}, {geometry.height()}")
             except Exception as e:
-                logger.error(f"Error saving window geometry: {e}")
+                logger.error(_("Error saving window geometry: {0}").format(e))
         
         # Call parent closeEvent
         super().closeEvent(event)
@@ -870,4 +873,6 @@ class SmartMainWindow(QMainWindow):
                     new_y = screen_geometry.y() + (current_geometry.y() % screen_geometry.height())
                     self.setGeometry(QRect(new_x, new_y, current_geometry.width(), current_geometry.height()))
         except Exception as e:
-            logger.error(f"Error repositioning window on display {display_index}: {e}")
+            logger.error(
+                _("Error repositioning window on display {0}: {1}").format(display_index, e)
+            )

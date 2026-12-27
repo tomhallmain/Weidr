@@ -31,7 +31,7 @@ def extract_size_from_media(media_path: str) -> Optional[Tuple[int, int]]:
         with Image.open(image_path) as img:
             return img.size  # Returns (width, height)
     except Exception as e:
-        logger.error(f"Error extracting size from {media_path}: {e}")
+        logger.error(_("Error extracting size from {0}: {1}").format(media_path, e))
         return None
 
 
@@ -207,7 +207,9 @@ class CompareSize(BaseCompare):
             search_size = extract_size_from_media(search_path)
             if search_size is None:
                 if self.verbose:
-                    logger.warning(f"Could not extract size from search image {search_path}")
+                    logger.warning(
+                        _("Could not extract size from search image {0}").format(search_path)
+                    )
                 return {0: {}}
             self._file_sizes[search_path] = search_size
 
@@ -253,19 +255,28 @@ class CompareSize(BaseCompare):
         if self.args.search_media_path is not None:
             search_size = extract_size_from_media(self.args.search_media_path)
             if search_size is None:
-                logger.error(f"Could not extract size from search media: {self.args.search_media_path}")
+                logger.error(
+                    _("Could not extract size from search media: {0}").format(self.args.search_media_path)
+                )
                 return files_grouped
 
         # If search text is provided, parse it as a size
         if search_size is None and self.args.search_text is not None and self.args.search_text.strip() != "":
             search_size = parse_size_search(self.args.search_text)
             if search_size is None:
-                logger.error(f"Could not parse size from search text: {self.args.search_text}")
-                logger.error("Expected format: '512x512', '1024,768', or '512 512'")
+                logger.error(
+                    _("Could not parse size from search text: {0}").format(self.args.search_text)
+                )
+                logger.error(_("Expected format: '512x512', '1024,768', or '512 512'"))
                 return files_grouped
 
         if search_size is None:
-            logger.error("No size search criteria provided. Use search_media_path or search_text with size format.")
+            logger.error(
+                _(
+                    "No size search criteria provided. Use search_media_path or search_text with "
+                    "size format."
+                )
+            )
             return files_grouped
 
         # Use tolerance from set_similarity_threshold
@@ -392,7 +403,7 @@ class CompareSize(BaseCompare):
             size1 = extract_size_from_media(media1)
             size2 = extract_size_from_media(media2)
         except OSError as e:
-            logger.error(f"{media1} or {media2} - {e}")
+            logger.error(_("{0} or {1} - {2}").format(media1, media2, e))
             raise AssertionError(
                 "Encountered an error accessing the provided file paths in the file system.")
         except Exception as e:

@@ -154,7 +154,7 @@ class MediaDetails(SmartWindow):
                 )
             )
         except Exception as e:
-            logger.error(f"Error loading image generation mode: {e}")
+            logger.error(_("Error loading image generation mode: {0}").format(e))
 
     @staticmethod
     def store_image_generation_mode() -> None:
@@ -769,7 +769,7 @@ class MediaDetails(SmartWindow):
                 prompt_failed = True
             related_image_text = self.get_related_image_text()
         except Exception as e:
-            logger.warning("Video details gather failed: %s", e)
+            logger.warning(_("Video details gather failed: {0}").format(e))
             return (
                 _("Video"),
                 "",
@@ -831,11 +831,11 @@ class MediaDetails(SmartWindow):
             if title or artist or album:
                 tag_lines = []
                 if title:
-                    tag_lines.append(f"{_('Title')}: {title}")
+                    tag_lines.append(_("Title") + f": {title}")
                 if artist:
-                    tag_lines.append(f"{_('Artist')}: {artist}")
+                    tag_lines.append(_("Artist") + f": {artist}")
                 if album:
-                    tag_lines.append(f"{_('Album')}: {album}")
+                    tag_lines.append(_("Album") + f": {album}")
                 positive = "\n".join(tag_lines)
                 prompt_failed = False
             else:
@@ -848,7 +848,7 @@ class MediaDetails(SmartWindow):
                     prompt_failed = True
 
         except Exception as e:
-            logger.warning("Audio details gather failed: %s", e)
+            logger.warning(_("Audio details gather failed: {0}").format(e))
             return _("Audio"), "", "", "", [], [], _("(Could not load audio details)"), True
 
         return image_mode, image_dims, positive, "", [], [], _("(Not available)"), prompt_failed
@@ -868,7 +868,7 @@ class MediaDetails(SmartWindow):
                 image_dims = f"{image.size[0]}x{image.size[1]}"
             return image_mode, image_dims
         except Exception as e:
-            logger.warning("Could not read image info for %s: %s", self._image_path, e)
+            logger.warning(_("Could not read image info for {0}: {1}").format(self._image_path, e))
             return _("Unknown"), ""
 
     def _get_file_info(self) -> tuple[str, str]:
@@ -1375,7 +1375,7 @@ class MediaDetails(SmartWindow):
             )
             return True
         except Exception as e:
-            logger.error(f"Error changing image aspect ratio: {e}")
+            logger.error(_("Error changing image aspect ratio: {0}").format(e))
             self._app_actions.warn(_("Error changing image aspect ratio"))
             return False
 
@@ -1456,7 +1456,7 @@ class MediaDetails(SmartWindow):
                 source_path=source_path,
             )
         except Exception as e:
-            logger.error(f"Error copying image without EXIF: {e}")
+            logger.error(_("Error copying image without EXIF: {0}").format(e))
             self._app_actions.warn(_("Error copying image without EXIF"))
 
     def convert_to_jpg(self) -> None:
@@ -1468,7 +1468,7 @@ class MediaDetails(SmartWindow):
                 op=ImageOps.convert_to_jpg, source_path=source_path,
             )
         except Exception as e:
-            logger.error(f"Error converting image to JPG: {e}")
+            logger.error(_("Error converting image to JPG: {0}").format(e))
             self._app_actions.warn(_("Error converting image to JPG"))
 
     # ── Mark-and-action variants ──────────────────────────────────
@@ -1562,7 +1562,7 @@ class MediaDetails(SmartWindow):
                 source_path=source_path,
             )
         except Exception as e:
-            logger.error(f"Error copying image without EXIF: {e}")
+            logger.error(_("Error copying image without EXIF: {0}").format(e))
             self._app_actions.warn(_("Error copying image without EXIF"))
 
     def _convert_to_jpg_and_mark(self) -> None:
@@ -1574,7 +1574,7 @@ class MediaDetails(SmartWindow):
                 op=ImageOps.convert_to_jpg, source_path=source_path,
             )
         except Exception as e:
-            logger.error(f"Error converting image to JPG: {e}")
+            logger.error(_("Error converting image to JPG: {0}").format(e))
             self._app_actions.warn(_("Error converting image to JPG"))
 
     # ── Metadata viewer ──────────────────────────────────────────
@@ -1645,7 +1645,7 @@ class MediaDetails(SmartWindow):
         except RuntimeError as e:
             self._app_actions.warn(str(e))
         except Exception as e:
-            logger.error(f"OCR failed: {e}")
+            logger.error(_("OCR failed: {0}").format(e))
             self._app_actions.warn(_("OCR failed: ") + str(e))
 
     def _show_ocr_window(self, ocr_text: str, confidence: float | None) -> None:
@@ -1665,7 +1665,7 @@ class MediaDetails(SmartWindow):
         try:
             score = ImageOps.color_diversity_score(self._image_path)
         except Exception as e:
-            logger.error("Color diversity score failed: %s", e)
+            logger.error(_("Color diversity score failed: {0}").format(e))
             self._app_actions.toast(_("Could not compute color diversity score"))
             return
         if score >= 0.75:
@@ -1682,7 +1682,7 @@ class MediaDetails(SmartWindow):
         try:
             score = ImageOps.hue_breadth_score(self._image_path)
         except Exception as e:
-            logger.error("Hue breadth score failed: %s", e)
+            logger.error(_("Hue breadth score failed: {0}").format(e))
             self._app_actions.toast(_("Could not compute hue breadth score"))
             return
         if score >= 0.75:
@@ -1982,7 +1982,7 @@ class MediaDetails(SmartWindow):
         else:
             self._tags = [t.strip() for t in tags_str.split(",")]
         image_data_extractor.set_tags(self._image_path, self._tags)
-        logger.info("Updated tags for " + self._image_path)
+        logger.info(_("Updated tags for {0}").format(self._image_path))
         self._app_actions.success(_("Updated tags for {0}").format(self._image_path))
 
     # ── Lifecycle ────────────────────────────────────────────────

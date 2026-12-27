@@ -410,24 +410,24 @@ class GoToFile(SmartDialog):
         filters: list[str] = []
         if config.file_types:
             extensions = " ".join(f"*{ext}" for ext in config.file_types)
-            filters.append(f"{_('Supported files')} ({extensions})")
+            filters.append(_("Supported files") + f" ({extensions})")
             if config.image_types:
                 img_ext = " ".join(f"*{ext}" for ext in config.image_types)
-                filters.append(f"{_('Image files')} ({img_ext})")
+                filters.append(_("Image files") + f" ({img_ext})")
             if config.enable_videos and config.video_types:
                 vid_ext = " ".join(f"*{ext}" for ext in config.video_types)
-                filters.append(f"{_('Video files')} ({vid_ext})")
+                filters.append(_("Video files") + f" ({vid_ext})")
             if config.enable_gifs:
-                filters.append(f"{_('GIF files')} (*.gif)")
+                filters.append(_("GIF files") + " (*.gif)")
             if config.enable_pdfs:
-                filters.append(f"{_('PDF files')} (*.pdf)")
+                filters.append(_("PDF files") + " (*.pdf)")
             if config.enable_epubs:
-                filters.append(f"{_('ePub files')} (*.epub)")
+                filters.append(_("ePub files") + " (*.epub)")
             if config.enable_svgs:
-                filters.append(f"{_('SVG files')} (*.svg)")
+                filters.append(_("SVG files") + " (*.svg)")
             if config.enable_html:
-                filters.append(f"{_('HTML files')} (*.html *.htm)")
-        filters.append(f"{_('All files')} (*)")
+                filters.append(_("HTML files") + " (*.html *.htm)")
+        filters.append(_("All files") + " (*)")
 
         initial_dir = "."
         if hasattr(self._app_actions, "get_base_dir"):

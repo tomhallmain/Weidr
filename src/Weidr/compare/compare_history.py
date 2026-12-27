@@ -27,6 +27,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from Weidr.utils.app_info_cache import app_info_cache
+from Weidr.utils.constants import CompareMode
 from Weidr.utils.logging_setup import get_logger
 
 logger = get_logger("compare_history")
@@ -86,6 +87,23 @@ def _valid_list_entry(data) -> Optional[dict]:
             "count": count if isinstance(count, int) else None, "setup": setup}
 
 
+def _with_mode_name(instance: dict) -> dict:
+    """*instance* with its compare mode as the enum name; older entries hold the
+    translated label. An unrecognized mode is kept as it is."""
+    try:
+        return {**instance, "compare_mode": CompareMode.get(instance["compare_mode"]).name}
+    except Exception:
+        return instance
+
+
+def _mode_label(instance: dict) -> str:
+    mode = instance.get("compare_mode", "?")
+    try:
+        return CompareMode.get(mode).get_text()
+    except Exception:
+        return str(mode)
+
+
 @dataclass
 class CompareHistory:
     """Snapshot of a CompareManager configuration tied to an analysis directory."""
@@ -127,7 +145,7 @@ class CompareHistory:
             return cls(
                 directory=d["directory"],
                 timestamp=d["timestamp"],
-                instances=d.get("instances", []),
+                instances=[_with_mode_name(i) for i in d.get("instances", [])],
                 combination_logic=d.get("combination_logic", "AND"),
                 filter_dict=d.get("filter_dict"),
                 run_settings=run_settings,
@@ -148,7 +166,7 @@ class CompareHistory:
         else:
             dir_raw = Utils.get_relative_dirpath(self.directory, levels=2) or self.directory
             dir_display = Utils.get_centrally_truncated_string(dir_raw, 34)
-        modes = ", ".join(i.get("compare_mode", "?") for i in self.instances)
+        modes = ", ".join(_mode_label(i) for i in self.instances)
         logic = self.combination_logic
         if len(self.instances) > 1:
             base = f"{dir_display}  [{modes}] ({logic})"

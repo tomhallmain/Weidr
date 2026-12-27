@@ -1,6 +1,7 @@
 import traceback
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger(__name__)
 
@@ -66,7 +67,7 @@ class PositionData:
             return is_visible
             
         except Exception as e:
-            logger.error(f"Error checking position visibility: {e}")
+            logger.error(_("Error checking position visibility: {0}").format(e))
             traceback.print_exc()
             return False
 
@@ -134,7 +135,7 @@ class PositionData:
         ``is_valid()`` will reject.
         """
         if not isinstance(data, dict):
-            logger.warning(f"PositionData.from_dict received non-dict: {type(data)}")
+            logger.warning(_("PositionData.from_dict received non-dict: {0}").format(type(data)))
             return PositionData()
         return PositionData(
             x=data.get("x"), y=data.get("y"),

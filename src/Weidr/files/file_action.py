@@ -9,6 +9,7 @@ from Weidr.utils.constants import FileActionKind
 from Weidr.utils.utils import Utils
 from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("file_action")
 
@@ -255,7 +256,7 @@ class FileAction():
         # Use lock to ensure thread-safe file operations
         with Utils.file_operation_lock:
             new_filepath = str(action(source, target, overwrite_existing=overwrite_existing))
-        logger.info("Moved file to " + new_filepath)
+        logger.info(_("Moved file to {0}").format(new_filepath))
         new_action = FileAction(action, target, [source], [new_filepath], auto)
         FileAction.update_history(new_action)
         return new_filepath

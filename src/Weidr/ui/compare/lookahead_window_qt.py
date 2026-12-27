@@ -173,21 +173,21 @@ class LookaheadWindow(SmartDialog):
         )
 
         if not name:
-            logger.error("Lookahead name is required")
+            logger.error(_("Lookahead name is required"))
             return
         if not name_or_text:
-            logger.error("Prevalidation name or custom text is required")
+            logger.error(_("Prevalidation name or custom text is required"))
             return
 
         # Duplicate-name check
         if not self._is_edit:
             if Lookahead.get_lookahead_by_name(name) is not None:
-                logger.error(f"Lookahead with name {name} already exists")
+                logger.error(_("Lookahead with name {0} already exists").format(name))
                 return
         else:
             if name != self._original_name:
                 if Lookahead.get_lookahead_by_name(name) is not None:
-                    logger.error(f"Lookahead with name {name} already exists")
+                    logger.error(_("Lookahead with name {0} already exists").format(name))
                     return
 
         threshold = self._threshold_slider.value() / 100.0
@@ -195,7 +195,7 @@ class LookaheadWindow(SmartDialog):
         # If prevalidation name, verify it exists
         if is_prevalidation_name and name_or_text not in self._existing_names:
             logger.warning(
-                f"Prevalidation '{name_or_text}' not found, treating as custom text"
+                _("Prevalidation '{0}' not found, treating as custom text").format(name_or_text)
             )
             is_prevalidation_name = False
 

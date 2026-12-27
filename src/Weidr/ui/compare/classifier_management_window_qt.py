@@ -704,7 +704,7 @@ class ClassifierActionModifyWindow(SmartDialog):
         directory = self._proto_dir_edit.text().strip()
         if directory:
             if not os.path.isdir(directory):
-                logger.error(f"Prototype directory does not exist: {directory}")
+                logger.error(_("Prototype directory does not exist: {0}").format(directory))
             else:
                 try:
                     prototype = EmbeddingPrototype.calculate_prototype_from_directory(
@@ -715,14 +715,14 @@ class ClassifierActionModifyWindow(SmartDialog):
                         self._classifier_action._cached_prototype = prototype
                         success_count += 1
                     else:
-                        logger.error("Failed to recalculate positive prototype")
+                        logger.error(_("Failed to recalculate positive prototype"))
                 except Exception as e:
-                    logger.error(f"Error recalculating positive prototype: {e}")
+                    logger.error(_("Error recalculating positive prototype: {0}").format(e))
 
         neg_dir = self._neg_proto_dir_edit.text().strip()
         if neg_dir:
             if not os.path.isdir(neg_dir):
-                logger.error(f"Negative prototype directory does not exist: {neg_dir}")
+                logger.error(_("Negative prototype directory does not exist: {0}").format(neg_dir))
             else:
                 try:
                     neg_proto = EmbeddingPrototype.calculate_prototype_from_directory(
@@ -733,9 +733,9 @@ class ClassifierActionModifyWindow(SmartDialog):
                         self._classifier_action._cached_negative_prototype = neg_proto
                         success_count += 1
                     else:
-                        logger.error("Failed to recalculate negative prototype")
+                        logger.error(_("Failed to recalculate negative prototype"))
                 except Exception as e:
-                    logger.error(f"Error recalculating negative prototype: {e}")
+                    logger.error(_("Error recalculating negative prototype: {0}").format(e))
 
         if notify_cb and success_count > 0:
             notify_cb(_("Prototypes recalculated successfully"))

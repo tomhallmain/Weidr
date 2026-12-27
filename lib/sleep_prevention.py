@@ -65,6 +65,7 @@ from enum import IntFlag
 from typing import Any, Dict, Iterator, Optional, Tuple
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("sleep_prevention")
 
@@ -135,8 +136,10 @@ def _app_identifier() -> str:
             _app_id_cache = AppInfo.APP_IDENTIFIER
         except Exception as e:
             logger.warning(
-                "sleep_prevention could not resolve APP_IDENTIFIER (%s); filing state under %r",
-                e, _FALLBACK_APP_ID,
+                _(
+                    "sleep_prevention could not resolve APP_IDENTIFIER ({0}); filing state under "
+                    "{1!r}"
+                ).format(e, _FALLBACK_APP_ID)
             )
             _app_id_cache = _FALLBACK_APP_ID
     return _app_id_cache
@@ -1044,9 +1047,10 @@ def _atexit() -> None:
         leaked_dsp = _local_refs["DISPLAY"]
     if leaked_sys or leaked_dsp:
         logger.warning(
-            "sleep_prevention: exiting with local SYSTEM=%s DISPLAY=%s; clearing hooks + file row",
-            leaked_sys,
-            leaked_dsp,
+            _(
+                "sleep_prevention: exiting with local SYSTEM={0} DISPLAY={1}; clearing hooks + "
+                "file row"
+            ).format(leaked_sys, leaked_dsp)
         )
         with _lock:
             _local_refs = {"SYSTEM": 0, "DISPLAY": 0}

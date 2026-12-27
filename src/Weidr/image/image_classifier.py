@@ -25,6 +25,7 @@ from Weidr.image.classifier_utils import (
     top_category,
 )
 from Weidr.image.image_classifier_model_config import ImageClassifierModelConfig
+from Weidr.utils.translations import _
 
 logger = get_logger("image_classifier")
 
@@ -292,7 +293,7 @@ class H5ImageClassifier(BaseImageClassifier):
                 model = tf_load_model(model_path)
                 return model
         except Exception as e:
-            self.load_errors.append(f"TensorFlow Keras load failed: {str(e)[:300]}")
+            self.load_errors.append(_("TensorFlow Keras load failed: {0}").format(str(e)[:300]))
             return None
 
     def _load_model_tf_keras(self, model_path: str, custom_objects: Dict):
@@ -302,7 +303,7 @@ class H5ImageClassifier(BaseImageClassifier):
             model = load_model(model_path, custom_objects=custom_objects)
             return model
         except Exception as e:
-            self.load_errors.append(f"tf_keras load failed: {str(e)[:300]}")
+            self.load_errors.append(_("tf_keras load failed: {0}").format(str(e)[:300]))
             logger.info(f"[tf_keras] Load failed: {str(e)[:200]}")
             return None
 
@@ -315,7 +316,7 @@ class H5ImageClassifier(BaseImageClassifier):
                 model = keras_load_model(model_path)
                 return model
         except Exception as e:
-            self.load_errors.append(f"Standalone Keras load failed: {str(e)[:300]}")
+            self.load_errors.append(_("Standalone Keras load failed: {0}").format(str(e)[:300]))
             logger.info(f"[keras] Load failed: {str(e)[:200]}")
             return None
 
@@ -337,7 +338,7 @@ class H5ImageClassifier(BaseImageClassifier):
                 self._verify_model_compatibility()
                 return True
 
-        logger.error(f"Failed to load model at {self.model_path}")
+        logger.error(_("Failed to load model at {0}").format(self.model_path))
         for error in self.load_errors:
             logger.error(error)
         return False
@@ -455,7 +456,9 @@ class PyTorchImageClassifier(BaseImageClassifier):
         if not model_classes:
             raise ValueError(f"No PyTorch model classes found in {module.__file__}")
         elif len(model_classes) > 1:
-            logger.warning(f"Multiple model classes found in {module.__file__}, using {model_classes[0]}")
+            logger.warning(
+                _("Multiple model classes found in {0}, using {1}").format(module.__file__, model_classes[0])
+            )
         return model_classes[0]
 
     @classmethod
@@ -514,12 +517,15 @@ class PyTorchImageClassifier(BaseImageClassifier):
         try:
             return import_model_architecture(f"{architecture_module_name}.{architecture_class_path}")
         except Exception as e:
-            message = f"No valid location found for model architecture: {e}\n"
-            message += f"Architecture module name: {architecture_module_name}\n"
-            message += f"Architecture class path: {architecture_class_path}\n"
-            message += f"Architecture location: {architecture_location}\n"
-            message += f"Model directory: {model_dir}\n"
-            logger.error(message)
+            logger.error(
+                _(
+                    "No valid location found for model architecture: {0}\n"
+                    "Architecture module name: {1}\n"
+                    "Architecture class path: {2}\n"
+                    "Architecture location: {3}\n"
+                    "Model directory: {4}"
+                ).format(e, architecture_module_name, architecture_class_path, architecture_location, model_dir)
+            )
             raise ValueError(f"No valid location found for model architecture: {e}")
 
     def _get_device(self, device: str):
@@ -548,21 +554,30 @@ class PyTorchImageClassifier(BaseImageClassifier):
             import torch.nn as nn
             from torchvision import transforms
         except ImportError:
-            logger.error("PyTorch or torchvision not installed. Install with: pip install torch torchvision")
+            logger.error(
+                _(
+                    "PyTorch or torchvision not installed. Install with: pip install torch "
+                    "torchvision"
+                )
+            )
             return False
 
         if self.use_transformers_auto_model:
             try:
                 from transformers import AutoImageProcessor, AutoModelForImageClassification
             except ImportError:
-                logger.error("transformers not installed. Install with: pip install transformers")
+                logger.error(
+                    _("transformers not installed. Install with: pip install transformers")
+                )
                 return False
 
             model_root = self.hf_pretrained_path
             if not model_root:
                 model_root = os.path.dirname(self.model_path) if os.path.isfile(self.model_path) else self.model_path
             if not model_root or not os.path.exists(model_root):
-                logger.error(f"Invalid HF pretrained path for transformers auto model: {model_root}")
+                logger.error(
+                    _("Invalid HF pretrained path for transformers auto model: {0}").format(model_root)
+                )
                 return False
 
             try:
@@ -578,7 +593,9 @@ class PyTorchImageClassifier(BaseImageClassifier):
                 logger.info(f"Transformers auto image classifier loaded from: {model_root}")
                 return True
             except Exception as e:
-                logger.error(f"Failed to load transformers auto model from {model_root}: {e}")
+                logger.error(
+                    _("Failed to load transformers auto model from {0}: {1}").format(model_root, e)
+                )
                 return False
 
         # Safetensors handling
@@ -593,8 +610,13 @@ class PyTorchImageClassifier(BaseImageClassifier):
                 
                 # We need a model architecture to load the state_dict into
                 if self.model_architecture is None:
-                    logger.error("For .safetensors file, model_architecture must be provided.")
-                    logger.error("Please provide model_architecture parameter when loading .safetensors files.")
+                    logger.error(_("For .safetensors file, model_architecture must be provided."))
+                    logger.error(
+                        _(
+                            "Please provide model_architecture parameter when loading .safetensors "
+                            "files."
+                        )
+                    )
                     return False
                 
                 # Instantiate the model architecture
@@ -605,10 +627,12 @@ class PyTorchImageClassifier(BaseImageClassifier):
                 self.model = self.model.to(self.device)
                 
             except ImportError:
-                logger.error("safetensors library not installed. Install with: pip install safetensors")
+                logger.error(
+                    _("safetensors library not installed. Install with: pip install safetensors")
+                )
                 return False
             except Exception as e:
-                logger.error(f"Failed to load safetensors: {str(e)}")
+                logger.error(_("Failed to load safetensors: {0}").format(e))
                 return False
             
             # Set model to evaluation mode
@@ -642,13 +666,18 @@ class PyTorchImageClassifier(BaseImageClassifier):
                     logger.info("Attempting safe loading (weights_only=True)...")
                     loaded_data = torch.load(self.model_path, map_location=self.device, weights_only=True)
                 else:
-                    logger.warning("Using unsafe loading (weights_only=False). Only use with trusted models!")
+                    logger.warning(
+                        _(
+                            "Using unsafe loading (weights_only=False). Only use with trusted "
+                            "models!"
+                        )
+                    )
                     loaded_data = torch.load(self.model_path, map_location=self.device, weights_only=False)
                     
             except (RuntimeError, ImportError) as e:
                 if "weights_only" in str(e) and self.weights_only:
-                    logger.warning(f"Safe loading failed: {e}")
-                    logger.warning("Falling back to unsafe loading for compatibility...")
+                    logger.warning(_("Safe loading failed: {0}").format(e))
+                    logger.warning(_("Falling back to unsafe loading for compatibility..."))
                     loaded_data = torch.load(self.model_path, map_location=self.device, weights_only=False)
                 else:
                     raise
@@ -664,14 +693,21 @@ class PyTorchImageClassifier(BaseImageClassifier):
                 
                 # If we have a state_dict but no architecture, we need it
                 if self.model_architecture is None:
-                    logger.warning("Model file contains state_dict but no model_architecture was provided.")
-                    logger.warning("Trying to infer if this is a full model...")
+                    logger.warning(
+                        _("Model file contains state_dict but no model_architecture was provided.")
+                    )
+                    logger.warning(_("Trying to infer if this is a full model..."))
                     # Check if it might be a full model saved in an unexpected way
                     if hasattr(loaded_data, 'eval') and hasattr(loaded_data, 'parameters'):
                         self.model = loaded_data.to(self.device)
                     else:
-                        logger.error("Cannot load state_dict without model_architecture.")
-                        logger.error("Please provide model_architecture parameter when loading state_dict files.")
+                        logger.error(_("Cannot load state_dict without model_architecture."))
+                        logger.error(
+                            _(
+                                "Please provide model_architecture parameter when loading "
+                                "state_dict files."
+                            )
+                        )
                         return False
                 else:
                     # Load state dict into model architecture
@@ -690,7 +726,7 @@ class PyTorchImageClassifier(BaseImageClassifier):
                 # Model is already a nn.Module (full model saved directly)
                 self.model = loaded_data.to(self.device)
             else:
-                logger.error(f"Unsupported PyTorch model format in {self.model_path}")
+                logger.error(_("Unsupported PyTorch model format in {0}").format(self.model_path))
                 return False
             
             # Set model to evaluation mode
@@ -705,7 +741,7 @@ class PyTorchImageClassifier(BaseImageClassifier):
             return True
                 
         except Exception as e:
-            logger.error(f"Failed to load PyTorch model: {str(e)}")
+            logger.error(_("Failed to load PyTorch model: {0}").format(e))
             import traceback
             logger.error(traceback.format_exc())
             return False
@@ -725,7 +761,7 @@ class PyTorchImageClassifier(BaseImageClassifier):
                 transforms.Normalize(mean=self.normalize_mean, std=self.normalize_std)
             ])
         except ImportError:
-            logger.error("torchvision not available for transforms")
+            logger.error(_("torchvision not available for transforms"))
 
     def _infer_transformers_input_shape(self) -> Tuple[int, int]:
         """Infer input shape from HF AutoImageProcessor metadata."""
@@ -763,10 +799,10 @@ class PyTorchImageClassifier(BaseImageClassifier):
                     return (224, 224)  # Common default
             
         except Exception as e:
-            logger.warning(f"Could not infer input shape: {e}")
+            logger.warning(_("Could not infer input shape: {0}").format(e))
         
         # Default fallback
-        logger.warning("Could not infer input shape, using default (224, 224)")
+        logger.warning(_("Could not infer input shape, using default (224, 224)"))
         return (224, 224)
     
     def preprocess_image(self, image_path: str) -> np.ndarray:
@@ -862,7 +898,7 @@ class ONNXImageClassifier(BaseImageClassifier):
             return ["CPUExecutionProvider"]
         if self.device == 'cuda':
             if "CUDAExecutionProvider" not in available:
-                logger.warning("CUDAExecutionProvider not available, falling back to CPU")
+                logger.warning(_("CUDAExecutionProvider not available, falling back to CPU"))
                 return ["CPUExecutionProvider"]
             return ["CUDAExecutionProvider", "CPUExecutionProvider"]
         # auto
@@ -892,8 +928,10 @@ class ONNXImageClassifier(BaseImageClassifier):
             import onnxruntime as ort
         except ImportError:
             logger.error(
-                "onnxruntime not installed. Install with: pip install onnxruntime "
-                "(or onnxruntime-gpu for CUDA)"
+                _(
+                    "onnxruntime not installed. Install with: pip install onnxruntime (or "
+                    "onnxruntime-gpu for CUDA)"
+                )
             )
             return False
 
@@ -908,8 +946,10 @@ class ONNXImageClassifier(BaseImageClassifier):
             self.input_shape = self._input_shape_override or inferred
             if self.input_shape is None:
                 logger.warning(
-                    f"Could not infer input shape from ONNX model metadata {input_meta.shape}, "
-                    "using default (224, 224)"
+                    _(
+                        "Could not infer input shape from ONNX model metadata {0}, using default "
+                        "(224, 224)"
+                    ).format(input_meta.shape)
                 )
                 self.input_shape = (224, 224)
 
@@ -917,7 +957,7 @@ class ONNXImageClassifier(BaseImageClassifier):
             logger.info(f"ONNX model loaded successfully with providers: {self.session.get_providers()}")
             return True
         except Exception as e:
-            logger.error(f"Failed to load ONNX model: {str(e)}")
+            logger.error(_("Failed to load ONNX model: {0}").format(e))
             return False
 
     def preprocess_image(self, image_path: str) -> np.ndarray:
@@ -1027,7 +1067,7 @@ class TFLiteImageClassifier(BaseImageClassifier):
             except Exception as e:
                 failures.append(f"{source}: {type(e).__name__}: {e}")
         for failure in failures:
-            logger.error(f"TFLite runtime unavailable - {failure}")
+            logger.error(_("TFLite runtime unavailable - {0}").format(failure))
         return None, None
 
     @staticmethod
@@ -1065,8 +1105,10 @@ class TFLiteImageClassifier(BaseImageClassifier):
         interpreter_cls, source = self._import_interpreter_class()
         if interpreter_cls is None:
             logger.error(
-                "No usable TFLite runtime found (reasons logged above). Supported: "
-                "ai-edge-litert, tflite-runtime, or tensorflow with tf.lite.Interpreter"
+                _(
+                    "No usable TFLite runtime found (reasons logged above). Supported: "
+                    "ai-edge-litert, tflite-runtime, or tensorflow with tf.lite.Interpreter"
+                )
             )
             return False
 
@@ -1083,14 +1125,16 @@ class TFLiteImageClassifier(BaseImageClassifier):
             override = tuple(self._input_shape_override) if self._input_shape_override else None
             if override and inferred and override != inferred:
                 logger.warning(
-                    f"Ignoring input_shape {override}: TFLite model declares a fixed input of {inferred}"
+                    _("Ignoring input_shape {0}: TFLite model declares a fixed input of {1}").format(override, inferred)
                 )
                 override = None
             self.input_shape = override or inferred
             if self.input_shape is None:
                 logger.warning(
-                    f"Could not infer input shape from TFLite model metadata {self.input_details['shape']}, "
-                    "using default (224, 224)"
+                    _(
+                        "Could not infer input shape from TFLite model metadata {0}, using default "
+                        "(224, 224)"
+                    ).format(self.input_details['shape'])
                 )
                 self.input_shape = (224, 224)
 
@@ -1114,12 +1158,14 @@ class TFLiteImageClassifier(BaseImageClassifier):
             lowered = message.lower()
             if "ethos" in lowered or "custom op" in lowered:
                 logger.error(
-                    f"Failed to load TFLite model {self.model_path}: it contains a custom operator "
-                    f"that the desktop runtime cannot execute ({message}). Models compiled for an NPU "
-                    "(e.g. with Arm Vela for Ethos-U) only run on that hardware."
+                    _(
+                        "Failed to load TFLite model {0}: it contains a custom operator that the "
+                        "desktop runtime cannot execute ({1}). Models compiled for an NPU (e.g. "
+                        "with Arm Vela for Ethos-U) only run on that hardware."
+                    ).format(self.model_path, message)
                 )
             else:
-                logger.error(f"Failed to load TFLite model: {message}")
+                logger.error(_("Failed to load TFLite model: {0}").format(message))
             return False
 
     def preprocess_image(self, image_path: str) -> np.ndarray:
@@ -1289,8 +1335,10 @@ class DetectionImageClassifier(BaseImageClassifier):
             )
         if not self.background_category:
             logger.warning(
-                f"No background_category set for object detection model {self.model_path}: "
-                "an image without a qualifying detection classifies as the first category"
+                _(
+                    "No background_category set for object detection model {0}: an image without a "
+                    "qualifying detection classifies as the first category"
+                ).format(self.model_path)
             )
         ids_by_label: Dict[str, set] = {}
         for label_id, label in self._id2label.items():
@@ -1320,7 +1368,7 @@ class DetectionImageClassifier(BaseImageClassifier):
         """Load the processor and model, and map categories onto model labels"""
         model_root = self._model_root()
         if not model_root or not os.path.isdir(model_root):
-            logger.error(f"Invalid model directory for object detection: {model_root}")
+            logger.error(_("Invalid model directory for object detection: {0}").format(model_root))
             return False
         try:
             self.device = resolve_torch_device(self._device_setting)
@@ -1337,7 +1385,9 @@ class DetectionImageClassifier(BaseImageClassifier):
             )
             return True
         except Exception as e:
-            logger.error(f"Failed to load object detection model from {model_root}: {e}")
+            logger.error(
+                _("Failed to load object detection model from {0}: {1}").format(model_root, e)
+            )
             return False
 
     def preprocess_image(self, image_path: str) -> Dict[str, Any]:
@@ -1535,12 +1585,15 @@ class ImageClassifierWrapper:
             except Exception:
                 self.can_run = False
                 logger.exception(
-                    "Image classifier %r: config validation failed before load (location=%r, "
-                    "positive_groups=%s, neutral_categories=%s)",
-                    self.model_name,
-                    self.model_location,
-                    self.positive_groups,
-                    self.neutral_categories,
+                    _(
+                        "Image classifier {0!r}: config validation failed before load "
+                        "(location={1!r}, positive_groups={2}, neutral_categories={3})"
+                    ).format(
+                        self.model_name,
+                        self.model_location,
+                        self.positive_groups,
+                        self.neutral_categories,
+                    )
                 )
             if self.can_run:
                 self.load_classifier()
@@ -1554,18 +1607,23 @@ class ImageClassifierWrapper:
             self.backend = BackendType.from_model_location(self.model_location)
             if self.backend is None:
                 self.can_run = False
-                logger.error(f"Cannot determine backend for file: {self.model_location}")
+                logger.error(
+                    _("Cannot determine backend for file: {0}").format(self.model_location)
+                )
                 return
 
         # Special handling for safetensors: require model_architecture (a detection
         # model's architecture comes from its config.json)
         if self.model_location.lower().endswith('.safetensors') and self.backend != BackendType.DETECTION:
             if not self.model_kwargs.get("use_transformers_auto_model", False) and 'architecture_module_name' not in self.model_kwargs:
-                message = "For safetensors files, architecture_module_name must be provided.\n"
-                message += f"Found model_kwargs: {self.model_kwargs}\n"
-                message += "Must include architecture_module_name in model_kwargs.\n"
-                message += "Example: model_kwargs={'architecture_module_name': 'model_architecture', 'architecture_class_path': 'ClassName'}"
-                logger.error(message)
+                example = "model_kwargs={'architecture_module_name': 'model_architecture', 'architecture_class_path': 'ClassName'}"
+                logger.error(
+                    _(
+                        "For safetensors files, model_kwargs must include architecture_module_name.\n"
+                        "Found model_kwargs: {0}\n"
+                        "Example: {1}"
+                    ).format(self.model_kwargs, example)
+                )
                 self.can_run = False
                 return
 
@@ -1578,7 +1636,12 @@ class ImageClassifierWrapper:
                         import tensorflow_hub as hub
                         custom_objects['KerasLayer'] = hub.KerasLayer
                     except ImportError:
-                        logger.error("Failed to import tensorflow hub to support h5 model, please install it using pip")
+                        logger.error(
+                            _(
+                                "Failed to import tensorflow hub to support h5 model, please "
+                                "install it using pip"
+                            )
+                        )
                         self.can_run = False
                         return
                 
@@ -1614,7 +1677,7 @@ class ImageClassifierWrapper:
                     except Exception as e:
                         import traceback
                         logger.error(traceback.format_exc())
-                        logger.error(f"Failed to import model architecture: {e}")
+                        logger.error(_("Failed to import model architecture: {0}").format(e))
                         self.can_run = False
                         return
 
@@ -1660,7 +1723,7 @@ class ImageClassifierWrapper:
                     **detection_kwargs
                 )
             else:
-                logger.error(f"Unsupported backend: {self.backend}")
+                logger.error(_("Unsupported backend: {0}").format(self.backend))
                 self.can_run = False
                 return
                 
@@ -1669,7 +1732,9 @@ class ImageClassifierWrapper:
         except Exception as e:
             self.can_run = False
             logger.error(e)
-            logger.warning(f"Failed to initialize {self.backend} model for image classifier: {self.model_name}")
+            logger.warning(
+                _("Failed to initialize {0} model for image classifier: {1}").format(self.backend, self.model_name)
+            )
 
     @property
     def is_llm(self) -> bool:

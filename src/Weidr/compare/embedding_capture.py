@@ -24,6 +24,7 @@ from Weidr.compare.compare_embeddings_vjepa2 import CompareEmbeddingVJepa2
 from Weidr.compare.compare_embeddings_xvlm import CompareEmbeddingXVLM
 from Weidr.utils.constants import CompareMode
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("embedding_capture")
 
@@ -79,5 +80,7 @@ def compute_media_embedding(media_path: str, compare_mode: CompareMode):
             sample_dynamic_media=not instance.EMBEDS_DYNAMIC_MEDIA_NATIVELY,
         )
     except Exception as e:
-        logger.warning(f"Failed to compute {compare_mode.name} embedding for {media_path}: {e}")
+        logger.warning(
+            _("Failed to compute {0} embedding for {1}: {2}").format(compare_mode.name, media_path, e)
+        )
         return None

@@ -38,7 +38,7 @@ def prompt_embedding_from_media(media_path):
         negative_embedding = np.array(text_embeddings_flava(negative_prompt))
         return positive_embedding - (0.5 * negative_embedding)
     except Exception as e:
-        logger.error(f"Error extracting prompt embedding from {media_path}: {e}")
+        logger.error(_("Error extracting prompt embedding from {0}: {1}").format(media_path, e))
         return np.zeros(768)
 
 
@@ -140,7 +140,7 @@ class ComparePrompts(BaseCompareEmbedding):
                 self._handle_progress(counter, self.max_files_processed_even)
             except Exception as e:
                 if self.verbose:
-                    logger.warning(f"Skipping file {f} due to embedding error: {e}")
+                    logger.warning(_("Skipping file {0} due to embedding error: {1}").format(f, e))
                 continue
 
         # Save prompt data
@@ -209,7 +209,7 @@ class ComparePrompts(BaseCompareEmbedding):
                     break
                 search_media_path = Utils.get_valid_file(self.base_dir, search_media_path)
                 if search_media_path is None:
-                    logger.error("Invalid filepath provided.")
+                    logger.error(_("Invalid filepath provided."))
                 else:
                     logger.info("")
 
@@ -268,8 +268,12 @@ class ComparePrompts(BaseCompareEmbedding):
             self._handle_progress(self.compare_result.i, n_files_found_even, gathering_data=False)
 
         if self.compare_data.n_files_found > 5000:
-            logger.warning("\nWARNING: Large image file set found, comparison between all"
-                  + " images may take a while.\n")
+            logger.warning(
+                "\n" + _(
+                    "WARNING: Large image file set found, comparison between all images may take a "
+                    "while."
+                ) + "\n"
+            )
         if self.verbose:
             logger.info("Identifying groups of similar prompt files...")
         else:

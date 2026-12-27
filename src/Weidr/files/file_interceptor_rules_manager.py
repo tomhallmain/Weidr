@@ -73,7 +73,7 @@ class FileInterceptorRulesManager:
             try:
                 loaded.append(FileInterceptorRule.from_dict(rule_dict))
             except Exception as e:
-                logger.error(f"Failed to load file interceptor rule: {e}")
+                logger.error(_("Failed to load file interceptor rule: {0}").format(e))
         FileInterceptorRulesManager.rules = loaded
 
     @staticmethod
@@ -161,7 +161,7 @@ class FileInterceptorRulesManager:
                 ):
                     return rule
             except Exception as e:
-                logger.error(f"Error evaluating interceptor rule {rule.name!r}: {e}")
+                logger.error(_("Error evaluating interceptor rule {0!r}: {1}").format(rule.name, e))
         return None
 
     # ------------------------------------------------------------------
@@ -189,7 +189,7 @@ class FileInterceptorRulesManager:
                 "Blocked by interceptor rule: {0}"
             ).format(rule.name)
             logger.warning(
-                f"Interceptor rule {rule.name!r} blocked transfer of {filepath}"
+                _("Interceptor rule {0!r} blocked transfer of {1}").format(rule.name, filepath)
             )
             if app_actions is not None:
                 app_actions.warn(
@@ -206,7 +206,7 @@ class FileInterceptorRulesManager:
             transformed = FileInterceptorRulesManager.run_transform(rule, filepath)
         except Exception as e:
             logger.error(
-                f"Interceptor rule {rule.name!r} transform failed for {filepath}: {e}"
+                _("Interceptor rule {0!r} transform failed for {1}: {2}").format(rule.name, filepath, e)
             )
             return InterceptResult()
         if not transformed:
@@ -237,7 +237,7 @@ class FileInterceptorRulesManager:
             if FrameCache.get_cached_path(filepath):
                 FrameCache.remove_from_cache(filepath, delete_temp_file=True)
         except Exception as e:
-            logger.warning(f"Failed to evict render cache for {filepath}: {e}")
+            logger.warning(_("Failed to evict render cache for {0}: {1}").format(filepath, e))
         try:
             if app_actions is not None:
                 from Weidr.files.marked_files import MarkedFiles  # avoid import cycle at module load
@@ -246,12 +246,11 @@ class FileInterceptorRulesManager:
             elif os.path.isfile(filepath):
                 os.remove(filepath)
             logger.info(
-                f"Interceptor rule {result.rule_name!r} removed original after "
-                f"transformed transfer: {filepath}"
+                _("Interceptor rule {0!r} removed original after transformed transfer: {1}").format(result.rule_name, filepath)
             )
         except Exception as e:
             logger.warning(
-                f"Failed to remove original after interceptor transform: {filepath} - {e}"
+                _("Failed to remove original after interceptor transform: {0} - {1}").format(filepath, e)
             )
 
     # ------------------------------------------------------------------
@@ -289,10 +288,10 @@ class FileInterceptorRulesManager:
         """
         media_type = get_media_type_for_path(filepath)
         if media_type == CompareMediaType.VIDEO:
-            logger.info(f"Skipping JPG conversion for video: {filepath}")
+            logger.info(_("Skipping JPG conversion for video: {0}").format(filepath))
             return None
         if os.path.splitext(filepath)[1].lower() in (".jpg", ".jpeg"):
-            logger.info(f"Skipping JPG conversion, already a JPG: {filepath}")
+            logger.info(_("Skipping JPG conversion, already a JPG: {0}").format(filepath))
             return None
 
         source_for_raster = filepath
@@ -302,7 +301,9 @@ class FileInterceptorRulesManager:
         ):
             true_source_path, frame_path = resolve_rendered_frame_source(filepath)
             if true_source_path is None or frame_path is None:
-                logger.warning(f"Could not render a raster frame to convert: {filepath}")
+                logger.warning(
+                    _("Could not render a raster frame to convert: {0}").format(filepath)
+                )
                 return None
             source_for_raster = frame_path
             output_base = true_source_path
@@ -324,7 +325,7 @@ class FileInterceptorRulesManager:
         """
         media_type = get_media_type_for_path(filepath)
         if media_type not in (CompareMediaType.IMAGE, CompareMediaType.GIF):
-            logger.info(f"Skipping enhance for unsupported media type: {filepath}")
+            logger.info(_("Skipping enhance for unsupported media type: {0}").format(filepath))
             return None
         output_path = Utils.unique_sibling_path(filepath, "_b")
         return ImageOps.enhance_image(filepath, output_path=output_path)

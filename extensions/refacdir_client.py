@@ -4,6 +4,7 @@ from multiprocessing.connection import Client
 
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("refacdir_client")
 
@@ -26,7 +27,7 @@ class RefacDirClient:
             self._conn = Client((self._host, self._port), authkey=str.encode(config.refacdir_client_password))
             logger.info("Started RefacDir Client")
         except Exception as e:
-            logger.error(f"Failed to connect to RefacDir: {e}")
+            logger.error(_("Failed to connect to RefacDir: {0}").format(e))
             raise e
 
     def send(self, msg):
@@ -42,7 +43,7 @@ class RefacDirClient:
             self._conn = None
             logger.info("Closed RefacDir Client")
         except Exception as e:
-            logger.error(f"Failed to close RefacDir Client: {e}")
+            logger.error(_("Failed to close RefacDir Client: {0}").format(e))
             raise e
 
     def validate_connection(self):
@@ -89,7 +90,7 @@ class RefacDirClient:
             except queue.Empty:
                 continue
             except Exception as e:
-                logger.error(f"Error in worker thread: {e}")
+                logger.error(_("Error in worker thread: {0}").format(e))
 
     def _run_internal(self, base_image):
         """Internal method that performs the actual run operation."""
@@ -100,7 +101,7 @@ class RefacDirClient:
             resp = self.send(command)
             if "error" in resp:
                 raise Exception(f'RefacDir failed to start run\n{resp["error"]}: {resp["data"]}')
-            logger.info(f"RefacDir started run")
+            logger.info(_("RefacDir started run"))
             self.close()
             return resp['data'] if "data" in resp else None
         except Exception as e:

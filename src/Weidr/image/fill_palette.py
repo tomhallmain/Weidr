@@ -19,6 +19,7 @@ from typing import Optional, Sequence, Tuple
 
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("fill_palette")
 
@@ -138,7 +139,7 @@ class FillPalette:
         try:
             return cls.for_image(image_path)
         except Exception:
-            logger.exception("Could not read a fill palette from %s", image_path)
+            logger.exception(_("Could not read a fill palette from {0}").format(image_path))
             return None
 
     # ------------------------------------------------------------------

@@ -26,8 +26,12 @@ def load_fixes(path: Path) -> tuple[dict[tuple[str, str], str], dict[tuple[str, 
     return fixes, multiline_fixes
 
 
+_PO_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
+
+
 def unescape_po(s: str) -> str:
-    return s.replace("\\n", "\n").replace("\\t", "\t").replace('\\"', '"').replace("\\\\", "\\")
+    # One pass, so an escaped backslash followed by "n" is not read as a newline.
+    return re.sub(r"\\(.)", lambda m: _PO_ESCAPES.get(m.group(1), m.group(1)), s)
 
 
 def escape_po(s: str) -> str:
@@ -75,8 +79,19 @@ def update_po_file(
     locale: str,
     fixes: dict[tuple[str, str], str],
     multiline_fixes: dict[tuple[str, str], list[str]],
-) -> int:
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+) -> tuple[int, set[str]]:
+    """Apply the fixes to one catalog, keeping its line endings.
+
+    Returns the number of entries whose text changed and the msgids found.
+    """
+    with path.open(encoding="utf-8", newline="") as f:
+        raw = f.read()
+    newline = "\r\n" if "\r\n" in raw else "\n"
+    # Split on "\n" only: str.splitlines also breaks at characters such as U+2028.
+    lines = [line + "\n" for line in raw.replace("\r\n", "\n").split("\n")]
+    lines[-1] = lines[-1][:-1]
+    bare = [line.rstrip("\n") for line in lines]
+    found: set[str] = set()
     out: list[str] = []
     changed = 0
     i = 0
@@ -84,15 +99,22 @@ def update_po_file(
         line = lines[i]
         stripped = line.strip()
         if stripped.startswith("msgid "):
-            msgid, next_i = read_quoted_lines([l.rstrip("\n") for l in lines], i)
+            msgid, next_i = read_quoted_lines(bare, i)
             block = lines[i:next_i]
             out.extend(block)
             i = next_i
             if i < len(lines) and lines[i].strip().startswith("msgstr"):
-                _old_msgstr, after_msgstr = read_quoted_lines(
-                    [l.rstrip("\n") for l in lines], i
+                old_msgstr, after_msgstr = read_quoted_lines(
+                    bare, i
                 )
                 key = (locale, msgid)
+                if key in fixes or key in multiline_fixes:
+                    found.add(msgid)
+                    new_msgstr = fixes[key] if key in fixes else "".join(multiline_fixes[key])
+                    if new_msgstr == old_msgstr:
+                        out.extend(lines[i:after_msgstr])
+                        i = after_msgstr
+                        continue
                 if key in fixes:
                     for nl in format_msgstr(fixes[key]):
                         out.append(nl + "\n")
@@ -112,8 +134,9 @@ def update_po_file(
         out.append(line)
         i += 1
     if changed:
-        path.write_text("".join(out), encoding="utf-8")
-    return changed
+        with path.open("w", encoding="utf-8", newline="") as f:
+            f.write("".join(out).replace("\n", newline))
+    return changed, found
 
 
 def parse_args() -> argparse.Namespace:
@@ -152,16 +175,27 @@ def main() -> int:
         return 1
 
     total = 0
+    unknown = 0
+    unused_locales = {loc for loc, _msgid in [*fixes, *multiline_fixes]}
     for po in sorted(LOCALE_DIR.glob("*/LC_MESSAGES/base.po")):
         locale = po.parent.parent.name
+        unused_locales.discard(locale)
         if locale == "en" and not args.include_en:
             continue
-        n = update_po_file(po, locale, fixes, multiline_fixes)
+        n, found = update_po_file(po, locale, fixes, multiline_fixes)
+        for loc, msgid in [*fixes, *multiline_fixes]:
+            if loc == locale and msgid not in found:
+                print(f"{locale}: no such msgid: {msgid!r}", file=sys.stderr)
+                unknown += 1
         if n:
             print(f"{locale}: {n} fixes")
             total += n
+    for locale in sorted(unused_locales):
+        print(f"No catalog for locale {locale!r}", file=sys.stderr)
     print(f"Total: {total} fixes applied")
-    return 0
+    if total:
+        print("Regenerate base.mo for the changed locales.")
+    return 1 if unknown or unused_locales else 0
 
 
 if __name__ == "__main__":

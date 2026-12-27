@@ -779,7 +779,7 @@ class BaseStemMatchCondition:
         if self.search_directory:
             return _("BaseStemMatch") + f"(dir={self.search_directory}, require={mode})"
         if self.use_working_directory:
-            return _("BaseStemMatch") + f"({_('working_dir')}, require={mode})"
+            return _("BaseStemMatch") + f"(working_dir, require={mode})"
         return _("BaseStemMatch") + f"(require={mode})"
 
 

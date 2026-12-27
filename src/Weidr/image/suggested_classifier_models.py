@@ -15,6 +15,7 @@ from typing import Any, Optional
 
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.repo_paths import resource_root
+from Weidr.utils.translations import _
 
 logger = get_logger("suggested_classifier_models")
 
@@ -171,14 +172,20 @@ def _load_suggested_classifier_models() -> tuple[SuggestedClassifierModel, ...]:
         with open(_SUGGESTED_MODELS_JSON_PATH, "r", encoding="utf-8") as f:
             raw_entries = json.load(f)
     except FileNotFoundError:
-        logger.warning("Suggested classifier models file not found: %s", _SUGGESTED_MODELS_JSON_PATH)
+        logger.warning(
+            _("Suggested classifier models file not found: {0}").format(_SUGGESTED_MODELS_JSON_PATH)
+        )
         return ()
     except Exception:
-        logger.exception("Failed to read suggested classifier models file: %s", _SUGGESTED_MODELS_JSON_PATH)
+        logger.exception(
+            _("Failed to read suggested classifier models file: {0}").format(_SUGGESTED_MODELS_JSON_PATH)
+        )
         return ()
 
     if not isinstance(raw_entries, list):
-        logger.error("Suggested classifier models file must contain a JSON array: %s", _SUGGESTED_MODELS_JSON_PATH)
+        logger.error(
+            _("Suggested classifier models file must contain a JSON array: {0}").format(_SUGGESTED_MODELS_JSON_PATH)
+        )
         return ()
 
     parsed: list[SuggestedClassifierModel] = []
@@ -187,8 +194,7 @@ def _load_suggested_classifier_models() -> tuple[SuggestedClassifierModel, ...]:
             parsed.append(_parse_entry(raw))
         except Exception:
             logger.exception(
-                "Skipping invalid suggested classifier model entry (model_name=%r)",
-                raw.get("model_name") if isinstance(raw, dict) else raw,
+                _("Skipping invalid suggested classifier model entry (model_name={0!r})").format(raw.get("model_name") if isinstance(raw, dict) else raw)
             )
     return tuple(parsed)
 

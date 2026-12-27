@@ -243,20 +243,21 @@ class TestValidationAndSerialization:
     def test_unknown_when_missing_falls_back(self):
         assert RecordColumnCondition(column="c", when_missing="??").when_missing == "no_match"
 
+    # Messages are lambdas so they are translated when the test runs, not at collection.
     @pytest.mark.parametrize("condition, message", [
         (RecordColumnCondition(column="", value="x"),
-         _("Node {0}: the column condition names no column.").format("n1")),
+         lambda: _("Node {0}: the column condition names no column.").format("n1")),
         (RecordColumnCondition(column="c", value=" "),
-         _("Node {0}: the column condition has no value.").format("n1")),
+         lambda: _("Node {0}: the column condition has no value.").format("n1")),
         (RecordColumnCondition(column="c", operator="one_of", value=[]),
-         _("Node {0}: the column condition has no value.").format("n1")),
+         lambda: _("Node {0}: the column condition has no value.").format("n1")),
         (RecordColumnCondition(column="c", operator="greater", value="many"),
-         _("Node {0}: {1} is not a number.").format("n1", "many")),
+         lambda: _("Node {0}: {1} is not a number.").format("n1", "many")),
         (RecordColumnCondition(column="c", operator="bogus", value="x"),
-         _("Node {0}: unknown column operator {1}.").format("n1", "bogus")),
-    ])
+         lambda: _("Node {0}: unknown column operator {1}.").format("n1", "bogus")),
+    ], ids=["no_column", "blank_value", "empty_list", "not_a_number", "unknown_operator"])
     def test_validation_messages(self, condition, message):
-        assert message in _hiding_pipeline(condition).validate()
+        assert message() in _hiding_pipeline(condition).validate()
 
     def test_invalid_regex_is_reported(self):
         errors = _hiding_pipeline(RecordColumnCondition(column="c", operator="matches", value="(")).validate()

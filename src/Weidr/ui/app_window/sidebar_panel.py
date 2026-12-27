@@ -642,7 +642,7 @@ class SidebarPanel(QWidget):
             if self._app.mode == Mode.BROWSE:
                 self._app.media_navigator.show_next_media()
         except Exception as e:
-            logger.error(f"Error changing sort: {e}")
+            logger.error(_("Error changing sort: {0}").format(e))
 
     def _on_sort_changed(self, text: str) -> None:
         """Handle sort-direction dropdown change."""
@@ -657,7 +657,7 @@ class SidebarPanel(QWidget):
             if self._app.mode == Mode.BROWSE:
                 self._app.media_navigator.show_next_media()
         except Exception as e:
-            logger.error(f"Error changing sort direction: {e}")
+            logger.error(_("Error changing sort direction: {0}").format(e))
 
     def _on_set_file_filter(self) -> None:
         """Handle inclusion pattern entry Return key."""
@@ -766,7 +766,7 @@ class SidebarPanel(QWidget):
             if self._app.mode == Mode.BROWSE:
                 self._app.media_navigator.show_next_media()
         except Exception as e:
-            logger.error(f"Error changing list sort: {e}")
+            logger.error(_("Error changing list sort: {0}").format(e))
 
     def set_sort_by_value(self, text: str) -> None:
         """Programmatically set the sort-by combo without triggering the signal."""

@@ -24,6 +24,7 @@ from typing import Any, Callable, Dict, Optional
 
 from Weidr.utils.app_actions import AppActions
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("headless_app_actions")
 
@@ -193,7 +194,7 @@ def _message_stub(name: str) -> Callable[..., Any]:
         if name == "_alert":
             title = args[0] if args else kwargs.get("title", "")
             body = args[1] if len(args) > 1 else kwargs.get("message", "")
-            logger.warning('Alert - Title: "%s" Message: %s', title, body)
+            logger.warning(_("Alert - Title: \"{0}\" Message: {1}").format(title, body))
             # The contract is that callers may write `if not result:` for every
             # button mode, with False meaning rejected. Returning False is
             # therefore the answer that declines rather than silently consents.

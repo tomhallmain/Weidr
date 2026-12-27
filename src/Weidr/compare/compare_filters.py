@@ -314,7 +314,7 @@ def apply_filter(
     if isinstance(f, ClassifierFilter):
         return _apply_classifier(files, f, classifier_resolver, progress)
 
-    logger.warning(f"Unknown filter type {type(f).__name__} — skipping")
+    logger.warning(_("Unknown filter type {0} — skipping").format(type(f).__name__))
     return files
 
 
@@ -375,7 +375,7 @@ def _apply_group(
         )
         return result
 
-    logger.warning(f"Unhandled FilterOperator {op} — returning files unchanged")
+    logger.warning(_("Unhandled FilterOperator {0} — returning files unchanged").format(op))
     return files
 
 
@@ -428,9 +428,8 @@ def _apply_size(files: list, f: SizeFilter) -> list:
 
     excluded = total - len(passed)
     logger.info(
-        f"SizeFilter: {excluded}/{total} file(s) excluded "
-        f"({len(passed)} remain"
-        + (f", {unreadable} unreadable)" if unreadable else ")")
+        _("Size filter excluded {0} of {1} file(s), {2} remain; unreadable: {3}").format(
+            excluded, total, len(passed), unreadable)
     )
     return passed
 
@@ -484,8 +483,8 @@ def _apply_model(files: list, f: ModelFilter, metadata_reader) -> list:
 
     excluded = total - len(passed)
     logger.info(
-        f"ModelFilter ({f.mode}, match_{'any' if f.match_any else 'all'}): "
-        f"{excluded}/{total} file(s) excluded ({len(passed)} remain)"
+        _("Model filter ({0}, match_{1}) excluded {2} of {3} file(s), {4} remain").format(
+            f.mode, "any" if f.match_any else "all", excluded, total, len(passed))
     )
     return passed
 
@@ -515,7 +514,7 @@ def resolve_classifier(f: ClassifierFilter):
     try:
         wrapper = manager.get_classifier(key)
     except Exception as e:
-        logger.error(f"ClassifierFilter: failed to load classifier {key!r}: {e}")
+        logger.error(_("ClassifierFilter: failed to load classifier {0!r}: {1}").format(key, e))
         wrapper = None
     if wrapper is None or not getattr(wrapper, "can_run", False):
         raise ClassifierFilterError(
@@ -670,9 +669,12 @@ def _apply_classifier(files: list, f: ClassifierFilter, classifier_resolver, pro
 
     excluded = total - len(passed)
     logger.info(
-        f"ClassifierFilter ({f.classifier_name}, {f.mode}, {f.selection_mode}): "
-        f"{excluded}/{total} file(s) excluded ({len(passed)} remain"
-        + (f", {not_applicable} not applicable" if not_applicable else "")
-        + (f", {errors} unclassifiable)" if errors else ")")
+        _(
+            "Classifier filter ({0}, {1}, {2}) excluded {3} of {4} file(s), {5} remain; "
+            "not applicable: {6}, unclassifiable: {7}"
+        ).format(
+            f.classifier_name, f.mode, f.selection_mode, excluded, total, len(passed),
+            not_applicable, errors,
+        )
     )
     return passed

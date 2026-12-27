@@ -76,7 +76,7 @@ def extract_prompts_from_media(media_path):
             return positive, negative
         return None, None
     except Exception as e:
-        logger.error(f"Error extracting prompt from {media_path}: {e}")
+        logger.error(_("Error extracting prompt from {0}: {1}").format(media_path, e))
         return None, None
 
 def _levenshtein_distance(s1: str, s2: str) -> int:
@@ -312,7 +312,9 @@ class ComparePromptsExact(BaseCompare):
             search_positive, search_negative = extract_prompts_from_media(search_path)
             if search_positive is None and search_negative is None:
                 if self.verbose:
-                    logger.warning(f"No prompt data found in search image {search_path}")
+                    logger.warning(
+                        _("No prompt data found in search image {0}").format(search_path)
+                    )
                 return {0: {}}
             search_positive = _ensure_str(search_positive)
             search_negative = _ensure_str(search_negative)
@@ -365,7 +367,7 @@ class ComparePromptsExact(BaseCompare):
                     break
                 search_media_path = Utils.get_valid_file(self.base_dir, search_media_path)
                 if search_media_path is None:
-                    logger.error("Invalid filepath provided.")
+                    logger.error(_("Invalid filepath provided."))
                 else:
                     logger.info("")
 
@@ -434,11 +436,16 @@ class ComparePromptsExact(BaseCompare):
 
         if len(positive_texts) == 0 and len(negative_texts) == 0:
             logger.error(
-                "Failed to prepare texts for search.\n"
-                f"search image = {self.args.search_media_path}\n"
-                f"negative search image = {self.args.negative_search_media_path}\n"
-                f"search text = {self.args.search_text}\n"
-                f"search text negative = {self.args.search_text_negative}")
+                _(
+                    "Failed to prepare texts for search.\nsearch image = {0}\nnegative search "
+                    "image = {1}\nsearch text = {2}\nsearch text negative = {3}"
+                ).format(
+                    self.args.search_media_path,
+                    self.args.negative_search_media_path,
+                    self.args.search_text,
+                    self.args.search_text_negative,
+                )
+            )
             return files_grouped
 
         if (not hasattr(self, '_file_pos_texts') or not hasattr(self, '_file_neg_texts')
@@ -514,8 +521,12 @@ class ComparePromptsExact(BaseCompare):
             self._handle_progress(self.compare_result.i, n_files_found_even, gathering_data=False)
 
         if self.compare_data.n_files_found > 5000:
-            logger.warning("\nWARNING: Large image file set found, comparison between all"
-                  + " images may take a while.\n")
+            logger.warning(
+                "\n" + _(
+                    "WARNING: Large image file set found, comparison between all images may take a "
+                    "while."
+                ) + "\n"
+            )
         if self.verbose:
             logger.info("Identifying groups of similar prompt files using exact text matching...")
         else:
@@ -663,7 +674,7 @@ class ComparePromptsExact(BaseCompare):
             pos1, neg1 = extract_prompts_from_media(media1)
             pos2, neg2 = extract_prompts_from_media(media2)
         except OSError as e:
-            logger.error(f"{media1} or {media2} - {e}")
+            logger.error(_("{0} or {1} - {2}").format(media1, media2, e))
             raise AssertionError(
                 "Encountered an error accessing the provided file paths in the file system.")
         except Exception as e:

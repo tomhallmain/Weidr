@@ -142,7 +142,7 @@ class EmbeddingSeedEditWindow(SmartDialog):
     def _finalize(self) -> None:
         name = self._name_edit.text().strip()
         if not name:
-            logger.error("Embedding seed name is required")
+            logger.error(_("Embedding seed name is required"))
             return
         tags = [t.strip() for t in self._tags_edit.text().split(",") if t.strip()]
         description = self._description_edit.text().strip()

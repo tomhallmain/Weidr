@@ -3,6 +3,7 @@ import pickle
 import sys
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("compare_data")
 
@@ -35,10 +36,11 @@ class CompareData:
     def load_data(self, overwrite=False):
         if overwrite or not os.path.exists(self._file_data_filepath):
             if not os.path.exists(self._file_data_filepath):
-                logger.info("Image data not found so creating new cache"
-                      + " - this may take a while.")
+                logger.info(
+                    _("Image data not found so creating new cache - this may take a while.")
+                )
             elif overwrite:
-                logger.info("Overwriting image data caches - this may take a while.")
+                logger.info(_("Overwriting image data caches - this may take a while."))
             self.file_data_dict = {}
         else:
             with open(self._file_data_filepath, "rb") as f:
@@ -102,7 +104,7 @@ class CompareData:
         try:
             self._maybe_purge_stale_entries()
         except Exception:
-            logger.exception("Stale-entry purge failed; saving cache unmodified")
+            logger.exception(_("Stale-entry purge failed; saving cache unmodified"))
         if self.has_new_file_data or overwrite:
             with open(self._file_data_filepath, "wb") as store:
                 pickle.dump(self.file_data_dict, store)
@@ -123,8 +125,9 @@ class CompareData:
                                  + " current params - checked"
                                  + " in base dir = \"" + self.base_dir + "\"")
         elif verbose:
-            logger.info("Data from " + str(self.n_files_found)
-                  + " files compiled for comparison.")
+            logger.info(
+                _("Data from {0} files compiled for comparison.").format(self.n_files_found)
+            )
     
     def estimate_memory_size(self) -> int:
         """

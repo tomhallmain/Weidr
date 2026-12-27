@@ -96,14 +96,14 @@ logger = get_logger("frame_cache")
 
 if cairosvg_unavailable_reason == "library":
     logger.warning(
-        "SVG conversion is unavailable because the Cairo library was not found (%s). "
-        "Run python scripts/install_native_extras.py from the repository, then restart.",
-        _cairosvg_import_error,
+        _(
+            "SVG conversion is unavailable because the Cairo library was not found ({0}). Run "
+            "python scripts/install_native_extras.py from the repository, then restart."
+        ).format(_cairosvg_import_error)
     )
 elif cairosvg_unavailable_reason == "package":
     logger.warning(
-        "SVG conversion is unavailable because cairosvg is not installed (%s).",
-        _cairosvg_import_error,
+        _("SVG conversion is unavailable because cairosvg is not installed ({0}).").format(_cairosvg_import_error)
     )
 
 
@@ -240,7 +240,7 @@ def find_chromium_executable() -> Optional[str]:
         resolved = configured if os.path.isfile(configured) else shutil.which(configured)
         if resolved:
             return resolved
-        logger.warning("chromium_exe_loc does not name an executable: %s", configured)
+        logger.warning(_("chromium_exe_loc does not name an executable: {0}").format(configured))
     try:
         from pyppeteer.chromium_downloader import check_chromium
         if check_chromium():
@@ -345,7 +345,7 @@ async def _render_epub_documents(jobs: List[_EpubRenderJob], allowed_root: str) 
                 await page.pdf(job.pdf_options)
                 written.append(job.pdf_options["path"])
             except Exception as e:
-                logger.warning("Skipping ePub document %s: %s", job.url, e)
+                logger.warning(_("Skipping ePub document {0}: {1}").format(job.url, e))
         return written
     finally:
         await browser.close()
@@ -901,13 +901,15 @@ class FrameCache:
             else:
                 cls._extract_video_frame(media_path)
         except Exception as e:
-            logger.error(f"Error extracting frame from {media_path}: {str(e)}")
+            logger.error(_("Error extracting frame from {0}: {1}").format(media_path, e))
             if media_type == CompareMediaType.EPUB:
                 # Image loaders can't read an .epub, so it must not stand in for its own frame.
                 try:
                     cls.cache[media_path] = cls._epub_fallback_frame(media_path)
                 except Exception as fallback_error:
-                    logger.error(f"Error writing ePub placeholder for {media_path}: {fallback_error}")
+                    logger.error(
+                        _("Error writing ePub placeholder for {0}: {1}").format(media_path, fallback_error)
+                    )
                     cls.cache[media_path] = media_path
             else:
                 # Fallback to original path if extraction fails
@@ -967,7 +969,7 @@ class FrameCache:
             logger.info(f"Extracting first page from PDF: {pdf_path}")
             cls.get_pdf_page(pdf_path, 0)
         except Exception as e:
-            logger.error(f"Error processing PDF {pdf_path}: {str(e)}")
+            logger.error(_("Error processing PDF {0}: {1}").format(pdf_path, e))
             raise
 
     # ------------------------------------------------------------------
@@ -1037,7 +1039,7 @@ class FrameCache:
                 else:
                     rgb = img.convert("RGB")
         except Exception as e:
-            logger.warning("Could not decode ePub cover image for %s: %s", epub_path, e)
+            logger.warning(_("Could not decode ePub cover image for {0}: {1}").format(epub_path, e))
             return None
         return cls._write_pil_image(rgb, cover_path, quality=95)
 
@@ -1077,7 +1079,9 @@ class FrameCache:
     def _record_epub_failure(cls, epub_path: str, reason: str) -> None:
         """Mark *epub_path* as unpageable for this session: one page, no build attempts."""
         if epub_path not in cls.epub_failures:
-            logger.warning("ePub can't be paged, showing cover or placeholder only: %s (%s)", epub_path, reason)
+            logger.warning(
+                _("ePub can't be paged, showing cover or placeholder only: {0} ({1})").format(epub_path, reason)
+            )
         cls.epub_failures[epub_path] = reason
         cls.media_stats_cache[epub_path] = MediaStats(media_type="pdf", total_items=1)
 
@@ -1189,7 +1193,9 @@ class FrameCache:
             for i, item in enumerate(spine, start=1):
                 doc_path = cls._epub_member_path(book_dir, item.name)
                 if doc_path is None or not os.path.isfile(doc_path):
-                    logger.warning("ePub spine document missing from archive: %s in %s", item.name, epub_path)
+                    logger.warning(
+                        _("ePub spine document missing from archive: {0} in {1}").format(item.name, epub_path)
+                    )
                     continue
                 part = os.path.join(parts_dir, f"{i:04d}.pdf")
                 viewport = None
@@ -1288,7 +1294,7 @@ class FrameCache:
             cairosvg.svg2png(url=svg_path, write_to=frame_path)
             cls.cache[svg_path] = frame_path
         except Exception as e:
-            logger.error(f"Error processing SVG {svg_path}: {str(e)}")
+            logger.error(_("Error processing SVG {0}: {1}").format(svg_path, e))
             raise
 
     @classmethod
@@ -1324,8 +1330,9 @@ class FrameCache:
                             'timeout': _HTML_NETWORK_IDLE_TIMEOUT_MS,
                         })
                     except asyncio.TimeoutError:
-                        logger.warning(f"HTML still loading after {_HTML_NETWORK_IDLE_TIMEOUT_MS} ms, "
-                                       f"rendering it as is: {html_path}")
+                        logger.warning(
+                            _("HTML still loading after {0} ms, rendering it as is: {1}").format(_HTML_NETWORK_IDLE_TIMEOUT_MS, html_path)
+                        )
                     await page.pdf({
                         'path': pdf_path,
                         'format': 'A4',
@@ -1350,7 +1357,7 @@ class FrameCache:
             del cls.cache[pdf_path]
             
         except Exception as e:
-            logger.error(f"Error processing HTML {html_path}: {str(e)}")
+            logger.error(_("Error processing HTML {0}: {1}").format(html_path, e))
             raise
 
     @classmethod
@@ -1403,9 +1410,7 @@ class FrameCache:
                     return
             except Exception as e:
                 logger.warning(
-                    "PyAV first-frame extract failed for %s (%s); using OpenCV",
-                    video_path,
-                    e,
+                    _("PyAV first-frame extract failed for {0} ({1}); using OpenCV").format(video_path, e)
                 )
 
         cap = _open_video_capture(video_path)
@@ -1584,9 +1589,7 @@ class FrameCache:
                 )
             except Exception as e:
                 logger.warning(
-                    "PyAV video sampling failed for %s (%s); falling back to OpenCV",
-                    video_path,
-                    e,
+                    _("PyAV video sampling failed for {0} ({1}); falling back to OpenCV").format(video_path, e)
                 )
         return cls._opencv_stream_video_frame_samples(
             video_path,
@@ -1801,10 +1804,10 @@ class FrameCache:
 
         if want and len(want) / len(targets) >= _SAMPLING_WARN_MISSING_RATIO:
             logger.warning(
-                "Video sampling incomplete for %s — missing %s/%s indices (decoder ended or scan cap)",
-                video_path,
-                len(want),
-                len(targets),
+                _(
+                    "Video sampling incomplete for {0} — missing {1}/{2} indices (decoder ended or "
+                    "scan cap)"
+                ).format(video_path, len(want), len(targets))
             )
 
     @classmethod
@@ -1846,7 +1849,7 @@ class FrameCache:
                 max_sample_count=max_sample_count,
             )
         except Exception as e:
-            logger.warning(f"Error extracting sampled frames from {video_path}: {e}")
+            logger.warning(_("Error extracting sampled frames from {0}: {1}").format(video_path, e))
             try:
                 cap.release()
             except Exception:
@@ -1994,10 +1997,10 @@ class FrameCache:
 
         if want and len(want) / len(targets) >= _SAMPLING_WARN_MISSING_RATIO:
             logger.warning(
-                "Video sampling incomplete for %s — missing %s/%s indices (decoder ended or scan cap)",
-                video_path,
-                len(want),
-                len(targets),
+                _(
+                    "Video sampling incomplete for {0} — missing {1}/{2} indices (decoder ended or "
+                    "scan cap)"
+                ).format(video_path, len(want), len(targets))
             )
 
     @classmethod
@@ -2109,7 +2112,7 @@ class FrameCache:
                 max_sample_count=max_sample_count,
             )
         except Exception as e:
-            logger.warning(f"Error opening PDF for sampling {pdf_path}: {e}")
+            logger.warning(_("Error opening PDF for sampling {0}: {1}").format(pdf_path, e))
             if pdf is not None:
                 try:
                     pdf.close()
@@ -2168,7 +2171,9 @@ class FrameCache:
                     yield fallback
                 completed = True
             except Exception as e:
-                logger.warning(f"Error extracting sampled PDF pages from {pdf_path}: {e}")
+                logger.warning(
+                    _("Error extracting sampled PDF pages from {0}: {1}").format(pdf_path, e)
+                )
             finally:
                 try:
                     with cls.pdfium_lock:
@@ -2263,7 +2268,7 @@ class FrameCache:
                     os.remove(path)
                     logger.debug(f"Removed cached temp file: {path}")
                 except OSError as e:
-                    logger.warning(f"Could not remove cached temp file {path}: {e}")
+                    logger.warning(_("Could not remove cached temp file {0}: {1}").format(path, e))
         sampled_keys = [k for k in cls.sampled_cache.keys() if k.startswith(f"{media_path}|")]
         for key in sampled_keys:
             sampled_paths = cls.sampled_cache.pop(key, [])
@@ -2273,7 +2278,9 @@ class FrameCache:
                         try:
                             os.remove(sampled_path)
                         except OSError as e:
-                            logger.warning(f"Could not remove sampled cache file {sampled_path}: {e}")
+                            logger.warning(
+                                _("Could not remove sampled cache file {0}: {1}").format(sampled_path, e)
+                            )
 
     @classmethod
     def clear(cls) -> None:

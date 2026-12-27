@@ -483,7 +483,9 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
         if initial_base_dir and initial_base_dir in approved:
             self.set_base_dir(initial_base_dir)
         elif initial_base_dir:
-            logger.info("Skipping load of declined large directory: %s", initial_base_dir)
+            logger.info(
+                _("Skipping load of declined large directory: {0}").format(initial_base_dir)
+            )
 
         # Armed only now that the decision exists. Arming it in __init__ let it
         # fire inside the confirmation dialog above, finding no decision and
@@ -497,7 +499,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             # Deliberately does not pre-flight as a fallback: a confirmation
             # raised from here is the second dialog this design exists to
             # avoid, and it would list only the secondaries.
-            logger.warning("Secondary restore ran with no pre-flight decision; skipping")
+            logger.warning(_("Secondary restore ran with no pre-flight decision; skipping"))
             return
         cached_dirs = self._pending_restore_dirs
         self._pending_restore_dirs = None
@@ -590,7 +592,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             items=[(label, True) for label in labels],
         )
         if selected is False:
-            logger.info("User cancelled restoring %d large director(ies)", len(large))
+            logger.info(_("Restoring large directories cancelled by the user: {0}").format(len(large)))
             confirmed: set = set()
         else:
             confirmed = {
@@ -604,7 +606,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
 
         declined = {directory for directory, _count in large} - confirmed
         if declined:
-            logger.info("Skipping restore of %d large director(ies)", len(declined))
+            logger.info(_("Large directories not restored: {0}").format(len(declined)))
         return [d for d in cached_dirs if d not in declined]
 
     def _refocus_primary(self) -> None:
@@ -977,21 +979,24 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
             if sort_by_text:
                 try:
                     from Weidr.files.file_browser import SortBy
-                    sb = SortBy.get(sort_by_text) if isinstance(sort_by_text, str) else sort_by_text
+                    sb = SortBy.get(sort_by_text)
                     self.file_browser.sort_by = sb
                     self.sidebar_panel.set_sort_by_value(sb.get_text())
                     self.sidebar_panel.sort_direction_choice.setEnabled(sb != SortBy.RANDOMIZE)
                 except Exception as e:
-                    logger.error(f"Error setting stored sort by: {e}")
+                    logger.error(_("Error setting stored sort by: {0}").format(e))
 
             if sort_text:
                 try:
                     from Weidr.utils.constants import Sort
-                    sort = Sort.DESC if sort_text == Sort.DESC.get_text() else Sort.ASC
+                    sort = Sort.get(sort_text)
+                    if sort == Sort.RANDOM:
+                        # Set along with SortBy.RANDOMIZE; not a choice in the direction combo.
+                        sort = Sort.ASC
                     self.file_browser.sort = sort
                     self.sidebar_panel.set_sort_value(sort.get_text())
                 except Exception as e:
-                    logger.error(f"Error setting stored sort direction: {e}")
+                    logger.error(_("Error setting stored sort direction: {0}").format(e))
 
             # Apply directory to file browser
             self.sidebar_panel.update_base_dir_display(new_dir)
@@ -1032,7 +1037,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
                 if mode_to_set != self.compare_manager.compare_mode:
                     self.compare_manager.set_compare_mode(mode_to_set)
             except Exception as e:
-                logger.error(f"Error setting stored compare mode: {e}")
+                logger.error(_("Error setting stored compare mode: {0}").format(e))
 
         if self.compare_manager.compare_mode is None:
             self.compare_manager.set_compare_mode(CompareMode.CLIP_EMBEDDING)
@@ -1955,7 +1960,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
                 if self.compare_manager.has_compare():
                     self.compare_manager.cancel()
             except Exception as e:
-                logger.error(f"Error signalling compare cancellation: {e}")
+                logger.error(_("Error signalling compare cancellation: {0}").format(e))
 
             MarkedFiles.remove_marks_for_base_dir(self.base_dir, self.app_actions)
             WindowManager.unregister(self)
@@ -2030,7 +2035,7 @@ class AppWindow(FramelessWindowMixin, SmartMainWindow):
 
         # logger.info(f"quit() invoked from window id={self.window_id} (is_secondary={self.is_secondary()})")
         if self._confirm_quit():
-            logger.warning("Exiting application")
+            logger.warning(_("Exiting application"))
             primary = WindowManager.get_primary()
             if primary:
                 # Set the reentrancy guard before the direct call: Qt can

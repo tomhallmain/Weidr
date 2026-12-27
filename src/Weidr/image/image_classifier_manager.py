@@ -58,13 +58,17 @@ class ImageClassifierManager:
                 except Exception:
                     mn = model_details.get("model_name") if isinstance(model_details, dict) else None
                     logger.exception(
-                        "Skipping invalid image_classifier_models entry (model_name=%r); "
-                        "this model will be absent from the registry and prevalidations that reference it will be dropped at init.",
-                        mn,
+                        _(
+                            "Skipping invalid image_classifier_models entry (model_name={0!r}); "
+                            "this model will be absent from the registry and prevalidations that "
+                            "reference it will be dropped at init."
+                        ).format(mn)
                     )
                     logger.error(
-                        "Rejected image classifier config body follows (search logs for this model_name):\n%s",
-                        _format_model_entry_for_log(model_details),
+                        _(
+                            "Rejected image classifier config body follows (search logs for this "
+                            "model_name):\n{0}"
+                        ).format(_format_model_entry_for_log(model_details))
                     )
 
     def set_classifier_metadata(self, model_details_list: List[Dict[str, Any]]) -> None:
@@ -80,13 +84,17 @@ class ImageClassifierManager:
                 except Exception:
                     mn = model_details.get("model_name") if isinstance(model_details, dict) else None
                     logger.exception(
-                        "Skipping invalid image_classifier_models entry (model_name=%r); "
-                        "this model will be absent from the registry and prevalidations that reference it will be dropped at init.",
-                        mn,
+                        _(
+                            "Skipping invalid image_classifier_models entry (model_name={0!r}); "
+                            "this model will be absent from the registry and prevalidations that "
+                            "reference it will be dropped at init."
+                        ).format(mn)
                     )
                     logger.error(
-                        "Rejected image classifier config body follows (search logs for this model_name):\n%s",
-                        _format_model_entry_for_log(model_details),
+                        _(
+                            "Rejected image classifier config body follows (search logs for this "
+                            "model_name):\n{0}"
+                        ).format(_format_model_entry_for_log(model_details))
                     )
         stale_names = [name for name in self.classifiers if name not in self.classifier_metadata]
         for stale_name in stale_names:
@@ -118,9 +126,9 @@ class ImageClassifierManager:
             raise Exception(f"Invalid image classifier argument: {image_classifier}")
         if image_classifier.can_run:
             self.classifiers[image_classifier.model_name] = image_classifier
-            logger.info(f"Added image classifier: {image_classifier}")
+            logger.info(_("Added image classifier: {0}").format(image_classifier))
         else:
-            logger.warning(f"Image classifier not runnable: {image_classifier}")
+            logger.warning(_("Image classifier not runnable: {0}").format(image_classifier))
 
     def get_classifier(self, model_name: Optional[str]) -> Optional[ImageClassifierWrapper]:
         if model_name is None or model_name.strip() == "":
@@ -148,10 +156,12 @@ class ImageClassifierManager:
         self.classifiers[key] = classifier
         if not classifier.can_run:
             logger.error(
-                "Registered metadata for image classifier %r exists but the runtime wrapper failed to initialize "
-                "(can_run=False). Prevalidations may reference this name; classification will not run until the "
-                "model_location, architecture, or split fields are fixed. See image_classifier log lines above for this model.",
-                key,
+                _(
+                    "Registered metadata for image classifier {0!r} exists but the runtime wrapper "
+                    "failed to initialize (can_run=False). Prevalidations may reference this name; "
+                    "classification will not run until the model_location, architecture, or split "
+                    "fields are fixed. See image_classifier log lines above for this model."
+                ).format(key)
             )
         return classifier
 

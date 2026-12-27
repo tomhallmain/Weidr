@@ -7,12 +7,14 @@ peek dependency, which is the point of the module existing separately.
 """
 
 import os
+import re
 
 import pytest
 from PIL import Image
 
 from Weidr.image import frame_extraction as fe
 from Weidr.utils.config import config
+from Weidr.utils.translations import _
 
 
 def _mp4(path):
@@ -119,13 +121,15 @@ class TestRelatedImageTag:
 class TestStrategyDispatch:
     def test_unknown_strategy_is_refused(self, tmp_path):
         source = _gif(tmp_path / "a.gif", [100, 100])
-        with pytest.raises(RuntimeError, match="strategy"):
+        message = _("Unknown frame extraction strategy: {0}").format("nonsense")
+        with pytest.raises(RuntimeError, match=re.escape(message)):
             fe.extract_frames(source, "nonsense")
 
     def test_ineligible_file_is_refused_for_every_strategy(self, tmp_path):
         path = _pdf(tmp_path / "a.pdf")
+        message = _("Not a video or GIF file: {0}").format(path)
         for strategy in fe.STRATEGIES:
-            with pytest.raises(RuntimeError, match="video or GIF"):
+            with pytest.raises(RuntimeError, match=re.escape(message)):
                 fe.extract_frames(path, strategy)
 
     def test_peek_delegates_to_the_peek_selector(self, tmp_path, monkeypatch):
@@ -189,7 +193,11 @@ class TestFirstAndLast:
         source = _mp4(tmp_path / "a.mp4")
         monkeypatch.setattr(fe, "video_duration_and_fps", lambda path: (None, None))
 
-        with pytest.raises(RuntimeError, match="duration"):
+        message = _(
+            "{0}'s duration could not be read, so its last frame cannot be "
+            "located without decoding the whole file."
+        ).format("a.mp4")
+        with pytest.raises(RuntimeError, match=re.escape(message)):
             fe.extract_frames(source, fe.STRATEGY_LAST)
 
 
@@ -232,7 +240,11 @@ class TestTriggerStrategy:
             "total_planned_slots": 2, "position": None,
         })
 
-        with pytest.raises(RuntimeError, match="position"):
+        message = _(
+            "{0} triggered on {1}, but the position of that frame in the "
+            "file could not be resolved."
+        ).format("Rotate check", "a.gif")
+        with pytest.raises(RuntimeError, match=re.escape(message)):
             fe.extract_frames(source, fe.STRATEGY_TRIGGER, action_name="Rotate check")
 
     def test_a_caller_error_from_the_scan_surfaces(self, tmp_path, monkeypatch):
@@ -250,7 +262,11 @@ class TestTriggerStrategy:
 
     def test_without_an_action_name_it_says_so(self, tmp_path):
         source = _gif(tmp_path / "a.gif", [100, 100])
-        with pytest.raises(RuntimeError, match="classifier action"):
+        message = _(
+            "No classifier action or prevalidation to scan for. Name one in "
+            "frame_extraction_trigger_action, or pass one to this call."
+        )
+        with pytest.raises(RuntimeError, match=re.escape(message)):
             fe.extract_frames(source, fe.STRATEGY_TRIGGER)
 
 
@@ -371,8 +387,10 @@ class TestAllStrategiesInOnePass:
         assert not list(tmp_path.glob("*.png"))
 
     def test_an_ineligible_file_is_refused(self, tmp_path):
-        with pytest.raises(RuntimeError, match="video or GIF"):
-            fe.extract_frames_all(_pdf(tmp_path / "a.pdf"))
+        path = _pdf(tmp_path / "a.pdf")
+        message = _("Not a video or GIF file: {0}").format(path)
+        with pytest.raises(RuntimeError, match=re.escape(message)):
+            fe.extract_frames_all(path)
 
 
 class TestDuplicateFrames:

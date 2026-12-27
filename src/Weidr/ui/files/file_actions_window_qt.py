@@ -489,7 +489,7 @@ class FileActionsWindow(SmartWindow):
                 file_row.addWidget(name_lbl, 1)
 
                 if not is_delete:
-                    view_btn = QPushButton(_("View"))
+                    view_btn = QPushButton(_("View file"))
                     view_btn.clicked.connect(
                         lambda _=False, p=filename: self._view(p)
                     )

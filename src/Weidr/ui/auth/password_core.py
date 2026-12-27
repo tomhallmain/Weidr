@@ -13,6 +13,7 @@ from Weidr.utils.encryptor import (
     stored_keys_need_unavailable_oqs,
 )
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("ui.auth.password_core")
 
@@ -87,7 +88,9 @@ class SecurityConfig:
     def is_action_protected(self, action_name):
         """Check if a specific action requires password authentication."""
         if not action_name or not isinstance(action_name, str) or not action_name in self.protected_actions:
-            logger.error("Invalid action name was not found in protected actions: " + str(action_name))
+            logger.error(
+                _("Invalid action name was not found in protected actions: {0}").format(action_name)
+            )
             return False
         return self.protected_actions.get(action_name, False)
     
@@ -146,7 +149,7 @@ class PasswordManager:
         try:
             return stored_keys_need_unavailable_oqs(AppInfo.SERVICE_NAME, AppInfo.APP_IDENTIFIER)
         except Exception as e:
-            logger.error(f"Could not read the stored encryption key type: {e}")
+            logger.error(_("Could not read the stored encryption key type: {0}").format(e))
             return False
 
     @staticmethod
@@ -185,7 +188,7 @@ class PasswordManager:
                 PasswordManager._security_configured_cache = True
             return success
         except Exception as e:
-            logger.error(f"Error setting password: {e}")
+            logger.error(_("Error setting password: {0}").format(e))
             return False
     
     @staticmethod
@@ -205,7 +208,7 @@ class PasswordManager:
             # Compare the provided password with the stored password
             return password == stored_password
         except Exception as e:
-            logger.error(f"Error verifying password: {e}")
+            logger.error(_("Error verifying password: {0}").format(e))
             return False
     
     @staticmethod
@@ -221,7 +224,7 @@ class PasswordManager:
             PasswordManager._security_configured_cache = False
             return True
         except Exception as e:
-            logger.error(f"Error clearing password: {e}")
+            logger.error(_("Error clearing password: {0}").format(e))
             return False 
 
 def first_password_protected(actions):

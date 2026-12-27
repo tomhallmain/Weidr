@@ -251,7 +251,7 @@ class RelatedImagesWindow(SmartDialog):
                 f"{cls._short_dir(d)}: {n}" for d, n in found_by_dir.items()
             ))
         elif searched_dirs:
-            lines.append(_("searched {0} director(ies)").format(len(searched_dirs)))
+            lines.append(_("directories searched: {0}").format(len(searched_dirs)))
         elif base_dir:
             lines.append(_("in {0}").format(cls._short_dir(base_dir)))
 
@@ -286,7 +286,7 @@ class RelatedImagesWindow(SmartDialog):
 
         skipped_dirs = data.get("skipped_dirs")
         if skipped_dirs:
-            lines.append(_("{0} large unconfirmed director(ies) skipped").format(
+            lines.append(_("large unconfirmed directories skipped: {0}").format(
                 len(skipped_dirs)))
 
         return lines

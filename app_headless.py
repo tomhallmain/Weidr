@@ -51,6 +51,7 @@ from Weidr.utils.constants import CompareMode, ImageGenerationType, Mode
 from Weidr.utils import smoke_test
 from Weidr.utils.headless_app_actions import build_headless_app_actions
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import I18N, _
 from Weidr.utils.ui_responsiveness import NullResponsiveness
 from Weidr.utils.unpack_cleanup import HEADLESS_UNPACK_DIR_PREFIX, remove_stale_unpack_dirs
 from Weidr.utils.version import describe as describe_version
@@ -689,7 +690,7 @@ class HeadlessMCPSession:
         try:
             self._runner.start(
                 self._run_compare_task, [compare_mode, compare_args, complement],
-                on_error=lambda msg: logger.error("Compare run failed: %s", msg),
+                on_error=lambda msg: logger.error(_("Compare run failed: {0}").format(msg)),
             )
         except RuntimeError:
             raise ValueError("a compare is already running")
@@ -859,6 +860,7 @@ def main(argv=None) -> int:
     if not os.path.isdir(args.base_dir):
         parser.error(f"not a directory: {args.base_dir}")
 
+    I18N.install_locale(config.locale, verbose=False)
     logger.info(describe_version())
     threading.Thread(target=remove_stale_unpack_dirs, args=(HEADLESS_UNPACK_DIR_PREFIX,),
                      name="unpack-cleanup", daemon=True).start()
@@ -874,10 +876,10 @@ def main(argv=None) -> int:
     )
     refusal = server.refuses_to_start()
     if refusal:
-        logger.error("MCP server not started: %s", refusal)
+        logger.error(_("MCP server not started: {0}").format(refusal))
         return 1
 
-    logger.info("Serving MCP for %s", args.base_dir)
+    logger.info(_("Serving MCP for {0}").format(args.base_dir))
     try:
         started = server.start()
     finally:

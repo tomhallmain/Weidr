@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 from Weidr.utils.utils import Utils
 
 logger = get_logger("files_directory_ops")
@@ -41,7 +42,7 @@ def move_directory_contents_then_delete(
         src = os.path.join(base_dir, entry)
         dst = os.path.join(target_dir, entry)
         if os.path.exists(dst):
-            logger.warning(f"Skipping {src}: destination {dst} already exists")
+            logger.warning(_("Skipping {0}: destination {1} already exists").format(src, dst))
             result.skipped += 1
             continue
         shutil.move(src, dst)

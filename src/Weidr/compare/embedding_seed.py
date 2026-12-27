@@ -17,6 +17,7 @@ import numpy as np
 
 from Weidr.utils.app_info_cache import app_info_cache
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("embedding_seed")
 
@@ -157,7 +158,7 @@ class EmbeddingSeed:
     @staticmethod
     def create_seed(seed: 'EmbeddingSeed') -> bool:
         if EmbeddingSeed.get_seed_by_name(seed.name) is not None:
-            logger.error(f"Embedding seed with name {seed.name} already exists")
+            logger.error(_("Embedding seed with name {0} already exists").format(seed.name))
             return False
         EmbeddingSeed.seeds.append(seed)
         logger.info(f"Added embedding seed: {seed.name}")
@@ -173,12 +174,12 @@ class EmbeddingSeed:
     ) -> bool:
         seed = EmbeddingSeed.get_seed(seed_id)
         if seed is None:
-            logger.error(f"Embedding seed {seed_id} not found")
+            logger.error(_("Embedding seed {0} not found").format(seed_id))
             return False
         if name is not None and name != seed.name:
             existing = EmbeddingSeed.get_seed_by_name(name)
             if existing is not None and existing.id != seed.id:
-                logger.error(f"Embedding seed with name {name} already exists")
+                logger.error(_("Embedding seed with name {0} already exists").format(name))
                 return False
             seed.name = name
         if description is not None:

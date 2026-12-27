@@ -5,6 +5,7 @@ from Weidr.image.audio_classifier import AudioClassifierWrapper
 from Weidr.image.audio_classifier_model_config import AudioClassifierModelConfig
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("audio_classifier_manager")
 
@@ -57,13 +58,17 @@ class AudioClassifierManager:
                 except Exception:
                     mn = model_details.get("model_name") if isinstance(model_details, dict) else None
                     logger.exception(
-                        "Skipping invalid audio_classifier_models entry (model_name=%r); "
-                        "this model will be absent from the registry and prevalidations that reference it will be dropped at init.",
-                        mn,
+                        _(
+                            "Skipping invalid audio_classifier_models entry (model_name={0!r}); "
+                            "this model will be absent from the registry and prevalidations that "
+                            "reference it will be dropped at init."
+                        ).format(mn)
                     )
                     logger.error(
-                        "Rejected audio classifier config body follows (search logs for this model_name):\n%s",
-                        _format_model_entry_for_log(model_details),
+                        _(
+                            "Rejected audio classifier config body follows (search logs for this "
+                            "model_name):\n{0}"
+                        ).format(_format_model_entry_for_log(model_details))
                     )
 
     def set_classifier_metadata(self, model_details_list: List[Dict[str, Any]]) -> None:
@@ -79,13 +84,17 @@ class AudioClassifierManager:
                 except Exception:
                     mn = model_details.get("model_name") if isinstance(model_details, dict) else None
                     logger.exception(
-                        "Skipping invalid audio_classifier_models entry (model_name=%r); "
-                        "this model will be absent from the registry and prevalidations that reference it will be dropped at init.",
-                        mn,
+                        _(
+                            "Skipping invalid audio_classifier_models entry (model_name={0!r}); "
+                            "this model will be absent from the registry and prevalidations that "
+                            "reference it will be dropped at init."
+                        ).format(mn)
                     )
                     logger.error(
-                        "Rejected audio classifier config body follows (search logs for this model_name):\n%s",
-                        _format_model_entry_for_log(model_details),
+                        _(
+                            "Rejected audio classifier config body follows (search logs for this "
+                            "model_name):\n{0}"
+                        ).format(_format_model_entry_for_log(model_details))
                     )
         stale_names = [name for name in self.classifiers if name not in self.classifier_metadata]
         for stale_name in stale_names:
@@ -117,9 +126,9 @@ class AudioClassifierManager:
             raise Exception(f"Invalid audio classifier argument: {audio_classifier}")
         if audio_classifier.can_run:
             self.classifiers[audio_classifier.model_name] = audio_classifier
-            logger.info(f"Added audio classifier: {audio_classifier}")
+            logger.info(_("Added audio classifier: {0}").format(audio_classifier))
         else:
-            logger.warning(f"Audio classifier not runnable: {audio_classifier}")
+            logger.warning(_("Audio classifier not runnable: {0}").format(audio_classifier))
 
     def get_classifier(self, model_name: Optional[str]) -> Optional[AudioClassifierWrapper]:
         if model_name is None or model_name.strip() == "":
@@ -147,10 +156,12 @@ class AudioClassifierManager:
         self.classifiers[key] = classifier
         if not classifier.can_run:
             logger.error(
-                "Registered metadata for audio classifier %r exists but the runtime wrapper failed to initialize "
-                "(can_run=False). Prevalidations may reference this name; classification will not run until the "
-                "model_location or split fields are fixed. See audio_classifier log lines above for this model.",
-                key,
+                _(
+                    "Registered metadata for audio classifier {0!r} exists but the runtime wrapper "
+                    "failed to initialize (can_run=False). Prevalidations may reference this name; "
+                    "classification will not run until the model_location or split fields are "
+                    "fixed. See audio_classifier log lines above for this model."
+                ).format(key)
             )
         return classifier
 

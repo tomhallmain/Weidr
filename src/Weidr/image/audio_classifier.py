@@ -36,6 +36,7 @@ from Weidr.image.video_ops import VideoOps
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.subprocess_flags import NO_CONSOLE_WINDOW
+from Weidr.utils.translations import _
 
 logger = get_logger("audio_classifier")
 
@@ -160,12 +161,15 @@ class AudioClassifierWrapper:
             except Exception:
                 self.can_run = False
                 logger.exception(
-                    "Audio classifier %r: config validation failed before load (location=%r, "
-                    "positive_groups=%s, neutral_categories=%s)",
-                    self.model_name,
-                    self.model_location,
-                    self.positive_groups,
-                    self.neutral_categories,
+                    _(
+                        "Audio classifier {0!r}: config validation failed before load "
+                        "(location={1!r}, positive_groups={2}, neutral_categories={3})"
+                    ).format(
+                        self.model_name,
+                        self.model_location,
+                        self.positive_groups,
+                        self.neutral_categories,
+                    )
                 )
             if self.can_run:
                 self.load_classifier()
@@ -177,7 +181,9 @@ class AudioClassifierWrapper:
             from transformers import AutoFeatureExtractor, AutoModelForAudioClassification
         except ImportError as e:
             self.can_run = False
-            logger.error(f"transformers/torch not installed, cannot load audio classifier {self.model_name}: {e}")
+            logger.error(
+                _("transformers/torch not installed, cannot load audio classifier {0}: {1}").format(self.model_name, e)
+            )
             return
 
         try:
@@ -209,7 +215,9 @@ class AudioClassifierWrapper:
             self.can_run = False
             self.feature_extractor = None
             self.model = None
-            logger.error(f"Failed to load audio classifier {self.model_name!r} from {self.model_location!r}: {e}")
+            logger.error(
+                _("Failed to load audio classifier {0!r} from {1!r}: {2}").format(self.model_name, self.model_location, e)
+            )
 
     def _persisted_prediction_key(self) -> tuple:
         """(model key, settings signature) for classifier_prediction_cache."""

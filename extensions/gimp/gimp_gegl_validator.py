@@ -15,6 +15,7 @@ from typing import Dict, List, Tuple, Optional, Any
 from Weidr.utils.config import config
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.subprocess_flags import NO_CONSOLE_WINDOW
+from Weidr.utils.translations import _
 
 logger = get_logger("gimp_gegl_validator")
 
@@ -62,7 +63,7 @@ class GimpGeglValidator:
             if memory.available < self.MIN_MEMORY_MB * 1024 * 1024:
                 errors.append(f"Insufficient memory: {memory.available // (1024*1024)}MB available, {self.MIN_MEMORY_MB}MB required")
         except ImportError:
-            logger.warning("psutil not available, skipping memory check")
+            logger.warning(_("psutil not available, skipping memory check"))
         
         # Check disk space
         try:
@@ -71,7 +72,7 @@ class GimpGeglValidator:
             if free_space < self.MIN_DISK_SPACE_MB * 1024 * 1024:
                 errors.append(f"Insufficient disk space: {free_space // (1024*1024)}MB available, {self.MIN_DISK_SPACE_MB}MB required")
         except Exception as e:
-            logger.warning(f"Could not check disk space: {e}")
+            logger.warning(_("Could not check disk space: {0}").format(e))
         
         return len(errors) == 0, errors
     
@@ -150,7 +151,7 @@ class GimpGeglValidator:
             from gi.repository import Gimp, Gegl  # type: ignore
         except ImportError as e:
             # PyGObject not available - this is OK for subprocess mode
-            logger.warning(f"PyGObject not available in system Python: {e}")
+            logger.warning(_("PyGObject not available in system Python: {0}").format(e))
             logger.info("Using subprocess mode - PyGObject not required in system Python")
             return True, []  # Don't treat this as an error
         except ValueError as e:
@@ -201,7 +202,7 @@ class GimpGeglValidator:
             
             # Warn for very large files
             if file_size > 100 * 1024 * 1024:  # 100MB
-                logger.warning(f"Large image file: {file_size // (1024*1024)}MB")
+                logger.warning(_("Large image file: {0}MB").format(file_size // (1024*1024)))
                 
         except OSError as e:
             errors.append(f"Cannot access image file: {e}")

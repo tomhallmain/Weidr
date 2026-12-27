@@ -249,7 +249,7 @@ class TestCheckLargeDirectoryBeforeLoad:
         os.makedirs(new_dir)
 
         cache = isolated_singletons
-        cache.set(new_dir, "sort_by", SortBy.MODIFY_TIME.get_text())
+        cache.set(new_dir, "sort_by", SortBy.MODIFY_TIME.name)
 
         window.file_browser.directory = old_dir
         window.file_browser.sort_by = SortBy.NAME
@@ -259,14 +259,14 @@ class TestCheckLargeDirectoryBeforeLoad:
             cache.set(
                 window.file_browser.directory,
                 "sort_by",
-                window.file_browser.get_sort_by().get_text(),
+                window.file_browser.get_sort_by().name,
             )
             return True
 
         self._patch_for_large_dir(monkeypatch, window, _timer_fires)
         window._check_large_directory_before_load(new_dir)
 
-        assert cache.get(new_dir, "sort_by") == SortBy.MODIFY_TIME.get_text(), (
+        assert cache.get(new_dir, "sort_by") == SortBy.MODIFY_TIME.name, (
             "new_dir's cached sort was overwritten during the alert dialog"
         )
 

@@ -29,6 +29,7 @@ from lib.file_invalidation_cache import (
 )
 from Weidr.utils.logging_setup import get_logger
 from Weidr.utils.repo_paths import user_root
+from Weidr.utils.translations import _
 
 logger = get_logger("classifier_prediction_cache")
 
@@ -171,10 +172,12 @@ class ClassifierPredictionCache:
             raw = decrypt_data_from_file(path, AppInfo.SERVICE_NAME, AppInfo.APP_IDENTIFIER)
             payload = json.loads(raw.decode("utf-8"))
         except Exception as e:
-            logger.error(f"Failed to load classifier prediction cache {path}: {e}")
+            logger.error(_("Failed to load classifier prediction cache {0}: {1}").format(path, e))
             return
         if not isinstance(payload, dict) or payload.get("version") != FORMAT_VERSION:
-            logger.warning(f"Ignoring classifier prediction cache with unknown format: {path}")
+            logger.warning(
+                _("Ignoring classifier prediction cache with unknown format: {0}").format(path)
+            )
             return
 
         now = time.time()
@@ -216,7 +219,7 @@ class ClassifierPredictionCache:
         with self._lock:
             if not self._loaded:
                 # Writing now would replace the file with this session's rows only.
-                logger.warning("Skipping classifier prediction cache store before load")
+                logger.warning(_("Skipping classifier prediction cache store before load"))
                 return
             if not self._dirty:
                 return
@@ -228,7 +231,7 @@ class ClassifierPredictionCache:
             logger.info(f"Stored classifier prediction cache: {path}")
         except Exception as e:
             # No plaintext fallback: rows hold file paths and classification scores.
-            logger.error(f"Failed to store classifier prediction cache {path}: {e}")
+            logger.error(_("Failed to store classifier prediction cache {0}: {1}").format(path, e))
             with self._lock:
                 self._dirty = True
 

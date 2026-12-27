@@ -19,6 +19,7 @@ from Weidr.utils.audio_media import (
 from Weidr.utils.config import config
 from Weidr.utils.constants import MediaType
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("media_utils")
 
@@ -427,7 +428,7 @@ def resolve_rendered_frame_source(image_path: str) -> tuple[str | None, str | No
         try:
             frame_path = FrameCache.get_image_path(image_path)
         except Exception as e:
-            logger.error(f"Error rendering frame for {image_path}: {e}")
+            logger.error(_("Error rendering frame for {0}: {1}").format(image_path, e))
             return None, None
         if frame_path == image_path:
             return None, None

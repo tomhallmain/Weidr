@@ -69,7 +69,7 @@ class OCRTextWindow(SmartDialog):
 
         header_text = _("OCR Result")
         if confidence is not None:
-            header_text += f"  ({_('avg confidence')}: {confidence:.1%})"
+            header_text += "  (" + _("avg confidence") + f": {confidence:.1%})"
         header = QLabel(header_text)
         header.setWordWrap(True)
         header.setStyleSheet(
@@ -119,7 +119,7 @@ class OCRTextWindow(SmartDialog):
         self._text_edit.setPlainText(ocr_text)
         title = _("OCR Text") + " - " + image_path
         if confidence is not None:
-            title += f"  ({_('avg confidence')}: {confidence:.1%})"
+            title += "  (" + _("avg confidence") + f": {confidence:.1%})"
         self.setWindowTitle(title)
 
     def copy_text_to_clipboard(self) -> None:

@@ -228,9 +228,12 @@ def begin_run(
                            file_list=file_list, sort_by_pipeline=sort_by_pipeline,
                            profile_lists=profile_lists, unreadable_lists=unreadable_lists)
         _active[run_id] = active
-    logger.info("Pipeline %r: run %s started on %d director%s%s", pipeline.name, run_id,
-                len(directories), "y" if len(directories) == 1 else "ies",
-                f" (resuming {resume_from})" if resume_from else "")
+    if resume_from:
+        logger.info(_("Pipeline {0!r}: run {1} started, resuming {2}; directories: {3}").format(
+            pipeline.name, run_id, resume_from, len(directories)))
+    else:
+        logger.info(_("Pipeline {0!r}: run {1} started; directories: {2}").format(
+            pipeline.name, run_id, len(directories)))
     return active
 
 
@@ -335,8 +338,9 @@ def execute_run(
         raise
     else:
         status = _record_outcome(active, outcome)
-        logger.info("Pipeline %r: run %s ended: %s", getattr(active.pipeline, "name", "?"),
-                    active.run_id, status.value)
+        logger.info(
+            _("Pipeline {0!r}: run {1} ended: {2}").format(getattr(active.pipeline, "name", "?"), active.run_id, status.value)
+        )
         return outcome
     finally:
         with _registry_lock:
@@ -451,7 +455,7 @@ def shutdown(timeout: float = 3.0) -> None:
     for active in actives:
         remaining = deadline - time.monotonic()
         if remaining <= 0 or not active.done.wait(remaining):
-            logger.warning("Pipeline run %s still running at shutdown", active.run_id)
+            logger.warning(_("Pipeline run {0} still running at shutdown").format(active.run_id))
 
 
 def reset() -> None:

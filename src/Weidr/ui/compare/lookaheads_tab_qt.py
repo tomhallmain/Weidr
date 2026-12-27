@@ -132,9 +132,7 @@ class LookaheadsTab(QWidget):
         ]
         if used_by:
             logger.warning(
-                "Lookahead %s is used by prevalidations: %s",
-                lh.name,
-                ", ".join(used_by),
+                _("Lookahead {0} is used by prevalidations: {1}").format(lh.name, ", ".join(used_by))
             )
         del Lookahead.lookaheads[idx]
         self._refresh_lh_listbox()

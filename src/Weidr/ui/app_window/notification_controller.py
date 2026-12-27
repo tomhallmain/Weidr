@@ -335,7 +335,7 @@ class NotificationController:
 
         Pported from App.alert.
         """
-        logger.warning(f'Alert - Title: "{title}" Message: {message}')
+        logger.warning(_("Alert - Title: \"{0}\" Message: {1}").format(title, message))
         parent = master or self._app
 
         # For dangerous operations with high severity, use a custom styled dialog.

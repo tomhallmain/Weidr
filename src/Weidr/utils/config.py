@@ -11,6 +11,7 @@ from Weidr.utils.repo_paths import is_compiled, resource_root, user_root
 from Weidr.utils.running_tasks_registry import running_tasks_registry
 from Weidr.utils.utils import Utils
 from Weidr.utils.subprocess_flags import NO_CONSOLE_WINDOW
+from Weidr.utils.translations import _
 
 logger = get_logger("config")
 
@@ -183,7 +184,9 @@ class Config:
             os.makedirs(configs_dir, exist_ok=True)
             shutil.copyfile(Config.EXAMPLE_CONFIG_LOC, config_path)
         except OSError as e:
-            logger.error(f"Unable to create {config_path} from the example config: {e}")
+            logger.error(
+                _("Unable to create {0} from the example config: {1}").format(config_path, e)
+            )
             return Config.EXAMPLE_CONFIG_LOC
         return config_path
 
@@ -462,7 +465,7 @@ class Config:
             dict_set = True
         except Exception as e:
             logger.error(e)
-            logger.error("Unable to load config. Ensure config.json file is located in the configs directory of simple-image-comare.")
+            logger.error(_("Unable to load config. Check the file {0}.").format(self.config_path))
 
         self._migrate_legacy_keys()
 
@@ -686,7 +689,7 @@ class Config:
             self.print_config_settings()
 
         if self.locale is None or self.locale == "":
-            logger.info(f"No locale set for config file.")
+            logger.info(_("No locale set for config file."))
             self.locale = Utils.get_default_user_language()
         os.environ["LANG"] = self.locale
 
@@ -720,8 +723,12 @@ class Config:
             self._check_gimp_version_for_gegl()
             self._gimp_validated = True
         else:
-            logger.warning("No valid GIMP installation found. GIMP integration will not be available.")
-            logger.info("To enable GIMP integration, set 'gimp_exe_loc' in your config.json file.")
+            logger.warning(
+                _("No valid GIMP installation found. GIMP integration will not be available.")
+            )
+            logger.info(
+                _("To enable GIMP integration, set 'gimp_exe_loc' in your config.json file.")
+            )
             # No GIMP found, disable GEGL
             self.gimp_gegl_enabled = False
             self._gimp_validated = True
@@ -867,11 +874,13 @@ class Config:
                 logger.debug("GIMP 3+ detected, GEGL operations enabled")
                 # GEGL is already enabled by default, no need to change
             else:
-                logger.warning("GIMP 2.x or lower detected, disabling GEGL operations (requires GIMP 3+)")
+                logger.warning(
+                    _("GIMP 2.x or lower detected, disabling GEGL operations (requires GIMP 3+)")
+                )
                 self.gimp_gegl_enabled = False
         except Exception as e:
-            logger.warning(f"Error checking GIMP version: {e}")
-            logger.info("Disabling GEGL operations due to error")
+            logger.warning(_("Error checking GIMP version: {0}").format(e))
+            logger.info(_("Disabling GEGL operations due to error"))
             self.gimp_gegl_enabled = False
 
     def _is_gimp_3_or_later(self, gimp_path):
@@ -933,7 +942,9 @@ class Config:
                 except Exception as e:
                     pass
                 if try_dir is None:
-                    logger.info(f"Invalid directory to search for related images: {_dir}")
+                    logger.info(
+                        _("Invalid directory to search for related images: {0}").format(_dir)
+                    )
                     self.directories_to_search_for_related_images.remove(_dir)
                 else:
                     self.directories_to_search_for_related_images[
@@ -942,7 +953,7 @@ class Config:
 
     def check_image_edit_configuration(self):
         if not "image_edit_configuration" in self.dict or not type(self.dict["image_edit_configuration"] == dict):
-            logger.info("Image edit configuration not found or invalid, using default values.")
+            logger.info(_("Image edit configuration not found or invalid, using default values."))
         else:   
             self.image_edit_configuration.set_from_dict(self.dict["image_edit_configuration"])
 
@@ -965,30 +976,33 @@ class Config:
             val = getattr(self, attr)
             if val < 1:
                 logger.warning(
-                    "Config value %s=%r is less than 1 second — "
-                    "this will likely produce unintended behavior. "
-                    "Use the matching 'show_*' / enable flag to disable the feature instead.",
-                    attr, val,
+                    _(
+                        "Config value {0}={1!r} is less than 1 second — this will likely produce "
+                        "unintended behavior. Use the matching 'show_*' / enable flag to disable "
+                        "the feature instead."
+                    ).format(attr, val)
                 )
         # Duration cap: 0 means disabled (valid); any positive value below 30 s
         # is almost certainly a unit mistake (e.g. minutes entered as seconds).
         dur = self.dynamic_media_max_sample_duration_seconds
         if 0 < dur < 30:
             logger.warning(
-                "Config value dynamic_media_max_sample_duration_seconds=%r is very short. "
-                "Prevalidation will only inspect the first %d second(s) of each video. "
-                "Set to 0 to disable the cap, or use a value >= 30 for a meaningful window.",
-                dur, dur,
+                _(
+                    "Config value dynamic_media_max_sample_duration_seconds={0!r} is very short. "
+                    "Prevalidation will only inspect the first {0} second(s) of each video. Set to "
+                    "0 to disable the cap, or use a value >= 30 for a meaningful window."
+                ).format(dur)
             )
         # Size threshold: 0 means disabled (valid); very small values would
         # aggressively scale down almost every video, probably unintentionally.
         size_mb = self.dynamic_media_max_sample_size_mb
         if 0 < size_mb < 10:
             logger.warning(
-                "Config value dynamic_media_max_sample_size_mb=%r is very small. "
-                "Almost every video will have its prevalidation duration scaled down. "
-                "Set to 0 to disable size-based scaling, or use a value >= 10.",
-                size_mb,
+                _(
+                    "Config value dynamic_media_max_sample_size_mb={0!r} is very small. Almost "
+                    "every video will have its prevalidation duration scaled down. Set to 0 to "
+                    "disable size-based scaling, or use a value >= 10."
+                ).format(size_mb)
             )
         for attr, label in (
             ("slideshow_dynamic_video_max_seconds", "slideshow_dynamic_video_max_seconds"),
@@ -999,10 +1013,10 @@ class Config:
                 continue
             if 0 < val < 0.25:
                 logger.warning(
-                    "Config value %s=%r is very short for slideshow dynamic media. "
-                    "Slides may advance almost immediately.",
-                    label,
-                    val,
+                    _(
+                        "Config value {0}={1!r} is very short for slideshow dynamic media. Slides "
+                        "may advance almost immediately."
+                    ).format(label, val)
                 )
 
     def validate_and_set_directory(self, key, override=False):
@@ -1021,23 +1035,23 @@ class Config:
             self.dict["image_types"] = list(self.dict["file_types"])
         if "image_classifier_h5_models" in self.dict and "image_classifier_models" not in self.dict:
             self.dict["image_classifier_models"] = self.dict["image_classifier_h5_models"]
-            logger.info("Migrated 'image_classifier_h5_models' → 'image_classifier_models'")
+            logger.info(_("Migrated 'image_classifier_h5_models' → 'image_classifier_models'"))
         for suffix in ("port", "password"):
             old_key, new_key = f"sd_runner_client_{suffix}", f"teikr_client_{suffix}"
             if old_key in self.dict and new_key not in self.dict:
                 self.dict[new_key] = self.dict[old_key]
-                logger.info("Migrated '%s' → '%s'", old_key, new_key)
+                logger.info(_("Migrated '{0}' → '{1}'").format(old_key, new_key))
         if "image_browse_recursive" in self.dict and "browse_recursive" not in self.dict:
             self.dict["browse_recursive"] = self.dict["image_browse_recursive"]
-            logger.info("Migrated 'image_browse_recursive' → 'browse_recursive'")
+            logger.info(_("Migrated 'image_browse_recursive' → 'browse_recursive'"))
         vt = self.dict.get("video_types")
         if isinstance(vt, list) and ".m4a" in vt:
             self.dict["video_types"] = [e for e in vt if e != ".m4a"]
-            logger.info("Removed '.m4a' from video_types (not a video extension)")
+            logger.info(_("Removed '.m4a' from video_types (not a video extension)"))
         v = self.dict.get("directories_to_search_for_related_images")
         if isinstance(v, str):
             self.dict["directories_to_search_for_related_images"] = [v] if v else []
-            logger.info("Migrated 'directories_to_search_for_related_images': string → list")
+            logger.info(_("Migrated 'directories_to_search_for_related_images': string → list"))
 
     def set_values(self, type, *names):
         for name in names:
@@ -1047,13 +1061,20 @@ class Config:
                         setattr(self, name, type(self.dict[name]))
                 except Exception as e:
                     logger.error(e)
-                    logger.warning(f"Failed to set {name} from config.json file. Ensure the value is set and of the correct type.")
+                    logger.warning(
+                        _(
+                            "Failed to set {0} from config.json file. Ensure the value is set and "
+                            "of the correct type."
+                        ).format(name)
+                    )
             else:
                 try:
                     setattr(self, name, self.dict[name])
                 except Exception as e:
                     logger.error(e)
-                    logger.warning(f"Failed to set {name} from config.json file. Ensure the key is set.")
+                    logger.warning(
+                        _("Failed to set {0} from config.json file. Ensure the key is set.").format(name)
+                    )
 
     def _build_persisted_config_dict(self):
         """Build a config dict preserving unknown keys and updated runtime values."""
@@ -1079,7 +1100,7 @@ class Config:
         typed: dict[str, object] = {}
         for key, value in raw.items():
             if key not in self.DIALOG_FIELDS:
-                logger.warning("apply_and_persist: unknown key %r ignored", key)
+                logger.warning(_("apply_and_persist: unknown key {0!r} ignored").format(key))
                 continue
             expected = self.DIALOG_FIELDS[key]
             if expected is bool:

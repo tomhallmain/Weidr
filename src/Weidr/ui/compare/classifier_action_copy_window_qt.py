@@ -106,13 +106,13 @@ class ClassifierActionCopyWindow(SmartDialog):
         grid.addWidget(src_header, row, 0, 1, 2, Qt.AlignLeft)
         row += 1
 
-        src_name = QLabel(f"{_('Name')}: {self._source_item.name}")
+        src_name = QLabel(_("Name") + f": {self._source_item.name}")
         src_name.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
         grid.addWidget(src_name, row, 0, 1, 2, Qt.AlignLeft)
         row += 1
 
         src_type = QLabel(
-            f"{_('Type')}: {self._source_type.get_display_value()}"
+            _("Type") + f": {self._source_type.get_display_value()}"
         )
         src_type.setStyleSheet(f"color: {AppStyle.FG_COLOR};")
         grid.addWidget(src_type, row, 0, 1, 2, Qt.AlignLeft)
@@ -191,21 +191,24 @@ class ClassifierActionCopyWindow(SmartDialog):
         target_class = self._get_target_class()
         existing = self._get_existing_names(target_class)
 
-        if " Copy" in source_name:
-            base_name = source_name.rsplit(" Copy", 1)[0]
+        copy_suffix = _(" Copy")
+        # A name copied under another locale carries the untranslated suffix.
+        split_suffix = copy_suffix if copy_suffix in source_name else " Copy"
+        if split_suffix in source_name:
+            base_name = source_name.rsplit(split_suffix, 1)[0]
             copy_num = 2
             while True:
-                candidate = f"{base_name} Copy {copy_num}"
+                candidate = f"{base_name}{copy_suffix} {copy_num}"
                 if candidate not in existing:
                     return candidate
                 copy_num += 1
         else:
-            candidate = f"{source_name} Copy"
+            candidate = f"{source_name}{copy_suffix}"
             if candidate not in existing:
                 return candidate
             copy_num = 2
             while True:
-                candidate = f"{source_name} Copy {copy_num}"
+                candidate = f"{source_name}{copy_suffix} {copy_num}"
                 if candidate not in existing:
                     return candidate
                 copy_num += 1

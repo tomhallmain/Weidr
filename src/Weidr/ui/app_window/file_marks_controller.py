@@ -529,7 +529,7 @@ class FileMarksController:
                 for d, count in found_by_dir.items()
             )
             if skipped_dirs:
-                lines.append(_("Skipped {0} large unconfirmed director(ies).").format(
+                lines.append(_("Skipped large unconfirmed directories: {0}.").format(
                     len(skipped_dirs)))
             return lines
 

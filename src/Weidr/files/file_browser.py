@@ -371,7 +371,9 @@ class FileBrowser:
             with open(self.file_paths_json_path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
-            logger.error("Failed to load file paths JSON from %s: %s", self.file_paths_json_path, e)
+            logger.error(
+                _("Failed to load file paths JSON from {0}: {1}").format(self.file_paths_json_path, e)
+            )
             raise
 
     def _follow_noted_moves(self) -> None:
@@ -1250,7 +1252,9 @@ class FileBrowser:
         if len(files) == 0 and retry_with_delay > 0:
             if retry_with_delay > 3:
                 return files
-            logger.warning(f"No files found, sleeping for {retry_with_delay} seconds and trying again...")
+            logger.warning(
+                _("No files found, sleeping for {0} seconds and trying again...").format(retry_with_delay)
+            )
             sleep(retry_with_delay)
             return self.get_files_with_retry(retry_with_delay=retry_with_delay+1)
         return files
@@ -1408,7 +1412,7 @@ class FileBrowser:
                                         if self._capture_scan_entries:
                                             self._scan_dir_entries[entry.path] = entry
                     except PermissionError:
-                        logger.warning(f"Permission denied: {current_dir}")
+                        logger.warning(_("Permission denied: {0}").format(current_dir))
 
     def count_files_by_type_in_directory(self, recursive: bool = True) -> Dict[str, int]:
         """
@@ -1447,9 +1451,9 @@ class FileBrowser:
                                     file_counts[ext] = file_counts.get(ext, 0) + 1
                                     total_count += 1
                     except PermissionError:
-                        logger.warning(f"Permission denied: {current_dir}")
+                        logger.warning(_("Permission denied: {0}").format(current_dir))
         except Exception as e:
-            logger.error(f"Error counting files in directory {self.directory}: {e}")
+            logger.error(_("Error counting files in directory {0}: {1}").format(self.directory, e))
             return {}
             
         file_counts['__total'] = total_count
@@ -1483,18 +1487,15 @@ class FileBrowser:
         summary_parts = []
         for ext, count in sorted_counts:
             if count == 1:
-                summary_parts.append(f"{ext}: {count} file")
+                summary_parts.append(_("{0}: {1} file").format(ext, count))
             else:
-                summary_parts.append(f"{ext}: {count} files")
+                summary_parts.append(_("{0}: {1} files").format(ext, count))
                 
         summary = "\n".join(summary_parts)
         # Add totals
         if subdirectories > 0:
-            if subdirectories == 1:
-                summary += f"\n\n{_('Subdirectories')}: {subdirectories}"
-            else:
-                summary += f"\n\n{_('Subdirectories')}: {subdirectories}"
+            summary += "\n\n" + _("Subdirectories") + f": {subdirectories}"
         
-        summary += f"\n{_('Total files')}: {total}"
+        summary += "\n" + _("Total files") + f": {total}"
         
         return summary

@@ -430,7 +430,9 @@ class ClassifierAction:
                     ))
                 self.set_image_classifier(self.image_classifier_name)
             except Exception as e:
-                logger.error(f"Error loading {self.classifier_domain} classifier <{self.image_classifier_name}>: {e}")
+                logger.error(
+                    _("Error loading {0} classifier <{1}>: {2}").format(self.classifier_domain, self.image_classifier_name, e)
+                )
 
     def is_selected_category_unset(self):
         # TODO - this may be incorrect, would make more sense to be the opposite logic, need to check
@@ -466,7 +468,7 @@ class ClassifierAction:
             return positive_match and negative_match
 
         except Exception as e:
-            logger.error(f"Error checking prompt validation for {image_path}: {e}")
+            logger.error(_("Error checking prompt validation for {0}: {1}").format(image_path, e))
             return False
 
     def _check_filename_contains(self, image_path: str) -> bool:
@@ -607,9 +609,13 @@ class ClassifierAction:
                     notify_callback=notify_callback
                 )
                 if self._cached_prototype is None:
-                    logger.error(f"Failed to load prototype from {self.prototype_directory}")
+                    logger.error(
+                        _("Failed to load prototype from {0}").format(self.prototype_directory)
+                    )
             except Exception as e:
-                logger.error(f"Error loading prototype from {self.prototype_directory}: {e}")
+                logger.error(
+                    _("Error loading prototype from {0}: {1}").format(self.prototype_directory, e)
+                )
                 self._cached_prototype = None
         
         # Load negative prototype if specified
@@ -623,9 +629,13 @@ class ClassifierAction:
                     notify_callback=notify_callback
                 )
                 if self._cached_negative_prototype is None:
-                    logger.error(f"Failed to load negative prototype from {self.negative_prototype_directory}")
+                    logger.error(
+                        _("Failed to load negative prototype from {0}").format(self.negative_prototype_directory)
+                    )
             except Exception as e:
-                logger.error(f"Error loading negative prototype from {self.negative_prototype_directory}: {e}")
+                logger.error(
+                    _("Error loading negative prototype from {0}: {1}").format(self.negative_prototype_directory, e)
+                )
                 self._cached_negative_prototype = None
     
     def _check_prototype_validation(self, image_path):
@@ -661,7 +671,9 @@ class ClassifierAction:
                     logger.info(self.name + " Final score: " + str(final_score))
             return final_score >= self.prototype_threshold
         except Exception as e:
-            logger.error(f"Error checking prototype validation for {image_path}: {e}")
+            logger.error(
+                _("Error checking prototype validation for {0}: {1}").format(image_path, e)
+            )
             return False
     
     def _run_with_batch_prototype_validation(
@@ -713,9 +725,9 @@ class ClassifierAction:
                         outcomes += 1
                     except Exception as e:
                         errors += 1
-                        logger.error(f"Error running action on {image_path}: {e}")
+                        logger.error(_("Error running action on {0}: {1}").format(image_path, e))
             except Exception as e:
-                logger.error(f"Error in batch prototype validation: {e}")
+                logger.error(_("Error in batch prototype validation: {0}").format(e))
             finally:
                 self._invoke_on_complete(
                     on_complete,
@@ -773,7 +785,9 @@ class ClassifierAction:
                 "cancelled": cancelled,
             })
         except Exception:
-            logger.exception("Error in classifier action completion callback for %r", self.name)
+            logger.exception(
+                _("Error in classifier action completion callback for {0!r}").format(self.name)
+            )
 
     def run(
         self,
@@ -817,9 +831,7 @@ class ClassifierAction:
         if not self.can_run:
             if not self._blocked_run_logged:
                 logger.warning(
-                    "Classifier action %r is skipped (runtime init failed): %s",
-                    self.name,
-                    self.initialization_error or _("unknown error"),
+                    _("Classifier action {0!r} is skipped (runtime init failed): {1}").format(self.name, self.initialization_error or _("unknown error"))
                 )
                 self._blocked_run_logged = True
             return
@@ -855,10 +867,11 @@ class ClassifierAction:
             self._run_media_paths_sweep(media_paths, callbacks, on_complete=on_complete)
         else:
             logger.error(
-                "Classifier action %r needs media_paths for its enabled validation "
-                "type(s); caller must resolve directory_paths via "
-                "ClassifierActionsManager.gather_sorted_media_paths() before calling run().",
-                self.name,
+                _(
+                    "Classifier action {0!r} needs media_paths for its enabled validation type(s); "
+                    "caller must resolve directory_paths via "
+                    "ClassifierActionsManager.gather_sorted_media_paths() before calling run()."
+                ).format(self.name)
             )
 
     def has_non_prototype_validation(self) -> bool:
@@ -923,9 +936,11 @@ class ClassifierAction:
                                 outcomes += 1
                         except Exception as e:
                             errors += 1
-                            logger.error(f"Error running action on {media_path}: {e}")
+                            logger.error(
+                                _("Error running action on {0}: {1}").format(media_path, e)
+                            )
             except Exception as e:
-                logger.error(f"Error in classifier action media sweep: {e}")
+                logger.error(_("Error in classifier action media sweep: {0}").format(e))
             finally:
                 if self._run_cancel is token:
                     self._run_cancel = None
@@ -1208,7 +1223,7 @@ class ClassifierAction:
         try:
             predicted_category = self._classify_with_classifier(image_path)
         except Exception:
-            logger.exception("describe_image_prediction failed for %s", image_path)
+            logger.exception(_("describe_image_prediction failed for {0}").format(image_path))
             return None
         return self._build_classifier_detail(image_path, predicted_category)
 
@@ -1251,7 +1266,9 @@ class ClassifierAction:
                     media_path, _detail_out=detail_out
                 )
             except Exception:
-                logger.exception("find_first_trigger_slot failed for still %s", media_path)
+                logger.exception(
+                    _("find_first_trigger_slot failed for still {0}").format(media_path)
+                )
                 return None
             if not is_match:
                 return None
@@ -1295,7 +1312,7 @@ class ClassifierAction:
             if not matched:
                 return None
         except Exception:
-            logger.exception("find_first_trigger_slot failed for %s", media_path)
+            logger.exception(_("find_first_trigger_slot failed for {0}").format(media_path))
             return None
         if frame_result is not None:
             frame_result.detail = detail_out[0] or frame_result.detail
@@ -1649,7 +1666,9 @@ class ClassifierAction:
                     try:
                         result = VideoOps.rotate_video(image_path, degrees)
                     except Exception as e:
-                        logger.error(f"Error rotating video at {image_path} for classifier action {self.name}: {e}")
+                        logger.error(
+                            _("Error rotating video at {0} for classifier action {1}: {2}").format(image_path, self.name, e)
+                        )
                 else:
                     # SVG/HTML/PDF/ePub can't be rotated in their own format -- render a
                     # raster stand-in (reusing the existing FrameCache extraction
@@ -1670,7 +1689,9 @@ class ClassifierAction:
                         )
                         result = ImageOps.rotate_image_to_degrees(frame_path, degrees, output_path=out_path)
                 if result is None:
-                    logger.error(f"Error rotating file at {image_path} for classifier action {self.name}")
+                    logger.error(
+                        _("Error rotating file at {0} for classifier action {1}").format(image_path, self.name)
+                    )
         elif self.action.requires_target_directory():
             target_directory = self._resolve_action_target_directory(
                 image_path,
@@ -1682,8 +1703,10 @@ class ClassifierAction:
                     try:
                         os.makedirs(target_directory, exist_ok=True)
                         logger.info(
-                            f"Created missing action target directory for classifier action "
-                            f"{self.name}: {target_directory}"
+                            _(
+                                "Created missing action target directory for classifier action "
+                                "{0}: {1}"
+                            ).format(self.name, target_directory)
                         )
                     except Exception as e:
                         raise Exception(
@@ -1719,23 +1742,36 @@ class ClassifierAction:
                                 try:
                                     with Utils.file_operation_lock:
                                         os.remove(image_path)
-                                        logger.info("Removed file from source: " + image_path)
+                                        logger.info(
+                                            _("Removed file from source: {0}").format(image_path)
+                                        )
                                 except Exception as e:
-                                    logger.error("Error removing file from source: " + image_path + ": " + str(e))
+                                    logger.error(
+                                        _("Error removing file from source: {0}: {1}").format(image_path, e)
+                                    )
                             elif ImageOps.compare_image_content_without_exif(image_path, target_path):
                                 # Hash comparison failed, but image content is identical
                                 # (different EXIF data but same visual content)
                                 logger.info(f"File hashes differ but image content matches: {image_path} <> {target_path}")
-                                logger.info("Replacing target file with source file (source has more EXIF data)")
+                                logger.info(
+                                    _(
+                                        "Replacing target file with source file (source has more "
+                                        "EXIF data)"
+                                    )
+                                )
                                 try:
                                     # Replace target with source file (source has more information)
                                     FileAction.add_file_action(
                                         Utils.move_file if self.action == ClassifierActionType.MOVE else Utils.copy_file,
                                         image_path, target_directory, auto=True, overwrite_existing=True
                                     )
-                                    logger.info("Replaced target file with source: " + image_path)
+                                    logger.info(
+                                        _("Replaced target file with source: {0}").format(image_path)
+                                    )
                                 except Exception as e:
-                                    logger.error("Error replacing target file with source: " + image_path + ": " + str(e))
+                                    logger.error(
+                                        _("Error replacing target file with source: {0}: {1}").format(image_path, e)
+                                    )
                             else:
                                 logger.error(e)
                         else:
@@ -1748,9 +1784,9 @@ class ClassifierAction:
             try:
                 with Utils.file_operation_lock:
                     os.remove(image_path)
-                    logger.info("Deleted file at " + image_path)
+                    logger.info(_("Deleted file at {0}").format(image_path))
             except Exception as e:
-                logger.error("Error deleting file at " + image_path + ": " + str(e))
+                logger.error(_("Error deleting file at {0}: {1}").format(image_path, e))
         elif self.action == ClassifierActionType.BLUR:
             notify_callback("\n" + base_message + _(" - blurred"), base_message=base_message, action_type=ActionType.SYSTEM, is_manual=False)
             if blur_callback is not None:

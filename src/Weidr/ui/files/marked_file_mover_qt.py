@@ -666,7 +666,7 @@ class MarkedFileMover(SmartDialog):
                 self._app_actions.delete(filepath, manual_delete=False)
                 removed_files.append(filepath)
             except Exception as e:
-                logger.error(f"Failed to delete {filepath}: {e}")
+                logger.error(_("Failed to delete {0}: {1}").format(filepath, e))
                 if os.path.exists(filepath):
                     failed_to_delete.append(filepath)
             done = i + 1
@@ -846,7 +846,7 @@ class MarkedFileMover(SmartDialog):
                     _("Interpolation GIF saved: {0}").format(os.path.basename(output))
                 )
             except Exception as e:
-                logger.error("Interpolation GIF failed: %s", e)
+                logger.error(_("Interpolation GIF failed: {0}").format(e))
                 app_actions.warn(
                     _("Failed to create interpolation GIF: {0}").format(str(e))
                 )
@@ -1001,7 +1001,7 @@ class MarkedFileMover(SmartDialog):
 
         if downstream_related_images:
             for image in downstream_related_images:
-                logger.warning(f"Downstream related image found: {image}")
+                logger.warning(_("Downstream related image found: {0}").format(image))
             self._app_actions.toast(
                 _("Found {0} downstream related images").format(
                     len(downstream_related_images)

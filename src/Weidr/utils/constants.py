@@ -1,5 +1,6 @@
 from enum import Enum
 
+from Weidr.utils.legacy_enum_labels import LEGACY_ENUM_LABELS
 from Weidr.utils.translations import _
 
 
@@ -13,15 +14,41 @@ class AppInfo:
     LEGACY_APP_IDENTIFIERS = ["simple_image_compare"]
 
 
-class Mode(Enum):
-    BROWSE = _("Browsing Mode")
-    SEARCH = _("Searching Mode")
-    GROUP = _("Group Comparison Mode")
-    DUPLICATES = _("Duplicate Detection Mode")
-    GROUP_COMPLEMENT = _("Group Complement Mode")
+def _member_from_legacy_label(enum_cls, label):
+    """The member of *enum_cls* once stored as *label* in some locale, or None."""
+    for name, labels in LEGACY_ENUM_LABELS[enum_cls.__name__].items():
+        if label in labels:
+            return enum_cls[name]
+    return None
 
-    # NOTE need this method because this class is initialized before the config
-    # locale overwrites the default I18N settings.
+
+def _member_from_text(enum_cls, text):
+    """The member of *enum_cls* that *text* names, or None.
+
+    Accepts a member, its name (the stored form), its label in the current
+    locale, its value, and a label stored under any locale by older versions.
+    """
+    if isinstance(text, enum_cls):
+        return text
+    if text in enum_cls.__members__:
+        return enum_cls[text]
+    for member in enum_cls:
+        if text == member.get_text() or text == member.value:
+            return member
+    return _member_from_legacy_label(enum_cls, text)
+
+
+# The values of Mode, CompareMode, SortBy and Sort are fixed English text and
+# are never translated: equal translations would merge two members into one, and
+# pickled members are looked up by value. Display them with get_text() or str(),
+# and store them by name.
+class Mode(Enum):
+    BROWSE = "Browsing Mode"
+    SEARCH = "Searching Mode"
+    GROUP = "Group Comparison Mode"
+    DUPLICATES = "Duplicate Detection Mode"
+    GROUP_COMPLEMENT = "Group Complement Mode"
+
     def get_text(self):
         if self == Mode.BROWSE:
             return _("Browsing Mode")
@@ -33,30 +60,35 @@ class Mode(Enum):
             return _("Duplicate Detection Mode")
         elif self == Mode.GROUP_COMPLEMENT:
             return _("Group Complement Mode")
-        raise Exception("Unhandled Mode text: " + str(self))
+        raise Exception("Unhandled Mode text: " + self.name)
 
     def __str__(self):
-        return self.value
+        return self.get_text()
 
 
 class CompareMode(Enum):
-    COLOR_MATCHING = _("Color Matching")
-    CLIP_EMBEDDING = _("CLIP Embedding")
-    SIGLIP_EMBEDDING = _("SigLIP Embedding")
-    FLAVA_EMBEDDING = _("FLAVA Embedding")
-    ALIGN_EMBEDDING = _("ALIGN Embedding")
-    XVLM_EMBEDDING = _("X-VLM Embedding")
-    LAION_EMBEDDING = _("LAION Embedding")
-    EVA_CLIP_EMBEDDING = _("EVA CLIP Embedding")
-    METACLIP_EMBEDDING = _("MetaCLIP Embedding")
-    VJEPA2_EMBEDDING = _("V-JEPA 2 Embedding")
-    FACE_EMBEDDING = _("Face Embedding")
-    PROMPTS = _("Prompts")
-    PROMPTS_EXACT = _("Prompts (Exact Match)")
-    SIZE = _("Size")
-    MODELS = _("Models")
-    COLOR_HISTOGRAM = _("Color Histogram")
-    AUDIO_CLAP_EMBEDDING = _("CLAP Audio Embedding")
+    COLOR_MATCHING = "Color Matching"
+    CLIP_EMBEDDING = "CLIP Embedding"
+    SIGLIP_EMBEDDING = "SigLIP Embedding"
+    FLAVA_EMBEDDING = "FLAVA Embedding"
+    ALIGN_EMBEDDING = "ALIGN Embedding"
+    XVLM_EMBEDDING = "X-VLM Embedding"
+    LAION_EMBEDDING = "LAION Embedding"
+    EVA_CLIP_EMBEDDING = "EVA CLIP Embedding"
+    METACLIP_EMBEDDING = "MetaCLIP Embedding"
+    VJEPA2_EMBEDDING = "V-JEPA 2 Embedding"
+    FACE_EMBEDDING = "Face Embedding"
+    PROMPTS = "Prompts"
+    PROMPTS_EXACT = "Prompts (Exact Match)"
+    SIZE = "Size"
+    MODELS = "Models"
+    COLOR_HISTOGRAM = "Color Histogram"
+    AUDIO_CLAP_EMBEDDING = "CLAP Audio Embedding"
+
+    @classmethod
+    def _missing_(cls, value):
+        # Checkpoints pickled by older versions hold the translated label.
+        return _member_from_legacy_label(cls, value)
 
     def get_text(self):
         if self == CompareMode.COLOR_MATCHING:
@@ -93,20 +125,16 @@ class CompareMode(Enum):
             return _("Color Histogram")
         elif self == CompareMode.AUDIO_CLAP_EMBEDDING:
             return _("CLAP Audio Embedding")
-        raise Exception("Unhandled Compare Mode text: " + str(self))
+        raise Exception("Unhandled Compare Mode text: " + self.name)
 
     def __str__(self):
-        return self.value
+        return self.get_text()
 
     @staticmethod
     def get(name):
-        # If name is already a CompareMode enum, return it directly
-        if isinstance(name, CompareMode):
-            return name
-        # Otherwise, try to match by text, name, or value
-        for key, value in CompareMode.__members__.items():
-            if value.get_text() == name or value.name == name or value.value == name:
-                return value
+        mode = _member_from_text(CompareMode, name)
+        if mode is not None:
+            return mode
         raise Exception(f"Not a valid compare mode: {name}")
 
     @staticmethod
@@ -126,7 +154,7 @@ class CompareMode(Enum):
             return _("Model similarity threshold")
         elif self == CompareMode.COLOR_HISTOGRAM:
             return _("Histogram distance threshold")
-        raise Exception("Unhandled Compare Mode text: " + str(self))
+        raise Exception("Unhandled Compare Mode text: " + self.name)
 
     def threshold_vals(self):
         if self == CompareMode.COLOR_MATCHING:
@@ -164,19 +192,19 @@ class CompareMode(Enum):
 
 
 class SortBy(Enum):
-    NAME = _("Name")
-    FULL_PATH = _("Full Path")
-    CREATION_TIME = _("Creation Time")
-    MODIFY_TIME = _("Modify Time")
-    TYPE = _("Type")
-    SIZE = _("Size")
-    NAME_LENGTH = _("Name Length")
-    RELATED_IMAGE = _("Related Image")
-    RANDOMIZE = _("Random")
-    IMAGE_PIXELS = _("Image Pixels")
-    IMAGE_HEIGHT = _("Image Height")
-    IMAGE_WIDTH = _("Image Width")
-    SUFFIX = _("Suffix")
+    NAME = "Name"
+    FULL_PATH = "Full Path"
+    CREATION_TIME = "Creation Time"
+    MODIFY_TIME = "Modify Time"
+    TYPE = "Type"
+    SIZE = "Size"
+    NAME_LENGTH = "Name Length"
+    RELATED_IMAGE = "Related Image"
+    RANDOMIZE = "Random"
+    IMAGE_PIXELS = "Image Pixels"
+    IMAGE_HEIGHT = "Image Height"
+    IMAGE_WIDTH = "Image Width"
+    SUFFIX = "Suffix"
 
     def get_text(self):
         if self == SortBy.NAME:
@@ -205,16 +233,16 @@ class SortBy(Enum):
             return _("Image Width")
         elif self == SortBy.SUFFIX:
             return _("Suffix")
-        raise Exception("Unhandled Sort By text: " + str(self))
+        raise Exception("Unhandled Sort By text: " + self.name)
 
     def __str__(self):
-        return self.value
+        return self.get_text()
 
     @staticmethod
     def get(name):
-        for key, value in SortBy.__members__.items():
-            if str(value.value) == name or value.get_text() == name:
-                return value
+        sort_by = _member_from_text(SortBy, name)
+        if sort_by is not None:
+            return sort_by
         raise Exception(f"Not a valid sort by: {name}")
 
     @staticmethod
@@ -223,15 +251,28 @@ class SortBy(Enum):
 
 
 class Sort(Enum):
-    ASC = _("ascending")
-    DESC = _("descending")
-    RANDOM = _("random")
+    ASC = "ascending"
+    DESC = "descending"
+    RANDOM = "random"
 
     def get_text(self):
-        return _(self.value)
+        if self == Sort.ASC:
+            return _("ascending")
+        elif self == Sort.DESC:
+            return _("descending")
+        elif self == Sort.RANDOM:
+            return _("random")
+        raise Exception("Unhandled Sort text: " + self.name)
 
     def __str__(self):
-        return self.value
+        return self.get_text()
+
+    @staticmethod
+    def get(name):
+        sort = _member_from_text(Sort, name)
+        if sort is not None:
+            return sort
+        raise Exception(f"Not a valid sort direction: {name}")
 
     @classmethod
     def non_random_options(cls):

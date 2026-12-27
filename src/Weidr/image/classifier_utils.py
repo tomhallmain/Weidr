@@ -10,6 +10,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("classifier_utils")
 
@@ -64,7 +65,9 @@ def map_scores_to_categories(
         p = float(flat[0])
         return {categories[0]: 1.0 - p, categories[1]: p}
     if len(flat) != len(categories):
-        log.warning(f"Model {model_name!r} outputs {len(flat)} classes but expected {len(categories)}")
+        log.warning(
+            _("Model {0!r} outputs {1} classes but expected {2}").format(model_name, len(flat), len(categories))
+        )
     return {category: float(score) for category, score in zip(categories, flat)}
 
 
@@ -136,7 +139,7 @@ def format_prediction_line(classed_predictions: Dict[str, float]) -> str:
 
 def _preview(items: List[str], limit: int = 10) -> str:
     shown = ", ".join(items[:limit])
-    return shown + (f", ... ({len(items) - limit} more)" if len(items) > limit else "")
+    return shown + (_(", ... ({0} more)").format(len(items) - limit) if len(items) > limit else "")
 
 
 def report_weight_loading(loading_info: Dict, model_name: str, log=logger) -> bool:
@@ -158,16 +161,27 @@ def report_weight_loading(loading_info: Dict, model_name: str, log=logger) -> bo
     errors += [f"{k}: {v}" for k, v in (loading_info.get("conversion_errors") or {}).items()]
 
     if missing:
-        log.error(f"Model {model_name!r}: {len(missing)} weights missing from the checkpoint "
-                  f"(randomly initialized, predictions unreliable): {_preview(missing)}")
+        log.error(
+            _(
+                "Model {0!r}: {1} weights missing from the checkpoint (randomly initialized, "
+                "predictions unreliable): {2}"
+            ).format(model_name, len(missing), _preview(missing))
+        )
     if mismatched:
-        log.error(f"Model {model_name!r}: {len(mismatched)} weights have a shape mismatch "
-                  f"(randomly initialized, predictions unreliable): {_preview(mismatched)}")
+        log.error(
+            _(
+                "Model {0!r}: {1} weights have a shape mismatch (randomly initialized, predictions "
+                "unreliable): {2}"
+            ).format(model_name, len(mismatched), _preview(mismatched))
+        )
     if errors:
-        log.error(f"Model {model_name!r}: errors while loading weights: {_preview(errors)}")
+        log.error(
+            _("Model {0!r}: errors while loading weights: {1}").format(model_name, _preview(errors))
+        )
     if unexpected:
-        log.warning(f"Model {model_name!r}: {len(unexpected)} checkpoint weights unused by the "
-                    f"model: {_preview(unexpected)}")
+        log.warning(
+            _("Model {0!r}: {1} checkpoint weights unused by the model: {2}").format(model_name, len(unexpected), _preview(unexpected))
+        )
     has_errors = bool(missing or mismatched or errors)
     if not has_errors and not unexpected:
         log.info(f"Model {model_name!r}: all weights loaded from the checkpoint")

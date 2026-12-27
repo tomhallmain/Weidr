@@ -12,6 +12,7 @@ import traceback
 from typing import Callable
 
 from Weidr.utils.logging_setup import get_logger
+from Weidr.utils.translations import _
 
 logger = get_logger("smoke_test")
 
@@ -115,11 +116,11 @@ def run(checks: Callable[[], list]) -> int:
     try:
         problems = checks()
     except BaseException:
-        logger.exception("Smoke test failed")
+        logger.exception(_("Smoke test failed"))
         traceback.print_exc()
         return 1
     for problem in problems:
-        logger.error("Smoke test: %s", problem)
+        logger.error(_("Smoke test: {0}").format(problem))
         print(f"Smoke test: {problem}", file=sys.stderr)
     if problems:
         return 1

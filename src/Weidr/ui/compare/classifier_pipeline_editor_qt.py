@@ -2759,7 +2759,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         match_summary = node.on_match.display_summary()
         no_match_summary = node.on_no_match.display_summary()
         label = f"{node.name}  [{ctype}]  ✓{match_summary} / ✗{no_match_summary}"
-        return f"[{_('disabled')}]  {label}" if not node.enabled else label
+        return "[" + _("disabled") + f"]  {label}" if not node.enabled else label
 
     def _on_selection_changed(self) -> None:
         if self._node_editor_widget is None:
@@ -2879,7 +2879,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         try:
             media_path = self._app_actions.get_active_media_filepath()
         except Exception:
-            logger.exception("Failed to resolve active media filepath")
+            logger.exception(_("Failed to resolve active media filepath"))
         if not media_path:
             qt_alert(self, _("Run Node"), _("No active media to run on."))
             return
@@ -2916,7 +2916,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
                 except Exception:
                     pass
             except Exception:
-                logger.exception("Single-node run error on %s", media_path)
+                logger.exception(_("Single-node run error on {0}").format(media_path))
 
         from Weidr.utils.running_tasks_registry import start_thread
         start_thread(_worker, use_asyncio=False)
@@ -3205,7 +3205,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
         try:
             self._render_flow_graph()
         except Exception:
-            logger.exception("Flow preview render failed")
+            logger.exception(_("Flow preview render failed"))
             self._flow_node_rects = []
             self._flow_scene.clear()
             item = self._flow_scene.addText(_("(preview unavailable)"))
@@ -3282,7 +3282,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
 
                 name_text = _trunc(node.name, 34)
                 if disabled:
-                    name_text = f"[{_('disabled')}]  {name_text}"
+                    name_text = "[" + _("disabled") + f"]  {name_text}"
                 name_item = scene.addText(name_text)
                 name_item.setFont(bold_font)
                 name_item.setDefaultTextColor(text_col)
@@ -3308,7 +3308,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
 
                 name_text = _trunc(node.name, 34)
                 if disabled:
-                    name_text = f"[{_('disabled')}]  {name_text}"
+                    name_text = "[" + _("disabled") + f"]  {name_text}"
                 name_item = scene.addText(name_text)
                 name_item.setFont(bold_font)
                 name_item.setDefaultTextColor(text_col)

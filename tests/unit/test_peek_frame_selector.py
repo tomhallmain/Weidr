@@ -7,11 +7,14 @@ guards. The decode/write mechanics moved to image/frame_extraction.py and are
 covered by tests/unit/test_frame_extraction.py.
 """
 
+import re
+
 import pytest
 from PIL import Image
 
 from Weidr.image import peek_frame_selector as pfs
 from Weidr.utils.config import config
+from Weidr.utils.translations import _
 
 
 def _mp4(path):
@@ -70,7 +73,12 @@ class TestMaxDurationGuard:
         media = _mp4(tmp_path / "long.mp4")
         monkeypatch.setattr(config, "peek_max_video_duration_seconds", 600)
         monkeypatch.setattr(pfs, "media_duration_seconds", lambda path: 700.0)
-        with pytest.raises(RuntimeError, match="long"):
+        message = _(
+            "{0} is {1:.0f}s long, over the {2:.0f}s PEEK extraction limit "
+            "(peek_max_video_duration_seconds) -- extraction on media this "
+            "long is treated as unreliable."
+        ).format("long.mp4", 700.0, 600.0)
+        with pytest.raises(RuntimeError, match=re.escape(message)):
             pfs.extract_peek_frames(media)
 
     def test_short_video_is_not_refused_by_duration_guard(self, tmp_path, monkeypatch):

@@ -98,7 +98,9 @@ class CompareResult:
                             line = f + " - similarity: " + str(round(1000 / diff_score, 4))
                     print(line)
         elif verbose:
-            logger.warning(f"No similar images to \"{search_path}\" identified with current params.")
+            logger.warning(
+                _("No similar images to \"{0}\" identified with current params.").format(search_path)
+            )
 
     def finalize_group_result(self, verbose=False, store_checkpoints=False):
         if not verbose:
@@ -127,12 +129,12 @@ class CompareResult:
                     print("(etc.)")
                     to_print_etc = False
 
-            logger.info(f"Found {group_counter} image groups with current parameters.")
+            logger.info(_("Found {0} image groups with current parameters.").format(group_counter))
             if store_checkpoints:
                 self.is_complete = True
                 self.store()
         else:
-            logger.warning("No similar images identified with current params.")
+            logger.warning(_("No similar images identified with current params."))
             if store_checkpoints:
                 self.is_complete = True
                 self.store()
@@ -272,7 +274,9 @@ class CompareResult:
         """
         valid_indices = [idx for idx in self.files_grouped if 0 <= idx < len(files)]
         if len(valid_indices) != len(self.files_grouped):
-            logger.error("Warning: Checkpoint data contains invalid indices. Discarding checkpoint data.")
+            logger.error(
+                _("Warning: Checkpoint data contains invalid indices. Discarding checkpoint data.")
+            )
             return False
         return True
 
@@ -318,7 +322,7 @@ class CompareResult:
             with open(cache_path, "rb") as f:
                 cached = _CheckpointUnpickler(f).load()
         except Exception:
-            logger.error(f"Failed to load compare result from base dir {base_dir}")
+            logger.error(_("Failed to load compare result from base dir {0}").format(base_dir))
             return fresh()
         if not cached.equals_hash(files):
             # Old pkls used Python's hash() on strings, which is randomised per-process.
@@ -326,7 +330,9 @@ class CompareResult:
             # misleading error. New pkls (path strings) that genuinely don't match raise.
             if (cached._dir_files_hash
                     and isinstance(cached._dir_files_hash[0], int)):
-                logger.warning(f"Discarding {cache_path}: stored in legacy format, rebuilding checkpoint.")
+                logger.warning(
+                    _("Discarding {0}: stored in legacy format, rebuilding checkpoint.").format(cache_path)
+                )
                 return fresh()
             raise ValueError(CompareResult._describe_file_list_change(
                 cache_path, cached._dir_files_hash, files))
@@ -340,7 +346,9 @@ class CompareResult:
         # are kept.
         stored_threshold = getattr(cached, "_threshold", None)
         if threshold is not None and stored_threshold is not None and stored_threshold != threshold:
-            logger.info(f"Discarding {cache_path}: stored for threshold {stored_threshold}, run uses {threshold}.")
+            logger.info(
+                _("Discarding {0}: stored for threshold {1}, run uses {2}.").format(cache_path, stored_threshold, threshold)
+            )
             return fresh()
         cached._threshold = threshold if threshold is not None else stored_threshold
 

@@ -2499,7 +2499,7 @@ class ClassifierPipelineEditorDialog(SmartDialog):
 
         self._seed_category_combo = QComboBox()
         self._seed_category_combo.setToolTip(
-            _("The category this pipeline generates from seed images. "
+            _("The category the seed images belong to. "
               "Used in the run confirmation dialog to label the operation.")
         )
         self._seed_category_combo.currentTextChanged.connect(self._on_field_changed)

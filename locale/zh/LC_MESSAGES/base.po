@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
 "POT-Creation-Date: 2026-12-26 15:53-0500\n"
-"PO-Revision-Date: 2026-12-26 15:53-0500\n"
+"PO-Revision-Date: 2026-12-30 10:36-0500\n"
 "Last-Translator: Translator Name <translator@example.com>\n"
 "Language-Team: zh Team <<EMAIL>>\n"
 "Language: zh\n"
@@ -683,7 +683,7 @@ msgstr "LLM 问题验证不能用于音频。"
 
 #: src/Weidr/compare/classifier_action.py:1878
 msgid "Action modifier is not a valid directory: "
-msgstr "修改动作不是一个有效的目录 : "
+msgstr "操作修饰符不是有效的目录： "
 
 #: src/Weidr/compare/classifier_action.py:1880
 msgid "Invalid classifier action {0}, may cause errors or be unable to run!"
@@ -732,7 +732,7 @@ msgstr " 使用 {0} ({1})"
 
 #: src/Weidr/compare/classifier_action.py:2128
 msgid " using {0}"
-msgstr " {0}"
+msgstr " 使用 {0}"
 
 #: src/Weidr/compare/classifier_action.py:2130
 msgid " ({0} positives, {1} negatives)"
@@ -1066,16 +1066,16 @@ msgid ""
 "Node {0}: ClassifierRankCondition has inherit_categories=True but the "
 "pipeline has no category map — condition will match nothing."
 msgstr ""
-"节点 {0}：ClassifierRankCondition 具有 inherit_categories=True，但流水线没有类别映射 "
-"— 条件将不匹配任何内容。"
+"节点 {0}：ClassifierRankCondition 具有 inherit_categories=True，但流水线没有类别映射 — "
+"条件将不匹配任何内容。"
 
 #: src/Weidr/compare/classifier_pipeline.py:823
 msgid ""
 "Node {0}: AudioClassifierRankCondition has inherit_categories=True but the "
 "pipeline has no category map — condition will match nothing."
 msgstr ""
-"节点 {0}: AudioClassifierRankCondition 的 inherit_categories=True，但流水线没有类"
-"别映射 — 条件将匹配不到任何内容。"
+"节点 {0}: AudioClassifierRankCondition 的 inherit_categories=True，但流水线没有类别映射 — "
+"条件将匹配不到任何内容。"
 
 #: src/Weidr/compare/classifier_pipeline.py:830
 msgid "Node {0}: suffix filter {1} is not in the pipeline's category map."
@@ -1777,7 +1777,7 @@ msgstr "根据当前设置，没有任何文件看起来是重复的。"
 
 #: src/Weidr/compare/compare_wrapper.py:1216
 msgid "Stranded Group Members Found"
-msgstr "已找到受困群体的成员"
+msgstr "已找到被遗留的群组成员"
 
 #: src/Weidr/compare/compare_wrapper.py:1216
 msgid "Some group members were left stranded by the grouping process."
@@ -2805,7 +2805,8 @@ msgstr ""
 #: src/Weidr/files/marked_files.py:430
 msgid "NO_HOTKEY_ACTION_SET"
 msgstr ""
-"未为 {0} 设置快捷键操作。\n在标记窗口中用 {1} 设置。"
+"未为 {0} 设置快捷键操作。\n"
+"在标记窗口中用 {1} 设置。"
 
 #: src/Weidr/files/marked_files.py:462
 msgid "moved"
@@ -2868,12 +2869,14 @@ msgstr "移动或复制标记的文件"
 #: src/Weidr/files/marked_files.py:719
 msgid "Moved {0} files to {1}"
 msgstr ""
-"已将 {0} 个文件移动到\n{1}"
+"已将 {0} 个文件移动到\n"
+"{1}"
 
 #: src/Weidr/files/marked_files.py:721
 msgid "Copied {0} files to {1}"
 msgstr ""
-"已将 {0} 个文件复制到\n{1}"
+"已将 {0} 个文件复制到\n"
+"{1}"
 
 #: src/Weidr/files/marked_files.py:801
 msgid "Existing filenames match!"
@@ -2912,7 +2915,8 @@ msgstr "正在删除"
 #: src/Weidr/files/marked_files.py:905
 msgid "Removed {0} files from {1}"
 msgstr ""
-"已移除 {0} 个文件，位置：\n{1}"
+"已移除 {0} 个文件，位置：\n"
+"{1}"
 
 #: src/Weidr/files/marked_files.py:907 tests/unit/test_marked_files_undo.py:85
 msgid "Moved back {0} files from {1} to {2}"
@@ -3504,7 +3508,7 @@ msgstr "将当前媒体添加到负面搜索"
 
 #: src/Weidr/ui/help_and_config_qt.py:154
 msgid "Run next text embedding search preset"
-msgstr "运行下一个嵌入搜索预设的文本"
+msgstr "运行下一个文本嵌入搜索预设"
 
 #: src/Weidr/ui/help_and_config_qt.py:155
 msgid "Run last seek-to-trigger action"
@@ -3592,7 +3596,7 @@ msgstr "标记当前图像的相关图像家族"
 
 #: src/Weidr/ui/help_and_config_qt.py:183
 msgid "Run hotkey marks action"
-msgstr "运行快捷键标记动作"
+msgstr "运行快捷键标记操作"
 
 #: src/Weidr/ui/help_and_config_qt.py:184
 msgid "Run hotkey marks action (shift variant)"
@@ -3604,11 +3608,11 @@ msgstr "标记操作"
 
 #: src/Weidr/ui/help_and_config_qt.py:190
 msgid "Run previous marks action"
-msgstr "运行上一个标记动作"
+msgstr "运行上一个标记操作"
 
 #: src/Weidr/ui/help_and_config_qt.py:191
 msgid "Run penultimate marks action"
-msgstr "运行倒数第二个标记动作"
+msgstr "运行倒数第二个标记操作"
 
 #: src/Weidr/ui/help_and_config_qt.py:192
 msgid "Run third-most-recent marks action"
@@ -3616,7 +3620,7 @@ msgstr "运行第三近的标记操作"
 
 #: src/Weidr/ui/help_and_config_qt.py:193
 msgid "Run permanent marks action"
-msgstr "运行永久标记动作"
+msgstr "运行永久标记操作"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:294
 #: src/Weidr/ui/help_and_config_qt.py:194
@@ -3745,7 +3749,7 @@ msgstr "打开收藏夹窗口"
 
 #: src/Weidr/ui/help_and_config_qt.py:236
 msgid "Open marks action history window"
-msgstr "打开标记动作历史窗口"
+msgstr "打开标记操作历史窗口"
 
 #: src/Weidr/ui/help_and_config_qt.py:237
 msgid "Open marks window"
@@ -3857,7 +3861,7 @@ msgstr "测试目录中的已标记文件（使用 Ctrl/Alt/Shift 键进行切�
 
 #: src/Weidr/ui/help_and_config_qt.py:288
 msgid "Image Details Shortcuts"
-msgstr "图像详情快捷方式"
+msgstr "图像详情快捷键"
 
 #: src/Weidr/ui/help_and_config_qt.py:292
 #: src/Weidr/ui/image/media_details.py:465 tests/ui/test_media_details.py:372
@@ -3935,7 +3939,7 @@ msgstr "注意：使用Ctrl键代替Shift键可标记创建的文件并打开标
 
 #: src/Weidr/ui/help_and_config_qt.py:326
 msgid "Go To File Shortcuts"
-msgstr "转到文件快捷方式"
+msgstr "“转到文件”快捷键"
 
 #: src/Weidr/ui/files/go_to_file_qt.py:182
 #: src/Weidr/ui/help_and_config_qt.py:330
@@ -4243,7 +4247,7 @@ msgstr "提取触发帧"
 
 #: src/Weidr/ui/help_and_config_qt.py:564
 msgid "Trigger Action Name (blank = skip that strategy)"
-msgstr "触发动作名称（空白＝跳过该策略）"
+msgstr "触发操作名称（空白＝跳过该策略）"
 
 #: src/Weidr/ui/help_and_config_qt.py:568
 msgid "Trigger Kind (classifier_action or prevalidation)"
@@ -4770,7 +4774,9 @@ msgid ""
 "\n"
 "{0}"
 msgstr ""
-"无法将图像复制到剪贴板。\n\n{0}"
+"无法将图像复制到剪贴板。\n"
+"\n"
+"{0}"
 
 #: src/Weidr/ui/app_window/app_window.py:1736
 msgid "Copied image to clipboard."
@@ -5029,7 +5035,8 @@ msgstr "添加或删除标记"
 #: src/Weidr/ui/app_window/file_marks_controller.py:73
 msgid "DELETE_LOCK_MARK_STOP"
 msgstr ""
-"幻灯片切换后的删除锁定\n阻止了添加标记"
+"幻灯片切换后的删除锁定\n"
+"阻止了添加标记"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:87
 msgid "Mark removed. Remaining: {0}"
@@ -5053,7 +5060,7 @@ msgstr "第一个排序标记"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:150
 msgid "Only one marked file set."
-msgstr "只有一个标记的文件集 。"
+msgstr "只有一个已标记的文件。"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:179
 msgid "Invalid file path"
@@ -5077,7 +5084,7 @@ msgstr "标记文件窗口错误"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:299
 msgid "No file action set actions selected."
-msgstr "未选择针对设置操作的文件操作。"
+msgstr "未选择文件操作集中的操作。"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:348
 msgid "NO_MARKS_SET"
@@ -5221,7 +5228,7 @@ msgstr "当前目录中的每个文件都有相关的图像。"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:722
 msgid "{0} file(s) without a related image marked"
-msgstr "{0} 个文件未标记相关图像"
+msgstr "{0} 个没有相关图像的文件已标记"
 
 #: src/Weidr/ui/app_window/file_marks_controller.py:740
 #: src/Weidr/ui/files/related_images_window_qt.py:132
@@ -5353,7 +5360,8 @@ msgstr "删除文件"
 #: src/Weidr/ui/app_window/file_ops_controller.py:146
 msgid "DELETE_LOCK"
 msgstr ""
-"幻灯片切换后的删除锁定\n阻止了删除"
+"幻灯片切换后的删除锁定\n"
+"阻止了删除"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:180
 msgid "Invalid action, no files found to delete"
@@ -5723,7 +5731,7 @@ msgstr "保留开头"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:866
 msgid "Keep end"
-msgstr "保留结束"
+msgstr "保留结尾"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:880
 msgid "Cut video saved: {0}"
@@ -5792,7 +5800,7 @@ msgstr "视频支持在配置中已禁用"
 #: src/Weidr/ui/app_window/file_ops_controller.py:989
 #: src/Weidr/ui/app_window/file_ops_controller.py:1155
 msgid "No valid base directory"
-msgstr "无效的基目录"
+msgstr "没有有效的基目录"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:1004
 msgid "No video files found in this directory scope"
@@ -6599,7 +6607,7 @@ msgstr "选择哪些自动排序的分类在查看媒体前需要确认。"
 #: src/Weidr/ui/app_window/sidebar_panel.py:457
 msgid ""
 "Open the folder containing the current file in the system file manager."
-msgstr "打开包含当前文件的文件夹。"
+msgstr "在系统文件管理器中打开包含当前文件的文件夹。"
 
 #: src/Weidr/ui/app_window/sidebar_panel.py:460
 msgid "---- DELETE ----"
@@ -7765,7 +7773,7 @@ msgstr "将生成的文件移动到与源图像相同的目录中。"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:297
 msgid "Action Modifier"
-msgstr "动作修改器"
+msgstr "操作修饰符"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:300
 msgid "Leave blank to auto-route by classifier selected category."
@@ -7934,7 +7942,7 @@ msgstr "选择负原型目录"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:741
 msgid "Prototypes recalculated successfully"
-msgstr "原型机重新计算成功"
+msgstr "原型重新计算成功"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:777
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:817
@@ -8097,8 +8105,8 @@ msgid ""
 "when this condition is guarding a single category node rather than the whole"
 " seed."
 msgstr ""
-"勾选此选项时，将与流水线中所有 category_map 值进行匹配，而非仅匹配下方的列表。若不勾选，则仅指定特定类别（例如仅指定要排除的类"
-"别），当此条件用于保护单个类别节点而非整个种子时，通常需要采用这种方式。"
+"勾选此选项时，将与流水线中所有 category_map "
+"值进行匹配，而非仅匹配下方的列表。若不勾选，则仅指定特定类别（例如仅指定要排除的类别），当此条件用于保护单个类别节点而非整个种子时，通常需要采用这种方式。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:424
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:571
@@ -8143,8 +8151,8 @@ msgid ""
 " lower will NOT match even if it's a strong secondary signal. Widen this "
 "(e.g. 1-3) to catch a category anywhere in the top N guesses."
 msgstr ""
-"排名位置窗口的结束（含）。Min=Max=1（默认）仅检查分类器的单个最高预测，因此列出的类别排名第2位或更低时，即使它是强烈的次要信号，也"
-"不匹配。将其扩大（例如 1-3）可捕获位于前 N 条预测中的任何类别。"
+"排名位置窗口的结束（含）。Min=Max=1（默认）仅检查分类器的单个最高预测，因此列出的类别排名第2位或更低时，即使它是强烈的次要信号，也不匹配。将其扩大（例如"
+" 1-3）可捕获位于前 N 条预测中的任何类别。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:458
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:605
@@ -8193,10 +8201,9 @@ msgid ""
 "the sub-condition picker here doesn't support nesting anyway, and which "
 "would otherwise cost a second, separate, non-cached classifier evaluation)."
 msgstr ""
-"Unchecked "
-"(default)：当在排名窗口中以足够的置信度找到列出的类别时匹配——正向检测。勾选此项可颠倒逻辑，使条件在**没有**任何列出类别符合时匹配。可作为与"
-" RelatedImageCondition / BaseStemMatchCondition 在 AND 节点上配合使用的守护子条件——此时 True"
-" 已经意味着“可以生成”——例如“仅在未生成 Cherry 时生成 banana”，无需将此条件包装在单独的 NOT "
+"未选中（默认）：当在排名窗口中以足够的置信度找到列出的类别时匹配——正向检测。勾选此项可颠倒逻辑，使条件在任何列出类别都不符合时匹配。可作为与 "
+"RelatedImageCondition / BaseStemMatchCondition 在 AND 节点上配合使用的守护子条件——此时 True "
+"已经意味着“可以生成”——例如“仅在未生成 Cherry 时生成 banana”，无需将此条件包装在单独的 NOT "
 "复合中（此子条件选择器本身不支持嵌套，否则会导致第二次、独立、未缓存的分类器评估）。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:492
@@ -8334,9 +8341,9 @@ msgid ""
 "image does NOT exist (yet), which is exactly the polarity generate-node AND "
 "conditions need (True = clear to generate)."
 msgstr ""
-"当带有此后缀的下游文件数量低于该阈值时，此条件成立（True）——即“还有空间生成更多文件”，而非“已找到相关文件”。默认值为 1 "
-"时，这意味着当计数为 0 时会匹配——即尚不存在匹配的文件。这与“相关图像存在”这一表述乍看之下所暗示的恰恰相反：此处的 True "
-"表示该图像（目前）并不存在，这正是 生成节点的 AND 条件所需要的逻辑极性（True = 允许生成）。"
+"当带有此后缀的下游文件数量低于该阈值时，此条件成立（True）——即“还有空间生成更多文件”，而非“已找到相关文件”。默认值为 1 时，这意味着当计数为"
+" 0 时会匹配——即尚不存在匹配的文件。这与“相关图像存在”这一表述乍看之下所暗示的恰恰相反：此处的 True 表示该图像（目前）并不存在，这正是 "
+"生成节点的 AND 条件所需要的逻辑极性（True = 允许生成）。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:1135
 msgid "Count threshold:"
@@ -8381,8 +8388,7 @@ msgid ""
 "variation. Seed images themselves never match. Run this after the generating"
 " pipeline, not as part of it."
 msgstr ""
-"将每张图像与其相关图像组的种子进行比较。该区间是可接受相似度的范围：当图像超出该范围时条件触发——要么差异过大而不是同一主题，要么过于相似而"
-"不是有用的变体。种子图像本身永不匹配。请在生成流水线之后运行此操作，而不是作为流水线的一部分。"
+"将每张图像与其相关图像组的种子进行比较。该区间是可接受相似度的范围：当图像超出该范围时条件触发——要么差异过大而不是同一主题，要么过于相似而不是有用的变体。种子图像本身永不匹配。请在生成流水线之后运行此操作，而不是作为流水线的一部分。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:1271
 msgid "Pass when found (uncheck to pass when not found)"
@@ -8397,9 +8403,9 @@ msgid ""
 " found\". Match this condition's polarity to whatever the rest of the node's"
 " AND conditions expect (e.g. True = clear to generate)."
 msgstr ""
-"“已选中”（默认）是直观的解读方式：True 表示确实找到了具有此基础名的文件。但采用“类别填充”风格的流水线通常会取消选中此项，因此 "
-"True 此时意味着目标目录中尚不存在具有此基础名的文件——即“该类别仍需生成”，而非“已找到重复项”。请将此条件的极性调整为与该节点其余“"
-"AND”条件所期望的一致（例如：True = 可以生成）。"
+"“已选中”（默认）是直观的解读方式：True 表示确实找到了具有此基础名的文件。但采用“类别填充”风格的流水线通常会取消选中此项，因此 True "
+"此时意味着目标目录中尚不存在具有此基础名的文件——即“该类别仍需生成”，而非“已找到重复项”。请将此条件的极性调整为与该节点其余“AND”条件所期望的一致（例如：True"
+" = 可以生成）。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:1282
 msgid "Match mode:"
@@ -8430,8 +8436,8 @@ msgid ""
 "When empty, searches config: directories_to_search_for_related_images, or "
 "the pipeline working directory if the checkbox above is checked."
 msgstr ""
-"如果为空，则搜索 config: directories_to_search_for_related_images，如果选中了上面的复选框，"
-"则搜索流水线工作目录。"
+"如果为空，则搜索 config: "
+"directories_to_search_for_related_images，如果选中了上面的复选框，则搜索流水线工作目录。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:1315
 msgid ""
@@ -8440,8 +8446,8 @@ msgid ""
 " of search directory. 0 = disabled (or auto-computed when no search "
 "directory is set). When non-zero, match mode is ignored."
 msgstr ""
-"溢出检测：当基础名组超过此数量的文件时通过。-1 = 根据流水线类别计数自动计算（len(categories) + "
-"1），无论搜索目录如何均可使用。0 = 禁用（或在未设置搜索目录时自动计算）。如果非零，则忽略匹配模式。"
+"溢出检测：当基础名组超过此数量的文件时通过。-1 = 根据流水线类别计数自动计算（len(categories) + 1），无论搜索目录如何均可使用。0"
+" = 禁用（或在未设置搜索目录时自动计算）。如果非零，则忽略匹配模式。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:1322
 msgid "Max stem group size:"
@@ -8674,9 +8680,9 @@ msgstr "类别映射："
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2418
 msgid ""
-"The category this pipeline generates from seed images. Used in the run "
-"confirmation dialog to label the operation."
-msgstr "此流水线从种子图像生成的类别。用于运行确认对话框中以标记操作。"
+"The category the seed images belong to. Used in the run confirmation dialog "
+"to label the operation."
+msgstr "种子图像所属的类别。用于在运行确认对话框中标示操作。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2422
 msgid "Seed category:"
@@ -8734,8 +8740,7 @@ msgid ""
 "Related Image sort order lets derivatives skip sooner, but is not required "
 "for correctness."
 msgstr ""
-"在批处理运行时，跳过其基础名组已评估过的文件。能够生成的流水线也会跳过种子找不到或未归档的基础名组。关闭后可独立评估每个文件。相关图像的排序"
-"顺序可让派生项更早被跳过，但这不是正确性所必需的。"
+"在批处理运行时，跳过其基础名组已评估过的文件。能够生成的流水线也会跳过种子找不到或未归档的基础名组。关闭后可独立评估每个文件。相关图像的排序顺序可让派生项更早被跳过，但这不是正确性所必需的。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2480
 msgid ""
@@ -8797,8 +8802,8 @@ msgid ""
 "generates with the category suffix. Set the target directory per node after "
 "generating."
 msgstr ""
-"为每个类别映射条目添加一个 Generate 节点。每个节点检查是否尚无衍生对象，且目标目录缺少此基础名，然后使用类别后缀进行生成。生成后为"
-"每个节点设置目标目录。"
+"为每个类别映射条目添加一个 Generate "
+"节点。每个节点检查是否尚无衍生对象，且目标目录缺少此基础名，然后使用类别后缀进行生成。生成后为每个节点设置目标目录。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2583
 msgid "Node Editor"
@@ -8919,7 +8924,7 @@ msgstr "验证错误"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:3470
 msgid "Category Map Warnings"
-msgstr "类别地图警告"
+msgstr "类别映射警告"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:128
 msgid "Classifier Pipelines"
@@ -9038,7 +9043,8 @@ msgid ""
 "Imported {n} pipeline(s), inactive:\n"
 "{names}"
 msgstr ""
-"已导入 {n} 条流水线，未激活：\n{names}"
+"已导入 {n} 条流水线，未激活：\n"
+"{names}"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:414
 msgid "…and {n} more"
@@ -9112,7 +9118,10 @@ msgid ""
 "Directories:\n"
 "{dirs}"
 msgstr ""
-"在配置文件“{profile}”上运行流水线“{name}”？{details}\n\n目录：\n{dirs}"
+"在配置文件“{profile}”上运行流水线“{name}”？{details}\n"
+"\n"
+"目录：\n"
+"{dirs}"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:592
 msgid "Run Pipeline on Profile"
@@ -9199,7 +9208,10 @@ msgid ""
 "Directories:\n"
 "{dirs}"
 msgstr ""
-"从 {date} 恢复流水线“{name}”？ 已跳过 {count} 个已处理的文件。\n\n目录：\n{dirs}"
+"从 {date} 恢复流水线“{name}”？ 将跳过已处理的 {count} 个文件。\n"
+"\n"
+"目录：\n"
+"{dirs}"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:858
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:980
@@ -9216,7 +9228,11 @@ msgid ""
 "\n"
 "Continue anyway?"
 msgstr ""
-"此流水线包含GENERATE操作，但Teikr无法访问。\n\n除非在运行完成之前启动Teikr，否则不会生成生成的图像。\n\n仍然要继续吗？"
+"此流水线包含GENERATE操作，但Teikr无法访问。\n"
+"\n"
+"除非在运行完成之前启动Teikr，否则不会生成图像。\n"
+"\n"
+"仍然要继续吗？"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:892
 msgid ""
@@ -9241,7 +9257,10 @@ msgid ""
 "Media:\n"
 "  {path}"
 msgstr ""
-"在当前媒体上运行流水线‘{name}’？{details}\n\n媒体：\n  {path}"
+"在当前媒体上运行流水线‘{name}’？{details}\n"
+"\n"
+"媒体：\n"
+"  {path}"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:971
 msgid "Run Pipeline on Current Media"
@@ -9287,14 +9306,19 @@ msgid ""
 "Generates to re-dispatch: {n_gen}\n"
 "Scrambles to re-execute:  {n_scr}"
 msgstr ""
-"重新运行 '{name}' 的最后一次运行？\n\n运行日期：{ts}\n需重新发送的生成：{n_gen}\n需重新执行的打乱：{n_scr}"
+"重新运行 '{name}' 的最后一次运行？\n"
+"\n"
+"运行日期：{ts}\n"
+"需重新发送的生成：{n_gen}\n"
+"需重新执行的打乱：{n_scr}"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:1160
 msgid ""
 "Rerun complete for '{name}'.\n"
 "Generates dispatched: {n_gen}  Scrambles executed: {n_scr}"
 msgstr ""
-"'{name}' 的重新运行已完成。\n已发送的生成：{n_gen}  已执行的打乱：{n_scr}"
+"'{name}' 的重新运行已完成。\n"
+"已发送的生成：{n_gen}  已执行的打乱：{n_scr}"
 
 #: src/Weidr/ui/compare/compare_settings_window_qt.py:186
 msgid "Compare Instances"
@@ -9925,7 +9949,7 @@ msgstr "无效输入形状"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:405
 msgid "Use two positive integers, for example 224, 224 or 384x384."
-msgstr "使用两个正整数，例如 224、224 或者 384×384 像素。"
+msgstr "使用两个正整数，例如 224、224 或者 384×384。"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:435
 #: tests/ui/test_hf_model_manager_window_detection.py:164
@@ -10092,7 +10116,7 @@ msgstr "未安装"
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:918
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:991
 msgid "Please select a suggested model first."
-msgstr "请先选择一个推荐模型。"
+msgstr "请先选择一个建议模型。"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:922
 msgid "'{0}' is already installed."
@@ -10198,7 +10222,7 @@ msgstr "替换现有模型？"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1345
 msgid "A model named '{0}' already exists. Replace it?"
-msgstr "{0} 已经存在。替换它？"
+msgstr "名为“{0}”的模型已存在。要替换吗？"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1373
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1573
@@ -11168,7 +11192,7 @@ msgstr "导入完成"
 #: src/Weidr/ui/files/directory_notes_window_qt.py:527
 #: src/Weidr/ui/files/directory_notes_window_qt.py:558
 msgid "Imported {0} marked files"
-msgstr "导入标记为{0}的文件"
+msgstr "已导入 {0} 个标记文件"
 
 #: src/Weidr/ui/files/directory_notes_window_qt.py:531
 #: src/Weidr/ui/files/directory_notes_window_qt.py:562
@@ -11283,7 +11307,9 @@ msgid ""
 "\n"
 "To add a favorite, right-click an image and select 'Add to Favorites'."
 msgstr ""
-"未设置收藏夹。\n\n要添加收藏夹，请右键点击图像并选择“添加到收藏夹”。"
+"未设置收藏夹。\n"
+"\n"
+"要添加收藏夹，请右键点击图像并选择“添加到收藏夹”。"
 
 #: src/Weidr/ui/files/favorites_window_qt.py:227
 msgid "Remove Favorite"
@@ -11602,7 +11628,7 @@ msgstr "图像不存在： "
 #: src/Weidr/ui/files/file_actions_window_qt.py:607
 #: src/Weidr/ui/files/file_actions_window_qt.py:626
 msgid "File Action Error"
-msgstr "文件动作错误"
+msgstr "文件操作错误"
 
 #: src/Weidr/ui/files/file_actions_window_qt.py:624
 msgid "Images not found"
@@ -12131,7 +12157,7 @@ msgstr "锁定"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:438
 msgid "Toggle GUI requirement for this target directory"
-msgstr "切换 GUI 要求针对此目标目录"
+msgstr "切换此目标目录的 GUI 要求"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:447
 msgid "Remove this target directory"
@@ -12217,7 +12243,7 @@ msgstr "删除失败"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:681
 msgid "Failed to delete {0} files - check log for details."
-msgstr "删除 {0} 文件 - 检查日志以获取细节失败 。"
+msgstr "删除 {0} 个文件失败 - 请查看日志了解详情。"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:686
 msgid "Deleted {0} marked files."
@@ -12236,7 +12262,7 @@ msgid ""
 "WARNING: This action sets hotkey actions that will be used for future file "
 "operations. You may have accidentally triggered this shortcut due to a "
 "sticky Control key. Please confirm you want to proceed."
-msgstr "警告：此操作将设置用于未来文件操作的快捷键动作。您可能因Control键卡住而意外触发此快捷键。请确认是否继续操作。"
+msgstr "警告：此操作将设置用于未来文件操作的快捷键操作。您可能因Control键卡住而意外触发此快捷键。请确认是否继续操作。"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:763
 #: src/Weidr/ui/files/marked_file_mover_qt.py:769
@@ -12482,7 +12508,7 @@ msgstr "循环中的 {0}/{1}"
 
 #: src/Weidr/ui/files/related_images_window_qt.py:272
 msgid "matched by: "
-msgstr "匹配方式："
+msgstr "匹配方式： "
 
 #: src/Weidr/ui/files/related_images_window_qt.py:277
 #: tests/ui/test_related_images_window.py:149
@@ -13557,7 +13583,7 @@ msgstr "已标记文件"
 
 #: src/Weidr/utils/constants.py:565
 msgid "Unmarked files"
-msgstr "未标记的文件"
+msgstr "已取消标记的文件"
 
 #: src/Weidr/utils/constants.py:567
 msgid "Searched files"
@@ -14189,7 +14215,8 @@ msgid ""
 "e.g. Is there a cat in this image?\n"
 "With a file list column: The list labels this image \"{label}\". Is that label right?"
 msgstr ""
-"例如：这张图像中有猫吗？\n使用文件列表列时：列表将这张图像标记为“{label}”。该标签正确吗？"
+"例如：这张图像中有猫吗？\n"
+"使用文件列表列时：列表将这张图像标记为“{label}”。该标签正确吗？"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:847
 msgid ""
@@ -14255,7 +14282,7 @@ msgstr "结束而不采取行动"
 msgid ""
 "What the node does when the model declines to answer. End without action "
 "leaves the file as an unanswered question does."
-msgstr "模型拒绝回答时节点的操作。“不采取行动直接结束”与将文件留作未回答问题效果相同。"
+msgstr "模型拒绝回答时节点的操作。“结束而不采取行动”与将文件留作未回答问题效果相同。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:913
 msgid "On refusal:"
@@ -14324,7 +14351,7 @@ msgstr "值:"
 msgid ""
 "What holds when the file has no row in the list (no list, file not listed, a"
 " JSON list) or the list has no such column."
-msgstr "当文件在列表中没有对应的行（无列表、文件未列出、JSON 列表）或列表中没有该列时，成立的是什么。"
+msgstr "文件在列表中没有对应的行（无列表、文件未列出、JSON 列表）或列表中没有该列时，按何种结果处理。"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:1047
 msgid "When missing:"
@@ -14406,7 +14433,9 @@ msgid ""
 "\n"
 "{details}"
 msgstr ""
-"要在文件列表 {list} 上运行流水线 '{name}' 吗?\n\n{details}"
+"要在文件列表 {list} 上运行流水线 '{name}' 吗?\n"
+"\n"
+"{details}"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:718
 msgid ""
@@ -14646,25 +14675,33 @@ msgid "The LLM server for asking again after a refusal is unavailable: {0}"
 msgstr "拒绝后重新提问的 LLM 服务器不可用：{0}"
 
 #: src/Weidr/compare/base_compare_embedding.py:232
-msgid "Skipping group centroids: files_found ({0}) and file_embeddings ({1}) are out of sync"
-msgstr ""
+msgid ""
+"Skipping group centroids: files_found ({0}) and file_embeddings ({1}) are "
+"out of sync"
+msgstr "已跳过组质心：files_found ({0}) 和 file_embeddings ({1}) 不同步"
 
 #: src/Weidr/compare/base_compare_embedding.py:276
 msgid ""
-"Supergroups skipped: embedding_similarity_threshold {0:.3f} is below SUPERGROUP_MIN_VIABLE_THRESHOLD {1:.3f}"
+"Supergroups skipped: embedding_similarity_threshold {0:.3f} is below "
+"SUPERGROUP_MIN_VIABLE_THRESHOLD {1:.3f}"
 msgstr ""
+"已跳过超组：embedding_similarity_threshold {0:.3f} 低于 "
+"SUPERGROUP_MIN_VIABLE_THRESHOLD {1:.3f}"
 
 #: src/Weidr/compare/base_compare_embedding.py:286
 msgid "Supergroups skipped: only {0} group(s) have a usable centroid"
-msgstr ""
+msgstr "已跳过超组：只有 {0} 个组具有可用的质心"
 
 #: src/Weidr/compare/base_compare_embedding.py:437
 msgid "Warning: Mismatch between files_found ({0}) and file_embeddings ({1})"
-msgstr ""
+msgstr "警告：找到的文件 ({0}) 与文件嵌入 ({1}) 不一致"
 
-#: src/Weidr/compare/base_compare_embedding.py:618 src/Weidr/compare/compare_colors.py:373 src/Weidr/compare/compare_prompts.py:212 src/Weidr/compare/compare_prompts_exact.py:370
+#: src/Weidr/compare/base_compare_embedding.py:618
+#: src/Weidr/compare/compare_colors.py:373
+#: src/Weidr/compare/compare_prompts.py:212
+#: src/Weidr/compare/compare_prompts_exact.py:370
 msgid "Invalid filepath provided."
-msgstr ""
+msgstr "提供的文件路径无效。"
 
 #: src/Weidr/compare/base_compare_embedding.py:780
 msgid ""
@@ -14674,368 +14711,402 @@ msgid ""
 "search text = {2}\n"
 "search text negative = {3}"
 msgstr ""
+"生成嵌入失败。\n"
+"搜索媒体 = {0}\n"
+"否定搜索媒体 = {1}\n"
+"搜索文本 = {2}\n"
+"否定搜索文本 = {3}"
 
-#: src/Weidr/compare/base_compare_embedding.py:456 src/Weidr/compare/compare_colors.py:435 src/Weidr/compare/compare_models.py:364 src/Weidr/compare/compare_prompts.py:273 src/Weidr/compare/compare_prompts_exact.py:526
-msgid "WARNING: Large image file set found, comparison between all images may take a while."
-msgstr ""
+#: src/Weidr/compare/base_compare_embedding.py:456
+#: src/Weidr/compare/compare_colors.py:435
+#: src/Weidr/compare/compare_models.py:364
+#: src/Weidr/compare/compare_prompts.py:273
+#: src/Weidr/compare/compare_prompts_exact.py:526
+msgid ""
+"WARNING: Large image file set found, comparison between all images may take "
+"a while."
+msgstr "警告：找到大量图像文件，比较所有图像可能需要一段时间。"
 
-#: src/Weidr/compare/base_compare_embedding.py:337 src/Weidr/compare/compare_colors.py:266
+#: src/Weidr/compare/base_compare_embedding.py:337
+#: src/Weidr/compare/compare_colors.py:266
 msgid "{0} - skipping, image too large: {1}"
-msgstr ""
+msgstr "{0} - 跳过，图像过大：{1}"
 
 #: src/Weidr/compare/base_compare_embedding.py:899
 msgid "Error generating embedding from file {0}: {1}"
-msgstr ""
+msgstr "从文件 {0} 生成嵌入时出错: {1}"
 
 #: src/Weidr/compare/classifier_action.py:471
 msgid "Error checking prompt validation for {0}: {1}"
-msgstr ""
+msgstr "检查 {0} 的提示词验证时出错：{1}"
 
 #: src/Weidr/compare/classifier_action.py:675
 msgid "Error checking prototype validation for {0}: {1}"
-msgstr ""
+msgstr "检查 {0} 的原型验证时出错: {1}"
 
 #: src/Weidr/compare/classifier_action.py:789
 msgid "Error in classifier action completion callback for {0!r}"
-msgstr ""
+msgstr "{0!r} 的分类器操作完成回调错误"
 
 #: src/Weidr/compare/classifier_action.py:834
 msgid "Classifier action {0!r} is skipped (runtime init failed): {1}"
-msgstr ""
+msgstr "分类器操作 {0!r} 已跳过（会话初始化失败）：{1}"
 
 #: src/Weidr/compare/classifier_action.py:871
 msgid ""
-"Classifier action {0!r} needs media_paths for its enabled validation type(s); caller must resolve "
-"directory_paths via ClassifierActionsManager.gather_sorted_media_paths() before calling run()."
+"Classifier action {0!r} needs media_paths for its enabled validation "
+"type(s); caller must resolve directory_paths via "
+"ClassifierActionsManager.gather_sorted_media_paths() before calling run()."
 msgstr ""
+"分类器操作 {0!r} 需要 media_paths 用于其已启用的验证类型；调用方必须在调用 run() 之前通过 "
+"ClassifierActionsManager.gather_sorted_media_paths() 解析 directory_paths。"
 
 #: src/Weidr/compare/classifier_action.py:1226
 msgid "describe_image_prediction failed for {0}"
-msgstr ""
+msgstr "{0} 的 describe_image_prediction 失败"
 
 #: src/Weidr/compare/classifier_action.py:1315
 msgid "find_first_trigger_slot failed for {0}"
-msgstr ""
+msgstr "find_first_trigger_slot 对 {0} 失败"
 
 #: src/Weidr/compare/classifier_action.py:434
 msgid "Error loading {0} classifier <{1}>: {2}"
-msgstr ""
+msgstr "加载 {0} 分类器 <{1}> 时出错：{2}"
 
-#: src/Weidr/compare/classifier_action.py:613 src/Weidr/compare/classifier_pipeline_runner.py:91
+#: src/Weidr/compare/classifier_action.py:613
+#: src/Weidr/compare/classifier_pipeline_runner.py:91
 msgid "Failed to load prototype from {0}"
-msgstr ""
+msgstr "从 {0} 加载原型失败"
 
 #: src/Weidr/compare/classifier_action.py:617
 msgid "Error loading prototype from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 加载原型时出错: {1}"
 
 #: src/Weidr/compare/classifier_action.py:633
 msgid "Failed to load negative prototype from {0}"
-msgstr ""
+msgstr "从 {0} 加载负原型失败"
 
 #: src/Weidr/compare/classifier_action.py:637
 msgid "Error loading negative prototype from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 加载负原型时出错：{1}"
 
 #: src/Weidr/compare/classifier_action.py:730
 msgid "Error in batch prototype validation: {0}"
-msgstr ""
+msgstr "批量原型验证出错: {0}"
 
 #: src/Weidr/compare/classifier_action.py:943
 msgid "Error in classifier action media sweep: {0}"
-msgstr ""
+msgstr "分类器操作媒体清理错误：{0}"
 
 #: src/Weidr/compare/classifier_action.py:1270
 msgid "find_first_trigger_slot failed for still {0}"
-msgstr ""
+msgstr "find_first_trigger_slot 在静止图像 {0} 上失败"
 
-#: src/Weidr/compare/classifier_action.py:728 src/Weidr/compare/classifier_action.py:940
+#: src/Weidr/compare/classifier_action.py:728
+#: src/Weidr/compare/classifier_action.py:940
 msgid "Error running action on {0}: {1}"
-msgstr ""
+msgstr "运行 {0} 的操作时出错: {1}"
 
 #: src/Weidr/compare/classifier_action.py:1693
 msgid "Error rotating file at {0} for classifier action {1}"
-msgstr ""
+msgstr "分类器操作 {1} 旋转文件 {0} 时出错"
 
 #: src/Weidr/compare/classifier_action.py:1707
 msgid "Created missing action target directory for classifier action {0}: {1}"
-msgstr ""
+msgstr "已为分类器操作 {0} 创建缺失的操作目标目录: {1}"
 
 #: src/Weidr/compare/classifier_action.py:1787
 msgid "Deleted file at {0}"
-msgstr ""
+msgstr "已删除 {0} 处的文件"
 
 #: src/Weidr/compare/classifier_action.py:1789
 msgid "Error deleting file at {0}: {1}"
-msgstr ""
+msgstr "删除 {0} 处的文件时出错：{1}"
 
-#: src/Weidr/compare/classifier_action.py:1758 src/Weidr/files/marked_files.py:769
+#: src/Weidr/compare/classifier_action.py:1758
+#: src/Weidr/files/marked_files.py:769
 msgid "Replacing target file with source file (source has more EXIF data)"
-msgstr ""
+msgstr "正在用来源文件替换目标文件（来源有更多EXIF数据）"
 
 #: src/Weidr/compare/classifier_action.py:1670
 msgid "Error rotating video at {0} for classifier action {1}: {2}"
-msgstr ""
+msgstr "分类器操作 {1} 旋转视频 {0} 时出错：{2}"
 
 #: src/Weidr/compare/classifier_action.py:1746
 msgid "Removed file from source: {0}"
-msgstr ""
+msgstr "已从源位置移除文件：{0}"
 
 #: src/Weidr/compare/classifier_action.py:1750
 msgid "Error removing file from source: {0}: {1}"
-msgstr ""
+msgstr "从源位置移除文件时出错：{0}：{1}"
 
-#: src/Weidr/compare/classifier_action.py:1769 src/Weidr/files/marked_files.py:782
+#: src/Weidr/compare/classifier_action.py:1769
+#: src/Weidr/files/marked_files.py:782
 msgid "Replaced target file with source: {0}"
-msgstr ""
+msgstr "已将目标文件替换为源文件：{0}"
 
 #: src/Weidr/compare/classifier_action.py:1773
 msgid "Error replacing target file with source: {0}: {1}"
-msgstr ""
+msgstr "用源文件替换目标文件时出错：{0}: {1}"
 
 #: src/Weidr/compare/classifier_actions_manager.py:495
 msgid "Failed to load ClassifierPipelines during post-init"
-msgstr ""
+msgstr "初始化后加载 ClassifierPipelines 失败"
 
-#: src/Weidr/compare/classifier_actions_manager.py:543 src/Weidr/compare/embedding_prototype.py:88 src/Weidr/compare/embedding_prototype.py:502
+#: src/Weidr/compare/classifier_actions_manager.py:543
+#: src/Weidr/compare/embedding_prototype.py:88
+#: src/Weidr/compare/embedding_prototype.py:502
 msgid "Directory does not exist: {0}"
-msgstr ""
+msgstr "目录不存在：{0}"
 
 #: src/Weidr/compare/classifier_actions_manager.py:1033
 msgid "Error dry-running classifier pipelines for {0}"
-msgstr ""
+msgstr "为 {0} 的分类器流水线进行预演时出错"
 
 #: src/Weidr/compare/classifier_actions_manager.py:487
 msgid "Prevalidation {0!r} cannot run until fixed (kept in list): {1}"
-msgstr ""
+msgstr "预验证 {0!r} 在修复之前无法运行（保留在列表中）：{1}"
 
 #: src/Weidr/compare/classifier_actions_manager.py:1357
 msgid "Classifier action {0!r} cannot run until fixed (kept in list): {1}"
-msgstr ""
+msgstr "分类器操作 {0!r} 在修复之前无法运行（保留在列表中）：{1}"
 
 #: src/Weidr/compare/classifier_actions_manager.py:556
 msgid "Invalid cached sort_by {0!r} for {1}, using default"
-msgstr ""
+msgstr "{1} 的缓存 sort_by {0!r} 无效，使用默认值"
 
 #: src/Weidr/compare/classifier_actions_manager.py:813
 msgid "Error running classifier pipelines for {0}"
-msgstr ""
+msgstr "为 {0} 运行分类器流水线时发生错误"
 
 #: src/Weidr/compare/classifier_actions_manager.py:1004
 msgid "Error dry-running prevalidation {0} for {1}"
-msgstr ""
+msgstr "为 {1} 预演预验证 {0} 时出错"
 
 #: src/Weidr/compare/classifier_pipeline.py:1143
 msgid "Failed to load pipeline from cache entry"
-msgstr ""
+msgstr "从缓存条目加载流水线失败"
 
 #: src/Weidr/compare/classifier_pipeline_batch.py:283
 msgid "Failed to write pipeline run dump"
-msgstr ""
+msgstr "流水线运行转储写入失败"
 
 #: src/Weidr/compare/classifier_pipeline_batch.py:179
 msgid "Intermediate generate batch failed; items in all_generates for rerun"
-msgstr ""
+msgstr "中间生成批次失败；all_generates 中的项目可重新运行"
 
 #: src/Weidr/compare/classifier_pipeline_batch.py:280
 msgid "Pipeline run data written to {0}"
-msgstr ""
+msgstr "流水线运行数据已写入 {0}"
 
 #: src/Weidr/compare/classifier_pipeline_batch.py:656
 msgid "Pipeline {0!r}: run cancelled after {1} file(s)"
-msgstr ""
+msgstr "流水线 {0!r}：处理 {1} 个文件后运行已取消"
 
 #: src/Weidr/compare/classifier_pipeline_batch.py:121
 msgid "Scramble batch item failed"
-msgstr ""
+msgstr "打乱批次项目失败"
 
 #: src/Weidr/compare/classifier_pipeline_batch.py:760
 msgid "Pipeline {0}: recording moves in {1} failed"
-msgstr ""
+msgstr "流水线 {0}：在 {1} 中记录移动失败"
 
-#: src/Weidr/compare/classifier_pipeline_batch.py:634 src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:1071
+#: src/Weidr/compare/classifier_pipeline_batch.py:634
+#: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:1071
 msgid "Pipeline run error on {0}"
-msgstr ""
+msgstr "{0} 流水线运行错误"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2101
 msgid "Unknown composite operator {0!r}"
-msgstr ""
+msgstr "未知的复合运算符 {0!r}"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1220
 msgid "ClassifierRankCondition: classifier {0!r} not found"
-msgstr ""
+msgstr "ClassifierRankCondition：分类器 {0!r} 未找到"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1302
 msgid "AudioClassifierRankCondition: classifier {0!r} not found"
-msgstr ""
+msgstr "AudioClassifierRankCondition：分类器 {0!r} 未找到"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1631
 msgid "LookaheadCondition: lookahead {0!r} not found"
-msgstr ""
+msgstr "LookaheadCondition：未找到前瞻 {0!r}"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1666
 msgid ""
-"Node {0!r}: search directory {1!r} is relative and the pipeline has no absolute output root; treated as "
-"no-match"
-msgstr ""
+"Node {0!r}: search directory {1!r} is relative and the pipeline has no "
+"absolute output root; treated as no-match"
+msgstr "节点 {0!r}：搜索目录 {1!r} 是相对路径，且流水线没有绝对输出根；视为无匹配"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1998
 msgid "VarianceFromOriginal: {0!r} is not an embedding capture mode"
-msgstr ""
+msgstr "与原始的差异：{0!r} 不是嵌入捕获模式"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:633
 msgid "Record lookup failed for {0}"
-msgstr ""
+msgstr "{0} 的记录查找失败"
 
-#: src/Weidr/compare/classifier_pipeline_runner.py:955 src/Weidr/compare/classifier_pipeline_runner.py:535
+#: src/Weidr/compare/classifier_pipeline_runner.py:955
+#: src/Weidr/compare/classifier_pipeline_runner.py:535
 msgid "Pipeline {0!r}: error in node {1!r} on {2} — treating as no-match"
-msgstr ""
+msgstr "流水线 {0!r}：节点 {1!r} 在 {2} 上出现错误 — 视为不匹配"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1130
 msgid "NodeResultCondition references {0!r} which has no result yet"
-msgstr ""
+msgstr "NodeResultCondition 引用了 {0!r}，但它尚无结果"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1170
 msgid "GroupChildResultCondition references {0!r} which has no result yet"
-msgstr ""
+msgstr "GroupChildResultCondition 引用了尚无结果的 {0!r}"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1878
 msgid "UnknownSuffixCondition: classifier {0!r} not found"
-msgstr ""
+msgstr "UnknownSuffixCondition：未找到分类器 {0!r}"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:1901
 msgid "UnknownSuffixCondition: classifier inference failed for {0}"
-msgstr ""
+msgstr "UnknownSuffixCondition：{0} 的分类器推理失败"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:792
-msgid "Pipeline {0!r}: error in presence check of node {1!r} on {2} — treating as filled"
-msgstr ""
+msgid ""
+"Pipeline {0!r}: error in presence check of node {1!r} on {2} — treating as "
+"filled"
+msgstr "流水线 {0!r}：节点 {1!r} 在 {2} 上的存在检查错误 — 视为已填充"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2050
 msgid "Group {0!r}: error evaluating child {1!r} — treating as no-match"
-msgstr ""
+msgstr "组 {0!r}：评估子项 {1!r} 时出现错误 — 视为不匹配"
 
-#: src/Weidr/compare/classifier_pipeline_runner.py:451 src/Weidr/compare/classifier_pipeline_runner.py:1450
+#: src/Weidr/compare/classifier_pipeline_runner.py:451
+#: src/Weidr/compare/classifier_pipeline_runner.py:1450
 msgid "Pipeline {0!r}: failed to record decision for {1}"
-msgstr ""
+msgstr "流水线 {0!r}：为 {1} 记录决策失败"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2192
 msgid "Pipeline {0!r}: MOVE/COPY has no target directory"
-msgstr ""
+msgstr "流水线 {0!r}：移动/复制没有目标目录"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2183
-msgid "Pipeline {0!r}: {1} target {2!r} is relative and the pipeline has no absolute output root; {3} skipped"
-msgstr ""
+msgid ""
+"Pipeline {0!r}: {1} target {2!r} is relative and the pipeline has no "
+"absolute output root; {3} skipped"
+msgstr "流水线 {0!r}：{1} 目标 {2!r} 是相对路径，且流水线没有绝对输出根；{3} 已跳过"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2200
 msgid "Pipeline {0!r}: could not create {1}: {2}"
-msgstr ""
+msgstr "流水线 {0!r}：无法创建 {1}：{2}"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2233
 msgid "Pipeline {0!r}: file action failed for {1} -> {2}: {3}"
-msgstr ""
+msgstr "流水线 {0!r}：{1} -> {2} 的文件操作失败：{3}"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2248
 msgid "Pipeline {0!r}: delete failed for {1}: {2}"
-msgstr ""
+msgstr "流水线 {0!r}：删除 {1} 失败：{2}"
 
 #: src/Weidr/compare/classifier_pipeline_runner.py:2297
-msgid "Pipeline {0!r}: action type {1} is not implemented in the pipeline engine, skipping"
-msgstr ""
+msgid ""
+"Pipeline {0!r}: action type {1} is not implemented in the pipeline engine, "
+"skipping"
+msgstr "流水线 {0!r}：操作类型 {1} 未在流水线引擎中实现，跳过"
 
 #: src/Weidr/compare/compare_colors.py:447
 msgid "Warning: Mismatch between files_found ({0}) and file_colors ({1})"
-msgstr ""
+msgstr "警告：files_found ({0}) 与 file_colors ({1}) 不匹配"
 
 #: src/Weidr/compare/compare_color_histogram.py:126
 msgid "color_histogram failed for {0}: {1}"
-msgstr ""
+msgstr "{0} 的颜色直方图失败: {1}"
 
 #: src/Weidr/compare/compare_data.py:40
 msgid "Image data not found so creating new cache - this may take a while."
-msgstr ""
+msgstr "未找到图像数据，正在创建新缓存 - 这可能需要一段时间。"
 
 #: src/Weidr/compare/compare_data.py:107
 msgid "Stale-entry purge failed; saving cache unmodified"
-msgstr ""
+msgstr "清除过时条目失败；缓存未作修改即保存"
 
 #: src/Weidr/compare/compare_data.py:43
 msgid "Overwriting image data caches - this may take a while."
-msgstr ""
+msgstr "正在覆盖图像数据缓存 - 这可能需要一段时间。"
 
 #: src/Weidr/compare/compare_data.py:129
 msgid "Data from {0} files compiled for comparison."
-msgstr ""
+msgstr "已为比较汇总了 {0} 个文件的数据。"
 
 #: src/Weidr/compare/compare_filters.py:317
 msgid "Unknown filter type {0} — skipping"
-msgstr ""
+msgstr "未知过滤器类型 {0} — 已跳过"
 
 #: src/Weidr/compare/compare_filters.py:378
 msgid "Unhandled FilterOperator {0} — returning files unchanged"
-msgstr ""
+msgstr "未处理的 FilterOperator {0} — 返回未更改的文件"
 
 #: src/Weidr/compare/compare_filters.py:431
 msgid "Size filter excluded {0} of {1} file(s), {2} remain; unreadable: {3}"
-msgstr ""
+msgstr "大小过滤器排除了 {1} 个文件中的 {0} 个，剩余 {2} 个；无法读取:{3}"
 
 #: src/Weidr/compare/compare_filters.py:486
 msgid "Model filter ({0}, match_{1}) excluded {2} of {3} file(s), {4} remain"
-msgstr ""
+msgstr "模型过滤器（{0}，match_{1}）在 {3} 个文件中排除了 {2} 个，剩余 {4} 个"
 
 #: src/Weidr/compare/compare_filters.py:673
 msgid ""
-"Classifier filter ({0}, {1}, {2}) excluded {3} of {4} file(s), {5} remain; not applicable: {6}, "
-"unclassifiable: {7}"
-msgstr ""
+"Classifier filter ({0}, {1}, {2}) excluded {3} of {4} file(s), {5} remain; "
+"not applicable: {6}, unclassifiable: {7}"
+msgstr "分类器过滤器（{0}、{1}、{2}）在 {4} 个文件中排除了 {3} 个，剩余 {5} 个；不适用：{6}，无法分类：{7}"
 
 #: src/Weidr/compare/compare_filters.py:517
 msgid "ClassifierFilter: failed to load classifier {0!r}: {1}"
-msgstr ""
+msgstr "ClassifierFilter: 分类器 {0!r} 加载失败：{1}"
 
 #: src/Weidr/compare/compare_manager.py:275
 msgid "Cannot set weight for instance {0} - instance not found"
-msgstr ""
+msgstr "无法为实例 {0} 设置权重 - 未找到实例"
 
 #: src/Weidr/compare/compare_manager.py:1109
 msgid ""
-"Skipping instance {0} ({1}) in search run: mode does not support text search and no image search path is "
-"set."
-msgstr ""
+"Skipping instance {0} ({1}) in search run: mode does not support text search"
+" and no image search path is set."
+msgstr "跳过搜索运行中的实例 {0} ({1})：该模式不支持文本搜索，且未设置图像搜索路径。"
 
 #: src/Weidr/compare/compare_manager.py:1487
 msgid "Unknown combination logic in snapshot: {0!r}"
-msgstr ""
+msgstr "已保存状态中的组合逻辑未知：{0!r}"
 
 #: src/Weidr/compare/compare_manager.py:1140
 msgid "Error running instance {0} ({1}): {2}"
-msgstr ""
+msgstr "运行实例 {0} ({1}) 出错：{2}"
 
 #: src/Weidr/compare/compare_models.py:289
 msgid ""
-"No model search criteria provided. Use search_media_path or search_text with model names, or empty "
-"search_text to search for images without models."
+"No model search criteria provided. Use search_media_path or search_text with"
+" model names, or empty search_text to search for images without models."
 msgstr ""
+"未提供模型搜索条件。请使用 search_media_path 或 search_text 搭配模型名称，或使用空的 search_text "
+"搜索不含模型的图像。"
 
 #: src/Weidr/compare/compare_models.py:27
 msgid "Error extracting models from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 提取模型时发生错误: {1}"
 
-#: src/Weidr/compare/compare_models.py:501 src/Weidr/compare/compare_prompts_exact.py:677 src/Weidr/compare/compare_size.py:406
+#: src/Weidr/compare/compare_models.py:501
+#: src/Weidr/compare/compare_prompts_exact.py:677
+#: src/Weidr/compare/compare_size.py:406
 msgid "{0} or {1} - {2}"
-msgstr ""
+msgstr "{0} 或 {1} - {2}"
 
 #: src/Weidr/compare/compare_prompts.py:41
 msgid "Error extracting prompt embedding from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 提取提示词嵌入时发生错误: {1}"
 
 #: src/Weidr/compare/compare_prompts.py:143
 msgid "Skipping file {0} due to embedding error: {1}"
-msgstr ""
+msgstr "由于嵌入错误跳过文件 {0}：{1}"
 
 #: src/Weidr/compare/compare_prompts_exact.py:79
 msgid "Error extracting prompt from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 提取提示词时出错：{1}"
 
 #: src/Weidr/compare/compare_prompts_exact.py:440
 msgid ""
@@ -15045,269 +15116,289 @@ msgid ""
 "search text = {2}\n"
 "search text negative = {3}"
 msgstr ""
+"未能准备搜索文本。\n"
+"搜索图像 = {0}\n"
+"否定搜索图像 = {1}\n"
+"搜索文本 = {2}\n"
+"否定搜索文本 = {3}"
 
 #: src/Weidr/compare/compare_prompts_exact.py:316
 msgid "No prompt data found in search image {0}"
-msgstr ""
+msgstr "搜索图像 {0} 中未找到提示词数据"
 
 #: src/Weidr/compare/compare_result.py:137
 msgid "No similar images identified with current params."
-msgstr ""
+msgstr "当前参数下未找到相似图像。"
 
 #: src/Weidr/compare/compare_result.py:278
-msgid "Warning: Checkpoint data contains invalid indices. Discarding checkpoint data."
-msgstr ""
+msgid ""
+"Warning: Checkpoint data contains invalid indices. Discarding checkpoint "
+"data."
+msgstr "警告：检查点数据包含无效索引。正在丢弃检查点数据。"
 
 #: src/Weidr/compare/compare_result.py:132
 msgid "Found {0} image groups with current parameters."
-msgstr ""
+msgstr "按当前参数找到 {0} 个图像组。"
 
 #: src/Weidr/compare/compare_result.py:350
 msgid "Discarding {0}: stored for threshold {1}, run uses {2}."
-msgstr ""
+msgstr "正在丢弃{0}：在阈值{1}时保存，运行使用{2}。"
 
 #: src/Weidr/compare/compare_result.py:102
 msgid "No similar images to \"{0}\" identified with current params."
-msgstr ""
+msgstr "使用当前参数未找到与“{0}”相似的图像。"
 
 #: src/Weidr/compare/compare_result.py:325
 msgid "Failed to load compare result from base dir {0}"
-msgstr ""
+msgstr "从基目录 {0} 加载比较结果失败"
 
 #: src/Weidr/compare/compare_result.py:334
 msgid "Discarding {0}: stored in legacy format, rebuilding checkpoint."
-msgstr ""
+msgstr "正在丢弃 {0}：以旧版格式保存，正在重新生成检查点。"
 
 #: src/Weidr/compare/compare_size.py:276
-msgid "No size search criteria provided. Use search_media_path or search_text with size format."
-msgstr ""
+msgid ""
+"No size search criteria provided. Use search_media_path or search_text with "
+"size format."
+msgstr "未提供大小搜索条件。请使用 search_media_path 或 search_text 并采用 size 格式。"
 
 #: src/Weidr/compare/compare_size.py:270
 msgid "Expected format: '512x512', '1024,768', or '512 512'"
-msgstr ""
+msgstr "预期的格式：'512x512'、'1024,768' 或 '512 512'"
 
 #: src/Weidr/compare/compare_size.py:34
 msgid "Error extracting size from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 提取大小错误: {1}"
 
 #: src/Weidr/compare/compare_size.py:259
 msgid "Could not extract size from search media: {0}"
-msgstr ""
+msgstr "无法从搜索媒体中提取大小：{0}"
 
 #: src/Weidr/compare/compare_size.py:268
 msgid "Could not parse size from search text: {0}"
-msgstr ""
+msgstr "无法从搜索文本中解析大小：{0}"
 
 #: src/Weidr/compare/compare_size.py:211
 msgid "Could not extract size from search image {0}"
-msgstr ""
+msgstr "无法从搜索图像 {0} 中提取大小"
 
 #: src/Weidr/compare/compare_wrapper.py:1407
 msgid "Restored compare state for {0} file(s) moved back to {1}"
-msgstr ""
+msgstr "已恢复 {0} 个移回至 {1} 的文件的比较状态"
 
 #: src/Weidr/compare/compare_wrapper.py:1379
 msgid "Failed to re-add returned files to compare data: {0}"
-msgstr ""
+msgstr "将返回的文件重新添加到比较数据失败：{0}"
 
 #: src/Weidr/compare/compare_wrapper.py:1467
 msgid "Failed to update compare result after deletion of {0}: {1}"
-msgstr ""
+msgstr "删除 {0} 后更新比较结果失败：{1}"
 
 #: src/Weidr/compare/compare_wrapper.py:1479
 msgid "Failed to remove stored compare result: {0}"
-msgstr ""
+msgstr "移除已保存的比较结果失败：{0}"
 
 #: src/Weidr/compare/compare_wrapper.py:1405
 msgid "Failed to store restored compare result: {0}"
-msgstr ""
+msgstr "恢复的比较结果保存失败：{0}"
 
 #: src/Weidr/compare/compare_wrapper.py:591
 msgid "Random purge: failed to delete {0}: {1}"
-msgstr ""
+msgstr "随机清理：删除 {0} 失败：{1}"
 
 #: src/Weidr/compare/embedding_capture.py:84
 msgid "Failed to compute {0} embedding for {1}: {2}"
-msgstr ""
+msgstr "计算 {1} 的 {0} 嵌入失败: {2}"
 
 #: src/Weidr/compare/embedding_prototype.py:595
 msgid "Found {0} images that meet the threshold"
-msgstr ""
+msgstr "找到符合阈值的 {0} 张图像"
 
 #: src/Weidr/compare/embedding_prototype.py:737
 msgid "Failed to clean up embedding prototype file lists on startup: {0}"
-msgstr ""
+msgstr "启动时清理嵌入原型文件列表失败: {0}"
 
 #: src/Weidr/compare/embedding_prototype.py:108
 msgid "No image files found in directory: {0}"
-msgstr ""
+msgstr "在目录中未找到图像文件：{0}"
 
 #: src/Weidr/compare/embedding_prototype.py:159
 msgid "Failed to calculate embeddings for any images in {0}"
-msgstr ""
+msgstr "无法为 {0} 中的任何图像计算嵌入向量"
 
 #: src/Weidr/compare/embedding_prototype.py:165
 msgid "Failed to calculate embeddings for {0} out of {1} images"
-msgstr ""
+msgstr "计算 {1} 张图像中 {0} 张的嵌入失败"
 
 #: src/Weidr/compare/embedding_prototype.py:553
 msgid "No valid embeddings computed for batch prototype validation"
-msgstr ""
+msgstr "未计算出用于批量原型验证的有效嵌入向量"
 
 #: src/Weidr/compare/embedding_prototype.py:258
 msgid "Error loading cached prototype: {0}"
-msgstr ""
+msgstr "加载缓存原型时出错: {0}"
 
 #: src/Weidr/compare/embedding_prototype.py:588
 msgid "No images met the threshold of {0:.4f}. Top 5 similarity scores:"
-msgstr ""
+msgstr "没有图像达到阈值 {0:.4f}。前 5 个相似度得分："
 
 #: src/Weidr/compare/embedding_prototype.py:652
 msgid "Error comparing image {0} with prototype: {1}"
-msgstr ""
+msgstr "比较图像 {0} 与原型时出错: {1}"
 
-#: src/Weidr/compare/embedding_prototype.py:153 src/Weidr/compare/embedding_prototype.py:323
+#: src/Weidr/compare/embedding_prototype.py:153
+#: src/Weidr/compare/embedding_prototype.py:323
 msgid "Error calculating embedding for {0}: {1}"
-msgstr ""
+msgstr "计算 {0} 的嵌入值时出错：{1}"
 
-#: src/Weidr/compare/embedding_prototype.py:185 src/Weidr/compare/embedding_prototype.py:334 src/Weidr/compare/embedding_prototype.py:292
+#: src/Weidr/compare/embedding_prototype.py:185
+#: src/Weidr/compare/embedding_prototype.py:334
+#: src/Weidr/compare/embedding_prototype.py:292
 msgid "Error saving cache for {0}: {1}"
-msgstr ""
+msgstr "保存 {0} 的缓存错误: {1}"
 
-#: src/Weidr/compare/embedding_seed.py:161 src/Weidr/compare/embedding_seed.py:182
+#: src/Weidr/compare/embedding_seed.py:161
+#: src/Weidr/compare/embedding_seed.py:182
 msgid "Embedding seed with name {0} already exists"
-msgstr ""
+msgstr "已存在名称为 {0} 的嵌入种子"
 
 #: src/Weidr/compare/embedding_seed.py:177
 msgid "Embedding seed {0} not found"
-msgstr ""
+msgstr "未找到嵌入种子 {0}"
 
 #: src/Weidr/compare/example_pipelines.py:157
 msgid "Extracted {0} example pipeline(s) to {1}"
-msgstr ""
+msgstr "已提取 {0} 条示例流水线到 {1}"
 
 #: src/Weidr/compare/example_pipelines.py:150
 msgid "Could not read the example pipeline archive {0}"
-msgstr ""
+msgstr "无法读取示例流水线归档 {0}"
 
 #: src/Weidr/compare/example_pipelines.py:92
 msgid "Example pipeline archive: ignoring entry {0!r}"
-msgstr ""
+msgstr "示例流水线压缩包：正在忽略条目 {0!r}"
 
 #: src/Weidr/compare/model.py:60
-msgid "open_clip not installed — EVA CLIP mode unavailable (pip install open-clip-torch)"
-msgstr ""
+msgid ""
+"open_clip not installed — EVA CLIP mode unavailable (pip install open-clip-"
+"torch)"
+msgstr "open_clip 未安装 — EVA CLIP 模式不可用（pip install open-clip-torch）"
 
 #: src/Weidr/compare/model.py:72
-msgid "insightface not installed — Face Embedding mode unavailable (pip install insightface onnxruntime-gpu)"
-msgstr ""
+msgid ""
+"insightface not installed — Face Embedding mode unavailable (pip install "
+"insightface onnxruntime-gpu)"
+msgstr "insightface 未安装 — 面部嵌入模式不可用 (pip install insightface onnxruntime-gpu)"
 
 #: src/Weidr/compare/model.py:36
 msgid ""
-"Detected PyTorch {0} (transformers recommends >= {1}). Some transformers-based embedding modes may not be "
-"available; this does not necessarily affect other model backends, and compatibility here is not guaranteed "
-"either way."
+"Detected PyTorch {0} (transformers recommends >= {1}). Some transformers-"
+"based embedding modes may not be available; this does not necessarily affect"
+" other model backends, and compatibility here is not guaranteed either way."
 msgstr ""
+"检测到 PyTorch {0} (transformers 建议 >= {1})。部分基于 transformers "
+"的嵌入模式可能不可用；这不一定影响其他模型后端，此处的兼容性也不做任何保证。"
 
 #: src/Weidr/compare/model.py:88
 msgid "Error loading XVLM modules: {0}"
-msgstr ""
+msgstr "加载 XVLM 模块时出错: {0}"
 
 #: src/Weidr/compare/pipeline_profile_run.py:447
 msgid "Pipeline completion notification failed"
-msgstr ""
+msgstr "流水线完成通知失败"
 
 #: src/Weidr/compare/pipeline_profile_run.py:441
 msgid "File list {0} could not follow the run's moves"
-msgstr ""
+msgstr "文件列表 {0} 无法跟踪运行的移动"
 
 #: src/Weidr/compare/pipeline_run_history.py:405
 msgid "Could not remove {0}: {1}"
-msgstr ""
+msgstr "无法移除 {0}：{1}"
 
 #: src/Weidr/compare/pipeline_run_history.py:750
 msgid "Ignoring pipeline run history with unknown format: {0}"
-msgstr ""
+msgstr "忽略未知格式的流水线运行历史：{0}"
 
 #: src/Weidr/compare/pipeline_run_history.py:768
 msgid "Moved unreadable pipeline run history to {0}"
-msgstr ""
+msgstr "无法读取的流水线运行历史已移动到 {0}"
 
 #: src/Weidr/compare/pipeline_run_history.py:548
 msgid "Failed to read pipeline run checkpoint {0}: {1}"
-msgstr ""
+msgstr "读取流水线运行检查点 {0} 失败：{1}"
 
 #: src/Weidr/compare/pipeline_run_history.py:746
 msgid "Failed to load pipeline run history {0}: {1}"
-msgstr ""
+msgstr "加载流水线运行历史 {0} 失败：{1}"
 
 #: src/Weidr/compare/pipeline_run_history.py:771
 msgid "Could not move unreadable pipeline run history {0}: {1}"
-msgstr ""
+msgstr "无法移动不可读的流水线运行历史 {0}:{1}"
 
 #: src/Weidr/compare/pipeline_run_history.py:531
 msgid "Failed to write pipeline run checkpoint for {0}: {1}"
-msgstr ""
+msgstr "写入 {0} 的流水线运行检查点失败：{1}"
 
 #: src/Weidr/compare/pipeline_run_history.py:601
 msgid "Failed to write final checkpoint for {0}: {1}"
-msgstr ""
+msgstr "无法写入 {0} 的最终检查点: {1}"
 
 #: src/Weidr/compare/pipeline_run_history.py:795
 msgid "Failed to store pipeline run history {0}: {1}"
-msgstr ""
+msgstr "保存流水线运行历史 {0} 失败: {1}"
 
 #: src/Weidr/compare/pipeline_run_report.py:118
 msgid "PipelineRunReport.add: unknown severity {0!r}"
-msgstr ""
+msgstr "PipelineRunReport.add: 未知严重程度 {0!r}"
 
 #: src/Weidr/compare/pipeline_run_service.py:232
 msgid "Pipeline {0!r}: run {1} started, resuming {2}; directories: {3}"
-msgstr ""
+msgstr "流水线 {0!r}：运行 {1} 已启动，恢复 {2}；目录：{3}"
 
 #: src/Weidr/compare/pipeline_run_service.py:235
 msgid "Pipeline {0!r}: run {1} started; directories: {2}"
-msgstr ""
+msgstr "流水线{0!r}：运行 {1} 已启动；目录：{2}"
 
 #: src/Weidr/compare/pipeline_run_service.py:342
 msgid "Pipeline {0!r}: run {1} ended: {2}"
-msgstr ""
+msgstr "流水线 {0!r}：运行 {1} 已结束：{2}"
 
 #: src/Weidr/compare/pipeline_run_service.py:458
 msgid "Pipeline run {0} still running at shutdown"
-msgstr ""
+msgstr "流水线运行 {0} 在关机时仍在运行"
 
 #: src/Weidr/files/directory_notes.py:174
 msgid "Exported directory notes to {0}"
-msgstr ""
+msgstr "目录注释已导出至：{0}"
 
 #: src/Weidr/files/directory_notes.py:267
 msgid "Imported {0} files from text file, {1} not found"
-msgstr ""
+msgstr "已从文本文件导入 {0} 个文件，{1} 个未找到"
 
 #: src/Weidr/files/directory_notes.py:288
 msgid "Generated file list ({0} entries) to {1}"
-msgstr ""
+msgstr "文件列表（{0} 条目）已生成至 {1}"
 
 #: src/Weidr/files/directory_notes.py:335
 msgid "Imported {0} files from JSON file, {1} invalid/missing"
-msgstr ""
+msgstr "已从 JSON 文件导入 {0} 个文件，{1} 个无效/缺失"
 
-#: src/Weidr/files/directory_notes.py:220 src/Weidr/files/file_browser.py:1454 src/Weidr/files/file_browser.py:1415
+#: src/Weidr/files/directory_notes.py:220 src/Weidr/files/file_browser.py:1454
+#: src/Weidr/files/file_browser.py:1415
 msgid "Permission denied: {0}"
-msgstr ""
+msgstr "访问权限被拒绝：{0}"
 
 #: src/Weidr/files/directory_notes.py:222
 msgid "Error searching directory {0}: {1}"
-msgstr ""
+msgstr "搜索目录 {0} 错误：{1}"
 
 #: src/Weidr/files/directory_ops.py:45
 msgid "Skipping {0}: destination {1} already exists"
-msgstr ""
+msgstr "跳过 {0}：目标 {1} 已存在"
 
 #: src/Weidr/files/file_action.py:259 src/Weidr/files/marked_files.py:1202
 msgid "Moved file to {0}"
-msgstr ""
+msgstr "已将文件移动到 {0}"
 
 #: src/Weidr/files/file_browser.py:1499
 msgid "Total files"
@@ -15319,15 +15410,15 @@ msgstr "子目录"
 
 #: src/Weidr/files/file_browser.py:1256
 msgid "No files found, sleeping for {0} seconds and trying again..."
-msgstr ""
+msgstr "未找到文件，休眠 {0} 秒后重试..."
 
 #: src/Weidr/files/file_browser.py:375
 msgid "Failed to load file paths JSON from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 加载文件路径 JSON 失败：{1}"
 
 #: src/Weidr/files/file_browser.py:1456
 msgid "Error counting files in directory {0}: {1}"
-msgstr ""
+msgstr "计算目录 {0} 中的文件数时出错：{1}"
 
 #: src/Weidr/files/file_browser.py:1490
 msgid "{0}: {1} file"
@@ -15339,565 +15430,605 @@ msgstr "{0}: {1} 个文件"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:192
 msgid "Interceptor rule {0!r} blocked transfer of {1}"
-msgstr ""
+msgstr "拦截器规则 {0!r} 阻止了 {1} 的传输"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:249
-msgid "Interceptor rule {0!r} removed original after transformed transfer: {1}"
-msgstr ""
+msgid ""
+"Interceptor rule {0!r} removed original after transformed transfer: {1}"
+msgstr "拦截器规则 {0!r} 在转换文件传输后已删除原文件：{1}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:291
 msgid "Skipping JPG conversion for video: {0}"
-msgstr ""
+msgstr "跳过视频的 JPG 转换：{0}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:294
 msgid "Skipping JPG conversion, already a JPG: {0}"
-msgstr ""
+msgstr "跳过 JPG 转换，已是 JPG：{0}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:328
 msgid "Skipping enhance for unsupported media type: {0}"
-msgstr ""
+msgstr "不支持的媒体类型，跳过增强: {0}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:209
 msgid "Interceptor rule {0!r} transform failed for {1}: {2}"
-msgstr ""
+msgstr "拦截器规则 {0!r} 对 {1} 的转换失败: {2}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:240
 msgid "Failed to evict render cache for {0}: {1}"
-msgstr ""
+msgstr "清除 {0} 的渲染缓存失败：{1}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:253
 msgid "Failed to remove original after interceptor transform: {0} - {1}"
-msgstr ""
+msgstr "拦截器转换后移除原文件失败：{0} - {1}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:305
 msgid "Could not render a raster frame to convert: {0}"
-msgstr ""
+msgstr "无法渲染要转换的光栅帧：{0}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:76
 msgid "Failed to load file interceptor rule: {0}"
-msgstr ""
+msgstr "加载文件拦截器规则失败：{0}"
 
 #: src/Weidr/files/file_interceptor_rules_manager.py:164
 msgid "Error evaluating interceptor rule {0!r}: {1}"
-msgstr ""
+msgstr "评估拦截器规则 {0!r} 时出错: {1}"
 
 #: src/Weidr/files/marked_files.py:457
 msgid "App shutdown during marks transfer; keeping {0} moved file(s)."
-msgstr ""
+msgstr "标记传输期间应用关闭；保留了 {0} 个已移动文件。"
 
 #: src/Weidr/files/marked_files.py:459
 msgid "App shutdown during marks transfer; keeping {0} copied file(s)."
-msgstr ""
+msgstr "标记传输期间应用关闭；保留已复制的 {0} 个文件。"
 
 #: src/Weidr/files/marked_files.py:1202
 msgid "Copied file to {0}"
-msgstr ""
+msgstr "已复制文件到 {0}"
 
 #: src/Weidr/files/marked_files.py:734
 msgid "Failed to move some files:"
-msgstr ""
+msgstr "无法移动部分文件："
 
 #: src/Weidr/files/marked_files.py:734
 msgid "Failed to copy some files:"
-msgstr ""
+msgstr "复制部分文件失败："
 
 #: src/Weidr/files/marked_files.py:900
 msgid ""
 "Undoing action: {0} {1} files from directory:\n"
 "{2}"
 msgstr ""
+"撤销操作：{0} 从目录中撤销 {1} 个文件：\n"
+"{2}"
 
 #: src/Weidr/files/marked_files.py:627
 msgid "{0} {1} files to directory: {2}"
-msgstr ""
+msgstr "{0} {1} 个文件到目录：{2}"
 
 #: src/Weidr/files/marked_files.py:703
 msgid "Cancelled {0} to {1}"
-msgstr ""
+msgstr "已取消 {0} 到 {1}"
 
 #: src/Weidr/files/marked_files.py:812
 msgid "Cleared invalid marks by config option"
-msgstr ""
+msgstr "已按配置选项清除无效标记"
 
 #: src/Weidr/files/marked_files.py:1152
 msgid "Failed to remove marked file from source: {0} - {1}"
-msgstr ""
+msgstr "从源位置移除标记文件失败：{0} - {1}"
 
 #: src/Weidr/files/marked_files.py:88
 msgid "Removed stale target directory reference: {0}"
-msgstr ""
+msgstr "已移除过时的目标目录引用：{0}"
 
 #: src/Weidr/files/marked_files.py:960
 msgid "{0} is already present in {1}"
-msgstr ""
+msgstr "{0} 已存在于 {1} 中"
 
 #: src/Weidr/files/marked_files.py:1114
 msgid "User confirmed deletion after copy-then-move detection for {0}"
-msgstr ""
+msgstr "对 {0} 检测到先复制后移动后，用户已确认删除"
 
 #: src/Weidr/files/marked_files.py:1121
 msgid "User cancelled deletion after copy-then-move detection for {0}"
-msgstr ""
+msgstr "在检测{0}为复制后移动后，用户取消了删除"
 
 #: src/Weidr/files/marked_files.py:911
 msgid "Moved back file from {0} to {1}: {2}"
-msgstr ""
+msgstr "已将文件从 {0} 移回 {1}：{2}"
 
 #: src/Weidr/files/marked_files.py:916
 msgid "Removed file from {0}: {1}"
-msgstr ""
+msgstr "已从 {0} 移除文件：{1}"
 
 #: src/Weidr/files/marked_files.py:692
 msgid "Failed to remove SVG after moving PNG: {0} - {1}"
-msgstr ""
+msgstr "移动 PNG 后移除 SVG 失败：{0} - {1}"
 
 #: src/Weidr/files/marked_files.py:790 src/Weidr/files/marked_files.py:794
 msgid "Failed to replace target file with source: {0} - {1}"
-msgstr ""
+msgstr "替换目标文件失败: {0} - {1}"
 
 #: src/Weidr/files/marked_files.py:808
 msgid "Failed to copy file path to clipboard: {0}"
-msgstr ""
+msgstr "复制文件路径到剪贴板失败：{0}"
 
 #: src/Weidr/files/pdf_creator.py:60
 msgid "save_file_callback is required when output_path is not provided"
-msgstr ""
+msgstr "未提供 output_path 时需要 save_file_callback"
 
 #: src/Weidr/files/pdf_creator.py:296
 msgid "diff-pdf stderr: {0}"
-msgstr ""
+msgstr "diff-pdf 标准错误输出：{0}"
 
 #: src/Weidr/files/pdf_creator.py:127
 msgid "Error processing {0}: {1}"
-msgstr ""
+msgstr "处理 {0} 时出错：{1}"
 
 #: src/Weidr/files/pdf_creator.py:283
 msgid "Absolute-path navigation failed for diff PDF: {0}"
-msgstr ""
+msgstr "diff PDF 的绝对路径导航失败: {0}"
 
 #: src/Weidr/files/pdf_creator.py:228
 msgid "Could not render ePub for diff {0}: {1}"
-msgstr ""
+msgstr "无法渲染 diff {0} 的 ePub：{1}"
 
 #: src/Weidr/files/pdf_creator.py:290
 msgid "Basename fallback navigation failed: {0}"
-msgstr ""
+msgstr "基本名后备导航失败: {0}"
 
 #: src/Weidr/files/pdf_creator.py:106
 msgid "Error cleaning up temp file {0}: {1}"
-msgstr ""
+msgstr "清理临时文件 {0} 时出错: {1}"
 
 #: src/Weidr/files/randomize_filenames.py:823
 msgid "Config: file not found; using command-line and built-in defaults only"
-msgstr ""
+msgstr "配置：未找到文件；仅使用命令行和内置默认值"
 
 #: src/Weidr/files/randomize_filenames.py:1045
 msgid "Dry run - no changes will be made. Pass --execute to apply."
-msgstr ""
+msgstr "预演 - 不会进行任何更改。传入 --execute 以应用。"
 
 #: src/Weidr/files/randomize_filenames.py:349
 msgid "Removal entries loaded from {0}: {1}"
-msgstr ""
+msgstr "已从 {0} 加载的移除条目：{1}"
 
 #: src/Weidr/files/randomize_filenames.py:988
 msgid ""
-"Found {0} file(s) on disk; {1} media file(s) selected under {2} ({3} planned rename(s), {4} planned review "
-"move(s))"
-msgstr ""
+"Found {0} file(s) on disk; {1} media file(s) selected under {2} ({3} planned"
+" rename(s), {4} planned review move(s))"
+msgstr "在磁盘上找到 {0} 个文件；{2} 下已选择 {1} 个媒体文件（计划重命名 {3} 个，计划审核移动 {4} 个）"
 
 #: src/Weidr/files/randomize_filenames.py:324
 msgid "Ignoring invalid cache format in {0} (expected object)."
-msgstr ""
+msgstr "忽略 {0} 中的无效缓存格式（预期为对象）。"
 
 #: src/Weidr/files/randomize_filenames.py:342
 msgid "Ignoring invalid removal list in {0} (expected JSON array)."
-msgstr ""
+msgstr "已忽略 {0} 中的无效删除列表（应为 JSON 数组）。"
 
 #: src/Weidr/files/randomize_filenames.py:930
 msgid "Not a directory: {0}"
-msgstr ""
+msgstr "不是目录：{0}"
 
 #: src/Weidr/files/randomize_filenames.py:945
 msgid "Removed invalid cache key(s) per {0} (see {1})."
-msgstr ""
+msgstr "已按 {0} 移除无效的缓存键（参见 {1}）。"
 
 #: src/Weidr/files/randomize_filenames.py:1020
 msgid "Wrote mapping: {0}"
-msgstr ""
+msgstr "已写入映射：{0}"
 
 #: src/Weidr/files/randomize_filenames.py:320
 msgid "Could not load existing cache {0}: {1}"
-msgstr ""
+msgstr "无法加载现有缓存 {0}：{1}"
 
 #: src/Weidr/files/randomize_filenames.py:338
 msgid "Could not load removal list {0}: {1}"
-msgstr ""
+msgstr "无法加载移除列表 {0}: {1}"
 
 #: src/Weidr/files/randomize_filenames.py:425
 msgid "Could not resolve removal path: {0}"
-msgstr ""
+msgstr "解析删除路径失败: {0}"
 
 #: src/Weidr/files/randomize_filenames.py:432
 msgid "Removal path not under file root {0}: {1}"
-msgstr ""
+msgstr "移除路径不在文件根目录 {0} 下：{1}"
 
 #: src/Weidr/files/randomize_filenames.py:674
 msgid "Could not assign a globally unique name for {0} after {1} attempts"
-msgstr ""
+msgstr "在 {1} 次尝试后仍无法为 {0} 分配全局唯一名称"
 
 #: src/Weidr/files/randomize_filenames.py:718
 msgid "Rename failed: {0} -> {1} ({2}: {3})"
-msgstr ""
+msgstr "重命名失败：{0} -> {1}（{2}：{3}）"
 
 #: src/Weidr/files/randomize_filenames.py:950
 msgid ""
-"None of the {0} removal entries changed {1}. Use a basename to drop that name from all maps, or a full path "
-"under {2} (absolute or relative to the file root)."
-msgstr ""
+"None of the {0} removal entries changed {1}. Use a basename to drop that "
+"name from all maps, or a full path under {2} (absolute or relative to the "
+"file root)."
+msgstr "{0} 个移除条目均未更改 {1}。使用基名可从所有映射中删除该名称，或使用 {2} 下的完整路径（绝对路径或相对于文件根目录的路径）。"
 
 #: src/Weidr/files/randomize_filenames.py:1034
-msgid "Updated {0} (removed invalid key(s) only; dry run did not record planned renames)."
-msgstr ""
+msgid ""
+"Updated {0} (removed invalid key(s) only; dry run did not record planned "
+"renames)."
+msgstr "已更新 {0}（仅移除无效的键；预演未记录计划的重命名）。"
 
 #: src/Weidr/files/randomize_filenames.py:1038
-msgid "Dry run: not writing {0} (planned renames are not cached until --execute)."
-msgstr ""
+msgid ""
+"Dry run: not writing {0} (planned renames are not cached until --execute)."
+msgstr "预演：不写入 {0}（计划的重命名在 --execute 之前不会缓存）。"
 
 #: src/Weidr/files/randomize_filenames.py:1067
 msgid "Finished with {0} failed operation(s) out of {1}."
-msgstr ""
+msgstr "已完成，{1} 项操作中 {0} 项失败。"
 
 #: src/Weidr/files/recent_directories.py:73
 msgid "Error updating recent directories during delete: {0}"
-msgstr ""
+msgstr "删除时更新最近目录出错：{0}"
 
 #: src/Weidr/files/recent_directories.py:106
 msgid "Error getting home directory: {0}"
-msgstr ""
+msgstr "获取主目录时出错：{0}"
 
 #: src/Weidr/files/recent_directories.py:114
 msgid "Error getting current working directory: {0}"
-msgstr ""
+msgstr "获取当前工作目录时出错：{0}"
 
 #: src/Weidr/files/related_image.py:1004
 msgid "Error scanning {0!r} for exact stem index"
-msgstr ""
+msgstr "扫描 {0!r} 精确词干索引时出错"
 
 #: src/Weidr/files/related_image.py:1187
 msgid "Error searching {0!r} for base stem {1!r}"
-msgstr ""
+msgstr "在 {0!r} 中搜索基础名 {1!r} 时出错"
 
 #: src/Weidr/files/related_image.py:1129
 msgid "Error scanning {0!r} for base stem cache"
-msgstr ""
+msgstr "扫描 {0!r} 以获取基础名缓存时出错"
 
 #: src/Weidr/image/audio_classifier.py:185
-msgid "transformers/torch not installed, cannot load audio classifier {0}: {1}"
-msgstr ""
+msgid ""
+"transformers/torch not installed, cannot load audio classifier {0}: {1}"
+msgstr "未安装 transformers/torch，无法加载音频分类器 {0}: {1}"
 
 #: src/Weidr/image/audio_classifier.py:219
 msgid "Failed to load audio classifier {0!r} from {1!r}: {2}"
-msgstr ""
+msgstr "从 {1!r} 加载音频分类器 {0!r} 失败：{2}"
 
 #: src/Weidr/image/audio_classifier.py:165
 msgid ""
-"Audio classifier {0!r}: config validation failed before load (location={1!r}, positive_groups={2}, "
-"neutral_categories={3})"
+"Audio classifier {0!r}: config validation failed before load "
+"(location={1!r}, positive_groups={2}, neutral_categories={3})"
 msgstr ""
+"音频分类器 {0!r}：加载前配置验证失败 (location={1!r}, positive_groups={2}, "
+"neutral_categories={3})"
 
 #: src/Weidr/image/audio_classifier_manager.py:129
 msgid "Added audio classifier: {0}"
-msgstr ""
+msgstr "已添加音频分类器：{0}"
 
 #: src/Weidr/image/audio_classifier_manager.py:131
 msgid "Audio classifier not runnable: {0}"
-msgstr ""
+msgstr "音频分类器不可运行：{0}"
 
 #: src/Weidr/image/audio_classifier_manager.py:160
 msgid ""
-"Registered metadata for audio classifier {0!r} exists but the runtime wrapper failed to initialize "
-"(can_run=False). Prevalidations may reference this name; classification will not run until the "
-"model_location or split fields are fixed. See audio_classifier log lines above for this model."
+"Registered metadata for audio classifier {0!r} exists but the runtime "
+"wrapper failed to initialize (can_run=False). Prevalidations may reference "
+"this name; classification will not run until the model_location or split "
+"fields are fixed. See audio_classifier log lines above for this model."
 msgstr ""
+"音频分类器 {0!r} 的已注册元数据已存在，但运行时包装器初始化失败（can_run=False）。预验证可能引用此名称；在修复 "
+"model_location 或 split 字段之前，分类将不会运行。请查看此模型的上述 audio_classifier 日志行。"
 
-#: src/Weidr/image/audio_classifier_manager.py:62 src/Weidr/image/audio_classifier_manager.py:88
+#: src/Weidr/image/audio_classifier_manager.py:62
+#: src/Weidr/image/audio_classifier_manager.py:88
 msgid ""
-"Skipping invalid audio_classifier_models entry (model_name={0!r}); this model will be absent from the "
-"registry and prevalidations that reference it will be dropped at init."
+"Skipping invalid audio_classifier_models entry (model_name={0!r}); this "
+"model will be absent from the registry and prevalidations that reference it "
+"will be dropped at init."
 msgstr ""
+"跳过无效的 audio_classifier_models 条目（model_name={0!r}）；此模型将不在注册表中，引用它的预验证将在 init"
+" 时被丢弃。"
 
-#: src/Weidr/image/audio_classifier_manager.py:69 src/Weidr/image/audio_classifier_manager.py:95
+#: src/Weidr/image/audio_classifier_manager.py:69
+#: src/Weidr/image/audio_classifier_manager.py:95
 msgid ""
 "Rejected audio classifier config body follows (search logs for this model_name):\n"
 "{0}"
 msgstr ""
+"以下是被拒绝的音频分类器配置正文 (在日志中搜索此 model_name):\n"
+"{0}"
 
-#: src/Weidr/image/audio_classifier_model_config.py:101 src/Weidr/image/image_classifier_model_config.py:101
+#: src/Weidr/image/audio_classifier_model_config.py:101
+#: src/Weidr/image/image_classifier_model_config.py:101
 msgid " (did you mean: {0})"
-msgstr ""
+msgstr " (您是指：{0})"
 
 #: src/Weidr/image/audio_classifier_model_config.py:103
 msgid "Unsupported audio model config keys ignored: {0}{1}"
-msgstr ""
+msgstr "不支持的音频模型配置键已忽略：{0}{1}"
 
 #: src/Weidr/image/classifier_prediction_cache.py:222
 msgid "Skipping classifier prediction cache store before load"
-msgstr ""
+msgstr "分类器预测缓存尚未加载，跳过保存"
 
 #: src/Weidr/image/classifier_prediction_cache.py:179
 msgid "Ignoring classifier prediction cache with unknown format: {0}"
-msgstr ""
+msgstr "忽略未知格式的分类器预测缓存：{0}"
 
 #: src/Weidr/image/classifier_prediction_cache.py:175
 msgid "Failed to load classifier prediction cache {0}: {1}"
-msgstr ""
+msgstr "加载分类器预测缓存 {0} 失败：{1}"
 
 #: src/Weidr/image/classifier_prediction_cache.py:234
 msgid "Failed to store classifier prediction cache {0}: {1}"
-msgstr ""
+msgstr "分类器预测缓存 {0} 保存失败：{1}"
 
 #: src/Weidr/image/classifier_utils.py:69
 msgid "Model {0!r} outputs {1} classes but expected {2}"
-msgstr ""
+msgstr "模型 {0!r} 输出了 {1} 个类，但预期为 {2}"
 
 #: src/Weidr/image/classifier_utils.py:142
 msgid ", ... ({0} more)"
-msgstr ""
+msgstr "，…（另有 {0} 项）"
 
 #: src/Weidr/image/classifier_utils.py:166
 msgid ""
-"Model {0!r}: {1} weights missing from the checkpoint (randomly initialized, predictions unreliable): {2}"
-msgstr ""
+"Model {0!r}: {1} weights missing from the checkpoint (randomly initialized, "
+"predictions unreliable): {2}"
+msgstr "模型 {0!r}：检查点中缺少 {1} 个权重（随机初始化，预测结果不可靠）：{2}"
 
 #: src/Weidr/image/classifier_utils.py:173
-msgid "Model {0!r}: {1} weights have a shape mismatch (randomly initialized, predictions unreliable): {2}"
-msgstr ""
+msgid ""
+"Model {0!r}: {1} weights have a shape mismatch (randomly initialized, "
+"predictions unreliable): {2}"
+msgstr "模型 {0!r}：{1} 个权重的形状不匹配 (随机初始化，预测不可靠)：{2}"
 
 #: src/Weidr/image/classifier_utils.py:179
 msgid "Model {0!r}: errors while loading weights: {1}"
-msgstr ""
+msgstr "模型 {0!r}：加载权重时出错：{1}"
 
 #: src/Weidr/image/classifier_utils.py:183
 msgid "Model {0!r}: {1} checkpoint weights unused by the model: {2}"
-msgstr ""
+msgstr "模型 {0!r}: 模型未使用的 {1} 检查点权重：{2}"
 
 #: src/Weidr/image/directory_ops.py:158
 msgid "Failed to convert to JPG: {0} - {1}"
-msgstr ""
+msgstr "转换为 JPG 失败：{0} - {1}"
 
 #: src/Weidr/image/directory_ops.py:228
 msgid "Failed to convert to PNG: {0} - {1}"
-msgstr ""
+msgstr "转换为 PNG 失败: {0} - {1}"
 
 #: src/Weidr/image/directory_ops.py:325
 msgid "Failed to scale image: {0} — {1}"
-msgstr ""
+msgstr "缩放图像失败：{0} — {1}"
 
 #: src/Weidr/image/directory_ops.py:382
 msgid "Copy without metadata failed for {0}: {1}"
-msgstr ""
+msgstr "{0} 不带元数据复制失败：{1}"
 
 #: src/Weidr/image/directory_ops.py:485
 msgid "Frame extraction failed for {0}: {1}"
-msgstr ""
+msgstr "{0} 的帧提取失败: {1}"
 
 #: src/Weidr/image/fill_palette.py:142
 msgid "Could not read a fill palette from {0}"
-msgstr ""
+msgstr "无法从 {0} 读取填充调色板"
 
 #: src/Weidr/image/frame_cache.py:100
 msgid ""
-"SVG conversion is unavailable because the Cairo library was not found ({0}). Run python "
-"scripts/install_native_extras.py from the repository, then restart."
+"SVG conversion is unavailable because the Cairo library was not found ({0})."
+" Run python scripts/install_native_extras.py from the repository, then "
+"restart."
 msgstr ""
+"未找到 Cairo 库 ({0})，SVG 转换不可用。请从仓库运行 python "
+"scripts/install_native_extras.py，然后重启。"
 
 #: src/Weidr/image/frame_cache.py:106
 msgid "SVG conversion is unavailable because cairosvg is not installed ({0})."
-msgstr ""
+msgstr "由于未安装 cairosvg，SVG 转换不可用 ({0})。"
 
 #: src/Weidr/image/frame_cache.py:243
 msgid "chromium_exe_loc does not name an executable: {0}"
-msgstr ""
+msgstr "chromium_exe_loc 未指定可执行文件：{0}"
 
 #: src/Weidr/image/frame_cache.py:1083
 msgid "ePub can't be paged, showing cover or placeholder only: {0} ({1})"
-msgstr ""
+msgstr "ePub 无法分页，仅显示封面或占位符：{0} ({1})"
 
 #: src/Weidr/image/frame_cache.py:1808 src/Weidr/image/frame_cache.py:2001
-msgid "Video sampling incomplete for {0} — missing {1}/{2} indices (decoder ended or scan cap)"
-msgstr ""
+msgid ""
+"Video sampling incomplete for {0} — missing {1}/{2} indices (decoder ended "
+"or scan cap)"
+msgstr "{0} 的视频采样不完整 — 缺少 {1}/{2} 个索引（解码器结束或达到扫描上限）"
 
 #: src/Weidr/image/frame_cache.py:904
 msgid "Error extracting frame from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 提取帧时错误：{1}"
 
 #: src/Weidr/image/frame_cache.py:972
 msgid "Error processing PDF {0}: {1}"
-msgstr ""
+msgstr "PDF {0} 处理错误: {1}"
 
 #: src/Weidr/image/frame_cache.py:1042
 msgid "Could not decode ePub cover image for {0}: {1}"
-msgstr ""
+msgstr "无法解码 {0} 的 ePub 封面图像: {1}"
 
 #: src/Weidr/image/frame_cache.py:1297
 msgid "Error processing SVG {0}: {1}"
-msgstr ""
+msgstr "SVG {0} 处理错误: {1}"
 
 #: src/Weidr/image/frame_cache.py:1360
 msgid "Error processing HTML {0}: {1}"
-msgstr ""
+msgstr "处理 HTML {0} 时出错: {1}"
 
 #: src/Weidr/image/frame_cache.py:1852
 msgid "Error extracting sampled frames from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 提取采样帧时出错: {1}"
 
 #: src/Weidr/image/frame_cache.py:2115
 msgid "Error opening PDF for sampling {0}: {1}"
-msgstr ""
+msgstr "错误打开用于抽样的 PDF {0}：{1}"
 
 #: src/Weidr/image/frame_cache.py:348
 msgid "Skipping ePub document {0}: {1}"
-msgstr ""
+msgstr "跳过 ePub 文档 {0}: {1}"
 
 #: src/Weidr/image/frame_cache.py:1197
 msgid "ePub spine document missing from archive: {0} in {1}"
-msgstr ""
+msgstr "归档中缺少 ePub spine 文档：{1} 中的 {0}"
 
 #: src/Weidr/image/frame_cache.py:1413
 msgid "PyAV first-frame extract failed for {0} ({1}); using OpenCV"
-msgstr ""
+msgstr "PyAV 提取 {0} ({1}) 的第一帧失败；改用 OpenCV"
 
 #: src/Weidr/image/frame_cache.py:1592
 msgid "PyAV video sampling failed for {0} ({1}); falling back to OpenCV"
-msgstr ""
+msgstr "{0} ({1}) 的 PyAV 视频抽样失败；回退到 OpenCV"
 
 #: src/Weidr/image/frame_cache.py:2175
 msgid "Error extracting sampled PDF pages from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 提取抽样的 PDF 页面时出错: {1}"
 
 #: src/Weidr/image/frame_cache.py:2271
 msgid "Could not remove cached temp file {0}: {1}"
-msgstr ""
+msgstr "无法移除缓存的临时文件 {0}: {1}"
 
 #: src/Weidr/image/frame_cache.py:911
 msgid "Error writing ePub placeholder for {0}: {1}"
-msgstr ""
+msgstr "为 {0} 写入 ePub 占位符时出错: {1}"
 
 #: src/Weidr/image/frame_cache.py:1334
 msgid "HTML still loading after {0} ms, rendering it as is: {1}"
-msgstr ""
+msgstr "{0} ms 后 HTML 仍在加载，按原样渲染：{1}"
 
 #: src/Weidr/image/frame_cache.py:2282
 msgid "Could not remove sampled cache file {0}: {1}"
-msgstr ""
+msgstr "无法移除采样缓存文件 {0}：{1}"
 
 #: src/Weidr/image/frame_extraction.py:135
 msgid "Failed to write PNG frame to {0}"
-msgstr ""
+msgstr "未能将 PNG 帧写入 {0}"
 
 #: src/Weidr/image/frame_extraction.py:576
 msgid "Failed to decode the last frame from {0:.3f}s"
-msgstr ""
+msgstr "从 {0:.3f}s 解码最后一帧失败"
 
 #: src/Weidr/image/frame_extraction.py:495
 msgid "{0} extraction failed for {1}: {2}"
-msgstr ""
+msgstr "{1}的{0}提取失败: {2}"
 
 #: src/Weidr/image/frame_extraction.py:251
 msgid "Failed to extract video frame at {0:.3f}s from {1}"
-msgstr ""
+msgstr "从 {1} 提取 {0:.3f} s 处的视频帧失败"
 
 #: src/Weidr/image/frame_extraction.py:287
 msgid "Failed to extract GIF frame at {0:.3f}s from {1}"
-msgstr ""
+msgstr "未能从 {1} 提取 {0:.3f} 秒处的 GIF 帧"
 
 #: src/Weidr/image/image_classifier.py:805
 msgid "Could not infer input shape, using default (224, 224)"
-msgstr ""
+msgstr "无法推断输入尺寸，使用默认值 (224, 224)"
 
 #: src/Weidr/image/image_classifier.py:1109
 msgid ""
-"No usable TFLite runtime found (reasons logged above). Supported: ai-edge-litert, tflite-runtime, or "
-"tensorflow with tf.lite.Interpreter"
+"No usable TFLite runtime found (reasons logged above). Supported: ai-edge-"
+"litert, tflite-runtime, or tensorflow with tf.lite.Interpreter"
 msgstr ""
+"未找到可用的 TFLite 运行时（原因已在上方记录）。支持：ai-edge-litert、tflite-runtime 或带有 "
+"tf.lite.Interpreter 的 tensorflow"
 
 #: src/Weidr/image/image_classifier.py:341
 msgid "Failed to load model at {0}"
-msgstr ""
+msgstr "在 {0} 加载模型失败"
 
 #: src/Weidr/image/image_classifier.py:559
-msgid "PyTorch or torchvision not installed. Install with: pip install torch torchvision"
-msgstr ""
+msgid ""
+"PyTorch or torchvision not installed. Install with: pip install torch "
+"torchvision"
+msgstr "未安装 PyTorch 或 torchvision。安装方法: pip install torch torchvision"
 
 #: src/Weidr/image/image_classifier.py:764
 msgid "torchvision not available for transforms"
-msgstr ""
+msgstr "torchvision 不可用于转换"
 
 #: src/Weidr/image/image_classifier.py:901
 msgid "CUDAExecutionProvider not available, falling back to CPU"
-msgstr ""
+msgstr "CUDAExecutionProvider 不可用，回退到 CPU"
 
 #: src/Weidr/image/image_classifier.py:932
-msgid "onnxruntime not installed. Install with: pip install onnxruntime (or onnxruntime-gpu for CUDA)"
+msgid ""
+"onnxruntime not installed. Install with: pip install onnxruntime (or "
+"onnxruntime-gpu for CUDA)"
 msgstr ""
+"onnxruntime 未安装。请使用以下命令安装：pip install onnxruntime（或 CUDA 对应的 onnxruntime-"
+"gpu）"
 
 #: src/Weidr/image/image_classifier.py:570
 msgid "transformers not installed. Install with: pip install transformers"
-msgstr ""
+msgstr "transformers 未安装。安装方法: pip install transformers"
 
 #: src/Weidr/image/image_classifier.py:613
 msgid "For .safetensors file, model_architecture must be provided."
-msgstr ""
+msgstr "对于 .safetensors 文件，必须提供 model_architecture。"
 
 #: src/Weidr/image/image_classifier.py:616
-msgid "Please provide model_architecture parameter when loading .safetensors files."
-msgstr ""
+msgid ""
+"Please provide model_architecture parameter when loading .safetensors files."
+msgstr "加载 .safetensors 文件时请提供 model_architecture 参数。"
 
 #: src/Weidr/image/image_classifier.py:631
-msgid "safetensors library not installed. Install with: pip install safetensors"
-msgstr ""
+msgid ""
+"safetensors library not installed. Install with: pip install safetensors"
+msgstr "safetensors 库未安装。请使用以下命令安装：pip install safetensors"
 
 #: src/Weidr/image/image_classifier.py:671
-msgid "Using unsafe loading (weights_only=False). Only use with trusted models!"
-msgstr ""
+msgid ""
+"Using unsafe loading (weights_only=False). Only use with trusted models!"
+msgstr "正在使用不安全的加载（weights_only=False）。仅在可信模型中使用！"
 
 #: src/Weidr/image/image_classifier.py:697
 msgid "Model file contains state_dict but no model_architecture was provided."
-msgstr ""
+msgstr "模型文件包含 state_dict，但未提供 model_architecture。"
 
 #: src/Weidr/image/image_classifier.py:699
 msgid "Trying to infer if this is a full model..."
-msgstr ""
+msgstr "正在推断这是否为完整模型..."
 
 #: src/Weidr/image/image_classifier.py:1070
 msgid "TFLite runtime unavailable - {0}"
-msgstr ""
+msgstr "TFLite 运行时不可用 - {0}"
 
 #: src/Weidr/image/image_classifier.py:1339
 msgid ""
-"No background_category set for object detection model {0}: an image without a qualifying detection "
-"classifies as the first category"
-msgstr ""
+"No background_category set for object detection model {0}: an image without "
+"a qualifying detection classifies as the first category"
+msgstr "未为对象检测模型 {0} 设置 background_category：没有合格检测的图像将归类为第一个类别"
 
 #: src/Weidr/image/image_classifier.py:1371
 msgid "Invalid model directory for object detection: {0}"
-msgstr ""
+msgstr "对象检测的模型目录无效：{0}"
 
 #: src/Weidr/image/image_classifier.py:296
 msgid "TensorFlow Keras load failed: {0}"
-msgstr ""
+msgstr "加载 TensorFlow Keras 失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:306
 msgid "tf_keras load failed: {0}"
-msgstr ""
+msgstr "tf_keras 加载失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:319
 msgid "Standalone Keras load failed: {0}"
-msgstr ""
+msgstr "独立 Keras 加载失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:460
 msgid "Multiple model classes found in {0}, using {1}"
-msgstr ""
+msgstr "在 {0} 中找到多个模型类，使用 {1}"
 
 #: src/Weidr/image/image_classifier.py:522
 msgid ""
@@ -15907,54 +16038,64 @@ msgid ""
 "Architecture location: {3}\n"
 "Model directory: {4}"
 msgstr ""
+"未找到模型架构的有效位置：{0}\n"
+"架构模块名称：{1}\n"
+"架构类路径：{2}\n"
+"架构位置：{3}\n"
+"模型目录：{4}"
 
 #: src/Weidr/image/image_classifier.py:579
 msgid "Invalid HF pretrained path for transformers auto model: {0}"
-msgstr ""
+msgstr "Transformers 自动模型的无效 HF 预训练路径：{0}"
 
 #: src/Weidr/image/image_classifier.py:680
 msgid "Falling back to unsafe loading for compatibility..."
-msgstr ""
+msgstr "为兼容性回退到不安全的加载方式..."
 
 #: src/Weidr/image/image_classifier.py:704
 msgid "Cannot load state_dict without model_architecture."
-msgstr ""
+msgstr "没有 model_architecture 时无法加载 state_dict。"
 
 #: src/Weidr/image/image_classifier.py:707
-msgid "Please provide model_architecture parameter when loading state_dict files."
-msgstr ""
+msgid ""
+"Please provide model_architecture parameter when loading state_dict files."
+msgstr "加载 state_dict 文件时请提供 model_architecture 参数。"
 
 #: src/Weidr/image/image_classifier.py:744
 msgid "Failed to load PyTorch model: {0}"
-msgstr ""
+msgstr "加载 PyTorch 模型失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:802
 msgid "Could not infer input shape: {0}"
-msgstr ""
+msgstr "无法推断输入形状：{0}"
 
 #: src/Weidr/image/image_classifier.py:950
-msgid "Could not infer input shape from ONNX model metadata {0}, using default (224, 224)"
-msgstr ""
+msgid ""
+"Could not infer input shape from ONNX model metadata {0}, using default "
+"(224, 224)"
+msgstr "无法从 ONNX 模型元数据 {0} 推断输入尺寸，使用默认值 (224, 224)"
 
 #: src/Weidr/image/image_classifier.py:960
 msgid "Failed to load ONNX model: {0}"
-msgstr ""
+msgstr "加载 ONNX 模型失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:1128
 msgid "Ignoring input_shape {0}: TFLite model declares a fixed input of {1}"
-msgstr ""
+msgstr "正在忽略 input_shape {0}：TFLite 模型声明固定输入为 {1}"
 
 #: src/Weidr/image/image_classifier.py:1135
-msgid "Could not infer input shape from TFLite model metadata {0}, using default (224, 224)"
-msgstr ""
+msgid ""
+"Could not infer input shape from TFLite model metadata {0}, using default "
+"(224, 224)"
+msgstr "无法从 TFLite 模型元数据 {0} 推断输入尺寸，使用默认值 (224, 224)"
 
 #: src/Weidr/image/image_classifier.py:1389
 msgid "Failed to load object detection model from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 加载目标检测模型失败：{1}"
 
 #: src/Weidr/image/image_classifier.py:1611
 msgid "Cannot determine backend for file: {0}"
-msgstr ""
+msgstr "无法确定文件 {0} 的后端"
 
 #: src/Weidr/image/image_classifier.py:1622
 msgid ""
@@ -15962,386 +16103,416 @@ msgid ""
 "Found model_kwargs: {0}\n"
 "Example: {1}"
 msgstr ""
+"对于 safetensors 文件，model_kwargs 必须包含 architecture_module_name。\n"
+"找到 model_kwargs: {0}\n"
+"示例: {1}"
 
 #: src/Weidr/image/image_classifier.py:1736
 msgid "Failed to initialize {0} model for image classifier: {1}"
-msgstr ""
+msgstr "图像分类器的 {0} 模型初始化失败：{1}"
 
 #: src/Weidr/image/image_classifier.py:597
 msgid "Failed to load transformers auto model from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 加载 Transformers 自动模型失败: {1}"
 
 #: src/Weidr/image/image_classifier.py:635
 msgid "Failed to load safetensors: {0}"
-msgstr ""
+msgstr "加载 safetensors 失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:729
 msgid "Unsupported PyTorch model format in {0}"
-msgstr ""
+msgstr "{0} 中不受支持的 PyTorch 模型格式"
 
 #: src/Weidr/image/image_classifier.py:1162
 msgid ""
-"Failed to load TFLite model {0}: it contains a custom operator that the desktop runtime cannot execute "
-"({1}). Models compiled for an NPU (e.g. with Arm Vela for Ethos-U) only run on that hardware."
+"Failed to load TFLite model {0}: it contains a custom operator that the "
+"desktop runtime cannot execute ({1}). Models compiled for an NPU (e.g. with "
+"Arm Vela for Ethos-U) only run on that hardware."
 msgstr ""
+"加载 TFLite 模型 {0} 失败：它包含桌面运行时无法执行的自定义算子 ({1})。为 NPU 编译的模型（例如使用 Arm Vela 针对 "
+"Ethos-U）仅在该硬件上运行。"
 
 #: src/Weidr/image/image_classifier.py:1168
 msgid "Failed to load TFLite model: {0}"
-msgstr ""
+msgstr "加载 TFLite 模型失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:1589
 msgid ""
-"Image classifier {0!r}: config validation failed before load (location={1!r}, positive_groups={2}, "
-"neutral_categories={3})"
+"Image classifier {0!r}: config validation failed before load "
+"(location={1!r}, positive_groups={2}, neutral_categories={3})"
 msgstr ""
+"图像分类器 {0!r}：加载前配置验证失败 (location={1!r}, positive_groups={2}, "
+"neutral_categories={3})"
 
 #: src/Weidr/image/image_classifier.py:1641
-msgid "Failed to import tensorflow hub to support h5 model, please install it using pip"
-msgstr ""
+msgid ""
+"Failed to import tensorflow hub to support h5 model, please install it using"
+" pip"
+msgstr "导入 tensorflow hub 以支持 h5 模型失败，请使用 pip 安装"
 
 #: src/Weidr/image/image_classifier.py:679
 msgid "Safe loading failed: {0}"
-msgstr ""
+msgstr "安全加载失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:1680
 msgid "Failed to import model architecture: {0}"
-msgstr ""
+msgstr "模型架构导入失败：{0}"
 
 #: src/Weidr/image/image_classifier.py:1726
 msgid "Unsupported backend: {0}"
-msgstr ""
+msgstr "不受支持的后端：{0}"
 
 #: src/Weidr/image/image_classifier_manager.py:129
 msgid "Added image classifier: {0}"
-msgstr ""
+msgstr "已添加图像分类器：{0}"
 
 #: src/Weidr/image/image_classifier_manager.py:131
 msgid "Image classifier not runnable: {0}"
-msgstr ""
+msgstr "图像分类器无法运行：{0}"
 
 #: src/Weidr/image/image_classifier_manager.py:160
 msgid ""
-"Registered metadata for image classifier {0!r} exists but the runtime wrapper failed to initialize "
-"(can_run=False). Prevalidations may reference this name; classification will not run until the "
-"model_location, architecture, or split fields are fixed. See image_classifier log lines above for this "
-"model."
+"Registered metadata for image classifier {0!r} exists but the runtime "
+"wrapper failed to initialize (can_run=False). Prevalidations may reference "
+"this name; classification will not run until the model_location, "
+"architecture, or split fields are fixed. See image_classifier log lines "
+"above for this model."
 msgstr ""
+"图像分类器 {0!r} 的已注册元数据存在，但运行时包装器初始化失败（can_run=False）。预验证可能引用此名称；在修复 "
+"model_location、architecture 或 split 字段之前，分类不会运行。有关此模型，请查看上面的 "
+"image_classifier 日志行。"
 
-#: src/Weidr/image/image_classifier_manager.py:62 src/Weidr/image/image_classifier_manager.py:88
+#: src/Weidr/image/image_classifier_manager.py:62
+#: src/Weidr/image/image_classifier_manager.py:88
 msgid ""
-"Skipping invalid image_classifier_models entry (model_name={0!r}); this model will be absent from the "
-"registry and prevalidations that reference it will be dropped at init."
+"Skipping invalid image_classifier_models entry (model_name={0!r}); this "
+"model will be absent from the registry and prevalidations that reference it "
+"will be dropped at init."
 msgstr ""
+"跳过无效的 image_classifier_models "
+"条目（model_name={0!r}）；此模型将不在注册表中，引用它的预验证将在初始化时被丢弃。"
 
-#: src/Weidr/image/image_classifier_manager.py:69 src/Weidr/image/image_classifier_manager.py:95
+#: src/Weidr/image/image_classifier_manager.py:69
+#: src/Weidr/image/image_classifier_manager.py:95
 msgid ""
 "Rejected image classifier config body follows (search logs for this model_name):\n"
 "{0}"
 msgstr ""
+"被拒绝的图像分类器配置正文如下 (在日志中搜索此 model_name):\n"
+"{0}"
 
 #: src/Weidr/image/image_classifier_model_config.py:103
 msgid "Unsupported image model config keys ignored: {0}{1}"
-msgstr ""
+msgstr "忽略了不支持的图像模型配置键：{0}{1}"
 
 #: src/Weidr/image/image_data_extractor.py:25
 msgid "Failed to import SD Prompt Reader!"
-msgstr ""
+msgstr "导入 SD Prompt Reader 失败！"
 
 #: src/Weidr/image/image_data_extractor.py:521
 msgid "Copied image without exif data to: {0}"
-msgstr ""
+msgstr "已复制不含 EXIF 数据的图像，目标位置: {0}"
 
-#: src/Weidr/image/image_data_extractor.py:155 src/Weidr/image/image_data_extractor.py:185
+#: src/Weidr/image/image_data_extractor.py:155
+#: src/Weidr/image/image_data_extractor.py:185
 msgid "Exif data not found: {0}"
-msgstr ""
+msgstr "未找到 EXIF 数据: {0}"
 
 #: src/Weidr/image/image_data_extractor.py:111
 msgid "Could not serialize metadata to JSON: {0}"
-msgstr ""
+msgstr "无法将元数据序列化为 JSON：{0}"
 
 #: src/Weidr/image/image_data_extractor.py:147
 msgid "Unexpected prompt type: {0}"
-msgstr ""
+msgstr "意外的提示词类型：{0}"
 
 #: src/Weidr/image/image_data_extractor.py:124
 msgid "Failed to decode A1111 parameters bytes: {0}"
-msgstr ""
+msgstr "解码 A1111 参数字节失败：{0}"
 
 #: src/Weidr/image/image_data_extractor.py:134
 msgid "Failed to decode prompt bytes: {0}"
-msgstr ""
+msgstr "解码提示词字节失败：{0}"
 
 #: src/Weidr/image/image_ops.py:1016
 msgid "Scaled {0}: {1}x{2} → {3}x{4} (target {5}²={6} px)"
-msgstr ""
+msgstr "已缩放 {0}：{1}x{2} → {3}x{4}（目标 {5}²={6} px）"
 
 #: src/Weidr/image/image_ops.py:538
 msgid "rotate_image_partial: could not read {0}"
-msgstr ""
+msgstr "rotate_image_partial: 无法读取 {0}"
 
 #: src/Weidr/image/image_ops.py:931
 msgid "Converted {0} to JPG: {1}"
-msgstr ""
+msgstr "已将 {0} 转换为 JPG: {1}"
 
 #: src/Weidr/image/image_ops.py:98
 msgid "Error in crop_image_to_rect: {0}"
-msgstr ""
+msgstr "crop_image_to_rect 错误：{0}"
 
 #: src/Weidr/image/image_ops.py:178
 msgid "Error in draw_box_at_rect: {0}"
-msgstr ""
+msgstr "draw_box_at_rect 中的错误：{0}"
 
 #: src/Weidr/image/image_ops.py:237
 msgid "Error in draw_background_box_at_rect: {0}"
-msgstr ""
+msgstr "draw_background_box_at_rect 中出现错误：{0}"
 
 #: src/Weidr/image/image_ops.py:300
 msgid "Error in crop_image_to_polygon: {0}"
-msgstr ""
+msgstr "crop_image_to_polygon 中的错误: {0}"
 
 #: src/Weidr/image/image_ops.py:351
 msgid "Error in draw_box_at_polygon: {0}"
-msgstr ""
+msgstr "draw_box_at_polygon 中的错误: {0}"
 
 #: src/Weidr/image/image_ops.py:406
 msgid "Error in draw_background_box_at_polygon: {0}"
-msgstr ""
+msgstr "draw_background_box_at_polygon 中的错误：{0}"
 
 #: src/Weidr/image/image_ops.py:425
 msgid "Error in rotate image: {0}"
-msgstr ""
+msgstr "旋转图像时出错：{0}"
 
 #: src/Weidr/image/image_ops.py:444
-msgid "rotate_image_to_degrees: unsupported angle {0}, must be a multiple of 90"
-msgstr ""
+msgid ""
+"rotate_image_to_degrees: unsupported angle {0}, must be a multiple of 90"
+msgstr "rotate_image_to_degrees：不支持的角度 {0}，必须是 90 的倍数"
 
 #: src/Weidr/image/image_ops.py:460
 msgid "rotate_image_to_degrees: could not read {0}"
-msgstr ""
+msgstr "rotate_image_to_degrees: 无法读取 {0}"
 
 #: src/Weidr/image/image_ops.py:468
 msgid "Error in rotate_image_to_degrees: {0}"
-msgstr ""
+msgstr "rotate_image_to_degrees 中的错误：{0}"
 
 #: src/Weidr/image/image_ops.py:487
 msgid "rotate_gif_to_degrees: unsupported angle {0}, must be a multiple of 90"
-msgstr ""
+msgstr "rotate_gif_to_degrees：不支持的角度 {0}，必须是 90 的倍数"
 
 #: src/Weidr/image/image_ops.py:517
 msgid "Error in rotate_gif_to_degrees: {0}"
-msgstr ""
+msgstr "rotate_gif_to_degrees 中的错误：{0}"
 
 #: src/Weidr/image/image_ops.py:852
 msgid "enhance_image failed for {0}: {1}"
-msgstr ""
+msgstr "enhance_image 处理 {0} 失败: {1}"
 
 #: src/Weidr/image/image_ops.py:865
 msgid "flip_image failed for {0}: {1}"
-msgstr ""
+msgstr "{0} 的 flip_image 失败: {1}"
 
-#: src/Weidr/image/image_ops.py:935 src/Weidr/ui/image/media_details.py:1471 src/Weidr/ui/image/media_details.py:1577
+#: src/Weidr/image/image_ops.py:935 src/Weidr/ui/image/media_details.py:1471
+#: src/Weidr/ui/image/media_details.py:1577
 msgid "Error converting image to JPG: {0}"
-msgstr ""
+msgstr "将图像转换为 JPG 时出错: {0}"
 
 #: src/Weidr/image/image_ops.py:1132
 msgid "random_crop_and_upscale failed for {0}: {1}"
-msgstr ""
+msgstr "{0} 的 random_crop_and_upscale 失败: {1}"
 
 #: src/Weidr/image/image_ops.py:1204
 msgid "randomly_modify_image could not open {0}: {1}"
-msgstr ""
+msgstr "randomly_modify_image 无法打开 {0}: {1}"
 
 #: src/Weidr/image/image_ops.py:1274
 msgid "randomly_modify_image failed for {0}: {1}"
-msgstr ""
+msgstr "randomly_modify_image 在 {0} 上失败: {1}"
 
 #: src/Weidr/image/image_ops.py:1430
 msgid "scramble_image failed for {0}: {1}"
-msgstr ""
+msgstr "{0} 的 scramble_image 失败: {1}"
 
 #: src/Weidr/image/image_ops.py:1571
 msgid "semi_scramble_image failed for {0}: {1}"
-msgstr ""
+msgstr "semi_scramble_image 在 {0} 上失败: {1}"
 
 #: src/Weidr/image/image_ops.py:1588
 msgid "random_draw failed for {0}: {1}"
-msgstr ""
+msgstr "{0} 的 random_draw 失败: {1}"
 
 #: src/Weidr/image/image_ops.py:1963
 msgid "GEGL setup validation failed: {0}"
-msgstr ""
+msgstr "GEGL 设置验证失败：{0}"
 
 #: src/Weidr/image/image_ops.py:1970
 msgid "Failed to validate GEGL setup: {0}"
-msgstr ""
+msgstr "GEGL 设置验证失败：{0}"
 
 #: src/Weidr/image/image_ops.py:2009
 msgid "GEGL operation failed: {0}"
-msgstr ""
+msgstr "GEGL 操作失败：{0}"
 
 #: src/Weidr/image/image_ops.py:2205
 msgid "Failed to get GEGL operations: {0}"
-msgstr ""
+msgstr "获取 GEGL 操作失败：{0}"
 
 #: src/Weidr/image/image_ops.py:2218
 msgid "Failed to get GEGL operation schema: {0}"
-msgstr ""
+msgstr "获取 GEGL 操作架构失败: {0}"
 
 #: src/Weidr/image/image_ops.py:2233
 msgid "Failed to generate validation report: {0}"
-msgstr ""
+msgstr "生成验证报告失败: {0}"
 
 #: src/Weidr/image/image_ops.py:2246
 msgid "Failed to get blend modes: {0}"
-msgstr ""
+msgstr "获取混合模式失败：{0}"
 
 #: src/Weidr/image/image_ops.py:2267
 msgid "Failed to create GEGL client: {0}"
-msgstr ""
+msgstr "创建 GEGL 客户端失败：{0}"
 
 #: src/Weidr/image/image_ops.py:2458
 msgid "Error comparing image content: {0}"
-msgstr ""
+msgstr "比较图像内容出错：{0}"
 
 #: src/Weidr/image/image_ops.py:903
 msgid "Skipped JPG conversion (no EXIF to strip): {0}"
-msgstr ""
+msgstr "已跳过 JPG 转换（没有要移除的 EXIF）：{0}"
 
 #: src/Weidr/image/smart_crop.py:166 src/Weidr/image/smart_crop.py:200
 msgid "No cropping"
-msgstr ""
+msgstr "不裁剪"
 
 #: src/Weidr/image/smart_crop.py:813
 msgid "not a directory: \"{0}\""
-msgstr ""
+msgstr "不是目录: \"{0}\""
 
 #: src/Weidr/image/smart_crop.py:153 src/Weidr/image/smart_crop.py:179
 msgid "Skipping crop already run: {0}"
-msgstr ""
+msgstr "跳过已运行的裁剪：{0}"
 
 #: src/Weidr/image/smart_crop.py:164 src/Weidr/image/smart_crop.py:198
 msgid "Cropped image: {0}"
-msgstr ""
+msgstr "裁剪后的图像：{0}"
 
 #: src/Weidr/image/smart_crop.py:508
 msgid ""
-"Aborting split: division detection produced {0} cells ({1}×{2}), which exceeds the limit of {3}. Returning "
-"original image."
-msgstr ""
+"Aborting split: division detection produced {0} cells ({1}×{2}), which "
+"exceeds the limit of {3}. Returning original image."
+msgstr "已中止分割：分割检测生成了 {0} 个单元格（{1}×{2}），超出了 {3} 的限制。将返回原始图像。"
 
 #: src/Weidr/image/smart_crop.py:159
 msgid "smart_crop_simple could not open {0}: {1}"
-msgstr ""
+msgstr "smart_crop_simple 无法打开 {0}: {1}"
 
 #: src/Weidr/image/smart_crop.py:186
 msgid "smart_crop_multi_detect could not open {0}: {1}"
-msgstr ""
+msgstr "smart_crop_multi_detect 无法打开 {0}：{1}"
 
 #: src/Weidr/image/smart_crop.py:825
 msgid "Error processing file {0}"
-msgstr ""
+msgstr "处理文件{0}时出错"
 
 #: src/Weidr/image/suggested_classifier_models.py:187
 msgid "Suggested classifier models file must contain a JSON array: {0}"
-msgstr ""
+msgstr "建议分类器模型文件必须包含 JSON 数组：{0}"
 
 #: src/Weidr/image/suggested_classifier_models.py:176
 msgid "Suggested classifier models file not found: {0}"
-msgstr ""
+msgstr "未找到建议分类器模型文件: {0}"
 
 #: src/Weidr/image/suggested_classifier_models.py:181
 msgid "Failed to read suggested classifier models file: {0}"
-msgstr ""
+msgstr "读取建议分类器模型文件失败: {0}"
 
 #: src/Weidr/image/suggested_classifier_models.py:197
 msgid "Skipping invalid suggested classifier model entry (model_name={0!r})"
-msgstr ""
+msgstr "跳过无效的建议分类器模型条目 (model_name={0!r})"
 
 #: src/Weidr/image/video_ops.py:173
 msgid "Wrote rotated video: {0}"
-msgstr ""
+msgstr "已写入旋转后的视频：{0}"
 
 #: src/Weidr/image/video_ops.py:244
 msgid "Wrote cropped video: {0}"
-msgstr ""
+msgstr "已写入裁剪后的视频：{0}"
 
 #: src/Weidr/image/video_ops.py:317
 msgid "Wrote video with box: {0}"
-msgstr ""
+msgstr "已写入带框的视频：{0}"
 
 #: src/Weidr/image/video_ops.py:397
 msgid "Wrote video with background box: {0}"
-msgstr ""
+msgstr "已写入带背景框的视频: {0}"
 
 #: src/Weidr/image/video_ops.py:473
 msgid "Wrote video without audio: {0}"
-msgstr ""
+msgstr "已写入视频（无音频）：{0}"
 
 #: src/Weidr/image/video_ops.py:547
 msgid "Wrote audio-only file: {0}"
-msgstr ""
+msgstr "已写入仅音频文件：{0}"
 
 #: src/Weidr/image/video_ops.py:633
 msgid "Wrote video without metadata: {0} -> {1}"
-msgstr ""
+msgstr "已写入无元数据的视频: {0} -> {1}"
 
 #: src/Weidr/image/video_ops.py:761
 msgid "Cut video ({0}) at {1} ms → {2}"
-msgstr ""
+msgstr "剪辑视频 ({0}) 在 {1} ms → {2}"
 
 #: src/Weidr/image/video_ops.py:857
 msgid "Muted audio [{0}, {1}) ms in video → {2}"
-msgstr ""
+msgstr "视频中静音音频 [{0}, {1}) ms → {2}"
 
 #: src/Weidr/utils/app_info_cache.py:460
 msgid ""
-"The encryption keys are quantum (OQS) keys and this process has no OQS (a build needs --with-oqs). Starting "
-"without {0}; it is left untouched, and this session's changes are saved to {1} only."
+"The encryption keys are quantum (OQS) keys and this process has no OQS (a "
+"build needs --with-oqs). Starting without {0}; it is left untouched, and "
+"this session's changes are saved to {1} only."
 msgstr ""
+"加密密钥为量子（OQS）密钥，但此进程没有 OQS（构建需要 --with-oqs）。在不使用 {0} 的情况下启动；它保持不变，本次会话的更改仅保存到"
+" {1}。"
 
 #: src/Weidr/utils/app_info_cache.py:375
-msgid "Detected JSON-format application cache, will attempt migration to encrypted store"
-msgstr ""
+msgid ""
+"Detected JSON-format application cache, will attempt migration to encrypted "
+"store"
+msgstr "检测到 JSON 格式的应用缓存，将尝试迁移到加密存储"
 
 #: src/Weidr/utils/app_info_cache.py:389
 msgid "Encrypted store of application cache failed; keeping JSON cache file"
-msgstr ""
+msgstr "应用程序缓存加密保存失败；保留 JSON 缓存文件"
 
-#: src/Weidr/utils/app_info_cache.py:450 src/Weidr/ui/auth/password_core.py:152
+#: src/Weidr/utils/app_info_cache.py:450
+#: src/Weidr/ui/auth/password_core.py:152
 msgid "Could not read the stored encryption key type: {0}"
-msgstr ""
+msgstr "无法读取存储的加密密钥类型：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:532
 msgid "Failed to store virtual screen info: {0}"
-msgstr ""
+msgstr "虚拟屏幕信息保存失败：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:436
 msgid "Error loading cache: {0}"
-msgstr ""
+msgstr "加载缓存时出错：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:472
 msgid "Could not read {0}, starting empty: {1}"
-msgstr ""
+msgstr "无法读取 {0}，从空开始: {1}"
 
 #: src/Weidr/utils/app_info_cache.py:487
 msgid "Removed stale directory reference: {0}"
-msgstr ""
+msgstr "已移除过时的目录引用：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:614
 msgid "Error updating secondary base dirs during delete: {0}"
-msgstr ""
+msgstr "删除时更新辅助基目录出错：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:623
 msgid "Error clearing directory cache during delete: {0}"
-msgstr ""
+msgstr "删除时清除目录缓存错误：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:630
 msgid "Error clearing meta base_dir during delete: {0}"
-msgstr ""
+msgstr "删除时清除 meta base_dir 出错: {0}"
 
 #: src/Weidr/utils/app_info_cache.py:109 src/Weidr/utils/app_info_cache.py:100
 msgid "Large initial list at {0}: {1} items"
-msgstr ""
+msgstr "大型初始列表位于 {0}：{1} 个项目"
 
 #: src/Weidr/utils/app_info_cache.py:161
 msgid ""
@@ -16351,354 +16522,378 @@ msgid ""
 "   Growth factor: {3:.1f}x\n"
 "   This may indicate duplicate entries or append-instead-of-update."
 msgstr ""
+"⚠️ 检测到列表膨胀：{0}\n"
+"   初始大小：{1}\n"
+"   当前大小：{2}\n"
+"   增长系数：{3:.1f}倍\n"
+"   这可能表示存在重复条目，或者是追加而非更新。"
 
 #: src/Weidr/utils/app_info_cache.py:327
 msgid "Error encrypting cache: {0}"
-msgstr ""
+msgstr "加密缓存时出错：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:383
 msgid "Migrated application cache from {0} to encrypted store"
-msgstr ""
+msgstr "应用缓存已从 {0} 迁移到加密存储"
 
 #: src/Weidr/utils/app_info_cache.py:409
 msgid ""
-"Decrypted {0} using legacy app identifier '{1}' instead of '{2}'. Credentials for '{1}' were left in place; "
-"only remove them manually once you've confirmed this migration succeeded."
-msgstr ""
+"Decrypted {0} using legacy app identifier '{1}' instead of '{2}'. "
+"Credentials for '{1}' were left in place; only remove them manually once "
+"you've confirmed this migration succeeded."
+msgstr "已使用旧版应用标识符 '{1}' 而非 '{2}' 解密 {0}。'{1}' 的凭据已保留在原处；仅在确认此迁移成功后再手动移除。"
 
 #: src/Weidr/utils/app_info_cache.py:423
 msgid "Loaded cache from backup: {0}"
-msgstr ""
+msgstr "已从备份加载缓存：{0}"
 
 #: src/Weidr/utils/app_info_cache.py:431
 msgid "Failed to load cache from {0}: {1}"
-msgstr ""
+msgstr "从 {0} 加载缓存失败：{1}"
 
 #: src/Weidr/utils/background_runner.py:111
 msgid "on_finished callback raised."
-msgstr ""
+msgstr "on_finished 回调出错。"
 
 #: src/Weidr/utils/config.py:692
 msgid "No locale set for config file."
-msgstr ""
+msgstr "未设置配置文件的语言环境。"
 
 #: src/Weidr/utils/config.py:727
-msgid "No valid GIMP installation found. GIMP integration will not be available."
-msgstr ""
+msgid ""
+"No valid GIMP installation found. GIMP integration will not be available."
+msgstr "未找到有效的 GIMP 安装。GIMP 集成将不可用。"
 
 #: src/Weidr/utils/config.py:730
-msgid "To enable GIMP integration, set 'gimp_exe_loc' in your config.json file."
-msgstr ""
+msgid ""
+"To enable GIMP integration, set 'gimp_exe_loc' in your config.json file."
+msgstr "要启用 GIMP 集成，请在 config.json 文件中设置 'gimp_exe_loc'。"
 
 #: src/Weidr/utils/config.py:956
 msgid "Image edit configuration not found or invalid, using default values."
-msgstr ""
+msgstr "未找到图像编辑配置或配置无效，将使用默认值。"
 
 #: src/Weidr/utils/config.py:1038
 msgid "Migrated 'image_classifier_h5_models' → 'image_classifier_models'"
-msgstr ""
+msgstr "已迁移 'image_classifier_h5_models' → 'image_classifier_models'"
 
 #: src/Weidr/utils/config.py:1046
 msgid "Migrated 'image_browse_recursive' → 'browse_recursive'"
-msgstr ""
+msgstr "已迁移 'image_browse_recursive' → 'browse_recursive'"
 
 #: src/Weidr/utils/config.py:1050
 msgid "Removed '.m4a' from video_types (not a video extension)"
-msgstr ""
+msgstr "已从 video_types 中移除 '.m4a'（不是视频扩展名）"
 
 #: src/Weidr/utils/config.py:1054
 msgid "Migrated 'directories_to_search_for_related_images': string → list"
-msgstr ""
+msgstr "已迁移 'directories_to_search_for_related_images': string → list"
 
 #: src/Weidr/utils/config.py:878
-msgid "GIMP 2.x or lower detected, disabling GEGL operations (requires GIMP 3+)"
-msgstr ""
+msgid ""
+"GIMP 2.x or lower detected, disabling GEGL operations (requires GIMP 3+)"
+msgstr "检测到 GIMP 2.x 或更低版本，已停用 GEGL 操作（需要 GIMP 3+）"
 
 #: src/Weidr/utils/config.py:883
 msgid "Disabling GEGL operations due to error"
-msgstr ""
+msgstr "由于错误，正在停用 GEGL 操作"
 
 #: src/Weidr/utils/config.py:991
 msgid ""
-"Config value dynamic_media_max_sample_duration_seconds={0!r} is very short. Prevalidation will only inspect "
-"the first {0} second(s) of each video. Set to 0 to disable the cap, or use a value >= 30 for a meaningful "
-"window."
+"Config value dynamic_media_max_sample_duration_seconds={0!r} is very short. "
+"Prevalidation will only inspect the first {0} second(s) of each video. Set "
+"to 0 to disable the cap, or use a value >= 30 for a meaningful window."
 msgstr ""
+"配置值 dynamic_media_max_sample_duration_seconds={0!r} 过短。预验证只会检查每个视频的前 {0} "
+"秒。设置为 0 可禁用上限，或使用 >= 30 的值以获得有意义的窗口。"
 
 #: src/Weidr/utils/config.py:1002
 msgid ""
-"Config value dynamic_media_max_sample_size_mb={0!r} is very small. Almost every video will have its "
-"prevalidation duration scaled down. Set to 0 to disable size-based scaling, or use a value >= 10."
+"Config value dynamic_media_max_sample_size_mb={0!r} is very small. Almost "
+"every video will have its prevalidation duration scaled down. Set to 0 to "
+"disable size-based scaling, or use a value >= 10."
 msgstr ""
+"配置值 dynamic_media_max_sample_size_mb={0!r} 非常小。几乎每个视频的预验证时长都会被缩减。设置为 0 "
+"可禁用基于大小的缩放，或使用 >= 10 的值。"
 
 #: src/Weidr/utils/config.py:188
 msgid "Unable to create {0} from the example config: {1}"
-msgstr ""
+msgstr "无法从示例配置创建{0}：{1}"
 
 #: src/Weidr/utils/config.py:468
 msgid "Unable to load config. Check the file {0}."
-msgstr ""
+msgstr "无法加载配置。请检查文件 {0}。"
 
 #: src/Weidr/utils/config.py:882
 msgid "Error checking GIMP version: {0}"
-msgstr ""
+msgstr "检查 GIMP 版本时出错：{0}"
 
 #: src/Weidr/utils/config.py:980
 msgid ""
-"Config value {0}={1!r} is less than 1 second — this will likely produce unintended behavior. Use the "
-"matching 'show_*' / enable flag to disable the feature instead."
-msgstr ""
+"Config value {0}={1!r} is less than 1 second — this will likely produce "
+"unintended behavior. Use the matching 'show_*' / enable flag to disable the "
+"feature instead."
+msgstr "配置值 {0}={1!r} 小于 1 秒 — 这可能会导致意外的行为。请改用对应的 'show_*' / 启用标志来禁用该功能。"
 
 #: src/Weidr/utils/config.py:1017
 msgid ""
-"Config value {0}={1!r} is very short for slideshow dynamic media. Slides may advance almost immediately."
-msgstr ""
+"Config value {0}={1!r} is very short for slideshow dynamic media. Slides may"
+" advance almost immediately."
+msgstr "配置值 {0}={1!r} 对于幻灯片动态媒体而言太短。幻灯片可能会几乎立即切换。"
 
 #: src/Weidr/utils/config.py:1043
 msgid "Migrated '{0}' → '{1}'"
-msgstr ""
+msgstr "已迁移 '{0}' → '{1}'"
 
 #: src/Weidr/utils/config.py:1103
 msgid "apply_and_persist: unknown key {0!r} ignored"
-msgstr ""
+msgstr "apply_and_persist：未知的键 {0!r} 已忽略"
 
 #: src/Weidr/utils/config.py:946
 msgid "Invalid directory to search for related images: {0}"
-msgstr ""
+msgstr "用于搜索相关图像的目录无效：{0}"
 
 #: src/Weidr/utils/config.py:1066
-msgid "Failed to set {0} from config.json file. Ensure the value is set and of the correct type."
-msgstr ""
+msgid ""
+"Failed to set {0} from config.json file. Ensure the value is set and of the "
+"correct type."
+msgstr "无法从 config.json 文件设置 {0}。请确认该值已设置且类型正确。"
 
 #: src/Weidr/utils/config.py:1076
 msgid "Failed to set {0} from config.json file. Ensure the key is set."
-msgstr ""
+msgstr "无法从 config.json 文件设置 {0}。请确认该键已设置。"
 
 #: src/Weidr/utils/encryptor.py:37
-msgid "oqs library not available ({0}: {1}). OQS key encapsulation will not be available."
-msgstr ""
+msgid ""
+"oqs library not available ({0}: {1}). OQS key encapsulation will not be "
+"available."
+msgstr "oqs 库不可用 ({0}: {1})。OQS 密钥封装将不可用。"
 
-#: src/Weidr/utils/headless_app_actions.py:197 src/Weidr/ui/app_window/notification_controller.py:338
+#: src/Weidr/utils/headless_app_actions.py:197
+#: src/Weidr/ui/app_window/notification_controller.py:338
 msgid "Alert - Title: \"{0}\" Message: {1}"
-msgstr ""
+msgstr "警报 - 标题: \"{0}\" 消息: {1}"
 
 #: src/Weidr/utils/media_utils.py:431
 msgid "Error rendering frame for {0}: {1}"
-msgstr ""
+msgstr "渲染 {0} 的帧时出错: {1}"
 
 #: src/Weidr/utils/periodic_scheduler.py:70
 msgid "Periodic callback failed."
-msgstr ""
+msgstr "定期回调失败。"
 
 #: src/Weidr/utils/running_tasks_registry.py:49
 msgid "Asyncio wrapper called with non-coroutine type: {0} ({1})"
-msgstr ""
+msgstr "以非协程类型调用了 Asyncio 包装器：{0} ({1})"
 
 #: src/Weidr/utils/smoke_test.py:119
 msgid "Smoke test failed"
-msgstr ""
+msgstr "冒烟测试失败"
 
 #: src/Weidr/utils/smoke_test.py:123
 msgid "Smoke test: {0}"
-msgstr ""
+msgstr "冒烟测试: {0}"
 
-#: src/Weidr/utils/ui_responsiveness.py:49 src/Weidr/ui/app_window/qt_responsiveness.py:38
+#: src/Weidr/utils/ui_responsiveness.py:49
+#: src/Weidr/ui/app_window/qt_responsiveness.py:38
 msgid "Background work failed."
-msgstr ""
+msgstr "后台工作失败。"
 
 #: src/Weidr/utils/unpack_cleanup.py:90
 msgid "Not cleaning up old build folders: running processes cannot be listed"
-msgstr ""
+msgstr "未清理旧的构建文件夹：无法列出正在运行的进程"
 
 #: src/Weidr/utils/unpack_cleanup.py:84
 msgid "Not cleaning up old build folders: {0} is not an unpack folder"
-msgstr ""
+msgstr "不清理旧构建文件夹：{0} 不是解压文件夹"
 
 #: src/Weidr/utils/unpack_cleanup.py:50
 msgid "Could not list running processes: {0}"
-msgstr ""
+msgstr "无法列出正在运行的进程：{0}"
 
 #: src/Weidr/utils/unpack_cleanup.py:96
 msgid "Could not list {0}: {1}"
-msgstr ""
+msgstr "无法列出 {0}：{1}"
 
 #: src/Weidr/utils/unpack_cleanup.py:105
 msgid "Not removing {0}: a running build uses it"
-msgstr ""
+msgstr "未移除 {0}：正在运行的构建使用它"
 
 #: src/Weidr/utils/unpack_cleanup.py:120
 msgid "Could not fully remove {0}; trying again at the next start"
-msgstr ""
+msgstr "无法完全移除 {0}；将在下次启动时再试"
 
 #: src/Weidr/utils/unpack_cleanup.py:123
 msgid "Removed old build folder {0}"
-msgstr ""
+msgstr "已移除旧构建文件夹 {0}"
 
 #: src/Weidr/utils/unpack_cleanup.py:114
 msgid "Not removing {0}, possibly in use: {1}"
-msgstr ""
+msgstr "未移除 {0}，可能正在使用中：{1}"
 
 #: src/Weidr/ui/app_window/app_window.py:502
 msgid "Secondary restore ran with no pre-flight decision; skipping"
-msgstr ""
+msgstr "辅助恢复在未做前置决定的情况下运行；跳过"
 
 #: src/Weidr/ui/app_window/app_window.py:2038
 msgid "Exiting application"
-msgstr ""
+msgstr "正在退出应用程序"
 
 #: src/Weidr/ui/app_window/app_window.py:595
 msgid "Restoring large directories cancelled by the user: {0}"
-msgstr ""
+msgstr "大目录的还原被用户取消：{0}"
 
 #: src/Weidr/ui/app_window/app_window.py:609
 msgid "Large directories not restored: {0}"
-msgstr ""
+msgstr "未还原的大型目录: {0}"
 
 #: src/Weidr/ui/app_window/app_window.py:487
 msgid "Skipping load of declined large directory: {0}"
-msgstr ""
+msgstr "已跳过加载被拒绝的大型目录：{0}"
 
 #: src/Weidr/ui/app_window/app_window.py:1040
 msgid "Error setting stored compare mode: {0}"
-msgstr ""
+msgstr "设置已保存的比较模式时出错: {0}"
 
 #: src/Weidr/ui/app_window/app_window.py:1963
 msgid "Error signalling compare cancellation: {0}"
-msgstr ""
+msgstr "取消比较信号出错: {0}"
 
 #: src/Weidr/ui/app_window/app_window.py:987
 msgid "Error setting stored sort by: {0}"
-msgstr ""
+msgstr "保存的排序方式设置错误: {0}"
 
 #: src/Weidr/ui/app_window/app_window.py:999
 msgid "Error setting stored sort direction: {0}"
-msgstr ""
+msgstr "设置已保存的排序方向时出错: {0}"
 
 #: src/Weidr/ui/app_window/audio_playback.py:76
 msgid "VLC failed to play audio path={0}"
-msgstr ""
+msgstr "VLC播放音频失败 路径={0}"
 
 #: src/Weidr/ui/app_window/cache_controller.py:217
 msgid "Invalid cached display position data"
-msgstr ""
+msgstr "缓存的显示位置数据无效"
 
 #: src/Weidr/ui/app_window/cache_controller.py:87
 msgid "Error loading info cache: {0}"
-msgstr ""
+msgstr "加载信息缓存错误：{0}"
 
 #: src/Weidr/ui/app_window/cache_controller.py:230
 msgid "Failed to apply cached display position: {0}"
-msgstr ""
+msgstr "应用缓存的显示器位置失败：{0}"
 
 #: src/Weidr/ui/app_window/cache_controller.py:169
 msgid "Failed to store display position or virtual screen info: {0}"
-msgstr ""
+msgstr "保存显示器位置或虚拟屏幕信息失败：{0}"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:752
 msgid "Strip audio failed: {0}"
-msgstr ""
+msgstr "移除音频失败：{0}"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:798
 msgid "Copy without metadata failed: {0}"
-msgstr ""
+msgstr "不带元数据复制失败: {0}"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:1329
 msgid "randomize_filenames exited {0}; see {1}"
-msgstr ""
+msgstr "randomize_filenames 已退出，代码为 {0}；参见 {1}"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:1333
 msgid "randomize_filenames failed; see {0}"
-msgstr ""
+msgstr "randomize_filenames 失败；请参阅 {0}"
 
 #: src/Weidr/ui/app_window/file_ops_controller.py:310
 msgid "Error closing window for deleted directory: {0}"
-msgstr ""
+msgstr "关闭已删除目录的窗口时出错: {0}"
 
 #: src/Weidr/ui/app_window/media_frame.py:75
 msgid ""
-"Video playback is unavailable because VLC was not found ({0}). Run python scripts/install_native_extras.py "
-"from the repository, then restart."
+"Video playback is unavailable because VLC was not found ({0}). Run python "
+"scripts/install_native_extras.py from the repository, then restart."
 msgstr ""
+"由于未找到 VLC ({0})，视频播放不可用。从仓库运行 python scripts/install_native_extras.py，然后重启。"
 
 #: src/Weidr/ui/app_window/media_frame.py:567
-msgid "Large-image promotion decode failed: path={0} request_id={1} message={2}"
-msgstr ""
+msgid ""
+"Large-image promotion decode failed: path={0} request_id={1} message={2}"
+msgstr "大图像升至全分辨率的解码失败：path={0} request_id={1} message={2}"
 
 #: src/Weidr/ui/app_window/media_frame.py:717
 msgid "Large-image load failed (both preview and fallback decode): path={0}"
-msgstr ""
+msgstr "大图像加载失败（预览与回退解码均失败）：路径={0}"
 
 #: src/Weidr/ui/app_window/media_frame.py:845
 msgid "Failed to render media path={0} error={1}"
-msgstr ""
+msgstr "渲染媒体失败 路径={0} 错误={1}"
 
 #: src/Weidr/ui/app_window/media_frame.py:962
 msgid "detach_vlc_output: failed — {0}"
-msgstr ""
+msgstr "detach_vlc_output: 失败 — {0}"
 
 #: src/Weidr/ui/app_window/media_frame.py:839
 msgid "Failed to render HTML path={0} error={1}"
-msgstr ""
+msgstr "渲染 HTML 失败 路径={0} 错误={1}"
 
 #: src/Weidr/ui/app_window/media_navigator.py:611
 msgid "Search file not found: {0}"
-msgstr ""
+msgstr "搜索文件未找到: {0}"
 
 #: src/Weidr/ui/app_window/pdf_page_viewer.py:45
 msgid "ePub build failed path={0}: {1}"
-msgstr ""
+msgstr "ePub 构建失败 路径={0}：{1}"
 
 #: src/Weidr/ui/app_window/pdf_page_viewer.py:184
 msgid "PDF page render failed path={0} page={1}: {2}"
-msgstr ""
+msgstr "PDF 页面渲染失败 路径={0} 页面={1}: {2}"
 
 #: src/Weidr/ui/app_window/sidebar_panel.py:645
 msgid "Error changing sort: {0}"
-msgstr ""
+msgstr "更改排序时出错：{0}"
 
 #: src/Weidr/ui/app_window/sidebar_panel.py:660
 msgid "Error changing sort direction: {0}"
-msgstr ""
+msgstr "更改排序方向时出错: {0}"
 
 #: src/Weidr/ui/app_window/sidebar_panel.py:769
 msgid "Error changing list sort: {0}"
-msgstr ""
+msgstr "更改列表排序时出错: {0}"
 
 #: src/Weidr/ui/app_window/window_launcher.py:1164
 msgid "User canceled prevalidations task"
-msgstr ""
+msgstr "用户已取消预验证任务"
 
 #: src/Weidr/ui/app_window/window_launcher.py:1171
 msgid "Running prevalidations for {0}"
-msgstr ""
+msgstr "正在为 {0} 运行预验证"
 
 #: src/Weidr/ui/app_window/window_launcher.py:1219
 msgid "Prevalidations for base dir: application closing, stopping early"
-msgstr ""
+msgstr "基目录的预验证：应用程序正在关闭，提前停止"
 
 #: src/Weidr/ui/app_window/window_launcher.py:975
 msgid "Could not read image size for reapply path={0}: {1}"
-msgstr ""
+msgstr "无法读取要重新应用的图像大小，路径={0}: {1}"
 
 #: src/Weidr/ui/auth/password_core.py:92
 msgid "Invalid action name was not found in protected actions: {0}"
-msgstr ""
+msgstr "受保护的操作中未找到无效操作名称: {0}"
 
 #: src/Weidr/ui/auth/password_core.py:191
 msgid "Error setting password: {0}"
-msgstr ""
+msgstr "设置密码时出错: {0}"
 
 #: src/Weidr/ui/auth/password_core.py:211
 msgid "Error verifying password: {0}"
-msgstr ""
+msgstr "验证密码错误: {0}"
 
 #: src/Weidr/ui/auth/password_core.py:227
 msgid "Error clearing password: {0}"
-msgstr ""
+msgstr "清除密码时出错: {0}"
 
 #: src/Weidr/ui/compare/classifier_actions_tab_qt.py:369
 msgid "No profile selected"
-msgstr ""
+msgstr "未选择配置文件"
 
 #: src/Weidr/ui/compare/classifier_actions_tab_qt.py:509
 msgid "Directories:"
@@ -16710,31 +16905,32 @@ msgstr "活动操作："
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:707
 msgid "Prototype directory does not exist: {0}"
-msgstr ""
+msgstr "原型目录不存在：{0}"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:718
 msgid "Failed to recalculate positive prototype"
-msgstr ""
+msgstr "正面原型重新计算失败"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:725
 msgid "Negative prototype directory does not exist: {0}"
-msgstr ""
+msgstr "负原型目录不存在：{0}"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:736
 msgid "Failed to recalculate negative prototype"
-msgstr ""
+msgstr "负面原型重新计算失败"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:720
 msgid "Error recalculating positive prototype: {0}"
-msgstr ""
+msgstr "重新计算正面原型时出错: {0}"
 
 #: src/Weidr/ui/compare/classifier_management_window_qt.py:738
 msgid "Error recalculating negative prototype: {0}"
-msgstr ""
+msgstr "重新计算负面原型时出错：{0}"
 
-#: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:960 src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2882
+#: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:960
+#: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2882
 msgid "Failed to resolve active media filepath"
-msgstr ""
+msgstr "解析活动媒体文件路径失败"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:507
 msgid " (copy {0})"
@@ -16742,127 +16938,129 @@ msgstr " (副本 {0})"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:1141
 msgid "Rerun: generate batch dispatch failed"
-msgstr ""
+msgstr "重新运行：生成批次发送失败"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:371
 msgid "Failed to read example pipeline file {0}"
-msgstr ""
+msgstr "读取示例流水线文件 {0} 失败"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:906
 msgid "Pipeline run {0} failed"
-msgstr ""
+msgstr "流水线运行 {0} 失败"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:924
 msgid "Pipeline run {0}: the open list could not follow the moves"
-msgstr ""
+msgstr "流水线 {0}: 打开的列表无法跟随移动"
 
 #: src/Weidr/ui/compare/classifier_pipelines_tab_qt.py:1158
 msgid "Rerun: scramble item failed"
-msgstr ""
+msgstr "重新运行：打乱项目失败"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:3208
 msgid "Flow preview render failed"
-msgstr ""
+msgstr "流程预览渲染失败"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2919
 msgid "Single-node run error on {0}"
-msgstr ""
+msgstr "{0} 上的单节点运行错误"
 
 #: src/Weidr/ui/compare/compare_settings_window_qt.py:558
 msgid "Invalid combination logic: {0}"
-msgstr ""
+msgstr "无效组合逻辑：{0}"
 
 #: src/Weidr/ui/compare/compare_settings_window_qt.py:620
 msgid "Invalid counter limit: {0!r}"
-msgstr ""
+msgstr "无效的计数器限制: {0!r}"
 
 #: src/Weidr/ui/compare/compare_settings_window_qt.py:594
 msgid "Invalid weight for {0}: {1!r}"
-msgstr ""
+msgstr "无效的 {0} 权重：{1!r}"
 
 #: src/Weidr/ui/compare/compare_settings_window_qt.py:609
 msgid "Invalid threshold: {0!r}"
-msgstr ""
+msgstr "无效阈值：{0!r}"
 
 #: src/Weidr/ui/compare/embedding_seed_edit_window_qt.py:145
 msgid "Embedding seed name is required"
-msgstr ""
+msgstr "需要嵌入种子名称"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:982
 msgid "Suggested model install failed for {0!r}: {1}"
-msgstr ""
+msgstr "建议模型 {0!r} 安装失败：{1}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1651
 msgid "Classifier test failed for {0!r} on {1!r}: {2}"
-msgstr ""
+msgstr "{0!r} 在 {1!r} 上的分类器测试失败: {2}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1710
 msgid "Classifier preload failed for {0!r}: {1}"
-msgstr ""
+msgstr "分类器 {0!r} 预加载失败: {1}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:426
 msgid "Dropped model_kwargs not accepted by backend {0!r} for {1!r}: {2}"
-msgstr ""
+msgstr "后端 {0!r} 对 {1!r} 不接受已丢弃的 model_kwargs：{2}"
 
-#: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1004 src/Weidr/ui/compare/hf_model_manager_window_qt.py:1172
+#: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1004
+#: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1172
 msgid "Failed to fetch model card for {0}: {1}"
-msgstr ""
+msgstr "获取 {0} 的模型卡片失败：{1}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1089
 msgid "HF Hub search failed: {0}"
-msgstr ""
+msgstr "HF Hub 搜索失败：{0}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1137
 msgid "Failed to load repo file list for {0}: {1}"
-msgstr ""
+msgstr "加载 {0} 的仓库文件列表失败: {1}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1212
 msgid "HF Hub download failed: {0}"
-msgstr ""
+msgstr "HF Hub 下载失败: {0}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1376
 msgid "Failed to persist model details: {0}"
-msgstr ""
+msgstr "保存模型详细信息失败：{0}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1586
 msgid "Failed saving installed model details: {0}"
-msgstr ""
+msgstr "保存已安装模型的详细信息失败: {0}"
 
 #: src/Weidr/ui/compare/hf_model_manager_window_qt.py:1841
 msgid "Failed to remove model details: {0}"
-msgstr ""
+msgstr "移除模型详细信息失败: {0}"
 
 #: src/Weidr/ui/compare/lookaheads_tab_qt.py:135
 msgid "Lookahead {0} is used by prevalidations: {1}"
-msgstr ""
+msgstr "前瞻 {0} 被预验证使用: {1}"
 
 #: src/Weidr/ui/compare/lookahead_window_qt.py:176
 msgid "Lookahead name is required"
-msgstr ""
+msgstr "需要前瞻名称"
 
 #: src/Weidr/ui/compare/lookahead_window_qt.py:179
 msgid "Prevalidation name or custom text is required"
-msgstr ""
+msgstr "预验证名称或自定义文本为必填项"
 
 #: src/Weidr/ui/compare/lookahead_window_qt.py:198
 msgid "Prevalidation '{0}' not found, treating as custom text"
-msgstr ""
+msgstr "预验证 '{0}' 未找到，视为自定义文本"
 
-#: src/Weidr/ui/compare/lookahead_window_qt.py:185 src/Weidr/ui/compare/lookahead_window_qt.py:190
+#: src/Weidr/ui/compare/lookahead_window_qt.py:185
+#: src/Weidr/ui/compare/lookahead_window_qt.py:190
 msgid "Lookahead with name {0} already exists"
-msgstr ""
+msgstr "名称 {0} 的前瞻已存在"
 
 #: src/Weidr/ui/compare/seek_to_trigger_tab_qt.py:458
 msgid "SeekToTriggerWorker error: {0}"
-msgstr ""
+msgstr "SeekToTriggerWorker 错误: {0}"
 
 #: src/Weidr/ui/compare/seek_to_trigger_tab_qt.py:647
 msgid "Headless seek-to-trigger error: {0}"
-msgstr ""
+msgstr "无头模式下跳转到触发点错误: {0}"
 
 #: src/Weidr/ui/compare/seek_to_trigger_tab_qt.py:91
 msgid "SeekToTriggerWorker failed for {0}"
-msgstr ""
+msgstr "{0} 的 SeekToTriggerWorker 失败"
 
 #: src/Weidr/ui/files/favorites_window_qt.py:206
 msgid "Directory"
@@ -16902,31 +17100,31 @@ msgstr "HTML文件"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:1004
 msgid "Downstream related image found: {0}"
-msgstr ""
+msgstr "找到下游相关图像: {0}"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:669
 msgid "Failed to delete {0}: {1}"
-msgstr ""
+msgstr "删除 {0} 失败：{1}"
 
 #: src/Weidr/ui/files/marked_file_mover_qt.py:849
 msgid "Interpolation GIF failed: {0}"
-msgstr ""
+msgstr "插值 GIF 失败：{0}"
 
 #: src/Weidr/ui/image/edit_preview.py:55
 msgid "Could not remove preview file {0}"
-msgstr ""
+msgstr "无法移除预览文件 {0}"
 
 #: src/Weidr/ui/image/edit_preview.py:94
 msgid "Preview render failed for {0}"
-msgstr ""
+msgstr "{0} 的预览渲染失败"
 
 #: src/Weidr/ui/image/media_details.py:157
 msgid "Error loading image generation mode: {0}"
-msgstr ""
+msgstr "加载图像生成模式时出错：{0}"
 
 #: src/Weidr/ui/image/media_details.py:772
 msgid "Video details gather failed: {0}"
-msgstr ""
+msgstr "收集视频详细信息失败: {0}"
 
 #: src/Weidr/ui/image/media_details.py:834
 msgid "Title"
@@ -16942,331 +17140,339 @@ msgstr "专辑"
 
 #: src/Weidr/ui/image/media_details.py:851
 msgid "Audio details gather failed: {0}"
-msgstr ""
+msgstr "音频详情收集失败：{0}"
 
 #: src/Weidr/ui/image/media_details.py:871
 msgid "Could not read image info for {0}: {1}"
-msgstr ""
+msgstr "无法读取 {0} 的图像信息：{1}"
 
 #: src/Weidr/ui/image/media_details.py:1378
 msgid "Error changing image aspect ratio: {0}"
-msgstr ""
+msgstr "更改图像宽高比时出错：{0}"
 
-#: src/Weidr/ui/image/media_details.py:1459 src/Weidr/ui/image/media_details.py:1565
+#: src/Weidr/ui/image/media_details.py:1459
+#: src/Weidr/ui/image/media_details.py:1565
 msgid "Error copying image without EXIF: {0}"
-msgstr ""
+msgstr "复制无 EXIF 的图像时出错: {0}"
 
 #: src/Weidr/ui/image/media_details.py:1648
 msgid "OCR failed: {0}"
-msgstr ""
+msgstr "OCR 失败: {0}"
 
 #: src/Weidr/ui/image/media_details.py:1668
 msgid "Color diversity score failed: {0}"
-msgstr ""
+msgstr "颜色多样性得分失败：{0}"
 
 #: src/Weidr/ui/image/media_details.py:1685
 msgid "Hue breadth score failed: {0}"
-msgstr ""
+msgstr "色相广度分数失败：{0}"
 
-#: src/Weidr/ui/image/ocr_text_window_qt.py:72 src/Weidr/ui/image/ocr_text_window_qt.py:122
+#: src/Weidr/ui/image/ocr_text_window_qt.py:72
+#: src/Weidr/ui/image/ocr_text_window_qt.py:122
 msgid "avg confidence"
 msgstr "平均置信度"
 
 #: lib/fast_directory_picker_qt.py:161
 msgid "Failed to enumerate Windows drives: {0}"
-msgstr ""
+msgstr "枚举 Windows 驱动器失败: {0}"
 
 #: lib/fast_directory_picker_qt.py:419
 msgid "Failed to create directory '{0}': {1}"
-msgstr ""
+msgstr "创建目录 '{0}' 失败：{1}"
 
 #: lib/multi_display_qt.py:108
 msgid "Error getting window display info: {0}"
-msgstr ""
+msgstr "获取窗口显示器信息时出错：{0}"
 
 #: lib/multi_display_qt.py:220
 msgid "Error positioning window: {0}"
-msgstr ""
+msgstr "窗口定位错误：{0}"
 
 #: lib/multi_display_qt.py:257
 msgid "Error getting display bounds: {0}"
-msgstr ""
+msgstr "获取显示范围时出错：{0}"
 
 #: lib/multi_display_qt.py:282
 msgid "Error checking primary display: {0}"
-msgstr ""
+msgstr "检查主显示器时出错: {0}"
 
 #: lib/multi_display_qt.py:499
 msgid "Failed to reposition SmartWindow: {0}"
-msgstr ""
+msgstr "重新定位 SmartWindow 失败: {0}"
 
 #: lib/multi_display_qt.py:573
 msgid "Failed to center window on display: {0}"
-msgstr ""
+msgstr "无法将窗口居中到显示器上：{0}"
 
 #: lib/multi_display_qt.py:783
 msgid "Error restoring window geometry: {0}"
-msgstr ""
+msgstr "恢复窗口几何形状错误: {0}"
 
 #: lib/multi_display_qt.py:801
 msgid "Error centering window: {0}"
-msgstr ""
+msgstr "窗口居中错误: {0}"
 
 #: lib/multi_display_qt.py:877
 msgid "Error repositioning window on display {0}: {1}"
-msgstr ""
+msgstr "在显示器 {0} 上重新定位窗口时出错: {1}"
 
 #: lib/multi_display_qt.py:375
 msgid "Failed to position SmartWindow on same display: {0}"
-msgstr ""
+msgstr "无法将 SmartWindow 定位到同一显示器: {0}"
 
 #: lib/multi_display_qt.py:824
 msgid "Error saving window geometry: {0}"
-msgstr ""
+msgstr "保存窗口几何错误: {0}"
 
 #: lib/multi_display_qt.py:441
 msgid "Failed to position relative to parent: {0}"
-msgstr ""
+msgstr "相对于上级定位失败: {0}"
 
 #: lib/multi_display_qt.py:676
 msgid "Failed to position SmartDialog on same display: {0}"
-msgstr ""
+msgstr "无法将 SmartDialog 定位到同一显示器上：{0}"
 
 #: lib/multi_display_qt.py:406
 msgid "Fallback positioning also failed: {0}"
-msgstr ""
+msgstr "备用定位也失败：{0}"
 
 #: lib/multi_display_qt.py:458
 msgid "Failed to parse positioned geometry {0!r}: {1}"
-msgstr ""
+msgstr "解析定位几何 {0!r} 失败: {1}"
 
 #: lib/position_data_qt.py:138
 msgid "PositionData.from_dict received non-dict: {0}"
-msgstr ""
+msgstr "PositionData.from_dict 收到非 dict 值：{0}"
 
 #: lib/position_data_qt.py:70
 msgid "Error checking position visibility: {0}"
-msgstr ""
+msgstr "检查位置可见性时出错: {0}"
 
 #: lib/sleep_prevention.py:1051
-msgid "sleep_prevention: exiting with local SYSTEM={0} DISPLAY={1}; clearing hooks + file row"
-msgstr ""
+msgid ""
+"sleep_prevention: exiting with local SYSTEM={0} DISPLAY={1}; clearing hooks "
+"+ file row"
+msgstr "sleep_prevention：以本地 SYSTEM={0} DISPLAY={1} 退出；清除钩子 + 文件行"
 
 #: lib/sleep_prevention.py:140
-msgid "sleep_prevention could not resolve APP_IDENTIFIER ({0}); filing state under {1!r}"
-msgstr ""
+msgid ""
+"sleep_prevention could not resolve APP_IDENTIFIER ({0}); filing state under "
+"{1!r}"
+msgstr "sleep_prevention 无法解析 APP_IDENTIFIER（{0}）；正在将状态记录到 {1!r} 下"
 
 #: extensions/mcp_server.py:995
-msgid "MCP server not started: the 'mcp' package is not installed (see requirements-optional.txt)"
-msgstr ""
+msgid ""
+"MCP server not started: the 'mcp' package is not installed (see "
+"requirements-optional.txt)"
+msgstr "MCP 服务器未启动：未安装 'mcp' 包（请参阅 requirements-optional.txt）"
 
 #: extensions/mcp_server.py:987 app_headless.py:879
 msgid "MCP server not started: {0}"
-msgstr ""
+msgstr "MCP 服务器未启动：{0}"
 
 #: extensions/mcp_server.py:1006
 msgid "MCP server stopped: {0}"
-msgstr ""
+msgstr "MCP 服务器已停止：{0}"
 
 #: extensions/refacdir_client.py:104
 msgid "RefacDir started run"
-msgstr ""
+msgstr "RefacDir 已开始运行"
 
 #: extensions/refacdir_client.py:30
 msgid "Failed to connect to RefacDir: {0}"
-msgstr ""
+msgstr "连接 RefacDir 失败：{0}"
 
 #: extensions/refacdir_client.py:46
 msgid "Failed to close RefacDir Client: {0}"
-msgstr ""
+msgstr "关闭 RefacDir Client 失败：{0}"
 
 #: extensions/refacdir_client.py:93 extensions/teikr_client.py:191
 msgid "Error in worker thread: {0}"
-msgstr ""
+msgstr "工作线程中出现错误：{0}"
 
 #: extensions/surya_ocr_client.py:225
 msgid "OCR complete -- {0} line(s) extracted"
-msgstr ""
+msgstr "OCR 完成 -- 已提取 {0} 行"
 
 #: extensions/surya_ocr_client.py:37
 msgid "Surya OCR is not installed -- OCR features disabled"
-msgstr ""
+msgstr "Surya OCR 未安装 -- OCR 功能已停用"
 
 #: extensions/teikr_client.py:94
 msgid "Failed to connect to Teikr after {0} attempts: {1}"
-msgstr ""
+msgstr "在 {0} 次尝试后仍无法连接到 Teikr：{1}"
 
 #: extensions/teikr_client.py:224
 msgid "Teikr started run {0} on file {1}"
-msgstr ""
+msgstr "Teikr 已在文件 {1} 上开始运行 {0}"
 
 #: extensions/teikr_client.py:281
 msgid "Teikr started run {0} on directory {1}"
-msgstr ""
+msgstr "Teikr 已在目录 {1} 开始运行 {0}"
 
 #: extensions/teikr_client.py:118
 msgid "Failed to close Teikr Client: {0}"
-msgstr ""
+msgstr "关闭 Teikr 客户端失败：{0}"
 
 #: extensions/teikr_client.py:346
 msgid "Teikr queued {0} batch generation request(s)"
-msgstr ""
+msgstr "Teikr 已将 {0} 条批量生成请求排队"
 
 #: extensions/teikr_client.py:91
 msgid "Failed to connect to Teikr: {0}"
-msgstr ""
+msgstr "连接 Teikr 失败：{0}"
 
 #: extensions/teikr_client.py:87
 msgid "Teikr connection refused (attempt {0}/{1}), retrying in {2}s..."
-msgstr ""
+msgstr "Teikr 连接被拒绝（第 {0}/{1} 次尝试），{2} 秒后重试..."
 
 #: extensions/gimp/gimp_gegl_client.py:223
 msgid "GIMP version may not be 3.x: {0}"
-msgstr ""
+msgstr "GIMP 版本可能不是 3.x: {0}"
 
 #: extensions/gimp/gimp_gegl_client.py:525
 msgid "Failed to clean up temporary directory: {0}"
-msgstr ""
+msgstr "清理临时目录失败：{0}"
 
 #: extensions/gimp/gimp_gegl_client.py:388
 msgid "Invalid parameter {0}={1}: {2}. Using default."
-msgstr ""
+msgstr "无效参数 {0}={1}：{2}。正在使用默认值。"
 
 #: extensions/gimp/gimp_gegl_validator.py:66
 msgid "psutil not available, skipping memory check"
-msgstr ""
+msgstr "psutil 不可用，跳过内存检查"
 
 #: extensions/gimp/gimp_gegl_validator.py:75
 msgid "Could not check disk space: {0}"
-msgstr ""
+msgstr "无法检查磁盘空间：{0}"
 
 #: extensions/gimp/gimp_gegl_validator.py:154
 msgid "PyGObject not available in system Python: {0}"
-msgstr ""
+msgstr "系统 Python 中 PyGObject 不可用：{0}"
 
 #: extensions/gimp/gimp_gegl_validator.py:205
 msgid "Large image file: {0}MB"
-msgstr ""
+msgstr "大图像文件：{0}MB"
 
 #: extensions/gimp/gimp_wrapper.py:736
 msgid "Original file was modified - updating source file"
-msgstr ""
+msgstr "原始文件已修改 - 正在更新源文件"
 
 #: extensions/gimp/gimp_wrapper.py:219
 msgid "File {0} still locked after {1}s timeout"
-msgstr ""
+msgstr "文件 {0} 在 {1} 秒超时后仍被锁定"
 
 #: extensions/gimp/gimp_wrapper.py:296
 msgid "GIMP process terminated but file still locked, proceeding anyway"
-msgstr ""
+msgstr "GIMP 进程已终止，但文件仍被锁定，仍将继续执行"
 
 #: extensions/gimp/gimp_wrapper.py:368
 msgid "GIMP unload command timed out, proceeding anyway"
-msgstr ""
+msgstr "GIMP 卸载命令超时，仍然继续"
 
 #: extensions/gimp/gimp_wrapper.py:815
 msgid "User cancelled file overwrite"
-msgstr ""
+msgstr "用户取消了文件覆盖"
 
 #: extensions/gimp/gimp_wrapper.py:116
 msgid "Error during stale temp directory cleanup: {0}"
-msgstr ""
+msgstr "清理过期的临时目录时出错：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:334
 msgid "Previous wrapper's temp file still locked, proceeding anyway"
-msgstr ""
+msgstr "前一个 wrapper 的临时文件仍被锁定，仍然继续"
 
 #: extensions/gimp/gimp_wrapper.py:344
 msgid "Error handling previous wrapper completion: {0}"
-msgstr ""
+msgstr "处理上一个包装器完成时出错：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:370
 msgid "GIMP unload command failed: {0}, proceeding anyway"
-msgstr ""
+msgstr "GIMP 卸载命令失败：{0}，仍然继续"
 
 #: extensions/gimp/gimp_wrapper.py:423
 msgid "Error checking if directory is slow: {0}"
-msgstr ""
+msgstr "检查目录是否缓慢时出错: {0}"
 
 #: extensions/gimp/gimp_wrapper.py:558
 msgid "Error setting up temporary directory: {0}"
-msgstr ""
+msgstr "设置临时目录错误：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:609
 msgid "Error handling GIMP completion: {0}"
-msgstr ""
+msgstr "处理GIMP完成时出错：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:664
 msgid "Failed to calculate hash for temp file: {0}"
-msgstr ""
+msgstr "计算临时文件的哈希值失败：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:746
 msgid "Moving modified file back: {0}"
-msgstr ""
+msgstr "正在将修改的文件移回：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:782
 msgid "Error moving new files: {0}"
-msgstr ""
+msgstr "移动新文件时出错：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:112
 msgid "Error cleaning up stale temp directory {0}: {1}"
-msgstr ""
+msgstr "清理过时的临时目录 {0} 时出错: {1}"
 
 #: extensions/gimp/gimp_wrapper.py:249
 msgid "Unexpected error calculating hash: {0}"
-msgstr ""
+msgstr "计算哈希值时发生意外错误：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:478
 msgid "Error in direct GIMP process: {0}"
-msgstr ""
+msgstr "直接 GIMP 进程错误：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:753
 msgid "Error moving file back: {0}"
-msgstr ""
+msgstr "移回文件时出错：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:825
 msgid "Error cleaning up temporary directory: {0}"
-msgstr ""
+msgstr "清理临时目录时出错：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:240
 msgid "Hash calculation failed (attempt {0}), retrying: {1}"
-msgstr ""
+msgstr "哈希计算失败（第 {0} 次尝试），正在重试：{1}"
 
 #: extensions/gimp/gimp_wrapper.py:245
 msgid "Hash calculation failed after {0} attempts: {1}"
-msgstr ""
+msgstr "哈希计算在 {0} 次尝试后失败：{1}"
 
 #: extensions/gimp/gimp_wrapper.py:351
 msgid "Error cleaning up previous wrapper: {0}"
-msgstr ""
+msgstr "清理上一个包装器时出错：{0}"
 
 #: extensions/gimp/gimp_wrapper.py:536
 msgid "Error in GIMP process: {0}"
-msgstr ""
+msgstr "GIMP 进程错误：{0}"
 
 #: app_qt.py:211
 msgid "User cancelled password dialog, exiting application"
-msgstr ""
+msgstr "用户取消了密码对话框，正在退出应用程序"
 
 #: app_qt.py:93
 msgid "Could not compare this build with its source checkout: {0}"
-msgstr ""
+msgstr "无法将此构建与其源代码检出进行比较：{0}"
 
 #: app_qt.py:170
 msgid "Could not open the fault log: {0}"
-msgstr ""
+msgstr "无法打开故障日志：{0}"
 
 #: app_qt.py:239
 msgid "Failed to create main window: {0}"
-msgstr ""
+msgstr "创建主窗口失败：{0}"
 
 #: app_headless.py:882
 msgid "Serving MCP for {0}"
-msgstr ""
+msgstr "正在为 {0} 提供 MCP"
 
 #: app_headless.py:693
 msgid "Compare run failed: {0}"
-msgstr ""
+msgstr "比较运行失败：{0}"
 
 #: src/Weidr/ui/files/file_actions_window_qt.py:492
 msgid "View file"

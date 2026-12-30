@@ -8249,7 +8249,7 @@ msgid "Category map:"
 msgstr ""
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2418
-msgid "The category this pipeline generates from seed images. Used in the run confirmation dialog to label the operation."
+msgid "The category the seed images belong to. Used in the run confirmation dialog to label the operation."
 msgstr ""
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2422

@@ -8906,11 +8906,11 @@ msgstr "Category map:"
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2418
 msgid ""
-"The category this pipeline generates from seed images. Used in the run "
-"confirmation dialog to label the operation."
+"The category the seed images belong to. Used in the run confirmation dialog "
+"to label the operation."
 msgstr ""
-"The category this pipeline generates from seed images. Used in the run "
-"confirmation dialog to label the operation."
+"The category the seed images belong to. Used in the run confirmation dialog "
+"to label the operation."
 
 #: src/Weidr/ui/compare/classifier_pipeline_editor_qt.py:2422
 msgid "Seed category:"
